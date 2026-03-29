@@ -6,12 +6,12 @@ import {
   AlertTriangle, ShieldCheck, Leaf, Bug, Sprout, 
   ChevronRight, RotateCcw, Activity, FlaskConical, Target,
   Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb,
-  Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X
+  Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat
 } from 'lucide-react';
 
 // --- Sound Constants ---
 const SOUND_URLS = {
-  click: 'https://unpkg.com/@notion-render/client@1.2.0/dist/assets/click.mp3', // Placeholder, using common short sounds
+  click: 'https://unpkg.com/@notion-render/client@1.2.0/dist/assets/click.mp3',
   walk: 'https://www.soundjay.com/footsteps/footsteps-4.mp3',
   success: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3',
   complete: 'https://www.soundjay.com/misc/sounds/magic-chime-01.mp3',
@@ -23,8 +23,11 @@ const playSound = (soundName: keyof typeof SOUND_URLS, enabled: boolean) => {
   if (!enabled) return;
   const audio = new Audio(SOUND_URLS[soundName]);
   audio.volume = 0.4;
-  audio.play().catch(() => {}); // Ignore errors if browser blocks autoplay
+  audio.play().catch(() => {});
 };
+
+// --- Game Tab Type ---
+type GameTab = 'diagnosis' | 'farmer';
 
 // --- Types & Interfaces ---
 type Phase = 'intro' | 'observe' | 'diagnose' | 'measure' | 'think' | 'act' | 'summary';
@@ -174,7 +177,7 @@ const ENCYCLOPEDIA_DATA = [
     title: 'অজীবজ সমস্যা (Abiotic Stress)',
     category: 'পরিবেশ (Environment)',
     desc: 'জীবিত কোনো মাধ্যম ছাড়াই যখন ফসলের ক্ষতি হয়। যেমন: খরা, অতিরিক্ত লবণাক্ততা বা পুষ্টির অভাব।',
-    symptoms: ['পাতার রঙ পরিবর্তন', 'গাছের বৃদ্ধি কমে যাওয়া'],
+    symptoms: ['পাতার রঙ পরিবেশন', 'গাছের বৃদ্ধি কমে যাওয়া'],
     management: ['সঠিক সেচ ব্যবস্থাপনা', 'সুষম সার প্রয়োগ'],
     icon: ThermometerSun,
     color: 'bg-blue-100 text-blue-600'
@@ -211,7 +214,6 @@ const Encyclopedia = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
             className="bg-green-900 w-full max-w-4xl max-h-[85vh] rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col border-2 border-yellow-500/30"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
             <div className="p-6 border-b border-yellow-500/30 flex justify-between items-center bg-green-800">
               <div className="flex items-center gap-3">
                 <div className="bg-yellow-500 text-green-950 p-2 rounded-xl">
@@ -230,9 +232,7 @@ const Encyclopedia = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
               </button>
             </div>
 
-            {/* Content */}
             <div className="flex-1 overflow-y-auto p-6 grid md:grid-cols-3 gap-6">
-              {/* Sidebar List */}
               <div className="md:col-span-1 space-y-3">
                 {ENCYCLOPEDIA_DATA.map((item) => (
                   <button
@@ -250,7 +250,6 @@ const Encyclopedia = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
                 ))}
               </div>
 
-              {/* Details Area */}
               <div className="md:col-span-2 bg-green-800 rounded-3xl p-8 border border-green-700">
                 {selectedId ? (
                   <AnimatePresence mode="wait">
@@ -473,7 +472,26 @@ const HintButton = ({ hint, onUse, score, soundEnabled, difficulty, hintsUsed }:
   );
 };
 
+// --- Smart Farmer Game 3 Tab Component ---
+const SmartFarmerGame3Tab = () => {
+  return (
+    <motion.div 
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="w-full h-[calc(100vh-200px)] min-h-[600px] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-yellow-500/30"
+    >
+      <iframe 
+        src="/smart_farmer_game_v3.html"
+        className="w-full h-full border-0"
+        title="স্মার্ট কৃষক ৩.০"
+        allow="fullscreen"
+      />
+    </motion.div>
+  );
+};
+
 export default function App() {
+  const [activeGame, setActiveGame] = useState<GameTab>('diagnosis');
   const [gameState, setGameState] = useState<GameState>({
     phase: 'intro',
     score: 0,
@@ -561,40 +579,73 @@ export default function App() {
           </motion.div>
         )}
       </AnimatePresence>
-      {/* Top Navigation / Progress Bar */}
-      {gameState.phase !== 'intro' && (
-        <header className="bg-green-900 border-b-2 border-yellow-500/30 sticky top-0 z-50 shadow-lg">
-          <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-            <div className="flex items-center gap-2 text-yellow-400 font-bold text-lg">
-              <Leaf className="w-6 h-6" />
-              <span>স্মার্ট কৃষক সিমুলেশন</span>
+
+      {/* Main Header with Game Tabs */}
+      <header className="bg-gradient-to-r from-green-900 via-green-800 to-green-900 border-b-4 border-yellow-500/30 sticky top-0 z-50 shadow-xl">
+        <div className="max-w-6xl mx-auto px-4">
+          {/* Logo and Title Row */}
+          <div className="h-16 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="bg-yellow-500 text-green-950 p-2 rounded-xl shadow-lg">
+                <Wheat className="w-6 h-6" />
+              </div>
+              <div>
+                <span className="text-yellow-400 font-black text-xl italic">স্মার্ট কৃষক</span>
+                <span className="text-white/60 text-sm ml-2">কৃষি শিক্ষা প্ল্যাটফর্ম</span>
+              </div>
             </div>
-            <div className="flex items-center gap-4 text-sm font-medium text-white">
+            
+            <div className="flex items-center gap-3">
               <button 
                 onClick={() => {
                   playSound('click', soundEnabled);
                   setIsEncyclopediaOpen(true);
                 }}
-                className="flex items-center gap-2 px-3 py-2 rounded-xl bg-green-800 text-yellow-400 hover:bg-green-700 transition-colors font-bold border border-yellow-500/30"
-                title="এনসাইক্লোপিডিয়া দেখুন"
+                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-700 text-yellow-400 hover:bg-green-600 transition-colors font-bold border border-yellow-500/30 shadow-lg"
               >
                 <BookOpen className="w-5 h-5" />
                 <span className="hidden sm:inline">এনসাইক্লোপিডিয়া</span>
               </button>
               <button 
                 onClick={() => setSoundEnabled(!soundEnabled)}
-                className="p-2 rounded-xl bg-green-800 hover:bg-green-700 transition-colors text-yellow-400 border border-yellow-500/30"
+                className="p-2 rounded-xl bg-green-700 hover:bg-green-600 transition-colors text-yellow-400 border border-yellow-500/30 shadow-lg"
                 title={soundEnabled ? "শব্দ বন্ধ করুন" : "শব্দ চালু করুন"}
               >
                 {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
               </button>
-              <span className="flex items-center gap-1 bg-yellow-500 text-green-950 px-3 py-1 rounded-full font-bold">
-                <Target className="w-4 h-4" /> স্কোর: {gameState.score}
-              </span>
             </div>
           </div>
-          {/* Progress Indicator */}
-          <div className="max-w-4xl mx-auto px-4 py-3 flex justify-between items-center text-xs sm:text-sm overflow-x-auto">
+          
+          {/* Game Tabs */}
+          <div className="flex gap-2 pb-3">
+            <button
+              onClick={() => { playSound('click', soundEnabled); setActiveGame('diagnosis'); }}
+              className={`flex items-center gap-3 px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95
+                ${activeGame === 'diagnosis' 
+                  ? 'bg-yellow-500 text-green-950 shadow-[0_4px_20px_rgba(250,204,21,0.4)] scale-105' 
+                  : 'bg-green-700/50 text-white/70 hover:bg-green-700 hover:text-white border border-white/10'}
+              `}
+            >
+              <Gamepad2 className="w-5 h-5" />
+              <span>ধানের ডাক্তার সিমুলেশন</span>
+            </button>
+            <button
+              onClick={() => { playSound('click', soundEnabled); setActiveGame('farmer'); }}
+              className={`flex items-center gap-3 px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95
+                ${activeGame === 'farmer' 
+                  ? 'bg-yellow-500 text-green-950 shadow-[0_4px_20px_rgba(250,204,21,0.4)] scale-105' 
+                  : 'bg-green-700/50 text-white/70 hover:bg-green-700 hover:text-white border border-white/10'}
+              `}
+            >
+              <Sprout className="w-5 h-5" />
+              <span>স্মার্ট কৃষক ৩.০</span>
+            </button>
+          </div>
+        </div>
+        
+        {/* Progress Indicator for Diagnosis Game */}
+        {activeGame === 'diagnosis' && gameState.phase !== 'intro' && (
+          <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center text-xs sm:text-sm overflow-x-auto border-t border-white/10">
             {['observe', 'diagnose', 'measure', 'think', 'act'].map((p, i) => {
               const phases = ['observe', 'diagnose', 'measure', 'think', 'act'];
               const currentIndex = phases.indexOf(gameState.phase);
@@ -612,22 +663,38 @@ export default function App() {
               );
             })}
           </div>
-        </header>
-      )}
+        )}
+      </header>
 
-      <main className="max-w-4xl mx-auto p-4 sm:p-6 lg:p-8">
+      <main className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
         <AnimatePresence mode="wait">
-          {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} />}
-          {gameState.phase === 'observe' && <PhaseObserve key="observe" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('diagnose'); }} difficulty={gameState.difficulty} />}
-          {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} />}
-          {gameState.phase === 'measure' && <PhaseMeasure key="measure" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
-          {gameState.phase === 'think' && <PhaseThink key="think" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
-          {gameState.phase === 'act' && <PhaseAct key="act" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary'); }} difficulty={gameState.difficulty} />}
-          {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} />}
+          {activeGame === 'farmer' && <SmartFarmerGame3Tab key="farmer-game" />}
+          {activeGame === 'diagnosis' && (
+            <>
+              {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} />}
+              {gameState.phase === 'observe' && <PhaseObserve key="observe" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('diagnose'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'measure' && <PhaseMeasure key="measure" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'think' && <PhaseThink key="think" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'act' && <PhaseAct key="act" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} />}
+            </>
+          )}
         </AnimatePresence>
       </main>
 
       <Encyclopedia isOpen={isEncyclopediaOpen} onClose={() => setIsEncyclopediaOpen(false)} />
+      
+      {/* Footer */}
+      <footer className="bg-green-900 border-t-2 border-yellow-500/30 py-4 mt-8">
+        <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-white/60">
+          <p>© স্মার্ট কৃষি প্রকল্প v3.0 | IRRI & বাংলাদেশ কৃষি গবেষণা ইনস্টিটিউট</p>
+          <p className="flex items-center gap-2">
+            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+            কৃষি শিক্ষা প্ল্যাটফর্ম
+          </p>
+        </div>
+      </footer>
     </div>
   );
 }
@@ -639,9 +706,8 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
     <motion.div 
       initial={{ opacity: 0 }} 
       animate={{ opacity: 1 }} 
-      className="relative min-h-[80vh] flex flex-col items-center justify-center p-6 md:p-12 overflow-hidden rounded-[3rem] shadow-2xl mt-10 max-w-5xl mx-auto"
+      className="relative min-h-[80vh] flex flex-col items-center justify-center p-6 md:p-12 overflow-hidden rounded-[3rem] shadow-2xl mt-4 max-w-5xl mx-auto"
     >
-      {/* Cinematic Background Layer - Dark Green */}
       <div className="absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-green-950" />
         <motion.div 
@@ -654,7 +720,6 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
         <div className="absolute inset-0 bg-grid-white opacity-10" />
       </div>
 
-      {/* Floating Clouds for Atmosphere */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         <Cloud className="absolute top-10 left-[-10%] text-white/10 w-40 h-40 animate-cloud" />
         <Cloud className="absolute top-40 left-[-20%] text-white/5 w-60 h-60 animate-cloud" style={{ animationDelay: '-15s', animationDuration: '80s' }} />
@@ -695,7 +760,6 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
           </div>
         </motion.div>
 
-        {/* Difficulty Selection */}
         <motion.div 
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -803,11 +867,9 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
       </div>
 
       <div className="relative aspect-[16/9] md:aspect-[21/9] bg-emerald-800 rounded-[2rem] shadow-2xl overflow-hidden border-4 border-white/10">
-        {/* Realistic Field Background */}
         <div className="absolute inset-0 opacity-40 bg-[url('https://images.unsplash.com/photo-1530507629858-e4977d30e9e0?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center" />
         <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/80 via-transparent to-emerald-900/20" />
         
-        {/* Interactive Grid */}
         <div className="absolute inset-0 p-4 sm:p-8 grid grid-cols-6 grid-rows-5 gap-2 sm:gap-4 z-10">
           {Array.from({ length: 30 }).map((_, i) => {
             const isHotspot = hotspots.includes(i);
@@ -848,7 +910,6 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
           })}
         </div>
         
-        {/* W Path Guide */}
         <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-10" preserveAspectRatio="none">
           <polyline points="5%,20% 25%,80% 50%,20% 75%,80% 95%,20%" fill="none" stroke="white" strokeWidth="8" strokeLinecap="round" strokeDasharray="20,20" />
         </svg>
@@ -948,16 +1009,11 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8">
-        {/* High-Tech Inspection Area */}
         <div className="relative bg-slate-950 rounded-[2.5rem] p-4 shadow-2xl border-8 border-slate-900 overflow-hidden aspect-square group">
-          {/* Realistic Microscope Background */}
           <div className="absolute inset-0 opacity-80 bg-[url('https://images.unsplash.com/photo-1576086213369-97a306d36557?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center transition-transform duration-1000 group-hover:scale-110" />
           <div className="absolute inset-0 bg-emerald-950/20 mix-blend-overlay" />
           
-          {/* Digital Scan Line */}
           <div className="scan-line" />
-
-          {/* Lens Flare Effect */}
           <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-400/10 blur-[100px] rounded-full pointer-events-none" />
 
           <div className="relative h-full w-full rounded-[2rem] overflow-hidden flex flex-col items-center justify-center border-2 border-white/10 backdrop-blur-[1px]">
@@ -986,7 +1042,6 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
                 initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
                 className="relative z-10 bg-slate-900/90 backdrop-blur-2xl p-8 rounded-3xl w-full h-full flex flex-col justify-center border border-white/20 shadow-inner"
               >
-                {/* Visual Aid Hotspots */}
                 <div className="absolute inset-0 pointer-events-none">
                   <div className="absolute top-1/4 left-1/3 pointer-events-auto">
                     <VisualAidTooltip text="V-আকৃতির হলুদ দাগ: এটি BLB রোগের প্রধান লক্ষণ।">
@@ -1040,7 +1095,6 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
           </div>
         </div>
 
-        {/* Deduction Area */}
         <div className={`space-y-6 flex flex-col justify-center transition-all duration-700 ${step === 0 ? 'opacity-30 blur-sm pointer-events-none' : 'opacity-100'}`}>
           <div className="space-y-2">
             <h3 className="font-black text-2xl text-slate-800 italic">আপনার চূড়ান্ত সিদ্ধান্ত কী?</h3>
@@ -1190,7 +1244,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
                   `}
                 >
                   <div className="relative">
-                    <Sprout className={`w-12 h-12 sm:w-16 sm:h-16 transition-all duration-500 animate-sway
+                    <Sprout className={`w-12 h-12 sm:w-16 sm:h-16 transition-all duration-500
                       ${isInfected && (isSelected || assessed) ? 'text-amber-400 drop-shadow-[0_0_8px_rgba(251,191,36,0.5)]' : 'text-emerald-400'}
                       ${!isInfected && isSelected ? 'text-emerald-200' : ''}
                     `} />
@@ -1351,8 +1405,6 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
   const [selectedRisk, setSelectedRisk] = useState<number | null>(null);
   const [mistakeMade, setMistakeMade] = useState(false);
   const [scenario] = useState<WeatherScenario>(() => {
-    // For hard difficulty, we could potentially pick harder scenarios if we had them.
-    // For now, just picking randomly.
     return WEATHER_SCENARIOS[Math.floor(Math.random() * WEATHER_SCENARIOS.length)];
   });
 
@@ -1369,7 +1421,6 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: -20 }} className="space-y-6 max-w-5xl mx-auto relative">
-      {/* Weather Background Simulation */}
       <div className="absolute inset-0 -z-10 rounded-[3rem] overflow-hidden bg-slate-900">
         <motion.div 
           initial={{ scale: 1.1 }}
@@ -1379,12 +1430,10 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
         />
         <div className={`absolute inset-0 bg-gradient-to-b from-slate-900/40 via-slate-900/80 to-slate-950`} />
         
-        {/* Lightning Effect for Rainy/Stormy */}
         {scenario.type === 'rainy' && (
           <div className="absolute inset-0 bg-white/30 animate-lightning pointer-events-none z-10" />
         )}
 
-        {/* Moving Clouds */}
         {(scenario.type === 'windy' || scenario.type === 'foggy') && (
           <div className="absolute inset-0 pointer-events-none opacity-20">
             <Cloud className="absolute top-10 left-[-10%] text-white w-40 h-40 animate-cloud" />
@@ -1392,7 +1441,6 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
           </div>
         )}
 
-        {/* Rain Effect */}
         {scenario.type === 'rainy' && Array.from({ length: 60 }).map((_, i) => (
           <div 
             key={i} 
@@ -1406,7 +1454,6 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
           />
         ))}
 
-        {/* Fog Effect */}
         {scenario.type === 'foggy' && Array.from({ length: 8 }).map((_, i) => (
           <div 
             key={i} 
@@ -1420,12 +1467,10 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
           />
         ))}
 
-        {/* Wind Effect (Visual Sway) */}
         {scenario.type === 'windy' && (
           <div className="absolute inset-0 wind-effect opacity-30 bg-white/5 pointer-events-none z-10" />
         )}
 
-        {/* Sunny Effect (Glow) */}
         {scenario.type === 'sunny' && (
           <div className="absolute inset-0 bg-yellow-400/10 animate-pulse-soft pointer-events-none z-10" />
         )}
@@ -1573,7 +1618,6 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
       </div>
 
       <div className="grid lg:grid-cols-5 gap-8">
-        {/* IPM Pyramid Visual */}
         <div className="lg:col-span-2 flex flex-col justify-end gap-3 h-full min-h-[400px] p-8 bg-slate-950 rounded-[2.5rem] shadow-2xl border border-white/10 relative overflow-hidden group">
           <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center group-hover:scale-110 transition-transform duration-1000" />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent" />
@@ -1616,7 +1660,6 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
           <div className="text-center text-[10px] text-slate-500 mt-6 font-black uppercase tracking-[0.3em] z-10">IPM পিরামিড (ভিত্তি থেকে শুরু)</div>
         </div>
 
-        {/* Action Selection */}
         <div className="lg:col-span-3 space-y-4">
           <h3 className="font-black text-2xl text-slate-800 italic mb-4">আপনার চূড়ান্ত পরামর্শ:</h3>
           {actions.map((action) => (
@@ -1699,7 +1742,6 @@ function SummaryScreen({ state, onRestart, soundEnabled }: { state: GameState, o
   return (
     <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-panel rounded-[3rem] shadow-2xl overflow-hidden border-4 border-white/20 max-w-5xl mx-auto">
       <div className="bg-slate-950 p-12 text-center text-white relative overflow-hidden">
-        {/* Celebration Particles (CSS only) */}
         <div className="absolute inset-0 pointer-events-none">
           {Array.from({ length: 30 }).map((_, i) => (
             <motion.div
@@ -1793,7 +1835,6 @@ function SummaryScreen({ state, onRestart, soundEnabled }: { state: GameState, o
           </div>
         </div>
 
-        {/* Achievements Section */}
         <div className="mt-20 space-y-10">
           <div className="flex items-center gap-4 border-b-4 border-slate-100 pb-4">
             <div className="bg-yellow-50 p-3 rounded-2xl">
