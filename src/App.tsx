@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Eye, Brain, Ruler, CloudSun, CheckCircle, 
@@ -6,7 +6,8 @@ import {
   AlertTriangle, ShieldCheck, Leaf, Bug, Sprout, 
   ChevronRight, RotateCcw, Activity, FlaskConical, Target,
   Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb,
-  Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat
+  Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
+  MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2
 } from 'lucide-react';
 
 // --- Sound Constants ---
@@ -472,6 +473,295 @@ const HintButton = ({ hint, onUse, score, soundEnabled, difficulty, hintsUsed }:
   );
 };
 
+// --- Splash Screen Component ---
+const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setProgress(prev => {
+        if (prev >= 100) {
+          clearInterval(timer);
+          setTimeout(onComplete, 500);
+          return 100;
+        }
+        return prev + 2;
+      });
+    }, 30);
+    return () => clearInterval(timer);
+  }, [onComplete]);
+
+  return (
+    <motion.div 
+      initial={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[300] bg-green-950 flex flex-col items-center justify-center"
+    >
+      <motion.div
+        initial={{ scale: 0.5, opacity: 0 }}
+        animate={{ scale: 1, opacity: 1 }}
+        transition={{ type: "spring", stiffness: 100 }}
+        className="text-center space-y-8"
+      >
+        <div className="relative">
+          <motion.div
+            animate={{ rotate: 360 }}
+            transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+            className="absolute inset-0 w-40 h-40 mx-auto"
+          >
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-3 h-3 bg-yellow-400 rounded-full" />
+            <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-2 h-2 bg-green-400 rounded-full" />
+            <div className="absolute top-1/2 left-0 -translate-y-1/2 w-2 h-2 bg-emerald-400 rounded-full" />
+            <div className="absolute top-1/2 right-0 -translate-y-1/2 w-2 h-2 bg-lime-400 rounded-full" />
+          </motion.div>
+          <div className="w-40 h-40 mx-auto flex items-center justify-center">
+            <Wheat className="w-20 h-20 text-yellow-400" />
+          </div>
+        </div>
+        
+        <div>
+          <h1 className="text-4xl font-black text-white italic mb-2">স্মার্ট কৃষক</h1>
+          <p className="text-yellow-400 text-lg font-medium">Smart Farmer</p>
+        </div>
+
+        <div className="w-64 mx-auto">
+          <div className="h-2 bg-green-900 rounded-full overflow-hidden">
+            <motion.div 
+              className="h-full bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <p className="text-white/60 text-sm mt-2 font-medium">লোড হচ্ছে... {progress}%</p>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+};
+
+// --- Rating System Component ---
+interface RatingData {
+  overall: number;
+  gameplay: number;
+  visuals: number;
+  educational: number;
+  feedback: string;
+  wouldRecommend: boolean;
+  wantsNewGame: boolean;
+  newGameSuggestions: string;
+}
+
+const GAME_RECOMMENDATIONS = [
+  { id: 'pest_wars', title: 'পোকা যুদ্ধ (Pest Wars)', desc: 'ক্ষতিকর ও উপকারী পোকা চিহ্নিতকরণ গেম', icon: Bug },
+  { id: 'fertilizer_quest', title: 'সার অভিযান (Fertilizer Quest)', desc: 'সুষম সার প্রয়োগের কৌশল শিক্ষা', icon: FlaskConical },
+  { id: 'weather_master', title: 'আবহাওয়া বিশেষজ্ঞ (Weather Master)', desc: 'আবহাওয়া ভিত্তিক কৃষি সিদ্ধান্ত', icon: CloudSun },
+  { id: 'harvest_hero', title: 'ফসল বীর (Harvest Hero)', desc: 'ফসল কাটা ও সংরক্ষণ গেম', icon: Wheat },
+  { id: 'seed_saga', title: 'বীজ সাগর (Seed Saga)', desc: 'উন্নত জাতের বীজ নির্বাচন', icon: Sprout },
+];
+
+const RatingModal = ({ 
+  isOpen, 
+  onClose, 
+  score,
+  onShowRating
+}: { 
+  isOpen: boolean; 
+  onClose: () => void; 
+  score: number;
+  onShowRating: (rating: RatingData) => void;
+}) => {
+  const [rating, setRating] = useState<RatingData>({
+    overall: 0,
+    gameplay: 0,
+    visuals: 0,
+    educational: 0,
+    feedback: '',
+    wouldRecommend: false,
+    wantsNewGame: false,
+    newGameSuggestions: ''
+  });
+  const [submitted, setSubmitted] = useState(false);
+  const [hoveredStar, setHoveredStar] = useState(0);
+
+  const handleStarClick = (category: keyof RatingData, value: number) => {
+    setRating(prev => ({ ...prev, [category]: value }));
+  };
+
+  const handleSubmit = () => {
+    if (rating.overall === 0) return;
+    setSubmitted(true);
+    onShowRating(rating);
+  };
+
+  const renderStars = (category: keyof RatingData, label: string) => (
+    <div className="flex items-center justify-between gap-4">
+      <span className="text-white font-medium min-w-[120px]">{label}</span>
+      <div className="flex gap-1">
+        {[1, 2, 3, 4, 5].map((value) => (
+          <button
+            key={value}
+            onClick={() => handleStarClick(category, value)}
+            onMouseEnter={() => setHoveredStar(value)}
+            onMouseLeave={() => setHoveredStar(0)}
+            className="transition-transform hover:scale-110"
+          >
+            <Star 
+              className={`w-8 h-8 transition-colors ${
+                value <= (hoveredStar || rating[category] as number)
+                  ? 'fill-yellow-400 text-yellow-400'
+                  : 'text-white/30'
+              }`} 
+            />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
+  if (!isOpen) return null;
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-green-950/95 backdrop-blur-md"
+      >
+        <motion.div
+          initial={{ scale: 0.9, y: 20 }}
+          animate={{ scale: 1, y: 0 }}
+          exit={{ scale: 0.9, y: 20 }}
+          className="bg-gradient-to-br from-green-900 to-green-950 w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden border-2 border-yellow-500/30"
+        >
+          {!submitted ? (
+            <>
+              <div className="p-6 border-b border-yellow-500/30 bg-green-800">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    <div className="bg-yellow-500 text-green-950 p-2 rounded-xl">
+                      <Star className="w-6 h-6 fill-current" />
+                    </div>
+                    <div>
+                      <h2 className="text-2xl font-black text-white italic">আপনার মতামত দিন</h2>
+                      <p className="text-sm text-yellow-400">গেমটি কেমন ছিল?</p>
+                    </div>
+                  </div>
+                  <button 
+                    onClick={onClose}
+                    className="p-2 hover:bg-green-700 rounded-full transition-colors text-yellow-400 hover:text-white"
+                  >
+                    <X className="w-6 h-6" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="p-8 space-y-6">
+                <div className="text-center mb-6">
+                  <div className="text-6xl font-black text-yellow-400 mb-2">{score}<span className="text-2xl text-white/60">/100</span></div>
+                  <p className="text-white/80">আপনার স্কোর</p>
+                </div>
+
+                <div className="space-y-4">
+                  {renderStars('overall', 'সামগ্রিক রেটিং')}
+                  {renderStars('gameplay', 'গেমপ্লে')}
+                  {renderStars('visuals', 'ভিজ্যুয়াল ডিজাইন')}
+                  {renderStars('educational', 'শিক্ষামূলক মান')}
+                </div>
+
+                <div className="space-y-4">
+                  <label className="block">
+                    <span className="text-white font-medium mb-2 block">আপনার মন্তব্য (ঐচ্ছিক)</span>
+                    <textarea
+                      value={rating.feedback}
+                      onChange={(e) => setRating(prev => ({ ...prev, feedback: e.target.value }))}
+                      className="w-full p-4 rounded-2xl bg-green-800 border border-yellow-500/30 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-yellow-500/50 resize-none"
+                      rows={3}
+                      placeholder="গেম সম্পর্কে আপনার মতামত লিখুন..."
+                    />
+                  </label>
+                </div>
+
+                <div className="flex gap-4">
+                  <button
+                    onClick={() => setRating(prev => ({ ...prev, wouldRecommend: !prev.wouldRecommend }))}
+                    className={`flex-1 p-4 rounded-2xl border-2 transition-all flex items-center justify-center gap-2 font-bold ${
+                      rating.wouldRecommend 
+                        ? 'bg-yellow-500 border-yellow-400 text-green-950' 
+                        : 'bg-green-800 border-green-700 text-white hover:border-yellow-500/50'
+                    }`}
+                  >
+                    <ThumbsUp className="w-5 h-5" />
+                    অন্যদের সুপারিশ করব
+                  </button>
+                </div>
+
+                <button
+                  onClick={handleSubmit}
+                  disabled={rating.overall === 0}
+                  className={`w-full py-4 rounded-2xl font-black text-lg flex items-center justify-center gap-2 transition-all ${
+                    rating.overall > 0 
+                      ? 'bg-yellow-500 text-green-950 hover:bg-yellow-400' 
+                      : 'bg-green-800 text-white/40 cursor-not-allowed'
+                  }`}
+                >
+                  <Send className="w-5 h-5" />
+                  রেটিং জমা দিন
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="p-8 text-center">
+              <motion.div
+                initial={{ scale: 0 }}
+                animate={{ scale: 1 }}
+                transition={{ type: "spring", stiffness: 200 }}
+                className="mb-6"
+              >
+                <div className="w-24 h-24 bg-yellow-500 rounded-full flex items-center justify-center mx-auto">
+                  <Heart className="w-12 h-12 text-green-950 fill-current" />
+                </div>
+              </motion.div>
+              
+              <h3 className="text-3xl font-black text-white italic mb-4">ধন্যবাদ!</h3>
+              <p className="text-white/80 text-lg mb-8">আপনার মূল্যবান মতামতের জন্য কৃতজ্ঞ। আমরা আপনার অভিজ্ঞতা আরও উন্নত করতে কাজ করছি।</p>
+
+              <div className="bg-green-800 rounded-2xl p-6 mb-6">
+                <h4 className="text-xl font-black text-yellow-400 mb-4 flex items-center justify-center gap-2">
+                  <Sparkles className="w-5 h-5" />
+                  নতুন গেম আসছে!
+                </h4>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  {GAME_RECOMMENDATIONS.slice(0, 4).map((game) => (
+                    <div 
+                      key={game.id}
+                      className="bg-green-900 p-4 rounded-xl border border-green-700 hover:border-yellow-500/50 transition-colors text-left"
+                    >
+                      <div className="flex items-center gap-3">
+                        <game.icon className="w-8 h-8 text-yellow-400" />
+                        <div>
+                          <div className="font-bold text-white text-sm">{game.title}</div>
+                          <div className="text-white/60 text-xs">{game.desc}</div>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <button
+                onClick={onClose}
+                className="bg-yellow-500 text-green-950 px-8 py-4 rounded-2xl font-black text-lg hover:bg-yellow-400 transition-colors"
+              >
+                বন্ধ করুন
+              </button>
+            </div>
+          )}
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
 // --- Smart Farmer Game 3 Tab Component ---
 const SmartFarmerGame3Tab = () => {
   return (
@@ -491,6 +781,7 @@ const SmartFarmerGame3Tab = () => {
 };
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
   const [activeGame, setActiveGame] = useState<GameTab>('diagnosis');
   const [gameState, setGameState] = useState<GameState>({
     phase: 'intro',
@@ -503,6 +794,16 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showAchievement, setShowAchievement] = useState<Achievement | null>(null);
   const [isEncyclopediaOpen, setIsEncyclopediaOpen] = useState(false);
+  const [showRatingModal, setShowRatingModal] = useState(false);
+  const [userRating, setUserRating] = useState<RatingData | null>(null);
+
+  const handleSplashComplete = useCallback(() => {
+    setShowSplash(false);
+  }, []);
+
+  const handleShowRating = useCallback((rating: RatingData) => {
+    setUserRating(rating);
+  }, []);
 
   const unlockAchievement = (id: string) => {
     if (gameState.unlockedAchievements.includes(id)) return;
@@ -558,6 +859,19 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-green-950 text-white font-sans selection:bg-yellow-300 selection:text-green-950">
+      {/* Splash Screen */}
+      <AnimatePresence>
+        {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+      </AnimatePresence>
+
+      {/* Rating Modal */}
+      <RatingModal 
+        isOpen={showRatingModal} 
+        onClose={() => setShowRatingModal(false)}
+        score={gameState.score}
+        onShowRating={handleShowRating}
+      />
+
       {/* Achievement Notification */}
       <AnimatePresence>
         {showAchievement && (
@@ -677,7 +991,7 @@ export default function App() {
               {gameState.phase === 'measure' && <PhaseMeasure key="measure" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'think' && <PhaseThink key="think" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'act' && <PhaseAct key="act" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} />}
+              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} />}
             </>
           )}
         </AnimatePresence>
@@ -1718,7 +2032,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
   );
 }
 
-function SummaryScreen({ state, onRestart, soundEnabled }: { state: GameState, onRestart: () => void; soundEnabled: boolean; key?: string }) {
+function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating }: { state: GameState, onRestart: () => void; soundEnabled: boolean; onRateGame: () => void; userRating: RatingData | null; key?: string }) {
   const [displayScore, setDisplayScore] = useState(0);
 
   useEffect(() => {
@@ -1876,7 +2190,35 @@ function SummaryScreen({ state, onRestart, soundEnabled }: { state: GameState, o
           </div>
         </div>
 
-        <div className="mt-12 text-center">
+        <div className="mt-12 text-center space-y-4">
+          {/* Rating Section */}
+          {!userRating ? (
+            <motion.button
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              onClick={onRateGame}
+              className="bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black py-6 px-12 rounded-full shadow-[0_15px_30px_-10px_rgba(250,204,21,0.5)] hover:shadow-[0_20px_40px_-10px_rgba(250,204,21,0.6)] transition-all inline-flex items-center gap-4 text-xl active:scale-95"
+            >
+              <Star className="w-6 h-6" /> গেম রেট করুন
+            </motion.button>
+          ) : (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="bg-green-50 border-2 border-green-200 rounded-[2rem] p-6 inline-flex items-center gap-4"
+            >
+              <div className="flex gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star 
+                    key={star}
+                    className={`w-6 h-6 ${star <= userRating.overall ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
+                  />
+                ))}
+              </div>
+              <span className="text-green-800 font-bold">আপনার রেটিং: {userRating.overall}/5</span>
+            </motion.div>
+          )}
+
           <button
             onClick={onRestart}
             className="bg-emerald-600 hover:bg-emerald-700 text-white font-black py-6 px-12 rounded-full shadow-[0_15px_30px_-10px_rgba(16,185,129,0.5)] hover:shadow-[0_20px_40px_-10px_rgba(16,185,129,0.6)] transition-all inline-flex items-center gap-4 text-xl active:scale-95"
@@ -1884,6 +2226,46 @@ function SummaryScreen({ state, onRestart, soundEnabled }: { state: GameState, o
             <RotateCcw className="w-6 h-6" /> নতুন সিমুলেশন শুরু করুন
           </button>
         </div>
+
+        {/* Recommendations Section */}
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="mt-16 bg-gradient-to-br from-green-800 to-green-900 rounded-[3rem] p-8 md:p-12 shadow-2xl border border-yellow-500/20"
+        >
+          <div className="flex items-center gap-3 mb-8">
+            <div className="bg-yellow-500 text-green-950 p-3 rounded-2xl">
+              <Sparkles className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-2xl font-black text-white italic">আরও গেম আসছে!</h3>
+              <p className="text-yellow-400 text-sm">এই গেমগুলোও চেষ্টা করতে পারেন</p>
+            </div>
+          </div>
+          
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {GAME_RECOMMENDATIONS.map((game, idx) => (
+              <motion.div
+                key={game.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: idx * 0.1 }}
+                className="bg-green-950/50 backdrop-blur-sm p-5 rounded-2xl border border-green-700 hover:border-yellow-500/50 transition-all group hover:-translate-y-1"
+              >
+                <div className="flex items-start gap-4">
+                  <div className="bg-yellow-500/20 text-yellow-400 p-3 rounded-xl group-hover:bg-yellow-500 group-hover:text-green-950 transition-colors">
+                    <game.icon className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <h4 className="font-bold text-white mb-1">{game.title}</h4>
+                    <p className="text-white/60 text-sm">{game.desc}</p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
       </div>
     </motion.div>
   );
