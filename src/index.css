@@ -6,6 +6,9 @@
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
   body {
     @apply bg-green-950 text-white antialiased overflow-x-hidden;
   }
@@ -15,8 +18,20 @@
   @apply bg-green-900/80 backdrop-blur-md border border-yellow-500/30 shadow-2xl;
 }
 
+.glass-panel-light {
+  @apply bg-white/90 backdrop-blur-md border border-green-200 shadow-xl;
+}
+
 .field-gradient {
   background: linear-gradient(to bottom, #065f46 0%, #022c22 100%);
+}
+
+.text-shadow-sm {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+.text-shadow-md {
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
 @keyframes sway {
@@ -26,6 +41,7 @@
 
 .sway {
   animation: sway 3s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes float {
@@ -35,6 +51,7 @@
 
 .float {
   animation: float 6s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes scan {
@@ -59,6 +76,7 @@
 
 .pulse-soft {
   animation: pulse-soft 2s ease-in-out infinite;
+  will-change: transform, opacity;
 }
 
 @keyframes rain {
@@ -94,6 +112,7 @@
 
 .wind-effect {
   animation: wind-sway 2s ease-in-out infinite;
+  will-change: transform;
 }
 
 @keyframes lightning {
@@ -113,6 +132,15 @@
   100% { transform: scale(1); }
 }
 
+@keyframes slideIn {
+  0% { transform: translateY(20px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.slide-in {
+  animation: slideIn 0.4s ease-out forwards;
+}
+
 .animate-lightning { animation: lightning 5s linear infinite; }
 .animate-cloud { animation: cloud-move 60s linear infinite; }
 .animate-stamp { animation: stamp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
@@ -120,4 +148,32 @@
 .bg-grid-white {
   background-image: radial-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px);
   background-size: 30px 30px;
+}
+
+/* Scrollbar hide utility */
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom scrollbar for panels */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(250, 204, 21, 0.3) transparent;
+}
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(250, 204, 21, 0.3);
+  border-radius: 3px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(250, 204, 21, 0.5);
 }
