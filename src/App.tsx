@@ -233,8 +233,8 @@ const Encyclopedia = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-6 grid md:grid-cols-3 gap-6">
-              <div className="md:col-span-1 space-y-3">
+            <div className="flex-1 overflow-y-auto p-4 sm:p-6 grid md:grid-cols-3 gap-6">
+              <div className="md:col-span-1 space-y-3 max-h-[50vh] md:max-h-none overflow-y-auto pr-1 md:pr-0 md:overflow-visible">
                 {ENCYCLOPEDIA_DATA.map((item) => (
                   <button
                     key={item.id}
@@ -327,7 +327,7 @@ const Encyclopedia = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => voi
   );
 };
 
-const VisualAidTooltip = ({ text, children }: { text: string, children: React.ReactNode, key?: React.Key }) => {
+const VisualAidTooltip = ({ text, children }: { text: string, children: React.ReactNode }) => {
   const [show, setShow] = useState(false);
   return (
     <div className="relative inline-block" onMouseEnter={() => setShow(true)} onMouseLeave={() => setShow(false)}>
@@ -476,8 +476,10 @@ const HintButton = ({ hint, onUse, score, soundEnabled, difficulty, hintsUsed }:
 // --- Splash Screen Component ---
 const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
   const [progress, setProgress] = useState(0);
+  const [canSkip, setCanSkip] = useState(false);
 
   useEffect(() => {
+    const skipTimer = setTimeout(() => setCanSkip(true), 1000);
     const timer = setInterval(() => {
       setProgress(prev => {
         if (prev >= 100) {
@@ -488,7 +490,7 @@ const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
         return prev + 2;
       });
     }, 30);
-    return () => clearInterval(timer);
+    return () => { clearInterval(timer); clearTimeout(skipTimer); };
   }, [onComplete]);
 
   return (
@@ -534,6 +536,20 @@ const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
           <p className="text-white/60 text-sm mt-2 font-medium">লোড হচ্ছে... {progress}%</p>
         </div>
       </motion.div>
+
+      <AnimatePresence>
+        {canSkip && (
+          <motion.button
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 10 }}
+            onClick={onComplete}
+            className="absolute bottom-8 px-6 py-2 rounded-full text-white/50 hover:text-white/80 hover:bg-white/5 text-sm font-medium transition-all active:scale-95"
+          >
+            এড়িয়ে যান (Skip) →
+          </motion.button>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 };
@@ -581,10 +597,18 @@ const RatingModal = ({
   });
   const [submitted, setSubmitted] = useState(false);
   const [hoveredStar, setHoveredStar] = useState(0);
+  const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
 
   const handleStarClick = (category: keyof RatingData, value: number) => {
     setRating(prev => ({ ...prev, [category]: value }));
   };
+
+  const EMOJI_REACTIONS = [
+    { emoji: '🎉', label: 'অসাধারণ' },
+    { emoji: '😊', label: 'ভালো' },
+    { emoji: '😐', label: 'মোটামুটি' },
+    { emoji: '😕', label: 'মন্দ' },
+  ];
 
   const handleSubmit = () => {
     if (rating.overall === 0) return;
@@ -668,6 +692,24 @@ const RatingModal = ({
                   {renderStars('educational', 'শিক্ষামূলক মান')}
                 </div>
 
+                {/* Emoji Reactions */}
+                <div className="flex justify-center gap-3">
+                  {EMOJI_REACTIONS.map((reaction) => (
+                    <button
+                      key={reaction.emoji}
+                      onClick={() => setSelectedEmoji(selectedEmoji === reaction.emoji ? null : reaction.emoji)}
+                      className={`text-2xl p-2 rounded-xl transition-all active:scale-90 ${
+                        selectedEmoji === reaction.emoji 
+                          ? 'bg-yellow-500/30 scale-110 ring-2 ring-yellow-400' 
+                          : 'hover:bg-white/10 hover:scale-110'
+                      }`}
+                      title={reaction.label}
+                    >
+                      {reaction.emoji}
+                    </button>
+                  ))}
+                </div>
+
                 <div className="space-y-4">
                   <label className="block">
                     <span className="text-white font-medium mb-2 block">আপনার মন্তব্য (ঐচ্ছিক)</span>
@@ -681,17 +723,45 @@ const RatingModal = ({
                   </label>
                 </div>
 
-                <div className="flex gap-4">
+                {/* New Game Suggestions */}
+                <div className="space-y-2">
+                  <label className="block">
+                    <span className="text-white font-bold mb-2 flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-yellow-400" />
+                      নতুন গেমের পরামর্শ দিন
+                    </span>
+                    <textarea
+                      value={rating.newGameSuggestions}
+                      onChange={(e) => setRating(prev => ({ ...prev, newGameSuggestions: e.target.value, wantsNewGame: e.target.value.length > 0 }))}
+                      className="w-full p-4 rounded-2xl bg-green-800 border-2 border-yellow-500/30 text-white placeholder-white/40 focus:outline-none focus:ring-2 focus:ring-yellow-500/50 resize-none text-base"
+                      rows={3}
+                      placeholder="নতুন কোন গেম চান? আপনার ধারণা লিখুন..."
+                    />
+                  </label>
+                </div>
+
+                <div className="flex gap-3">
                   <button
-                    onClick={() => setRating(prev => ({ ...prev, wouldRecommend: !prev.wouldRecommend }))}
-                    className={`flex-1 p-4 rounded-2xl border-2 transition-all flex items-center justify-center gap-2 font-bold ${
-                      rating.wouldRecommend 
+                    onClick={() => setRating(prev => ({ ...prev, wouldRecommend: true }))}
+                    className={`flex-1 p-4 rounded-2xl border-2 transition-all flex items-center justify-center gap-2 font-bold active:scale-95 ${
+                      rating.wouldRecommend === true
                         ? 'bg-yellow-500 border-yellow-400 text-green-950' 
                         : 'bg-green-800 border-green-700 text-white hover:border-yellow-500/50'
                     }`}
                   >
                     <ThumbsUp className="w-5 h-5" />
                     অন্যদের সুপারিশ করব
+                  </button>
+                  <button
+                    onClick={() => setRating(prev => ({ ...prev, wouldRecommend: prev.wouldRecommend === false ? null : false }))}
+                    className={`flex-1 p-4 rounded-2xl border-2 transition-all flex items-center justify-center gap-2 font-bold active:scale-95 ${
+                      rating.wouldRecommend === false
+                        ? 'bg-red-500 border-red-400 text-white' 
+                        : 'bg-green-800 border-green-700 text-white hover:border-red-500/50'
+                    }`}
+                  >
+                    <ThumbsUp className="w-5 h-5 rotate-180" />
+                    সুপারিশ করব না
                   </button>
                 </div>
 
@@ -730,8 +800,8 @@ const RatingModal = ({
                   <Sparkles className="w-5 h-5" />
                   নতুন গেম আসছে!
                 </h4>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  {GAME_RECOMMENDATIONS.slice(0, 4).map((game) => (
+                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {GAME_RECOMMENDATIONS.map((game) => (
                     <div 
                       key={game.id}
                       className="bg-green-900 p-4 rounded-xl border border-green-700 hover:border-yellow-500/50 transition-colors text-left"
@@ -838,7 +908,6 @@ export default function App() {
   };
 
   const deductScore = (points: number) => {
-    if (gameState.hintsUsed >= DIFFICULTY_SETTINGS[gameState.difficulty].maxHints) return;
     playSound('think', soundEnabled);
     setGameState(prev => ({ ...prev, score: Math.max(0, prev.score - points), hintsUsed: prev.hintsUsed + 1 }));
   };
@@ -931,10 +1000,10 @@ export default function App() {
           </div>
           
           {/* Game Tabs */}
-          <div className="flex gap-2 pb-3">
+          <div className="flex gap-2 pb-3 overflow-x-auto flex-nowrap scrollbar-hide">
             <button
               onClick={() => { playSound('click', soundEnabled); setActiveGame('diagnosis'); }}
-              className={`flex items-center gap-3 px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95
+              className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 whitespace-nowrap min-w-fit
                 ${activeGame === 'diagnosis' 
                   ? 'bg-yellow-500 text-green-950 shadow-[0_4px_20px_rgba(250,204,21,0.4)] scale-105' 
                   : 'bg-green-700/50 text-white/70 hover:bg-green-700 hover:text-white border border-white/10'}
@@ -945,7 +1014,7 @@ export default function App() {
             </button>
             <button
               onClick={() => { playSound('click', soundEnabled); setActiveGame('farmer'); }}
-              className={`flex items-center gap-3 px-6 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95
+              className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 whitespace-nowrap min-w-fit
                 ${activeGame === 'farmer' 
                   ? 'bg-yellow-500 text-green-950 shadow-[0_4px_20px_rgba(250,204,21,0.4)] scale-105' 
                   : 'bg-green-700/50 text-white/70 hover:bg-green-700 hover:text-white border border-white/10'}
@@ -954,6 +1023,15 @@ export default function App() {
               <Sprout className="w-5 h-5" />
               <span>স্মার্ট কৃষক ৩.০</span>
             </button>
+
+            {/* Score Display in Header */}
+            {activeGame === 'diagnosis' && gameState.phase !== 'intro' && (
+              <div className="flex items-center gap-2 ml-auto px-4 py-2 bg-yellow-500/20 border border-yellow-500/30 rounded-xl whitespace-nowrap">
+                <Trophy className="w-4 h-4 text-yellow-400" />
+                <span className="text-yellow-400 font-black text-sm">{gameState.score}</span>
+                <span className="text-yellow-400/60 text-xs">পয়েন্ট</span>
+              </div>
+            )}
           </div>
         </div>
         
@@ -1015,7 +1093,7 @@ export default function App() {
 
 // --- Phase Components ---
 
-function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () => void; difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void; key?: string }) {
+function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () => void; difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void }) {
   return (
     <motion.div 
       initial={{ opacity: 0 }} 
@@ -1046,7 +1124,7 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
           transition={{ delay: 0.5, type: "spring" }}
         >
           <div className="inline-block px-6 py-2 bg-yellow-500/30 backdrop-blur-md border-2 border-yellow-400/60 rounded-full text-yellow-300 font-black text-sm uppercase tracking-[0.3em] mb-6">
-            Smart Farmer Simulation 2.0
+            Smart Farmer Simulation 3.0
           </div>
           <h1 className="text-6xl md:text-8xl font-black text-white italic leading-none tracking-tighter mb-4 drop-shadow-lg">
             ধানের ডাক্তার <span className="text-yellow-400 block md:inline drop-shadow-[0_0_30px_rgba(250,204,21,0.5)]">সিমুলেশন</span>
@@ -1124,7 +1202,7 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
   );
 }
 
-function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty; key?: string }) {
+function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const getHotspots = (d: Difficulty) => {
     if (d === 'easy') return [2, 12, 24];
     if (d === 'medium') return [2, 7, 18, 24];
@@ -1257,7 +1335,7 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
   );
 }
 
-function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty; key?: string }) {
+function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const [step, setStep] = useState(0);
   const [selectedCause, setSelectedCause] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -1469,7 +1547,7 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
   );
 }
 
-function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty; key?: string }) {
+function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
   const [assessed, setAssessed] = useState(false);
   const [mistakeMade, setMistakeMade] = useState(false);
@@ -1715,7 +1793,7 @@ const WEATHER_SCENARIOS: WeatherScenario[] = [
   }
 ];
 
-function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty; key?: string }) {
+function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const [selectedRisk, setSelectedRisk] = useState<number | null>(null);
   const [mistakeMade, setMistakeMade] = useState(false);
   const [scenario] = useState<WeatherScenario>(() => {
@@ -1840,8 +1918,8 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
           {scenario.riskOptions.map((option) => (
             <button
               key={option.id}
-              onClick={() => setSelectedRisk(option.id)}
-              className={`w-full text-left p-6 rounded-2xl border-4 transition-all flex items-center gap-6 group
+              onClick={() => handleRiskSelect(option)}
+              className={`w-full text-left p-6 rounded-2xl border-4 transition-all flex items-center gap-6 group active:scale-[0.98]
                 ${selectedRisk === option.id 
                   ? option.correct 
                     ? 'border-emerald-500 bg-emerald-50 shadow-xl scale-[1.02]' 
@@ -1877,7 +1955,7 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
   );
 }
 
-function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty; key?: string }) {
+function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const [selectedAction, setSelectedAction] = useState<number | null>(null);
   const [mistakeMade, setMistakeMade] = useState(false);
 
@@ -2032,8 +2110,9 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
   );
 }
 
-function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating }: { state: GameState, onRestart: () => void; soundEnabled: boolean; onRateGame: () => void; userRating: RatingData | null; key?: string }) {
+function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating }: { state: GameState, onRestart: () => void; soundEnabled: boolean; onRateGame: () => void; userRating: RatingData | null }) {
   const [displayScore, setDisplayScore] = useState(0);
+  const showConfetti = state.score >= 80;
 
   useEffect(() => {
     playSound('complete', soundEnabled);
@@ -2053,11 +2132,37 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
     return () => clearInterval(timer);
   }, [state.score]);
 
+  const earnedBadges = ACHIEVEMENTS.filter(a => state.unlockedAchievements.includes(a.id));
+
   return (
     <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="glass-panel rounded-[3rem] shadow-2xl overflow-hidden border-4 border-white/20 max-w-5xl mx-auto">
       <div className="bg-slate-950 p-12 text-center text-white relative overflow-hidden">
         <div className="absolute inset-0 pointer-events-none">
-          {Array.from({ length: 30 }).map((_, i) => (
+          {/* Confetti Effect for High Scores (score >= 80) */}
+          {showConfetti && (
+            <>
+              {Array.from({ length: 40 }).map((_, i) => (
+                <motion.div
+                  key={`confetti-${i}`}
+                  initial={{ y: -20, opacity: 1 }}
+                  animate={{
+                    y: [0, 600],
+                    x: [0, (Math.random() - 0.5) * 300],
+                    opacity: [1, 1, 0],
+                    rotate: [0, Math.random() * 720]
+                  }}
+                  transition={{
+                    duration: 2 + Math.random() * 3,
+                    repeat: Infinity,
+                    delay: Math.random() * 3
+                  }}
+                  className={`absolute top-0 ${i % 4 === 0 ? 'w-3 h-3 rounded-full' : i % 4 === 1 ? 'w-2 h-6 rounded-sm' : i % 4 === 2 ? 'w-4 h-2 rounded-sm' : 'w-2 h-2 rounded-full'} ${['bg-emerald-400', 'bg-amber-400', 'bg-yellow-400', 'bg-lime-400', 'bg-green-300', 'bg-red-400', 'bg-blue-400'][i % 7]}`}
+                  style={{ left: `${Math.random() * 100}%` }}
+                />
+              ))}
+            </>
+          )}
+          {Array.from({ length: 20 }).map((_, i) => (
             <motion.div
               key={i}
               initial={{ y: -20, opacity: 0 }}
@@ -2190,14 +2295,35 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
           </div>
         </div>
 
-        <div className="mt-12 text-center space-y-4">
+        <div className="mt-12 text-center space-y-6">
+
+          {/* Earned Badges Section */}
+          {earnedBadges.length > 0 && (
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.5 }}
+              className="flex flex-wrap justify-center gap-2 mb-4"
+            >
+              {earnedBadges.map((badge) => (
+                <div 
+                  key={badge.id}
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-emerald-50 border border-emerald-200 rounded-full text-sm font-bold text-emerald-700"
+                >
+                  <badge.icon className="w-4 h-4" />
+                  <span className="hidden sm:inline">{badge.title.split(' (')[0]}</span>
+                </div>
+              ))}
+            </motion.div>
+          )}
+
           {/* Rating Section */}
           {!userRating ? (
             <motion.button
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               onClick={onRateGame}
-              className="bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black py-6 px-12 rounded-full shadow-[0_15px_30px_-10px_rgba(250,204,21,0.5)] hover:shadow-[0_20px_40px_-10px_rgba(250,204,21,0.6)] transition-all inline-flex items-center gap-4 text-xl active:scale-95"
+              className="bg-yellow-500 hover:bg-yellow-400 text-green-950 font-black py-6 px-12 rounded-full shadow-[0_15px_30px_-10px_rgba(250,204,21,0.5)] hover:shadow-[0_20px_40px_-10px_rgba(250,204,21,0.6)] transition-all inline-flex items-center gap-4 text-xl active:scale-95 animate-pulse-soft"
             >
               <Star className="w-6 h-6" /> গেম রেট করুন
             </motion.button>
