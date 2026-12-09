@@ -1332,6 +1332,18 @@ function darken(hex, amt) { return lighten(hex, -amt); }
 // ═══════════════════════════════════════════════════════
 //  STATS ENGINE — persistent storage
 // ═══════════════════════════════════════════════════════
+// Use the platform storage API when available; otherwise keep scores on this device.
+const statsStorage = window.storage || {
+    async get(key) {
+        try {
+            const value = window.localStorage.getItem(key);
+            return value === null ? null : { value };
+        } catch (e) { return null; }
+    },
+    async set(key, value) {
+        try { window.localStorage.setItem(key, String(value)); } catch (e) {}
+    }
+};
 const StatsEngine = {
     async init() {
         try {
@@ -1343,35 +1355,35 @@ const StatsEngine = {
     },
     async incrementVisitors() {
         let count = 1;
-        try { const r = await window.storage.get('sf3_visitors', true); count = (parseInt(r?.value)||0)+1; } catch(e) {}
-        try { await window.storage.set('sf3_visitors', String(count), true); } catch(e) {}
+        try { const r = await statsStorage.get('sf3_visitors', true); count = (parseInt(r?.value)||0)+1; } catch(e) {}
+        try { await statsStorage.set('sf3_visitors', String(count), true); } catch(e) {}
         this.animateCount('visitor-count', count);
         this.animateCount('intro-visitors', count);
         this.animateCount('footer-visitors', count);
     },
     async loadStats() {
         try {
-            const gR = await window.storage.get('sf3_total_games', true);
-            const hR = await window.storage.get('sf3_high_score', true);
+            const gR = await statsStorage.get('sf3_total_games', true);
+            const hR = await statsStorage.get('sf3_high_score', true);
             this.updateDisplays(null, parseInt(gR?.value)||0, parseInt(hR?.value)||0);
         } catch(e) {}
     },
     async recordGame(score, decisions) {
         let total = 0, high = 0;
-        try { const r = await window.storage.get('sf3_total_games', true); total=(parseInt(r?.value)||0)+1; } catch(e){total=1;}
-        try { await window.storage.set('sf3_total_games', String(total), true); } catch(e){}
-        try { const r = await window.storage.get('sf3_high_score', true); high=parseInt(r?.value)||0; } catch(e){}
-        if (score > high) { high = score; try { await window.storage.set('sf3_high_score', String(score), true); } catch(e){} }
+        try { const r = await statsStorage.get('sf3_total_games', true); total=(parseInt(r?.value)||0)+1; } catch(e){total=1;}
+        try { await statsStorage.set('sf3_total_games', String(total), true); } catch(e){}
+        try { const r = await statsStorage.get('sf3_high_score', true); high=parseInt(r?.value)||0; } catch(e){}
+        if (score > high) { high = score; try { await statsStorage.set('sf3_high_score', String(score), true); } catch(e){} }
 
         // Leaderboard
         try {
             let board = [];
-            const r = await window.storage.get('sf3_leaderboard', true);
+            const r = await statsStorage.get('sf3_leaderboard', true);
             if (r) board = JSON.parse(r.value);
             board.push({ score, date: new Date().toLocaleDateString('bn-BD') });
             board.sort((a,b) => b.score - a.score);
             board = board.slice(0,5);
-            await window.storage.set('sf3_leaderboard', JSON.stringify(board), true);
+            await statsStorage.set('sf3_leaderboard', JSON.stringify(board), true);
             this.renderLeaderboard(board);
         } catch(e){}
 
@@ -1994,14 +2006,14 @@ const scenarios = [
                             </div>
                         </div>
 
-                        <!-- Chemical (secondary) -->
-                        <div class="border-2 border-blue-200 bg-blue-50 rounded-xl p-4 cursor-pointer hover:shadow-md transition" onclick="selectTreatment(this,'chemical2')">
+                        <!-- Chemical use requires verified local guidance -->
+                        <div class="border-2 border-amber-300 bg-amber-50 rounded-xl p-4 cursor-pointer hover:shadow-md transition" onclick="selectTreatment(this,'chemical2')">
                             <div class="flex gap-3">
-                                <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white flex-shrink-0">💊</div>
+                                <div class="w-10 h-10 bg-amber-600 rounded-lg flex items-center justify-center text-white flex-shrink-0">⚠️</div>
                                 <div class="flex-1">
-                                    <h4 class="font-bold text-blue-800">কার্বোফুরান দানা সার</h4>
-                                    <p class="text-xs text-gray-600 mt-1">ETL অতিক্রম করলে (১০%+) ব্যবহার করুন — এখন প্রয়োজন নেই</p>
-                                    <p class="text-amber-600 font-bold text-xs mt-1">খরচ: ৳৯০০ | পরিবেশ ঝুঁকি বেশি</p>
+                                    <h4 class="font-bold text-amber-800">বালাইনাশক: কেবল যাচাইয়ের পর</h4>
+                                    <p class="text-xs text-gray-700 mt-1">ETL, সঠিক পোকা শনাক্তকরণ এবং DAE-এর পরামর্শ যাচাই ছাড়া প্রয়োগ নয়।</p>
+                                    <p class="text-amber-700 font-bold text-xs mt-1">শুধু বাংলাদেশে নিবন্ধিত পণ্য ও অনুমোদিত লেবেল অনুসরণ করুন।</p>
                                 </div>
                             </div>
                         </div>
@@ -2766,7 +2778,7 @@ function updateBorerThreshold() {
     const count = window.borer_count || 8;
     if (count >= 10) {
         el.className = 'bg-red-50 border border-red-200 rounded-xl p-3 text-center';
-        el.innerHTML = `<p class="font-bold text-red-700">⚠️ ETL অতিক্রান্ত! কীটনাশক প্রয়োজন।</p><p class="text-sm text-red-600 mt-1">${count}% Dead Heart — কার্বোফুরান দানা সার ব্যবহার করুন</p>`;
+        el.innerHTML = `<p class="font-bold text-red-700">⚠️ ETL অতিক্রান্ত — মাঠ পুনরায় জরিপ করুন।</p><p class="text-sm text-red-600 mt-1">${count}% Dead Heart — IPM জোরদার করুন; বালাইনাশক প্রয়োগের আগে DAE পরামর্শ ও নিবন্ধিত লেবেল যাচাই করুন</p>`;
     } else {
         el.className = 'bg-green-50 border border-green-200 rounded-xl p-3 text-center';
         el.innerHTML = `<p class="font-bold text-green-700">✅ ${count}% — ETL এর নিচে, নিরাপদ</p><p class="text-sm text-green-600 mt-1">প্রাকৃতিক শত্রু ও ফেরোমন ফাঁদ যথেষ্ট</p>`;
