@@ -8,42 +8,100 @@
   "genre": "educational agricultural simulation",
   "minutes": 10,
   "entry": "game/index.html",
-  "viewport": {"width": 1280, "height": 800},
+  "viewport": {
+    "width": 1280,
+    "height": 800
+  },
   "version": "0.1.0",
   "pipeline": 2,
   "i18n": {
-    "locales": ["en", "zh-CN"],
-    "default": "en",
-    "dir": "game/i18n",
-    "viewports": {"phone": {"width": 390, "height": 844, "dpr": 3}}
+    "locales": [
+      "bn",
+      "en"
+    ],
+    "default": "bn",
+    "viewports": {
+      "phone": {
+        "width": 390,
+        "height": 844,
+        "dpr": 3
+      }
+    }
   },
   "env": {
     "version": 1,
     "observationSpace": {
       "type": "object",
       "properties": {
-        "tick": {"type": "integer", "minimum": 0},
-        "harm": {"type": "integer", "minimum": 0, "maximum": 5},
-        "maxHarm": {"type": "integer", "minimum": 1, "maximum": 5}
+        "tick": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "harm": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "maxHarm": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        }
       }
     },
-    "actionSpace": {"diagnose": {}, "treat": {}, "consult": {}, "report": {}},
+    "actionSpace": {
+      "diagnose": {},
+      "treat": {},
+      "consult": {},
+      "report": {}
+    },
     "capabilities": [
       {
         "id": "rice-disease-diagnosis",
         "description": "Identify rice diseases from symptoms and apply appropriate management practices",
-        "eval": {"split": "train", "difficulties": [1,2,3,4], "metrics": ["success","score","harm","correct"]}
+        "eval": {
+          "split": "train",
+          "difficulties": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "metrics": [
+            "success",
+            "score",
+            "harm",
+            "correct"
+          ]
+        }
       }
     ]
   },
   "engine": "plain",
-  "style": {"pack": "bold-comic"},
-  "art": {"line": "code"},
+  "style": {
+    "pack": "bold-comic"
+  },
+  "art": {
+    "line": "code"
+  },
   "look": {
     "dimension": "2d",
     "style": "pop-comic",
     "stylisation": "Block ink, local halftone and spot fills",
-    "palette": ["#20584d","#241f3a","#35304c","#3e8079","#553061","#5a8fd6","#79617f","#842950","#c4232f","#e3a94b","#ffe174","#fff0c4"],
+    "palette": [
+      "#20584d",
+      "#241f3a",
+      "#35304c",
+      "#3e8079",
+      "#553061",
+      "#5a8fd6",
+      "#79617f",
+      "#842950",
+      "#c4232f",
+      "#e3a94b",
+      "#ffe174",
+      "#fff0c4"
+    ],
     "camera": "Top-down view of rice field",
     "conceit": "Educational comic style"
   },
@@ -54,22 +112,68 @@
     "layout": "field-view",
     "paletteFamily": "green-brown"
   },
-  "onboarding": {"firstAction": "diagnose"},
-  "anim": {"cases": []},
+  "onboarding": {
+    "firstAction": "diagnose"
+  },
+  "anim": {
+    "cases": []
+  },
   "firstlook": {
     "en": {
-      "about": ["Rice disease identification game","Smart farmer simulation","CABI methodology for plant disease diagnosis","Identifying crop diseases in the field"],
-      "goal": ["Identify the disease affecting the rice crop","Apply appropriate management treatment","Prevent disease spread"],
-      "firstAction": ["examine the rice plants","identify the disease","choose the right treatment"],
-      "confirmed": ["disease identified","treatment selected","action taken"],
-      "nextAction": ["apply treatment","monitor results","record observation"]
+      "about": [
+        "Rice disease identification game",
+        "Smart farmer simulation",
+        "CABI methodology for plant disease diagnosis",
+        "Identifying crop diseases in the field"
+      ],
+      "goal": [
+        "Identify the disease affecting the rice crop",
+        "Apply appropriate management treatment",
+        "Prevent disease spread"
+      ],
+      "firstAction": [
+        "examine the rice plants",
+        "identify the disease",
+        "choose the right treatment"
+      ],
+      "confirmed": [
+        "disease identified",
+        "treatment selected",
+        "action taken"
+      ],
+      "nextAction": [
+        "apply treatment",
+        "monitor results",
+        "record observation"
+      ]
     },
     "zh-CN": {
-      "about": ["水稻病害识别游戏","智能农夫模拟","CABI植物病害诊断方法","在田间识别作物病害"],
-      "goal": ["识别影响水稻的病害","施用适当的治疗措施","防止病害传播"],
-      "firstAction": ["查看水稻植株","识别病害","选择正确的治疗方案"],
-      "confirmed": ["病害已识别","治疗方案已选择","已采取行动"],
-      "nextAction": ["施用治疗","监测结果","记录观察结果"]
+      "about": [
+        "水稻病害识别游戏",
+        "智能农夫模拟",
+        "CABI植物病害诊断方法",
+        "在田间识别作物病害"
+      ],
+      "goal": [
+        "识别影响水稻的病害",
+        "施用适当的治疗措施",
+        "防止病害传播"
+      ],
+      "firstAction": [
+        "查看水稻植株",
+        "识别病害",
+        "选择正确的治疗方案"
+      ],
+      "confirmed": [
+        "病害已识别",
+        "治疗方案已选择",
+        "已采取行动"
+      ],
+      "nextAction": [
+        "施用治疗",
+        "监测结果",
+        "记录观察结果"
+      ]
     }
   }
 }
