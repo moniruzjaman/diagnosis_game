@@ -5,8 +5,10 @@
   "framework": "vite",
   "installCommand": "npm install",
   "devCommand": "vite --port=3000 --host=0.0.0.0",
-  "routes": [
-    { "src": "/api/(.*)", "dest": "/api/$1" },
-    { "src": "/(.*)", "dest": "/index.html" }
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
   ]
 }
