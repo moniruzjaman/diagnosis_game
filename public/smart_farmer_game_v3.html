@@ -1673,36 +1673,19 @@ const scenarios = [
                         </div>
 
                         <div class="space-y-3" id="treatment-options">
-                            <!-- Option A: Chemical -->
+                            <!-- Option A: Chemical, only after diagnosis and label verification -->
                             <div class="border-2 border-blue-300 bg-blue-50 rounded-xl p-4 cursor-pointer hover:shadow-md transition" onclick="selectTreatment(this,'chemical')">
                                 <div class="flex items-start gap-3">
                                     <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white flex-shrink-0">
                                         <i class="fa-solid fa-spray-can-sparkles"></i>
                                     </div>
                                     <div class="flex-1">
-                                        <div class="flex justify-between items-center">
-                                            <h4 class="font-bold text-blue-800">ট্রাইসাইক্লাজল স্প্রে ✓ সেরা</h4>
-                                            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold">৯৫% কার্যকর</span>
+                                        <div class="flex justify-between items-center gap-2">
+                                            <h4 class="font-bold text-blue-800">নিবন্ধিত ছত্রাকনাশক — শর্তসাপেক্ষে</h4>
+                                            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-bold">লেবেল যাচাই জরুরি</span>
                                         </div>
-                                        <p class="text-sm text-gray-600 mt-1">০.১% দ্রবণ (Tricyclazole) — ১৫ লিটার পানিতে ৫ গ্রাম</p>
-                                        <div class="grid grid-cols-3 gap-2 mt-2">
-                                            <div class="text-center bg-white rounded-lg p-1.5 border">
-                                                <p class="text-xs text-gray-500">খরচ</p>
-                                                <p class="text-sm font-bold text-blue-600">৳৬০০</p>
-                                            </div>
-                                            <div class="text-center bg-white rounded-lg p-1.5 border">
-                                                <p class="text-xs text-gray-500">কার্যকর হয়</p>
-                                                <p class="text-sm font-bold text-green-600">৩-৫ দিন</p>
-                                            </div>
-                                            <div class="text-center bg-white rounded-lg p-1.5 border">
-                                                <p class="text-xs text-gray-500">পরিবেশ ঝুঁকি</p>
-                                                <p class="text-sm font-bold text-amber-600 risk-mid">মাঝারি</p>
-                                            </div>
-                                        </div>
-                                        <div class="mt-2">
-                                            <p class="text-xs text-gray-500 mb-1">পরিবেশ ঝুঁকি মাত্রা:</p>
-                                            <div class="cost-bar"><div class="cost-fill risk-bar-mid" style="width:55%"></div></div>
-                                        </div>
+                                        <p class="text-sm text-gray-700 mt-2">রোগ নিশ্চিতকরণ ও DAE-এর পরামর্শের পরই বিবেচনা করুন। পণ্যের নিবন্ধন, FRAC গ্রুপ, মাত্রা, প্রয়োগকাল ও অপেক্ষাকাল বাংলাদেশের অনুমোদিত লেবেল অনুযায়ী যাচাই করুন।</p>
+                                        <p class="text-xs text-amber-700 font-semibold mt-2">এই সিমুলেশন কোনো নির্দিষ্ট পণ্য বা স্প্রে-মাত্রা নির্ধারণ করছে না।</p>
                                     </div>
                                 </div>
                             </div>
@@ -1771,7 +1754,7 @@ const scenarios = [
                             <ol class="space-y-2.5 text-green-700 text-sm">
                                 <li class="flex items-start gap-2">
                                     <span class="font-bold bg-green-200 text-green-800 px-2 py-0.5 rounded text-xs mt-0.5">১</span>
-                                    <span>সকাল ৭-৯টার মধ্যে <strong>ট্রাইসাইক্লাজল ০.১%</strong> স্প্রে করুন (১৫ লিটার পানিতে ৫ গ্রাম)</span>
+                                    <span>রোগ নিশ্চিত হলে DAE-অনুমোদিত নিবন্ধিত ছত্রাকনাশক বাছাই করুন; মাত্রা ও অপেক্ষাকাল অনুমোদিত লেবেল অনুযায়ী মেনে চলুন</span>
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="font-bold bg-green-200 text-green-800 px-2 py-0.5 rounded text-xs mt-0.5">২</span>
@@ -2742,7 +2725,7 @@ function selectLCC(el, val, status) {
 }
 
 function changeBlastCount(delta) {
-    window.blastCount = Math.max(0, Math.min(100, (window.blastCount || 28) + delta));
+    window.blastCount = Math.max(0, Math.min(100, (window.blastCount ?? 28) + delta));
     const el = document.getElementById('blast-count');
     if (el) { el.textContent = toBengaliNum(window.blastCount); el.classList.add('count-pop'); setTimeout(() => el.classList.remove('count-pop'), 400); }
     updateBlastThreshold();
@@ -2751,7 +2734,7 @@ function changeBlastCount(delta) {
 function updateBlastThreshold() {
     const el = document.getElementById('blast-threshold');
     if (!el) return;
-    const count = window.blastCount || 28;
+    const count = window.blastCount ?? 28;
     const threshold = 20;
     const loss = Math.round(count * 0.4 * 850 * 0.04);
     const lossEl = document.getElementById('loss-calc');
@@ -2766,7 +2749,7 @@ function updateBlastThreshold() {
 }
 
 function changeBorerCount(delta) {
-    window.borer_count = Math.max(0, Math.min(50, (window.borer_count || 8) + delta));
+    window.borer_count = Math.max(0, Math.min(50, (window.borer_count ?? 8) + delta));
     const el = document.getElementById('borer-count-display');
     if (el) { el.textContent = toBengaliNum(window.borer_count); el.classList.add('count-pop'); setTimeout(() => el.classList.remove('count-pop'), 400); }
     updateBorerThreshold();
@@ -2775,7 +2758,7 @@ function changeBorerCount(delta) {
 function updateBorerThreshold() {
     const el = document.getElementById('borer-threshold');
     if (!el) return;
-    const count = window.borer_count || 8;
+    const count = window.borer_count ?? 8;
     if (count >= 10) {
         el.className = 'bg-red-50 border border-red-200 rounded-xl p-3 text-center';
         el.innerHTML = `<p class="font-bold text-red-700">⚠️ ETL অতিক্রান্ত — মাঠ পুনরায় জরিপ করুন।</p><p class="text-sm text-red-600 mt-1">${count}% Dead Heart — IPM জোরদার করুন; বালাইনাশক প্রয়োগের আগে DAE পরামর্শ ও নিবন্ধিত লেবেল যাচাই করুন</p>`;
