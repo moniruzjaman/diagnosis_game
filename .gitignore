@@ -17,10 +17,18 @@ coverage/
 # Environment files
 .env
 .env.local
+.env.development
 .env.development.local
-.env.test.local
+.env.production
 .env.production.local
+.env.test
+.env.test.local
+.env.*.local
 !.env.example
+
+# AI SDK credentials file (never commit it)
+.z-ai-config
+.z-ai-config.json
 
 # IDE
 .idea/
