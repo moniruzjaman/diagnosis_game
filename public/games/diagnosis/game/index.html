@@ -14,7 +14,7 @@ header{padding:20px 22px;background:linear-gradient(120deg,#073d2b,#0b7146);colo
 .progress{height:8px;background:#d9e9dc;border-radius:99px;overflow:hidden;margin-top:14px}.bar{height:100%;width:0;background:#e9bd39;transition:width .25s}
 .layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(290px,.75fr);gap:14px;margin-top:14px;align-items:start}
 .panel{padding:18px}.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.04em;color:#087044}.panel h2{font-size:1.35rem;margin:4px 0 8px}.muted{color:var(--muted)}
-.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btn{border:1px solid #a9cbb0;background:#f4faf4;color:#17432d;padding:10px 14px;border-radius:11px;font:700 .95rem inherit;cursor:pointer}.btn.primary{background:#087044;color:white;border-color:#087044}.btn:disabled{opacity:.45;cursor:not-allowed}.btn:focus-visible,button:focus-visible{outline:3px solid #e5a900;outline-offset:2px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.btn{border:1px solid #a9cbb0;background:#f4faf4;color:#17432d;padding:10px 14px;border-radius:11px;font:700 .95rem system-ui,sans-serif;cursor:pointer}.btn.primary{background:#087044;color:white;border-color:#087044}.btn:disabled{opacity:.45;cursor:not-allowed}.btn:focus-visible,button:focus-visible{outline:3px solid #e5a900;outline-offset:2px}
 .modegrid,.casegrid,.symptoms,.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
 .selectcard{border:2px solid var(--line);border-radius:14px;padding:14px;text-align:left;background:#fff;color:var(--ink);cursor:pointer}.selectcard[aria-pressed=true]{border-color:#087044;background:#eff9f0}.selectcard strong{display:block;font-size:1.05rem}.selectcard small{display:block;color:var(--muted);margin-top:4px}
 .casegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.case{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px;text-align:left;cursor:pointer;color:var(--ink)}.case[aria-pressed=true]{border:2px solid #087044;background:#f0faf1}.case .emoji{font-size:1.8rem;display:block}.case strong{display:block}.case small{color:var(--muted)}
@@ -58,7 +58,7 @@ return '<svg viewBox="0 0 240 150" role="img" aria-label="ধানের কা
 }
 function symptomCards(){const c=active;$("visualTitle").textContent=c.name+" — দৃশ্যমান আলামত";$("visualIntro").textContent="প্রতিটি চিত্রে চাপ দিন বা শুনুন বোতামে আলামতের বর্ণনা শুনুন। চিত্রগুলো বাস্তব ছবি নয়; লক্ষণ বোঝানোর জন্য আঁকা সিমুলেশন।";
 $("visuals").innerHTML='<div class="symptoms">'+c.signs.map((s,i)=>'<article class="symptom"><figure>'+svg(c.id,i)+'<figcaption>শিক্ষামূলক সিমুলেশন · আলামত '+bn(i+1)+'</figcaption></figure><div class="symptombody"><h3>'+s[0]+'</h3><p>'+s[1]+'</p><button class="listen" data-listen="'+i+'">🔊 শুনুন</button></div></article>').join("")+'</div>';
-document.querySelectorAll("[data-listen]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.listen);speak(c.name+". "+c.signs[i][0]+". "+c.signs[i][1]);});
+document.querySelectorAll("[data-listen]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.listen);speak(c.name+". "+c.signs[i][0]+". "+c.signs[i][1]);if(step==="inspect"){seen.add(i);const count=$("seenCount"),next=$("toDiagnosis");if(count)count.textContent=bn(seen.size);if(next)next.disabled=seen.size!==3;}});
 }
 function setStep(s){step=s;render();}
 function render(){
@@ -78,7 +78,6 @@ p.innerHTML='<div class="eyebrow">মাঠের কেস লাইব্র�
 document.querySelectorAll("[data-case]").forEach(b=>b.onclick=()=>{active=cases.find(c=>c.id===b.dataset.case);seen.clear();selected=null;plan.clear();damage=4;setStep("inspect");});$("backMode").onclick=()=>setStep("mode");
 }else if(step==="inspect"){
 symptomCards();p.innerHTML='<div class="eyebrow">মাঠ পর্যবেক্ষণ</div><h2>আলামতগুলো মনোযোগ দিয়ে দেখুন</h2><p class="muted">প্রতিটি আলামত পড়ুন বা শুনুন। তিনটি আলামত পর্যালোচনা করলে শনাক্তকরণ ধাপ খুলবে।</p><div class="report"><b>পর্যালোচনা:</b> <span id="seenCount">'+bn(seen.size)+'</span> / ৩</div><div class="toolbar"><button class="btn" id="listenAll">🔊 সব আলামত শুনুন</button><button class="btn" id="readAll">আলামত একসঙ্গে পড়ুন</button></div><div class="actions"><button class="btn" id="backCases">কেস বদলান</button><button class="btn primary" id="toDiagnosis" '+(seen.size===3?"":"disabled")+'>সম্ভাব্য কারণ বাছুন</button></div>';
-document.querySelectorAll("[data-listen]").forEach(b=>b.onclick=()=>{const i=+b.dataset.listen;seen.add(i);$("seenCount").textContent=bn(seen.size);$("toDiagnosis").disabled=seen.size!==3;});
 $("listenAll").onclick=()=>{seen=new Set([0,1,2]);$("seenCount").textContent="৩";$("toDiagnosis").disabled=false;speak(active.name+". "+active.signs.map(s=>s[0]+". "+s[1]).join(". "));};
 $("readAll").onclick=()=>{seen=new Set([0,1,2]);$("seenCount").textContent="৩";$("toDiagnosis").disabled=false;};
 $("toDiagnosis").onclick=()=>{if(seen.size===3)setStep("diagnose");};$("backCases").onclick=()=>setStep("cases");
