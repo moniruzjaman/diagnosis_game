@@ -10,9 +10,9 @@ assert.ok(source.includes('lang="bn-BD"'), 'speech must request Bangla Banglades
 assert.ok(source.includes('function svg('), 'game must draw visible symptom illustrations');
 for (const marker of [
   'দৃশ্যমান আলামত', 'শুনুন', 'সব আলামত শুনুন', 'আলামত একসঙ্গে পড়ুন',
-  'ব্যাকটেরিয়াজনিত পাতাপোড়া', 'ধানের ব্লাস্ট', 'খোলপোড়া',
+  'ব্যাকটেরিয়াজনিত পাতাপোড়া', 'ধানের ব্লাস্ট', 'খোলপোড়া', 'ধানের খোলপচা',
   'বাদামী গাছফড়িং', 'কাণ্ড/শীষ ছিদ্রকারী পোকা',
-  'function symptomCards', 'function render', 'ফলাফল শুনুন',
+  'function symptomCards', 'function render', 'function progressionSvg', 'রোগ/পোকার অগ্রগতির Simulation', 'simTimer=setInterval', 'শিক্ষামূলক দৃশ্যায়ন', 'ফলাফল শুনুন',
   'সমন্বিত ব্যবস্থাপনা', 'শিক্ষামূলক সিমুলেশন'
 ]) assert.ok(source.includes(marker), 'missing symptom-learning feature: ' + marker);
 assert.ok(source.includes('setStep("diagnose")'), 'inspection must progress to diagnosis');
