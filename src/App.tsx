@@ -9,6 +9,7 @@ import {
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2
 } from 'lucide-react';
+import { getAIHint } from './ai-service';
 
 // --- Sound Constants ---
 const SOUND_URLS = {
@@ -415,13 +416,45 @@ const AvatarDialog = ({ text, mood = "normal" }: { text: string, mood?: "normal"
   </div>
 );
 
-const HintButton = ({ hint, onUse, score, soundEnabled, difficulty, hintsUsed }: { hint: string, onUse: () => void, score: number, soundEnabled: boolean, difficulty: Difficulty, hintsUsed: number }) => {
+// Context handed to the AI endpoint when a player asks for a hint. The built-in
+// Bengali hint is always shown first, so an AI result only upgrades it.
+const AI_PHASE_CONTEXT: Record<string, string> = {
+  observe:
+    'কৃষক বাংলাদেশে ধানের জমিতে প্রাথমিক লক্ষণ খুঁজছেন। লক্ষণ ছড়িয়ে পড়ার আগেই তা শনাক্ত করতে হবে।',
+  diagnose: 'কৃষক জমির লক্ষণ দেখেছেন এবং এখন রোগ বা পোকা শনাক্ত করতে চাইছেন।',
+  measure:
+    'কৃষককে আক্রান্ত জমির হিসাব করতে হবে এবং দমনের খরচের সঙ্গে ফসলের ক্ষতির তুলনা করতে হবে।',
+  think: 'কৃষককে আবহাওয়া ও মাঠের ঝুঁকি বিবেচনা করে সিদ্ধান্ত নিতে হবে।',
+  act: 'কৃষককে ধানের ঝুঁকি মোকাবিলার জন্য সমন্বিত বালাই ব্যবস্থাপনা (IPM) পদ্ধতি বেছে নিতে হবে।',
+};
+
+const HintButton = ({
+  hint,
+  onUse,
+  score,
+  soundEnabled,
+  difficulty,
+  hintsUsed,
+  phase,
+  context,
+}: {
+  hint: string;
+  onUse: () => void;
+  score: number;
+  soundEnabled: boolean;
+  difficulty: Difficulty;
+  hintsUsed: number;
+  phase?: string;
+  context?: string;
+}) => {
   const [show, setShow] = useState(false);
   const [used, setUsed] = useState(false);
+  const [aiHint, setAiHint] = useState<string | null>(null);
+  const [loadingAi, setLoadingAi] = useState(false);
   const settings = DIFFICULTY_SETTINGS[difficulty];
   const isExhausted = hintsUsed >= settings.maxHints && !used;
 
-  const handleUse = () => {
+  const handleUse = async () => {
     if (used) {
       setShow(!show);
       playSound('click', soundEnabled);
@@ -431,6 +464,15 @@ const HintButton = ({ hint, onUse, score, soundEnabled, difficulty, hintsUsed }:
     onUse();
     setUsed(true);
     setShow(true);
+
+    // The AI hint upgrades the built-in one. When the AI service is not
+    // configured the built-in hint simply stays.
+    if (phase && !aiHint && !loadingAi) {
+      setLoadingAi(true);
+      const answer = await getAIHint(phase, context, 'bn');
+      setLoadingAi(false);
+      if (answer) setAiHint(answer);
+    }
   };
 
   return (
@@ -465,7 +507,7 @@ const HintButton = ({ hint, onUse, score, soundEnabled, difficulty, hintsUsed }:
             className="absolute bottom-full mb-3 right-0 w-64 p-4 bg-green-800 border-2 border-yellow-500/50 rounded-2xl shadow-xl z-50 text-yellow-100 text-sm font-medium leading-relaxed"
           >
             <div className="absolute -bottom-2 right-6 w-4 h-4 bg-green-800 border-r-2 border-b-2 border-yellow-500/50 transform rotate-45" />
-            {hint}
+            {loadingAi ? 'হিন্ট তৈরি হচ্ছে...' : (aiHint ?? hint)}
           </motion.div>
         )}
       </AnimatePresence>
@@ -1251,6 +1293,8 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
+            phase="observe"
+            context={AI_PHASE_CONTEXT.observe}
             difficulty={difficulty}
             hintsUsed={hintsUsed}
           />
@@ -1393,6 +1437,8 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
+            phase="diagnose"
+            context={AI_PHASE_CONTEXT.diagnose}
             difficulty={difficulty}
             hintsUsed={hintsUsed}
           />
@@ -1595,6 +1641,8 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
+            phase="measure"
+            context={AI_PHASE_CONTEXT.measure}
             difficulty={difficulty}
             hintsUsed={hintsUsed}
           />
@@ -1878,6 +1926,8 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
+            phase="think"
+            context={AI_PHASE_CONTEXT.think}
             difficulty={difficulty}
             hintsUsed={hintsUsed}
           />
@@ -2002,6 +2052,8 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
+            phase="act"
+            context={AI_PHASE_CONTEXT.act}
             difficulty={difficulty}
             hintsUsed={hintsUsed}
           />
