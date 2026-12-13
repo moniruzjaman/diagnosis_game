@@ -27,6 +27,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: AI endpoint checks
+        run: npm run test:ai
+
       # Report only for now: 6 high / 1 moderate advisories are still open in
       # production dependencies and are tracked for a follow-up cleanup.
       - name: Audit (report only)
