@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { 
   Eye, Brain, Ruler, CloudSun, CheckCircle, 
   Map, Search, ThermometerSun, Wind, Droplets, 
@@ -351,7 +351,7 @@ const VisualAidTooltip = ({ text, children }: { text: string, children: React.Re
 
 // --- Components ---
 const FarmerAvatar = ({ className = "w-12 h-12", mood = "normal" }: { className?: string, mood?: "normal" | "happy" | "sad" | "thinking" | "walking" }) => {
-  const variants = {
+  const variants: Variants = {
     normal: { y: [0, -2, 0], transition: { repeat: Infinity, duration: 2, ease: "easeInOut" } },
     walking: { y: [0, -6, 0], rotate: [-5, 5, -5], transition: { repeat: Infinity, duration: 0.4, ease: "easeInOut" } },
     happy: { y: [0, -8, 0], transition: { repeat: Infinity, duration: 0.6, ease: "easeOut" } },
