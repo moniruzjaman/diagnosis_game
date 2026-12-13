@@ -1,25 +1,107 @@
 <!doctype html>
 <html lang="bn">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#075e3d">
-  <meta http-equiv="refresh" content="0;url=../../../">
-  <title>ধানের ডাক্তার | KrishiAI</title>
-  <style>
-    :root{color-scheme:light;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
-    body{margin:0;min-height:100vh;display:grid;place-items:center;background:#effaf2;color:#123b2a}
-    main{width:min(92vw,34rem);box-sizing:border-box;padding:2rem;border:1px solid #cce8d4;border-radius:1.25rem;background:white;box-shadow:0 12px 40px #123b2a12;text-align:center}
-    h1{margin:.2rem 0 1rem;font-size:clamp(1.5rem,5vw,2.2rem)}
-    p{line-height:1.7;color:#426453}
-    a{display:inline-block;margin-top:1rem;padding:.85rem 1.3rem;border-radius:.8rem;background:#087443;color:white;text-decoration:none;font-weight:700}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#075e3d">
+<title>ধানের মাঠ গোয়েন্দা | KrishiAI Game-Anything</title>
+<style>
+:root{color-scheme:dark;--bg:#062e25;--panel:#0b4033;--panel2:#104d3d;--ink:#f3fff7;--muted:#b9d9c7;--gold:#ffd65a;--line:#286b53;--good:#83e3a6;--bad:#ffb3a8;font-family:system-ui,-apple-system,"Noto Sans Bengali","Noto Sans",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#155b43 0,#062e25 58%);color:var(--ink);min-height:100vh}
+main{width:min(100% - 28px,900px);margin:24px auto 48px}
+header,.panel{background:linear-gradient(145deg,#104b39,#092f27);border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 40px #001c1570}
+header{padding:22px 24px;margin-bottom:16px}h1{font-size:clamp(1.45rem,4vw,2.15rem);margin:0 0 8px;color:var(--gold)}header p{margin:0;color:var(--muted);line-height:1.65}
+.topline{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.pill{border:1px solid #47846b;border-radius:999px;padding:7px 12px;color:var(--gold);font-size:.88rem}
+.progress{height:8px;background:#153d31;border-radius:20px;overflow:hidden;margin-top:16px}.bar{height:100%;width:0;background:var(--gold);transition:width .25s}
+.panel{padding:clamp(18px,4vw,30px);min-height:360px}
+.kicker{font-size:.82rem;letter-spacing:.08em;color:var(--gold);font-weight:800}
+h2{font-size:clamp(1.25rem,3vw,1.7rem);margin:8px 0 14px}
+p,li{line-height:1.7}.muted{color:var(--muted)}
+.options{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:20px 0}
+.option{display:flex;align-items:flex-start;gap:10px;text-align:left;padding:15px;border:1px solid #38775c;background:#0b382d;color:var(--ink);border-radius:14px;font:inherit;cursor:pointer;min-height:64px}
+.option:hover{border-color:var(--gold);background:#124a38}.option[aria-pressed=true]{border:2px solid var(--gold);background:#254c31}
+.option:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+input[type=number]{width:110px;padding:12px;border-radius:10px;border:1px solid #579477;background:#062b22;color:white;font:inherit}
+.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:24px}
+button.primary,button.secondary{border:0;border-radius:12px;padding:12px 18px;font:700 1rem inherit;cursor:pointer}
+.primary{background:var(--gold);color:#173523}.primary:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#174b3b;color:var(--ink);border:1px solid #458267!important}
+.feedback{padding:13px 15px;border-radius:12px;margin-top:16px;background:#173f31;border-left:4px solid var(--gold);color:var(--muted)}
+.good{color:var(--good)}.bad{color:var(--bad)}.result{font-size:clamp(2.6rem,9vw,4.6rem);font-weight:900;color:var(--gold);line-height:1}
+.checkrow{display:flex;gap:10px;align-items:flex-start;margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0b382d}
+.checkrow input{margin-top:6px;accent-color:var(--gold);transform:scale(1.2)}
+footer{text-align:center;color:#a8cdb9;font-size:.85rem;padding:20px}
+@media(max-width:520px){main{width:calc(100% - 18px);margin:10px auto 28px}header{padding:18px;border-radius:17px}.panel{border-radius:17px}.actions button{flex:1}}
+</style>
 </head>
 <body>
-  <main>
-    <h1>ধানের ডাক্তার সিমুলেশন</h1>
-    <p>গেমটি চালু হচ্ছে। স্বয়ংক্রিয়ভাবে না খুললে নিচের বোতামে চাপ দিন।</p>
-    <a href="../../../">গেম শুরু করুন</a>
-  </main>
+<main>
+<header>
+  <h1>ধানের মাঠ গোয়েন্দা</h1>
+  <p>লক্ষণ দেখুন, সম্ভাব্য কারণ আলাদা করুন, ক্ষতি মাপুন এবং সমন্বিত ব্যবস্থাপনার সিদ্ধান্ত নিন। এটি একটি শিক্ষামূলক সিমুলেশন—বাস্তব মাঠের রোগ নির্ণয়ের বিকল্প নয়।</p>
+  <div class="topline"><span class="pill" id="stepLabel">ধাপ ১ / ৫ · দেখি</span><span class="pill">স্কোর: <b id="score">০</b></span></div>
+  <div class="progress" role="progressbar" aria-label="গেমের অগ্রগতি" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progress"><div class="bar" id="bar"></div></div>
+</header>
+<section class="panel" id="game" aria-live="polite"></section>
+<footer>KrishiAI · Game-Anything learning prototype · অফলাইনে চালানো যায়</footer>
+</main>
+<script>
+(() => {
+  const steps = ["দেখি","চিহ্নিত করি","মাপি","পরিবেশ বুঝি","সিদ্ধান্ত নিই"];
+  const $ = id => document.getElementById(id);
+  let step=0,score=0,answers={},selected=new Set(),incidence=null;
+  const bn = n => String(n).replace(/[0-9]/g,d=>"০১২৩৪৫৬৭৮৯"[Number(d)]);
+  const updateTop = () => {
+    $("stepLabel").textContent = step<5 ? `ধাপ ${bn(step+1)} / ৫ · ${steps[step]}` : "সিমুলেশন সম্পন্ন";
+    $("score").textContent=bn(score);
+    $("bar").style.width=(step/5*100)+"%";
+    $("progress").setAttribute("aria-valuenow",String(step));
+  };
+  const choices = (items,kind="single") => `<div class="options">${items.map((x,i)=>`<button type="button" class="option" data-choice="${i}" aria-pressed="${kind==="multi" ? selected.has(i) : answers[step]===i}"><span>${kind==="multi" ? (selected.has(i)?"☑":"□") : (answers[step]===i?"◉":"◯")}</span><span>${x}</span></button>`).join("")}</div>`;
+  const nextButton = label => `<div class="actions"><button class="secondary" type="button" id="restart">আবার শুরু</button><button class="primary" type="button" id="next" ${answers[step]===undefined && step!==2 && step!==4?"disabled":""}>${label||"পরের ধাপ"}</button></div>`;
+  function bindChoices(multi=false){
+    document.querySelectorAll("[data-choice]").forEach(btn=>btn.addEventListener("click",()=>{
+      const i=Number(btn.dataset.choice);
+      if(multi){selected.has(i)?selected.delete(i):selected.add(i);btn.setAttribute("aria-pressed",String(selected.has(i)));btn.firstElementChild.textContent=selected.has(i)?"☑":"□";}
+      else {answers[step]=i;document.querySelectorAll("[data-choice]").forEach(b=>{b.setAttribute("aria-pressed",String(Number(b.dataset.choice)===i));b.firstElementChild.textContent=Number(b.dataset.choice)===i?"◉":"◯";});$("next").disabled=false;}
+    }));
+  }
+  function bindCommon(){ $("restart").addEventListener("click",reset); $("next").addEventListener("click",advance); }
+  function render(){
+    updateTop(); const g=$("game");
+    if(step===0){
+      g.innerHTML=`<div class="kicker">ধাপ ১ · মাঠ পর্যবেক্ষণ</div><h2>ধানক্ষেতে কোন লক্ষণগুলো সবচেয়ে গুরুত্বপূর্ণ?</h2><p class="muted">একটি নমুনা জমিতে পাতার কিনারা বরাবর হলুদ, ঢেউখেলানো ও পানিভেজা দাগ দেখা যাচ্ছে। কোন পর্যবেক্ষণটি রোগ আলাদা করতে সবচেয়ে সহায়ক?</p>${choices(["পাতার কিনারা থেকে শুরু হওয়া ঢেউখেলানো হলুদ দাগ","পাতার মাঝখানে চোখের মতো ধূসর কেন্দ্র ও বাদামি কিনারার দাগ","গোড়ায় গুচ্ছাকারে বাদামি ফড়িং এবং গাছের হলদে হয়ে যাওয়া","শুধু পাতার ডগা শুকনো—অন্য কোনো লক্ষণ নেই"])}<div class="feedback">পরামর্শ: একাধিক গাছ, জমির বিভিন্ন স্থান এবং আক্রান্ত ও সুস্থ অংশ তুলনা করে দেখুন।</div>${nextButton()}`;
+    } else if(step===1){
+      g.innerHTML=`<div class="kicker">ধাপ ২ · সম্ভাব্য কারণ</div><h2>কোন সমস্যাটি সবচেয়ে সম্ভাব্য?</h2><p class="muted">আগের ধাপের লক্ষণসমষ্টি—পাতার কিনারা থেকে ঢেউখেলানো হলুদ/পানিভেজা দাগ—এর সঙ্গে কোনটি বেশি মেলে?</p>${choices(["ব্যাকটেরিয়াজনিত পাতাপোড়া (Bacterial Leaf Blight / BLB)","ধানের ব্লাস্ট (Rice Blast)","বাদামী গাছফড়িং (Brown Planthopper)","পুষ্টির ঘাটতি—নিশ্চিতভাবে রোগ নয়"])}<div class="feedback">মনে রাখুন: লক্ষণ দেখে সম্ভাবনা নির্ধারণ করুন; নিশ্চিতকরণের জন্য মাঠের ইতিহাস ও প্রয়োজনে বিশেষজ্ঞ/ল্যাব সহায়তা নিন।</div>${nextButton()}`;
+    } else if(step===2){
+      g.innerHTML=`<div class="kicker">ধাপ ৩ · ক্ষতির মাত্রা</div><h2>নমুনা নিয়ে আক্রান্ত গাছের হার হিসাব করুন</h2><p class="muted">২০টি গোছা পরীক্ষা করে ৫টি আক্রান্ত পেয়েছেন। আক্রান্ত গোছার হার কত?</p><div class="options"><label class="option">মোট নমুনা <b>২০</b></label><label class="option">আক্রান্ত গোছা <b>৫</b></label><label class="option">আপনার হিসাব (%) <input id="incidence" type="number" min="0" max="100" step="0.1" value="${incidence??""}" aria-label="আক্রান্ত গোছার শতকরা হার"></label></div><div class="feedback">সূত্র: (আক্রান্ত গোছা ÷ মোট নমুনা) × ১০০। এই হার নথিভুক্ত করুন; একে একা স্প্রে করার সীমা হিসেবে ব্যবহার করবেন না।</div>${nextButton("হিসাব যাচাই করুন")}`;
+      $("next").disabled=incidence===null;
+      $("incidence").addEventListener("input",e=>{incidence=e.target.value===""?null:Number(e.target.value);$("next").disabled=incidence===null||incidence<0||incidence>100;});
+    } else if(step===3){
+      g.innerHTML=`<div class="kicker">ধাপ ৪ · পরিবেশ ও ঝুঁকি</div><h2>রোগের ঝুঁকি মূল্যায়নে কোন তথ্যগুলো কাজে লাগবে?</h2><p class="muted">একাধিকটি নির্বাচন করুন। আবহাওয়া ঝুঁকির প্রেক্ষাপট দেয়, একা রোগ নিশ্চিত করে না।</p>${choices(["সাম্প্রতিক বৃষ্টি, পাতায় দীর্ঘসময় ভেজাভাব ও আর্দ্রতা","জমির পানি চলাচল এবং সেচ/নিষ্কাশনের অবস্থা","সাম্প্রতিক ইউরিয়া প্রয়োগ ও গাছের ঘনত্ব","শুধু আজকের তাপমাত্রা—অন্য তথ্যের প্রয়োজন নেই"],"multi")}<div class="feedback">বাস্তব মাঠে স্থানীয় আবহাওয়া, জমির অবস্থা, জাত, ফসলের পর্যায় এবং আগের পর্যবেক্ষণ একসঙ্গে বিবেচনা করুন।</div>${nextButton()}`;
+    } else if(step===4){
+      g.innerHTML=`<div class="kicker">ধাপ ৫ · IPM সিদ্ধান্ত</div><h2>কোন পদক্ষেপগুলো দায়িত্বশীল ব্যবস্থাপনার অংশ?</h2><p class="muted">একাধিকটি নির্বাচন করুন। লক্ষ্য: প্রমাণভিত্তিক, পর্যবেক্ষণনির্ভর ও নিরাপদ সিদ্ধান্ত।</p>${choices(["আক্রান্ত অংশ চিহ্নিত করে নিয়মিত পর্যবেক্ষণ ও নথি রাখা","সুষম সার ব্যবহার; অতিরিক্ত ইউরিয়া এড়িয়ে চলা","উপযুক্ত প্রতিরোধী জাত ও পরিচ্ছন্ন চাষাবাদকে গুরুত্ব দেওয়া","রোগ নিশ্চিত না করেই পুরো জমিতে নির্বিচারে কীটনাশক/ছত্রাকনাশক স্প্রে","সন্দেহ থাকলে স্থানীয় কৃষি কর্মকর্তা/বিশেষজ্ঞের পরামর্শ নেওয়া"],"multi")}<div class="feedback">ব্যবস্থাপনা ফসলের রোগ, জাত, পর্যায় ও স্থানীয় নির্দেশনার সঙ্গে মিলিয়ে নিতে হবে।</div>${nextButton("ফলাফল দেখুন")}`;
+    } else renderResult();
+    bindChoices(step===3||step===4);bindCommon();
+  }
+  function advance(){
+    if(step===0){score+=answers[0]===0?20:0;}
+    if(step===1){score+=answers[1]===0?20:0;}
+    if(step===2){const correct=incidence!==null&&Math.abs(incidence-25)<0.01;score+=correct?20:0;}
+    if(step===3){const good=[0,1,2].every(i=>selected.has(i))&&!selected.has(3);score+=good?20:0;answers[3]=good?1:0;selected.clear();}
+    if(step===4){const good=[0,1,2,4].every(i=>selected.has(i))&&!selected.has(3);score+=good?20:0;answers[4]=good?1:0;selected.clear();}
+    step++;render();
+  }
+  function renderResult(){
+    updateTop();$("bar").style.width="100%";
+    const labels=["লক্ষণ পর্যবেক্ষণ","সম্ভাব্য রোগ নির্বাচন","ক্ষতির হার হিসাব","পরিবেশগত ঝুঁকি","IPM সিদ্ধান্ত"];
+    const marks=[answers[0]===0,answers[1]===0,incidence!==null&&Math.abs(incidence-25)<0.01,answers[3]===1,answers[4]===1];
+    $("game").innerHTML=`<div class="kicker">আপনার ফলাফল</div><h2>মাঠ গোয়েন্দা সিমুলেশন সম্পন্ন</h2><p class="result">${bn(score)}<span style="font-size:1.2rem;color:var(--muted)"> / ১০০</span></p><p class="muted">আপনি পাঁচটি সিদ্ধান্তধাপ অনুশীলন করেছেন।</p><div class="options">${labels.map((x,i)=>`<div class="option"><span class="${marks[i]?"good":"bad"}">${marks[i]?"✓":"•"}</span><span>${x}</span></div>`).join("")}</div><div class="feedback"><b>মনে রাখুন:</b> লক্ষণ মিলিয়ে সম্ভাব্য কারণ নির্ধারণ করুন, নমুনা নিয়ে ক্ষতির হার লিখুন, পরিবেশগত তথ্য বিবেচনা করুন এবং IPM-ভিত্তিক পদক্ষেপ নিন। মাঠের সিদ্ধান্তে DAE/বিশেষজ্ঞের স্থানীয় পরামর্শ অনুসরণ করুন।</div><div class="actions"><button class="secondary" id="restart">আবার খেলুন</button><button class="primary" id="print">ফলাফল প্রিন্ট করুন</button></div>`;
+    $("restart").addEventListener("click",reset);$("print").addEventListener("click",()=>window.print());
+  }
+  function reset(){step=0;score=0;answers={};selected.clear();incidence=null;render();}
+  render();
+})();
+</script>
 </body>
 </html>
