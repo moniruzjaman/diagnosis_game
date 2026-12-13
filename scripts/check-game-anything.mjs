@@ -9,7 +9,9 @@ assert.doesNotMatch(source, /http-equiv="refresh"/i, 'game entry must not redire
 for (const marker of ['ধাপ ১', 'ধাপ ২', 'ধাপ ৩', 'ধাপ ৪', 'ধাপ ৫', 'renderResult', 'function reset', 'data-choice']) {
   assert.ok(source.includes(marker), `missing gameplay marker: ${marker}`);
 }
-const script = source.match(/<script>([\\s\\S]*?)<\\/script>/i)?.[1];
-assert.ok(script, 'standalone game script must exist');
+const scriptStart = source.indexOf('<script>');
+const scriptEnd = source.indexOf('</script>', scriptStart);
+assert.ok(scriptStart >= 0 && scriptEnd > scriptStart, 'standalone game script must exist');
+const script = source.slice(scriptStart + '<script>'.length, scriptEnd);
 new Function(script);
 console.log('Game-Anything standalone gameplay smoke checks passed.');
