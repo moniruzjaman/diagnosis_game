@@ -27,6 +27,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Game-Anything gameplay smoke checks
+        run: npm run test:game
+
       - name: AI endpoint checks
         run: npm run test:ai
 

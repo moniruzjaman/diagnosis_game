@@ -29,7 +29,7 @@ const playSound = (soundName: keyof typeof SOUND_URLS, enabled: boolean) => {
 };
 
 // --- Game Tab Type ---
-type GameTab = 'diagnosis' | 'farmer';
+type GameTab = 'diagnosis' | 'farmer' | 'anything';
 
 // --- Types & Interfaces ---
 type Phase = 'intro' | 'observe' | 'diagnose' | 'measure' | 'think' | 'act' | 'summary';
@@ -875,6 +875,14 @@ const RatingModal = ({
 };
 
 // --- Smart Farmer Game 3 Tab Component ---
+const GameAnythingTab = () => (
+  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+    className="w-full h-[calc(100vh-200px)] min-h-[650px] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-yellow-500/30">
+    <iframe src="/games/diagnosis/game/index.html" className="w-full h-full border-0"
+      title="Game-Anything: ধানের রোগ নির্ণয়" allow="fullscreen" />
+  </motion.div>
+);
+
 const SmartFarmerGame3Tab = () => {
   return (
     <motion.div 
@@ -924,7 +932,7 @@ export default function App() {
     if (achievement) {
       playSound('success', soundEnabled);
       setShowAchievement(achievement);
-      setGameState(prev => ({
+      setGameState(prev => prev.unlockedAchievements.includes(id) ? prev : ({
         ...prev,
         unlockedAchievements: [...prev.unlockedAchievements, id]
       }));
@@ -932,13 +940,13 @@ export default function App() {
     }
   };
 
-  const updatePhase = (newPhase: Phase) => {
+  const updatePhase = (newPhase: Phase, scoreAfterCompletion = gameState.score) => {
     playSound('complete', soundEnabled);
     setGameState(prev => ({ ...prev, phase: newPhase }));
     
     if (newPhase === 'summary') {
       unlockAchievement('quick_learner');
-      if (gameState.score >= 100) {
+      if (scoreAfterCompletion >= 100) {
         unlockAchievement('smart_farmer');
       }
     }
@@ -1066,6 +1074,14 @@ export default function App() {
               <span>স্মার্ট কৃষক ৩.০</span>
             </button>
 
+            <button
+              onClick={() => { playSound('click', soundEnabled); setActiveGame('anything'); }}
+              className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all whitespace-nowrap min-w-fit ${activeGame === 'anything' ? 'bg-yellow-500 text-green-950 shadow-lg' : 'bg-green-700/50 text-white/70 hover:bg-green-700 border border-white/10'}`}
+            >
+              <Gamepad2 className="w-5 h-5" />
+              <span>Game-Anything</span>
+            </button>
+
             {/* Score Display in Header */}
             {activeGame === 'diagnosis' && gameState.phase !== 'intro' && (
               <div className="flex items-center gap-2 ml-auto px-4 py-2 bg-yellow-500/20 border border-yellow-500/30 rounded-xl whitespace-nowrap">
@@ -1103,6 +1119,7 @@ export default function App() {
       <main className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
         <AnimatePresence mode="wait">
           {activeGame === 'farmer' && <SmartFarmerGame3Tab key="farmer-game" />}
+          {activeGame === 'anything' && <GameAnythingTab key="game-anything" />}
           {activeGame === 'diagnosis' && (
             <>
               {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} />}
@@ -1110,7 +1127,7 @@ export default function App() {
               {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'measure' && <PhaseMeasure key="measure" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'think' && <PhaseThink key="think" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'act' && <PhaseAct key="act" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'act' && <PhaseAct key="act" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary', gameState.score + Math.round(20 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} />}
             </>
           )}
