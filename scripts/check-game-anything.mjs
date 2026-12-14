@@ -52,6 +52,7 @@ for (const failure of ciFailureModes.cases) {
   assert.ok(failure.id && failure.fault && failure.expectedFailure && failure.repair,
     'every CI failure-mode fixture must include a reproducible fault, expected failure, and repair');
 }
+const expectedIds = referenceSet.cases.map(item => item.id);
 assert.equal(referenceSet.schemaVersion, 2, 'golden reference-set schema must be supported');
 assert.equal(scientificEvidence.schemaVersion, 1, 'scientific evidence register schema must be supported');
 assert.equal(referenceManifest.schemaVersion, 2, 'reference manifest schema must be supported');
@@ -87,7 +88,6 @@ assert.equal(referenceManifest.id, 'diagnosis-game-rice-simulation-reference-set
   'the rice simulation reference-set manifest must be present');
 assert.deepEqual(referenceManifest.expectedCaseIds, referenceSet.cases.map(item => item.id),
   'reference-set manifest and golden cases must stay in sync');
-const expectedIds = referenceSet.cases.map(item => item.id);
 assert.equal(new Set(expectedIds).size, expectedIds.length, 'golden reference-set IDs must be unique');
 for (const item of referenceSet.cases) {
   assert.ok(item.label && item.distinction, item.id + ' must document its diagnostic distinction');
