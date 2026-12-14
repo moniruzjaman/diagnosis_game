@@ -2,8 +2,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const source = readFileSync(new URL('../games/diagnosis/game/index.html', import.meta.url), 'utf8');
+const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
 const publicCopy = readFileSync(new URL('../public/games/diagnosis/game/index.html', import.meta.url), 'utf8');
 assert.equal(publicCopy, source, 'Vite public game copy must stay identical to the manifest entry');
+assert.match(workflow, /permissions:\\s*\\n\\s+contents:\\s*read/,
+  'CI workflow must declare least-privilege read-only repository permissions');
+assert.match(workflow, /cancel-in-progress:\\s*true/,
+  'CI workflow must cancel superseded branch runs');
+assert.match(workflow, /timeout-minutes:\\s*15/,
+  'CI verification job must have an execution timeout');
+assert.ok(workflow.includes('name: game-validation-failure'),
+  'CI workflow must retain the game validation log when the check fails');
 assert.ok(source.includes('<html lang="bn">'), 'game must use Bangla as its primary language');
 assert.ok(source.includes('function speak('), 'game must include browser speech support');
 assert.ok(source.includes('lang="bn-BD"'), 'speech must request Bangla Bangladesh');
