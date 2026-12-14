@@ -78,3 +78,45 @@ The ECC hosted reference-set evaluator is a generic repository-family audit. Thi
 | Security scanner corpus | Not applicable to game content | No security scanner or security-sensitive application behavior is changed here; workflow token scope is read-only and checked in CI |
 
 The ECC aggregate score is therefore not treated as a release target for unrelated capabilities. Missing categories above are explicitly out of scope, not silently claimed as passed. The game-specific reference set and CI failure-mode evidence are maintained and tested.
+
+
+## Scientific evidence register and visual interpretation
+
+`reference-sets/rice-disease-evidence.json` is the source-linked evidence register for the six cases. It records the scientific identity/scope, field-observable cues, differential cautions, visualization annotations, progression caveats, and source identifiers. `reference-sets/rice-simulation-golden.json` remains the compact regression fixture; it now links each case to the evidence register.
+
+### Review status
+
+All six cases are **source-linked; Bangladesh subject-matter expert review pending**. The institutional and university sources support the listed general signs, but the repository does not yet contain a recorded review by a named Bangladesh rice pathologist/entomologist or DAE/BARI/BRRI reviewer. Do not describe the content as scientifically certified or expert-validated until a reviewer, review date, qualifications/organization, and reviewed case scope are recorded.
+
+### Visual evidence rules
+
+- Each diagram is an original schematic illustration; it is not a field photograph, microscope image, histopathology, exact-scale drawing, or evidence of a confirmed specimen.
+- Visual annotations point to the plant part where the cited source says signs are typically observed.
+- Sheath rot is represented at the uppermost boot sheath enclosing the young panicle. Sheath blight begins on lower sheaths near soil/water level and may spread upward and between tillers.
+- Leaf blast, node blast, and neck blast are distinct plant-part presentations. Do not depict them as an inevitable progression from one to another.
+- Stem-borer deadheart and whitehead are crop-stage-specific damage presentations. Do not imply that both necessarily occur sequentially on the same tiller.
+- BPH hopperburn is a consequence of heavy feeding; the insect's presence at the plant base is the key observation. Yellowing alone is not confirmation.
+- Progression screens are illustrative symptom views, not a fixed incubation period, clock, or guaranteed sequence. Environmental conditions, variety, crop stage, and severity change field expression.
+
+### Case-by-case scientific anchors
+
+| Case | Scientific identity/scope | Visual anchor | Main differential caution |
+| --- | --- | --- | --- |
+| BLB | *Xanthomonas oryzae* pv. *oryzae* | Water-soaked/yellow stripes from tip or margin with wavy edges; possible bacterial ooze | Kresek can resemble stem-borer deadheart |
+| Rice blast | *Magnaporthe oryzae* | Pointed spindle/diamond leaf lesion; separate node/neck inset | Brown spot and other lesions can resemble blast |
+| Sheath rot | *Sarocladium oryzae* | Uppermost boot sheath, irregular grey/light-brown lesion with dark reddish margin | Distinguish upper boot sheath from lower sheath blight |
+| Sheath blight | *Rhizoctonia solani* | Lower sheath near water/soil line; possible upward/lateral spread | Stem rot and stem-borer injury may resemble parts of the symptom |
+| BPH | *Nilaparvata lugens* | Nymphs/adults at plant base; hopperburn only after heavy feeding | Yellow/scorched plants alone do not confirm BPH |
+| Stem borer | Stem-borer complex; *Scirpophaga incertulas* is one important species | Internal stem feeding; separate vegetative deadheart and reproductive whitehead | BLB kresek can resemble deadheart |
+
+### Automated validation
+
+`npm run test:game` now checks that:
+- the evidence register and golden set contain the same six IDs;
+- every case has a scientific identity/scope, multiple field cues, differential caution, visual annotations, progression caveat, and at least two valid source references;
+- every source has an organization, title, and HTTPS URL;
+- no case is marked expert-validated while the recorded status is pending;
+- the evidence panel and plant-part diagram renderer remain present; and
+- the public game remains byte-identical to the source game.
+
+Automated checks verify data completeness and wiring, not the scientific truth of a claim or the visual accuracy of an illustration. Those still require expert review and manual inspection on phone and desktop.
