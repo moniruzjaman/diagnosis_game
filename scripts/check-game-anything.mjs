@@ -31,8 +31,8 @@ function extractExpression(startMarker, endMarker, label) {
   return source.slice(expressionStart, end).trim().replace(/;$/, '');
 }
 
-const cases = new Function('return ' + extractExpression('const cases=', '\\nconst progressions=', 'cases'))();
-const progressions = new Function('return ' + extractExpression('const progressions=', '\\nfunction ', 'progressions'))();
+const cases = new Function('return ' + extractExpression('const cases=', '\nconst progressions=', 'cases'))();
+const progressions = new Function('return ' + extractExpression('const progressions=', '\nfunction ', 'progressions'))();
 const expectedIds = ['blb', 'blast', 'sheathrot', 'sheath', 'bph', 'stem'];
 assert.deepEqual(cases.map(item => item.id).sort(), [...expectedIds].sort(),
   'the six expected rice disease/pest cases must remain available');
