@@ -60,3 +60,21 @@ Automated checks cannot prove that the game is visually usable on a phone or tha
 - Keyboard focus and reduced-motion behavior.
 
 Record browser/device and outcome in the PR review. Do not mark these manual checks complete based only on CI or a deployment status.
+
+
+## ECC reference-readiness scope disposition
+
+The ECC hosted reference-set evaluator is a generic repository-family audit. This project is a static educational rice simulation, not an AI agent platform. The evidence applicable to this project is:
+
+| ECC area | Project disposition | Evidence |
+| --- | --- | --- |
+| Game-specific reference/golden set | Present | `reference-sets/rice-simulation-golden.json` and `reference-sets/manifest.json`; consumed by the game regression test |
+| RAG/evaluator comparison | Not applicable as RAG | No retrieval, ranking, embedding, or model evaluator exists in this repository; the game uses deterministic symptom cues |
+| CI failure-mode evidence | Present | `tests/fixtures/ci-failure-modes.json`, `docs/ci/failure-modes.md`, and CI failure-log artifact upload |
+| Deep analyzer corpus | Not applicable | No analyzer subsystem exists in this game repository |
+| PR salvage/review corpus | Not applicable | This application does not automate pull-request triage or salvage |
+| Discussion triage corpus | Not applicable | This application does not classify GitHub discussions |
+| Harness compatibility | Not applicable | This application does not ship agent harnesses or adapters |
+| Security scanner corpus | Not applicable to game content | No security scanner or security-sensitive application behavior is changed here; workflow token scope is read-only and checked in CI |
+
+The ECC aggregate score is therefore not treated as a release target for unrelated capabilities. Missing categories above are explicitly out of scope, not silently claimed as passed. The game-specific reference set and CI failure-mode evidence are maintained and tested.
