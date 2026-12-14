@@ -84,6 +84,8 @@ for (const item of scientificEvidence.cases) {
   assert.ok(item.progressionCaveat, item.id + ' must state progression limitations');
   assert.ok(item.sourceRefs.length >= 2, item.id + ' must cite at least two supporting sources');
   assert.ok(item.sourceRefs.every(id => sourceIds.includes(id)), item.id + ' must use known source IDs');
+  assert.equal(item.expertReview?.status, 'pending', item.id + ' must retain explicit pending expert-review metadata');
+  assert.equal(item.expertReview?.decision, null, item.id + ' must not imply expert approval');
   assert.match(item.reviewStatus, /expert review pending/,
     item.id + ' must not be labelled expert-validated before an actual review');
 }
