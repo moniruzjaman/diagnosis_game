@@ -22,7 +22,7 @@
   "scopeNote": "This is a game-specific symptom/progression regression set. It is not an AI analyzer corpus, RAG retrieval benchmark, PR salvage corpus, discussion classifier, harness matrix, or security scanner evidence pack.",
   "schemaVersion": 2,
   "evidenceRegister": "reference-sets/rice-disease-evidence.json",
-  "scientificReviewStatus": "source-linked; Bangladesh expert review pending",
+  "scientificReviewStatus": "Bangladesh-first source-linked; educational release does not require expert sign-off; not expert-certified",
   "visualizationPolicy": "All in-game diagrams are original schematic illustrations, not photographs, microscopy, histopathology, or exact-scale representations. Visual sequences communicate characteristic signs and plant-part locations, not fixed disease timelines or inevitable progression.",
   "sourceCount": 18,
   "caseCount": 6,
@@ -31,10 +31,10 @@
     "every case links to at least two institutional or university sources",
     "visual annotations map to plant parts and documented signs",
     "differential diagnosis and uncertainty caveats are present",
-    "expert review remains pending until reviewer identity, date, and scope are recorded",
     "every case includes Bangla-first field cues, differential notes, and visual annotations",
     "every case must cite at least one relevant Bangladesh institutional source (BRRI or DAE/BAMIS)",
-    "Sri Lanka Department of Agriculture is not used as a source in the active evidence register"
+    "Sri Lanka Department of Agriculture is not used as a source in the active evidence register",
+    "all six cases remain labelled source-linked and are not described as expert-certified"
   ],
   "localContextSources": [
     "brri-annual-2023-24",
@@ -43,6 +43,7 @@
     "brri-insect-catalog"
   ],
   "expertReviewProtocol": "docs/testing/bangladesh-expert-review-protocol.md",
-  "expertReviewPolicy": "No case may be marked expert-validated without named reviewer, designation, organization, review date, reviewed scope, decision, and correction reference.",
-  "sourcePolicy": "Bangladesh-first: use BRRI and DAE/BAMIS as primary local extension and surveillance references wherever a relevant Bangladesh source exists. International institutional sources are supplementary for a technical detail not clearly stated in the accessible Bangladesh source. Sri Lanka Department of Agriculture references are not used in this evidence register."
+  "expertReviewPolicy": "Expert sign-off is not required for educational release. Do not claim expert validation or certification without a documented qualified review.",
+  "sourcePolicy": "Bangladesh-first: use BRRI and DAE/BAMIS as primary local extension and surveillance references wherever a relevant Bangladesh source exists. International institutional sources are supplementary for a technical detail not clearly stated in the accessible Bangladesh source. Sri Lanka Department of Agriculture references are not used in this evidence register.",
+  "releasePolicy": "Source-linked educational release; field use must be supported by crop-stage, whole-plant and field-distribution checks; uncertain cases should be referred to local DAE extension guidance."
 }
