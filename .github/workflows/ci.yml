@@ -28,7 +28,18 @@ jobs:
         run: npm run build
 
       - name: Game-Anything gameplay smoke checks
-        run: npm run test:game
+        run: |
+          mkdir -p artifacts
+          npm run test:game 2>&1 | tee artifacts/game-validation.log
+
+      - name: Preserve game validation failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-validation-failure
+          path: artifacts/game-validation.log
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: AI endpoint checks
         run: npm run test:ai
