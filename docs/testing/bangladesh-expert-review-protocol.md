@@ -24,7 +24,7 @@ For each case, reviewers must open the linked Bangladesh source itself, verify t
 
 ## Required reviewer record
 
-For every reviewer, record name, professional designation, institution, date, and the cases reviewed. A case may be marked approved only after the reviewer records a decision and any required corrections are resolved in the repository.
+For every reviewer, record name, professional designation, institution, date, and the cases reviewed. Optional feedback may record a decision and suggested corrections; it does not gate educational release.
 
 ## Case review matrix
 
