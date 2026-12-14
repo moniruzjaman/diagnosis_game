@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "title": "Rice disease and pest scientific evidence register",
   "purpose": "Source-linked field cues and visual interpretation notes for an educational simulation. This is not a validated diagnostic model and does not replace expert confirmation.",
-  "reviewPolicy": "Sources are authoritative/public institutional guidance. Claims are source-linked; local Bangladesh expert review is pending. Do not label any case expert-validated until a named qualified reviewer records review date and scope.",
+  "reviewPolicy": "Bangladesh institutional sources are prioritized. Source links establish provenance, not automatic scientific validation. Do not label any case expert-validated until a named qualified Bangladesh reviewer records review date, designation, institution and case scope.",
   "visualizationPolicy": "All in-game diagrams are original schematic illustrations, not photographs, microscopy, histopathology, or exact-scale representations. Visual sequences communicate characteristic signs and plant-part locations, not fixed disease timelines or inevitable progression.",
   "cases": [
     {
@@ -26,7 +26,8 @@
       ],
       "progressionCaveat": "The stages are a symptom teaching sequence. They do not represent a fixed incubation period or a guaranteed sequence in every cultivar or field.",
       "sourceRefs": [
-        "sl-doa-blb",
+        "bamis-rice-disease",
+        "brri-annual-2023-24",
         "tnau-blb"
       ],
       "reviewStatus": "source-linked; Bangladesh expert review pending",
@@ -56,6 +57,14 @@
         "reviewedScope": [],
         "decision": null,
         "notes": null
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "bamis-rice-disease",
+          "brri-annual-2023-24"
+        ],
+        "scope": "BRRI Annual Report 2023–24 documents bacterial blight in Bangladesh including Rangpur survey context; DAE BAMIS separately lists bacterial blight under rice disease information. BRRI Rice Profile's পাতাপোড়া fact sheet is linked as a local leaflet but its title alone is not treated as proof of the pathogen identity.",
+        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
       }
     },
     {
@@ -79,8 +88,8 @@
       ],
       "progressionCaveat": "Leaf, node and neck blast can occur as separate presentations depending on crop stage and conditions; the four screens are alternative teaching views, not a mandatory disease timeline.",
       "sourceRefs": [
-        "irri-blast",
-        "sl-doa-blast"
+        "brri-blast-factsheet",
+        "irri-blast"
       ],
       "reviewStatus": "source-linked; Bangladesh expert review pending",
       "bangla": {
@@ -109,6 +118,13 @@
         "reviewedScope": [],
         "decision": null,
         "notes": null
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "brri-blast-factsheet"
+        ],
+        "scope": "Use the BRRI blast fact sheet as the Bangladesh-first extension reference; BRRI's disease guidance page also lists blast and neck-blast advisories. The BRRI annual report provides Bangladesh disease-surveillance context, not a lesion-level diagnosis by itself.",
+        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
       }
     },
     {
@@ -132,7 +148,7 @@
       ],
       "progressionCaveat": "Severity and panicle emergence vary. The simulation illustrates possible signs, not a guaranteed stage-by-stage outcome.",
       "sourceRefs": [
-        "sl-doa-sheathrot",
+        "brri-sheathrot-factsheet",
         "tnau-sheathrot"
       ],
       "reviewStatus": "source-linked; Bangladesh expert review pending",
@@ -162,6 +178,13 @@
         "reviewedScope": [],
         "decision": null,
         "notes": null
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "brri-sheathrot-factsheet"
+        ],
+        "scope": "BRRI Rice Profile publishes a dedicated খোলপচা রোগ fact sheet. Its case-specific symptom interpretation still requires a Bangladesh rice pathologist to verify the boot-sheath and panicle signs against the leaflet.",
+        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
       }
     },
     {
@@ -185,8 +208,8 @@
       ],
       "progressionCaveat": "Upward and lateral spread depends on canopy humidity, crop density and other conditions; do not encode a fixed speed or inevitable spread.",
       "sourceRefs": [
-        "irri-sheathblight",
-        "sl-doa-sheathblight"
+        "brri-sheathblight-factsheet",
+        "irri-sheathblight"
       ],
       "reviewStatus": "source-linked; Bangladesh expert review pending",
       "bangla": {
@@ -215,6 +238,13 @@
         "reviewedScope": [],
         "decision": null,
         "notes": null
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "brri-sheathblight-factsheet"
+        ],
+        "scope": "BRRI Rice Profile publishes a dedicated খোলপোড়া রোগ fact sheet. The BRRI leaflet text describes lower-plant/leaf-sheath lesions and possible spread; the simulation retains the lower-sheath start and does not borrow the upper boot-sheath pattern from sheath rot.",
+        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
       }
     },
     {
@@ -238,8 +268,8 @@
       ],
       "progressionCaveat": "Population build-up and hopperburn depend on insect density, natural enemies and crop conditions; no numerical threshold is implied by this animation.",
       "sourceRefs": [
-        "icar-nbair-bph",
-        "tnau-bph"
+        "brri-bph-factsheet",
+        "icar-nbair-bph"
       ],
       "reviewStatus": "source-linked; Bangladesh expert review pending",
       "bangla": {
@@ -268,6 +298,13 @@
         "reviewedScope": [],
         "decision": null,
         "notes": null
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "brri-bph-factsheet"
+        ],
+        "scope": "BRRI Rice Profile publishes a dedicated বাদামি গাছফড়িং fact sheet. Use the Bangladesh leaflet as the primary local extension reference; ICAR-NBAIR is supplementary for insect identity and plant-base habit.",
+        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
       }
     },
     {
@@ -291,8 +328,8 @@
       ],
       "progressionCaveat": "Deadheart and whitehead are stage-specific injury presentations; they are not necessarily sequential symptoms on the same tiller.",
       "sourceRefs": [
-        "tnau-stemborer",
-        "philrice-stemborer"
+        "brri-stemborer-factsheet",
+        "tnau-stemborer"
       ],
       "reviewStatus": "source-linked; Bangladesh expert review pending",
       "bangla": {
@@ -321,39 +358,89 @@
         "reviewedScope": [],
         "decision": null,
         "notes": null
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "brri-stemborer-factsheet"
+        ],
+        "scope": "BRRI Rice Profile publishes a dedicated হলুদ মাজরা পোকা fact sheet. The game scopes this as the rice stem-borer complex while illustrating yellow stem borer; expert review must confirm local species coverage and stage-specific deadheart/whitehead interpretation.",
+        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
       }
     }
   ],
   "sources": [
     {
-      "id": "sl-doa-blb",
-      "organization": "Sri Lanka Department of Agriculture, Rice Research and Development Institute",
-      "title": "Bacterial Leaf Blight",
-      "url": "https://doa.gov.lk/rrdi_ricediseases_bacterialleafblight/"
+      "id": "brri-disease-catalog",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "রোগবালাই ব্যবস্থাপনা — BRRI disease diagnosis and management fact-sheet index",
+      "url": "https://riceprofile.brri.gov.bd/index.php/cultivation/disease"
     },
     {
-      "id": "tnau-blb",
-      "organization": "Tamil Nadu Agricultural University",
-      "title": "Bacterial leaf blight",
-      "url": "https://www.agritech.tnau.ac.in/expert_system/paddy/cpdisblb.html"
+      "id": "brri-insect-catalog",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "পোকামাকড় ব্যবস্থাপনা — BRRI rice insect identification fact-sheet index",
+      "url": "https://riceprofile.brri.gov.bd/cultivation/insect"
+    },
+    {
+      "id": "brri-blb-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "পাতাপোড়া রোগ (BRRI Rice Disease Fact Sheet 2; use with BLB-specific BRRI/DAE context)",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_58447_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-blast-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "ব্লাস্ট রোগ — BRRI Rice Disease Fact Sheet 4",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_27256_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-sheathrot-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "খোলপচা রোগ — BRRI Rice Disease Fact Sheet 5",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_25105_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-sheathblight-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "খোলপোড়া রোগ — BRRI Rice Disease Fact Sheet 3",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_41805_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-bph-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "বাদামি গাছফড়িং — BRRI Rice Insect Fact Sheet 12",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/insect_70005_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-stemborer-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "হলুদ মাজরা পোকা — BRRI Rice Insect Fact Sheet 3",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/insect_71446_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-annual-2023-24",
+      "organization": "Bangladesh Rice Research Institute",
+      "title": "BRRI Annual Report 2023–2024 — Plant Pathology Division disease survey",
+      "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-brri/2024/12/e0931e92e5934bf0ac81365c0ac723e9.pdf",
+      "citationLocation": "Plant Pathology Division, pp. 181–182; survey includes Rangpur T. Aman 2023 and Boro 2023–24. Historical surveillance context only."
+    },
+    {
+      "id": "bamis-rice-disease",
+      "organization": "Bangladesh Agro-Meteorological Information Service (BAMIS), Department of Agricultural Extension (DAE)",
+      "title": "Diseases Information — Rice",
+      "url": "https://www.bamis.gov.bd/en/diseases/1/all/76/"
+    },
+    {
+      "id": "dae-plant-protection",
+      "organization": "Department of Agricultural Extension (DAE), Bangladesh",
+      "title": "উদ্ভিদ সংরক্ষণ উইং — rice disease and pest management resources",
+      "url": "https://dae.gov.bd/pages/static-pages/6922e120933eb65569e2a633"
     },
     {
       "id": "irri-blast",
-      "organization": "International Rice Research Institute",
+      "organization": "International Rice Research Institute (IRRI)",
       "title": "Blast (leaf and collar)",
       "url": "https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/blast-leaf-collar"
-    },
-    {
-      "id": "sl-doa-blast",
-      "organization": "Sri Lanka Department of Agriculture, Rice Research and Development Institute",
-      "title": "Rice blast",
-      "url": "https://doa.gov.lk/rrdi_ricediseases_riceblast/"
-    },
-    {
-      "id": "sl-doa-sheathrot",
-      "organization": "Sri Lanka Department of Agriculture, Rice Research and Development Institute",
-      "title": "Sheath Rot",
-      "url": "https://doa.gov.lk/rrdi_ricediseases_sheathrot/"
     },
     {
       "id": "tnau-sheathrot",
@@ -363,27 +450,15 @@
     },
     {
       "id": "irri-sheathblight",
-      "organization": "International Rice Research Institute",
+      "organization": "International Rice Research Institute (IRRI)",
       "title": "Sheath blight",
       "url": "https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/sheath-blight"
-    },
-    {
-      "id": "sl-doa-sheathblight",
-      "organization": "Sri Lanka Department of Agriculture, Rice Research and Development Institute",
-      "title": "Sheath blight",
-      "url": "https://doa.gov.lk/rrdi_ricediseases_sheathblight/"
     },
     {
       "id": "icar-nbair-bph",
       "organization": "ICAR-National Bureau of Agricultural Insect Resources",
       "title": "Rice Pest Details — Brown Plant Hopper",
       "url": "https://databases.nbair.res.in/rice/pest_description.php?user_id=3"
-    },
-    {
-      "id": "tnau-bph",
-      "organization": "Tamil Nadu Agricultural University",
-      "title": "Brown plant hopper",
-      "url": "https://www.agritech.tnau.ac.in/expert_system/paddy/cppests_BPH.html"
     },
     {
       "id": "tnau-stemborer",
@@ -398,27 +473,29 @@
       "url": "https://www.philrice.gov.ph/wp-content/uploads/2023/02/Field-Guide_-Harmful-and-useful-organisms-in-Philippine-rice-fields-Insects-and-Non-insects.pdf"
     },
     {
-      "id": "brri-annual-2023-24",
-      "organization": "Bangladesh Rice Research Institute",
-      "title": "BRRI Annual Report 2023–2024 — rice disease survey and major disease context",
-      "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-brri/2024/12/e0931e92e5934bf0ac81365c0ac723e9.pdf",
-      "citationLocation": "Plant Pathology Division, pp. 181–182; rice disease survey results, including Rangpur district in T. Aman 2023 and Boro 2023–24."
-    },
-    {
-      "id": "bamis-rice-disease",
-      "organization": "Bangladesh Agro-Meteorological Information Service, Department of Agricultural Extension",
-      "title": "Diseases Information — Rice",
-      "url": "https://www.bamis.gov.bd/en/diseases/1/all/76/"
+      "id": "tnau-blb",
+      "organization": "Tamil Nadu Agricultural University",
+      "title": "Bacterial leaf blight",
+      "url": "https://www.agritech.tnau.ac.in/expert_system/paddy/cpdisblb.html"
     }
   ],
   "localContextSources": [
     {
       "sourceRef": "brri-annual-2023-24",
-      "scope": "Bangladesh disease-surveillance context: BRRI Annual Report 2023–24, Plant Pathology Division pp. 181–182, reports sheath blight, bacterial leaf blight, brown spot and false smut in Rangpur in T. Aman 2023; for Boro 2023–24 it reports average bacterial blight incidence 35.21% (severity 3.89), brown spot 29.21% (severity 1.73), and blast 6.67% (severity 1.56). Historical survey context only; not a current-season forecast or diagnosis."
+      "scope": "BRRI Plant Pathology Division pp. 181–182 reports disease survey observations including Rangpur T. Aman 2023 and Boro 2023–24. Historical surveillance only; not current prevalence, forecast, or individual diagnosis."
     },
     {
       "sourceRef": "bamis-rice-disease",
-      "scope": "Bangladesh DAE disease information and crop-stage/weather context; not used as a primary source for detailed symptom morphology or pesticide recommendations."
+      "scope": "DAE Bangladesh rice disease information, including blast, brown spot and bacterial blight; contextual crop/weather/advisory information, not current pesticide-label authority."
+    },
+    {
+      "sourceRef": "brri-disease-catalog",
+      "scope": "BRRI Rice Profile index of disease-specific Bangla fact sheets, including blast, sheath rot, sheath blight/খোলপোড়া and পাতাপোড়া."
+    },
+    {
+      "sourceRef": "brri-insect-catalog",
+      "scope": "BRRI Rice Profile index of Bangladesh rice insect fact sheets, including brown planthopper and yellow stem borer."
     }
-  ]
+  ],
+  "sourcePolicy": "Bangladesh-first: use BRRI and DAE/BAMIS as primary local extension and surveillance references wherever a relevant Bangladesh source exists. International institutional sources are supplementary for a technical detail not clearly stated in the accessible Bangladesh source. Sri Lanka Department of Agriculture references are not used in this evidence register."
 }
