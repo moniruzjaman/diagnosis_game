@@ -34,6 +34,7 @@ function extractExpression(startMarker, endMarker, label) {
 const cases = new Function('return ' + extractExpression('const cases=', '\nconst progressions=', 'cases'))();
 const progressions = new Function('return ' + extractExpression('const progressions=', '\nfunction ', 'progressions'))();
 const referenceSet = JSON.parse(readFileSync(new URL('../reference-sets/rice-simulation-golden.json', import.meta.url), 'utf8'));
+const referenceManifest = JSON.parse(readFileSync(new URL('../reference-sets/manifest.json', import.meta.url), 'utf8'));
 const ciFailureModes = JSON.parse(readFileSync(new URL('../tests/fixtures/ci-failure-modes.json', import.meta.url), 'utf8'));
 assert.equal(ciFailureModes.schemaVersion, 1, 'CI failure-mode fixture schema must be supported');
 assert.ok(ciFailureModes.cases.length >= 8, 'known game CI failure modes must remain catalogued');
@@ -42,6 +43,10 @@ for (const failure of ciFailureModes.cases) {
     'every CI failure-mode fixture must include a reproducible fault, expected failure, and repair');
 }
 assert.equal(referenceSet.schemaVersion, 1, 'golden reference-set schema must be supported');
+assert.equal(referenceManifest.id, 'diagnosis-game-rice-simulation-reference-set',
+  'the rice simulation reference-set manifest must be present');
+assert.deepEqual(referenceManifest.expectedCaseIds, referenceSet.cases.map(item => item.id),
+  'reference-set manifest and golden cases must stay in sync');
 const expectedIds = referenceSet.cases.map(item => item.id);
 assert.equal(new Set(expectedIds).size, expectedIds.length, 'golden reference-set IDs must be unique');
 for (const item of referenceSet.cases) {
