@@ -3,7 +3,7 @@
   "owner": "moniruzjaman/diagnosis_game",
   "type": "source-linked-educational-diagnostic-reference-set",
   "offline": true,
-  "source": "Human-reviewed diagnostic cues linked to IRRI, Sri Lanka Department of Agriculture, TNAU, and ICAR-NBAIR public guidance.",
+  "source": "Bangladesh-first BRRI and DAE/BAMIS institutional guidance, with IRRI and other international university/institutional references only as supplementary technical sources.",
   "refreshCommand": "Review source URLs and update reference-sets/rice-simulation-golden.json explicitly; then run npm run test:game.",
   "updatePolicy": "explicit-review; never refresh automatically during CI",
   "consumers": [
@@ -24,7 +24,7 @@
   "evidenceRegister": "reference-sets/rice-disease-evidence.json",
   "scientificReviewStatus": "source-linked; Bangladesh expert review pending",
   "visualizationPolicy": "All in-game diagrams are original schematic illustrations, not photographs, microscopy, histopathology, or exact-scale representations. Visual sequences communicate characteristic signs and plant-part locations, not fixed disease timelines or inevitable progression.",
-  "sourceCount": 12,
+  "sourceCount": 18,
   "caseCount": 6,
   "validationRequirements": [
     "all six cases have scientific name or clearly stated pest-complex scope",
@@ -32,12 +32,17 @@
     "visual annotations map to plant parts and documented signs",
     "differential diagnosis and uncertainty caveats are present",
     "expert review remains pending until reviewer identity, date, and scope are recorded",
-    "every case includes Bangla-first field cues, differential notes, and visual annotations"
+    "every case includes Bangla-first field cues, differential notes, and visual annotations",
+    "every case must cite at least one relevant Bangladesh institutional source (BRRI or DAE/BAMIS)",
+    "Sri Lanka Department of Agriculture is not used as a source in the active evidence register"
   ],
   "localContextSources": [
-    "Bangladesh Rice Research Institute annual disease survey context",
-    "Department of Agricultural Extension BAMIS rice disease information"
+    "brri-annual-2023-24",
+    "bamis-rice-disease",
+    "brri-disease-catalog",
+    "brri-insect-catalog"
   ],
   "expertReviewProtocol": "docs/testing/bangladesh-expert-review-protocol.md",
-  "expertReviewPolicy": "No case may be marked expert-validated without named reviewer, designation, organization, review date, reviewed scope, decision, and correction reference."
+  "expertReviewPolicy": "No case may be marked expert-validated without named reviewer, designation, organization, review date, reviewed scope, decision, and correction reference.",
+  "sourcePolicy": "Bangladesh-first: use BRRI and DAE/BAMIS as primary local extension and surveillance references wherever a relevant Bangladesh source exists. International institutional sources are supplementary for a technical detail not clearly stated in the accessible Bangladesh source. Sri Lanka Department of Agriculture references are not used in this evidence register."
 }
