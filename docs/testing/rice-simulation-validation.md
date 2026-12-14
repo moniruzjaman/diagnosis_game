@@ -44,7 +44,7 @@ The BRRI Rice Profile publishes disease-specific and insect-specific Bangla fact
 
 ## Diagnostic caution
 
-Symptoms overlap. A responsible field workflow combines field history, distribution of affected plants, crop growth stage, whole-plant inspection, and expert review where uncertainty remains. A single symptom is not conclusive; field history, crop stage, affected plant parts, field distribution and whole-plant inspection should be considered together.
+Symptoms overlap. A responsible field workflow combines field history, distribution of affected plants, crop growth stage, whole-plant inspection, and local DAE extension guidance where uncertainty remains. A single symptom is not conclusive; field history, crop stage, affected plant parts, field distribution and whole-plant inspection should be considered together.
 
 Do not add chemical rates, product names, or spray schedules to this game based only on these references. Any future management advice must be localized to Bangladesh, checked against current DAE registration and label directions, and reviewed independently.
 
@@ -86,7 +86,7 @@ The ECC aggregate score is therefore not treated as a release target for unrelat
 
 ### Review status
 
-All six cases are **source-linked; Bangladesh subject-matter expert review pending**. The institutional and university sources support the listed general signs, but the repository does not yet contain a recorded review by a named Bangladesh rice pathologist/entomologist or DAE/BARI/BRRI reviewer. Do not describe the content as scientifically certified or expert-validated until a reviewer, review date, qualifications/organization, and reviewed case scope are recorded.
+All six cases are **Bangladesh-first source-linked for educational use; not expert-certified**. The institutional and university sources support the listed general signs, but the repository does not yet contain a recorded review by a named Bangladesh rice pathologist/entomologist or DAE/BARI/BRRI reviewer. Do not describe the content as scientifically certified or expert-validated; independent expert sign-off is not a release requirement.
 
 ### Visual evidence rules
 
@@ -115,11 +115,11 @@ All six cases are **source-linked; Bangladesh subject-matter expert review pendi
 - the evidence register and golden set contain the same six IDs;
 - every case has a scientific identity/scope, multiple field cues, differential caution, visual annotations, progression caveat, and at least two valid source references;
 - every source has an organization, title, and HTTPS URL;
-- no case is marked expert-validated while the recorded status is pending;
+- no case is described as expert-validated or certified without a documented qualified review;
 - the evidence panel and plant-part diagram renderer remain present; and
 - the public game remains byte-identical to the source game.
 
-Automated checks verify data completeness and wiring, not the scientific truth of a claim or the visual accuracy of an illustration. Those still require expert review and manual inspection on phone and desktop.
+Automated checks verify data completeness and wiring, not the scientific truth of a claim or the visual accuracy of an illustration. These remain limitations of automated validation; manual phone/desktop inspection is still recommended.
 
 
 ### Bangladesh source context
@@ -127,9 +127,9 @@ Automated checks verify data completeness and wiring, not the scientific truth o
 The register now links BRRI's disease and insect fact-sheet catalogues and six Bangladesh case-specific fact sheets, alongside BRRI Annual Report 2023–24 and DAE/BAMIS. Each case includes an explicit Bangladesh evidence note. The BRRI annual report provides local surveillance context; DAE/BAMIS provides Bangladesh disease context. Neither is misrepresented as a case-level expert sign-off. The BRRI annual report includes disease-survey observations from Rangpur. The DAE BAMIS page is contextual disease information, not a current pesticide-label authority. The game continues to avoid product-specific spray rates and treatment schedules.
 
 
-### Independent Bangladesh expert review gate
+### Bangladesh source review and release policy
 
-A case-by-case review protocol and sign-off matrix is maintained in `docs/testing/bangladesh-expert-review-protocol.md`. Each case now carries explicit `expertReview` metadata with pending status and blank reviewer/decision fields. CI rejects a non-pending or implied approval state unless the data is deliberately updated alongside a recorded review. No reviewer identity or approval has been fabricated.
+A case-by-case Bangladesh source review matrix is maintained in `docs/testing/bangladesh-expert-review-protocol.md`. Independent expert sign-off is not required for educational release. CI checks Bangladesh institutional source coverage and honest source-linked labels; it does not assert expert certification.
 
 
 The BRRI Annual Report 2023–24 is specifically cited to Plant Pathology Division pp. 181–182. It reports sheath blight, bacterial leaf blight, brown spot and false smut in Rangpur during T. Aman 2023; for Boro 2023–24, it reports average bacterial blight incidence 35.21% (severity 3.89), brown spot 29.21% (severity 1.73), and blast 6.67% (severity 1.56). These are historical survey observations, not current-season prevalence, a forecast, or evidence that a particular plant is infected.
@@ -137,4 +137,9 @@ The BRRI Annual Report 2023–24 is specifically cited to Plant Pathology Divisi
 
 ## Bangladesh-source quality rule
 
-The previous Sri Lanka Department of Agriculture references have been removed from the active evidence register and case matrix. Bangladesh institutional sources are now primary. Where a BRRI leaflet is scanned or its text is not machine-readable, its existence and title are confirmed by the BRRI Rice Profile catalogue, but a reviewer must inspect the actual page image and record the exact evidence location before signing off the symptom claim. The BLB case explicitly flags that the generic BRRI পাতাপোড়া leaflet title alone is insufficient to establish pathogen identity. Expert review remains pending.
+The previous Sri Lanka Department of Agriculture references have been removed from the active evidence register and case matrix. Bangladesh institutional sources are now primary. Where a BRRI leaflet is scanned or its text is not machine-readable, its existence and title are confirmed by the BRRI Rice Profile catalogue, but a reviewer must inspect the actual page image and record the exact evidence location before signing off the symptom claim. The BLB case explicitly flags that the generic BRRI পাতাপোড়া leaflet title alone is insufficient to establish pathogen identity. Expert sign-off is not a release gate. The material remains source-linked, not expert-certified.
+
+
+## Educational release status
+
+The six cases are released on a Bangladesh-first source-linked basis without an expert sign-off gate. Automated checks verify source coverage, data integrity, gameplay wiring and parity; they cannot certify scientific truth or exact visual morphology. Keep the non-certification disclaimer visible and refer uncertain field cases to local DAE extension services.
