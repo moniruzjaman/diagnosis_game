@@ -72,6 +72,8 @@ for (const item of scientificEvidence.cases) {
   assert.ok(item.primaryFieldCues.length >= 2, item.id + ' must provide multiple field cues');
   assert.ok(item.differential.length >= 1, item.id + ' must provide a differential/uncertainty note');
   assert.ok(item.visualAnnotations.length >= 2, item.id + ' must provide visual annotation guidance');
+  assert.ok(item.bangla && item.bangla.cues.length >= 2 && item.bangla.differential.length >= 1 && item.bangla.visual.length >= 2,
+    item.id + ' must provide Bangla-first field, differential, and visual guidance');
   assert.ok(item.progressionCaveat, item.id + ' must state progression limitations');
   assert.ok(item.sourceRefs.length >= 2, item.id + ' must cite at least two supporting sources');
   assert.ok(item.sourceRefs.every(id => sourceIds.includes(id)), item.id + ' must use known source IDs');
@@ -80,7 +82,7 @@ for (const item of scientificEvidence.cases) {
 }
 for (const marker of ['const scientificEvidence=', 'function evidenceDiagram(', 'function evidencePanel(',
   'বৈজ্ঞানিক প্রমাণ ও চিত্র নির্দেশিকা', 'উৎস-সমর্থিত; বাংলাদেশের বিষয়বিশেষজ্ঞের পর্যালোচনা অপেক্ষমাণ',
-  'চিত্রটি মূল-আঁকা schematic']) {
+  'চিত্রটি মূল-আঁকা schematic', 'item.bangla.visual']) {
   assert.ok(source.includes(marker), 'scientific evidence UI is missing: ' + marker);
 }
 
