@@ -130,3 +130,6 @@ The register also links the BRRI 2023–2024 annual report and DAE BAMIS rice di
 ### Independent Bangladesh expert review gate
 
 A case-by-case review protocol and sign-off matrix is maintained in `docs/testing/bangladesh-expert-review-protocol.md`. Each case now carries explicit `expertReview` metadata with pending status and blank reviewer/decision fields. CI rejects a non-pending or implied approval state unless the data is deliberately updated alongside a recorded review. No reviewer identity or approval has been fabricated.
+
+
+The BRRI Annual Report 2023–24 is specifically cited to Plant Pathology Division pp. 181–182. It reports sheath blight, bacterial leaf blight, brown spot and false smut in Rangpur during T. Aman 2023; for Boro 2023–24, it reports average bacterial blight incidence 35.21% (severity 3.89), brown spot 29.21% (severity 1.73), and blast 6.67% (severity 1.56). These are historical survey observations, not current-season prevalence, a forecast, or evidence that a particular plant is infected.
