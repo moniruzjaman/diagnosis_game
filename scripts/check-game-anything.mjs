@@ -71,6 +71,7 @@ assert.equal(new Set(sourceIds).size, sourceIds.length, 'scientific source IDs m
 for (const source of scientificEvidence.sources) {
   assert.ok(source.organization && source.title && source.url.startsWith('https://'),
     'every scientific source must include organization, title, and HTTPS URL');
+  assert.ok(!/Sri Lanka Department of Agriculture/i.test(source.organization), 'Sri Lanka DOA must not be used in the Bangladesh-first evidence register');
 }
 for (const item of scientificEvidence.cases) {
   assert.ok(item.scientificName && item.category, item.id + ' must state its scientific identity/scope');
@@ -84,6 +85,8 @@ for (const item of scientificEvidence.cases) {
   assert.ok(item.progressionCaveat, item.id + ' must state progression limitations');
   assert.ok(item.sourceRefs.length >= 2, item.id + ' must cite at least two supporting sources');
   assert.ok(item.sourceRefs.every(id => sourceIds.includes(id)), item.id + ' must use known source IDs');
+  assert.ok(item.bangladeshEvidence?.sourceRefs?.length >= 1, item.id + ' must link Bangladesh-specific evidence');
+  assert.ok(item.bangladeshEvidence.sourceRefs.every(id => sourceIds.includes(id) && /Bangladesh Rice Research Institute|Department of Agricultural Extension|BAMIS/.test(scientificEvidence.sources.find(source => source.id === id).organization)), item.id + ' must use authentic Bangladesh institutional evidence');
   assert.equal(item.expertReview?.status, 'pending', item.id + ' must retain explicit pending expert-review metadata');
   assert.equal(item.expertReview?.decision, null, item.id + ' must not imply expert approval');
   assert.match(item.reviewStatus, /expert review pending/,
