@@ -46,6 +46,16 @@
           "ব্যাকটেরিয়ার রসকে ঐচ্ছিক বড়-দৃশ্য হিসেবে দেখান, নিশ্চিত লক্ষণ হিসেবে নয়।"
         ],
         "progressionCaveat": "লক্ষণ সব জাত, গাছের বয়স বা মাঠে একইভাবে দেখা যায় না; ধাপগুলো নির্দিষ্ট incubation period বোঝায় না।"
+      },
+      "expertReview": {
+        "status": "pending",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": null
       }
     },
     {
@@ -89,6 +99,16 @@
           "পাতার দাগ থেকে শীষের গলার সংক্রমণ অবধারিত—এমন ধারাবাহিকতা দেখাবেন না।"
         ],
         "progressionCaveat": "পাতা, গিঁট ও শীষের গলার ব্লাস্ট আলাদা উপস্থাপনা; এগুলো বাধ্যতামূলক ধারাবাহিক ধাপ নয়।"
+      },
+      "expertReview": {
+        "status": "pending",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": null
       }
     },
     {
@@ -132,6 +152,16 @@
           "শেষ দৃশ্যে আংশিক বের হওয়া শীষ ও বিবর্ণ দানা দেখানো যেতে পারে; সাদা বৃদ্ধি ঐচ্ছিক, সর্বজনীন নয়।"
         ],
         "progressionCaveat": "রোগের তীব্রতা ও শীষ বের হওয়ার অবস্থা ভিন্ন হতে পারে; প্রতিটি গাছে একই ফল হবে না।"
+      },
+      "expertReview": {
+        "status": "pending",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": null
       }
     },
     {
@@ -175,6 +205,16 @@
           "পুরোনো দাগে ধূসর-সাদা কেন্দ্র ও বাদামি কিনারা দেখান; একটিমাত্র বাধ্যতামূলক পথ বোঝাবেন না।"
         ],
         "progressionCaveat": "ওপরের দিকে ও পাশের কুশিতে বিস্তার আর্দ্রতা, ঘনত্ব ও মাঠের অবস্থার ওপর নির্ভরশীল; নির্দিষ্ট গতি বোঝায় না।"
+      },
+      "expertReview": {
+        "status": "pending",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": null
       }
     },
     {
@@ -218,6 +258,16 @@
           "Hopperburn-কে ভারী আক্রমণের পরের ফল হিসেবে দেখান, প্রথম লক্ষণ হিসেবে নয়।"
         ],
         "progressionCaveat": "পোকার সংখ্যা, প্রাকৃতিক শত্রু ও মাঠের অবস্থার ওপর hopperburn নির্ভর করে; এই দৃশ্য কোনো অর্থনৈতিক threshold নয়।"
+      },
+      "expertReview": {
+        "status": "pending",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": null
       }
     },
     {
@@ -261,6 +311,16 @@
           "প্রজনন পর্যায়ে সাদা/অপূর্ণ শীষকে whitehead হিসেবে আলাদা crop-stage দৃশ্যে দেখান।"
         ],
         "progressionCaveat": "Deadheart ও whitehead ভিন্ন ফসল-পর্যায়ের ক্ষতি; একই কুশিতে একটির পর আরেকটি ঘটবেই এমন নয়।"
+      },
+      "expertReview": {
+        "status": "pending",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": null
       }
     }
   ],
