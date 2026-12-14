@@ -33,5 +33,9 @@
     "differential diagnosis and uncertainty caveats are present",
     "expert review remains pending until reviewer identity, date, and scope are recorded",
     "every case includes Bangla-first field cues, differential notes, and visual annotations"
+  ],
+  "localContextSources": [
+    "Bangladesh Rice Research Institute annual disease survey context",
+    "Department of Agricultural Extension BAMIS rice disease information"
   ]
 }
