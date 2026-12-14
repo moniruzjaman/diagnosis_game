@@ -33,7 +33,15 @@ function extractExpression(startMarker, endMarker, label) {
 
 const cases = new Function('return ' + extractExpression('const cases=', '\nconst progressions=', 'cases'))();
 const progressions = new Function('return ' + extractExpression('const progressions=', '\nfunction ', 'progressions'))();
-const expectedIds = ['blb', 'blast', 'sheathrot', 'sheath', 'bph', 'stem'];
+const referenceSet = JSON.parse(readFileSync(new URL('../tests/fixtures/rice-simulation-golden.json', import.meta.url), 'utf8'));
+assert.equal(referenceSet.schemaVersion, 1, 'golden reference-set schema must be supported');
+const expectedIds = referenceSet.cases.map(item => item.id);
+assert.equal(new Set(expectedIds).size, expectedIds.length, 'golden reference-set IDs must be unique');
+for (const item of referenceSet.cases) {
+  assert.ok(item.label && item.distinction, item.id + ' must document its diagnostic distinction');
+  assert.ok(item.sources.length > 0 && item.sources.every(url => url.startsWith('https://')),
+    item.id + ' must include HTTPS source provenance');
+}
 assert.deepEqual(cases.map(item => item.id).sort(), [...expectedIds].sort(),
   'the six expected rice disease/pest cases must remain available');
 assert.deepEqual(Object.keys(progressions).sort(), [...expectedIds].sort(),
@@ -48,6 +56,10 @@ for (const id of expectedIds) {
       assert.ok(stage[field].trim().length > 0, id + ' stage ' + (index + 1) + ' has empty ' + field);
     }
   }
+}
+for (const item of referenceSet.cases) {
+  assert.ok(progressions[item.id][0].detail.includes(item.firstStageCue),
+    item.id + ' first stage must preserve its golden diagnostic cue');
 }
 assert.notEqual(progressions.sheathrot, progressions.sheath,
   'sheath rot and sheath blight must remain distinct progressions');
