@@ -120,3 +120,8 @@ All six cases are **source-linked; Bangladesh subject-matter expert review pendi
 - the public game remains byte-identical to the source game.
 
 Automated checks verify data completeness and wiring, not the scientific truth of a claim or the visual accuracy of an illustration. Those still require expert review and manual inspection on phone and desktop.
+
+
+### Bangladesh source context
+
+The register also links the BRRI 2023–2024 annual report and DAE BAMIS rice disease information as local context sources. They support Bangladesh relevance and disease-surveillance/advisory context; they are **not** substituted for detailed symptom-morphology references. The BRRI annual report includes disease-survey observations from Rangpur. The DAE BAMIS page is contextual disease information, not a current pesticide-label authority. The game therefore continues to avoid product-specific spray rates and treatment schedules.
