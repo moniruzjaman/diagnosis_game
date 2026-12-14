@@ -89,7 +89,7 @@ for (const item of scientificEvidence.cases) {
   assert.match(item.reviewStatus, /expert review pending/,
     item.id + ' must not be labelled expert-validated before an actual review');
 }
-for (const marker of ['const scientificEvidence=', 'function evidenceDiagram(', 'function evidencePanel(', 'গিঁট/neck inset', 'কাণ্ডের cutaway', 'শূককীট',
+for (const marker of ['const scientificEvidence=', 'function evidenceDiagram(', 'function evidencePanel(', 'গিঁট/neck inset', 'কাণ্ডের cutaway', 'শূককীট', 'বিকল্প উপস্থাপনা · গিঁট/শীষের গলা', 'এটি ডেডহার্টের পূর্বধাপ নয়',
   'বৈজ্ঞানিক প্রমাণ ও চিত্র নির্দেশিকা', 'উৎস-সমর্থিত; বাংলাদেশের বিষয়বিশেষজ্ঞের পর্যালোচনা অপেক্ষমাণ',
   'চিত্রটি মূল-আঁকা schematic', 'item.bangla.visual']) {
   assert.ok(source.includes(marker), 'scientific evidence UI is missing: ' + marker);
