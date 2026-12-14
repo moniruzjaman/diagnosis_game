@@ -29,22 +29,22 @@ The game test must fail when any of these regressions is introduced:
 | Simulation runs past its final stage | Final-stage stop assertion |
 | Core learning UI disappears | Bangla, visible symptom, audio, diagnosis, management, and report markers |
 
-## Disease and pest reference matrix
+## Bangladesh-first disease and pest reference matrix
 
-These references support review of the diagnostic cues. They do not imply that the illustrations are photographs or that one symptom alone confirms a diagnosis.
+The BRRI Rice Profile publishes disease-specific and insect-specific Bangla fact sheets. These are the primary Bangladesh extension references for this game. BRRI annual-report surveillance and DAE/BAMIS are used for local context. International references are supplementary only where a specific morphology detail needs corroboration.
 
-| Case | Key field cue to preserve | Important distinction | Reference |
+| Case | Bangladesh primary reference | Supplementary reference | Review caveat |
 | --- | --- | --- | --- |
-| Bacterial leaf blight (BLB) | Yellowing/blighting can begin at leaf tips or margins and progress along the blade | Distinguish from fungal leaf spots; inspect field pattern and crop history | [IRRI rice diseases index](https://www.knowledgebank.irri.org/step-by-step-production/growth/pests-and-diseases/diseases); [Sri Lanka DOA diagnostic guidance](https://doa.gov.lk/rrdi_ricediseases_diagnose/) |
-| Rice blast | Spindle-shaped leaf lesions with pointed ends, brown margins and ashy centres; node/neck infection is a different plant-part presentation | Leaf blast is not the same visual presentation as neck/node blast | [Sri Lanka DOA — Rice blast](https://doa.gov.lk/rrdi_ricediseases_riceblast/) |
-| Sheath rot | Uppermost leaf sheath enclosing the young panicle at boot stage; irregular gray/light-brown lesions; panicle may emerge partially or rot | Starts on the upper boot sheath, not the lower sheath near water level | [Sri Lanka DOA — Sheath rot](https://doa.gov.lk/rrdi_ricediseases_sheathrot/); [TNAU — Sheath rot](https://www.agritech.tnau.ac.in/crop_protection/rice_diseases/rice_5.html) |
-| Sheath blight | Oval/ellipsoidal greenish-gray lesions initially near soil/water level; can spread upward and to neighbouring tillers | Starts low on the plant; do not reuse the sheath-rot upper-sheath sequence | [IRRI — Sheath blight](https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/sheath-blight); [Sri Lanka DOA — Sheath blight](https://doa.gov.lk/rrdi_ricediseases_sheathblight/) |
-| Brown planthopper (BPH) | Hoppers cluster near the plant base; heavy feeding can cause yellow-orange plants and hopperburn | Confirm insects at the base; yellowing alone is not sufficient | [IRRI — Safeguarding Plant Health for Sustainable Rice](https://ricetoday.irri.org/wp-content/uploads/2025/05/Safeguarding-Plant-Health-for-Sustainable-Rice-V2.pdf) |
-| Stem borer | Deadheart in vegetative growth; whitehead/empty panicle at reproductive stage | Stage-specific damage signs; inspect tillers and panicles rather than diagnosing from whiteness alone | [ICAR-NBAIR — Rice pest details](https://databases.nbair.res.in/rice/pest_description.php?user_id=1); [IRRI — Safeguarding Plant Health for Sustainable Rice](https://ricetoday.irri.org/wp-content/uploads/2025/05/Safeguarding-Plant-Health-for-Sustainable-Rice-V2.pdf) |
+| Bacterial leaf blight (BLB) | [BRRI Annual Report 2023–24, Plant Pathology Division](https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-brri/2024/12/e0931e92e5934bf0ac81365c0ac723e9.pdf); [DAE/BAMIS rice disease information](https://www.bamis.gov.bd/en/diseases/1/all/76/); [BRRI পাতাপোড়া fact sheet](https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_58447_2021-11-09.pdf) | [TNAU BLB](https://www.agritech.tnau.ac.in/expert_system/paddy/cpdisblb.html) | BRRI leaflet title alone does not prove that every symptom is BLB; verify exact pathogen and morphology before mapping it to this case. |
+| Rice blast | [BRRI Blast Fact Sheet 4](https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_27256_2021-11-09.pdf); [BRRI major rice disease guidance](https://brri.gov.bd/pages/static-pages/6922dff0933eb65569e24bf8) | [IRRI blast fact sheet](https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/blast-leaf-collar) | Verify leaf, node and neck as distinct plant-part presentations; not an inevitable sequence. |
+| Sheath rot | [BRRI খোলপচা Fact Sheet 5](https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_25105_2021-11-09.pdf) | [TNAU sheath rot](https://www.agritech.tnau.ac.in/expert_system/paddy/cpdissrsb.html) | Verify uppermost boot sheath and panicle symptoms from the BRRI leaflet; do not confuse with lower-sheath sheath blight. |
+| Sheath blight | [BRRI খোলপোড়া Fact Sheet 3](https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_41805_2021-11-09.pdf); [BRRI disease guidance](https://riceprofile.brri.gov.bd/index.php/cultivation/disease) | [IRRI sheath blight](https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/sheath-blight) | BRRI leaflet describes lower plant/leaf-sheath lesions and possible spread; retain the lower-sheath start. |
+| Brown planthopper (BPH) | [BRRI বাদামি গাছফড়িং Fact Sheet 12](https://riceprofile.brri.gov.bd/media/documents/file/insect_70005_2021-11-09.pdf); [BRRI insect fact-sheet index](https://riceprofile.brri.gov.bd/cultivation/insect) | [ICAR-NBAIR BPH](https://databases.nbair.res.in/rice/pest_description.php?user_id=3) | Confirm insects at the plant base; yellowing alone is not sufficient. |
+| Stem borer | [BRRI হলুদ মাজরা পোকা Fact Sheet 3](https://riceprofile.brri.gov.bd/media/documents/file/insect_71446_2021-11-09.pdf); [BRRI insect fact-sheet index](https://riceprofile.brri.gov.bd/cultivation/insect) | [TNAU stem borer](https://agritech.tnau.ac.in/expert_system/paddy/cppests_SB.html) | BRRI leaflet is the local primary reference; confirm exact species and deadheart/whitehead crop-stage claims with a Bangladesh entomologist. |
 
 ## Diagnostic caution
 
-Symptoms overlap. A responsible field workflow combines field history, distribution of affected plants, crop growth stage, whole-plant inspection, and expert review where uncertainty remains. Sri Lanka Department of Agriculture diagnostic guidance recommends a holistic investigation rather than treating a single symptom as conclusive.
+Symptoms overlap. A responsible field workflow combines field history, distribution of affected plants, crop growth stage, whole-plant inspection, and expert review where uncertainty remains. A single symptom is not conclusive; field history, crop stage, affected plant parts, field distribution and whole-plant inspection should be considered together.
 
 Do not add chemical rates, product names, or spray schedules to this game based only on these references. Any future management advice must be localized to Bangladesh, checked against current DAE registration and label directions, and reviewed independently.
 
@@ -124,7 +124,7 @@ Automated checks verify data completeness and wiring, not the scientific truth o
 
 ### Bangladesh source context
 
-The register also links the BRRI 2023–2024 annual report and DAE BAMIS rice disease information as local context sources. They support Bangladesh relevance and disease-surveillance/advisory context; they are **not** substituted for detailed symptom-morphology references. The BRRI annual report includes disease-survey observations from Rangpur. The DAE BAMIS page is contextual disease information, not a current pesticide-label authority. The game therefore continues to avoid product-specific spray rates and treatment schedules.
+The register now links BRRI's disease and insect fact-sheet catalogues and six Bangladesh case-specific fact sheets, alongside BRRI Annual Report 2023–24 and DAE/BAMIS. Each case includes an explicit Bangladesh evidence note. The BRRI annual report provides local surveillance context; DAE/BAMIS provides Bangladesh disease context. Neither is misrepresented as a case-level expert sign-off. The BRRI annual report includes disease-survey observations from Rangpur. The DAE BAMIS page is contextual disease information, not a current pesticide-label authority. The game continues to avoid product-specific spray rates and treatment schedules.
 
 
 ### Independent Bangladesh expert review gate
@@ -133,3 +133,8 @@ A case-by-case review protocol and sign-off matrix is maintained in `docs/testin
 
 
 The BRRI Annual Report 2023–24 is specifically cited to Plant Pathology Division pp. 181–182. It reports sheath blight, bacterial leaf blight, brown spot and false smut in Rangpur during T. Aman 2023; for Boro 2023–24, it reports average bacterial blight incidence 35.21% (severity 3.89), brown spot 29.21% (severity 1.73), and blast 6.67% (severity 1.56). These are historical survey observations, not current-season prevalence, a forecast, or evidence that a particular plant is infected.
+
+
+## Bangladesh-source quality rule
+
+The previous Sri Lanka Department of Agriculture references have been removed from the active evidence register and case matrix. Bangladesh institutional sources are now primary. Where a BRRI leaflet is scanned or its text is not machine-readable, its existence and title are confirmed by the BRRI Rice Profile catalogue, but a reviewer must inspect the actual page image and record the exact evidence location before signing off the symptom claim. The BLB case explicitly flags that the generic BRRI পাতাপোড়া leaflet title alone is insufficient to establish pathogen identity. Expert review remains pending.
