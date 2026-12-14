@@ -1,6 +1,6 @@
 {
-  "schemaVersion": 1,
-  "purpose": "Golden reference set for the Bangla rice disease and pest learning simulation. These are diagnostic cues for educational regression checks, not a field diagnosis model.",
+  "schemaVersion": 2,
+  "purpose": "Source-linked scientific cue reference for six educational rice disease/pest simulations. This is not a field diagnosis model or an expert-validated diagnostic dataset.",
   "cases": [
     {
       "id": "blb",
@@ -10,7 +10,15 @@
       "sources": [
         "https://www.knowledgebank.irri.org/step-by-step-production/growth/pests-and-diseases/diseases",
         "https://doa.gov.lk/rrdi_ricediseases_diagnose/"
-      ]
+      ],
+      "scientificName": "Xanthomonas oryzae pv. oryzae",
+      "category": "bacterial disease",
+      "sourceRefs": [
+        "sl-doa-blb",
+        "tnau-blb"
+      ],
+      "reviewStatus": "source-linked; Bangladesh expert review pending",
+      "progressionCaveat": "The stages are a symptom teaching sequence. They do not represent a fixed incubation period or a guaranteed sequence in every cultivar or field."
     },
     {
       "id": "blast",
@@ -19,7 +27,15 @@
       "distinction": "Spindle-shaped lesions and separate node/neck presentation.",
       "sources": [
         "https://doa.gov.lk/rrdi_ricediseases_riceblast/"
-      ]
+      ],
+      "scientificName": "Magnaporthe oryzae (also reported as Pyricularia/Magnaporthe synonyms in older material)",
+      "category": "fungal disease",
+      "sourceRefs": [
+        "irri-blast",
+        "sl-doa-blast"
+      ],
+      "reviewStatus": "source-linked; Bangladesh expert review pending",
+      "progressionCaveat": "Leaf, node and neck blast can occur as separate presentations depending on crop stage and conditions; the four screens are alternative teaching views, not a mandatory disease timeline."
     },
     {
       "id": "sheathrot",
@@ -29,7 +45,15 @@
       "sources": [
         "https://doa.gov.lk/rrdi_ricediseases_sheathrot/",
         "https://www.agritech.tnau.ac.in/crop_protection/rice_diseases/rice_5.html"
-      ]
+      ],
+      "scientificName": "Sarocladium oryzae",
+      "category": "fungal disease",
+      "sourceRefs": [
+        "sl-doa-sheathrot",
+        "tnau-sheathrot"
+      ],
+      "reviewStatus": "source-linked; Bangladesh expert review pending",
+      "progressionCaveat": "Severity and panicle emergence vary. The simulation illustrates possible signs, not a guaranteed stage-by-stage outcome."
     },
     {
       "id": "sheath",
@@ -39,7 +63,15 @@
       "sources": [
         "https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/sheath-blight",
         "https://doa.gov.lk/rrdi_ricediseases_sheathblight/"
-      ]
+      ],
+      "scientificName": "Rhizoctonia solani",
+      "category": "fungal disease",
+      "sourceRefs": [
+        "irri-sheathblight",
+        "sl-doa-sheathblight"
+      ],
+      "reviewStatus": "source-linked; Bangladesh expert review pending",
+      "progressionCaveat": "Upward and lateral spread depends on canopy humidity, crop density and other conditions; do not encode a fixed speed or inevitable spread."
     },
     {
       "id": "bph",
@@ -48,7 +80,15 @@
       "distinction": "Confirm hoppers near the plant base; yellowing alone is not enough.",
       "sources": [
         "https://ricetoday.irri.org/wp-content/uploads/2025/05/Safeguarding-Plant-Health-for-Sustainable-Rice-V2.pdf"
-      ]
+      ],
+      "scientificName": "Nilaparvata lugens",
+      "category": "insect pest",
+      "sourceRefs": [
+        "icar-nbair-bph",
+        "tnau-bph"
+      ],
+      "reviewStatus": "source-linked; Bangladesh expert review pending",
+      "progressionCaveat": "Population build-up and hopperburn depend on insect density, natural enemies and crop conditions; no numerical threshold is implied by this animation."
     },
     {
       "id": "stem",
@@ -58,7 +98,17 @@
       "sources": [
         "https://databases.nbair.res.in/rice/pest_description.php?user_id=1",
         "https://ricetoday.irri.org/wp-content/uploads/2025/05/Safeguarding-Plant-Health-for-Sustainable-Rice-V2.pdf"
-      ]
+      ],
+      "scientificName": "Stem-borer complex; Scirpophaga incertulas is one important rice stem-borer species",
+      "category": "insect pest",
+      "sourceRefs": [
+        "tnau-stemborer",
+        "philrice-stemborer"
+      ],
+      "reviewStatus": "source-linked; Bangladesh expert review pending",
+      "progressionCaveat": "Deadheart and whitehead are stage-specific injury presentations; they are not necessarily sequential symptoms on the same tiller."
     }
-  ]
+  ],
+  "evidenceRegister": "reference-sets/rice-disease-evidence.json",
+  "reviewStatus": "Source-linked; Bangladesh subject-matter expert review pending."
 }
