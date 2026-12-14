@@ -37,5 +37,7 @@
   "localContextSources": [
     "Bangladesh Rice Research Institute annual disease survey context",
     "Department of Agricultural Extension BAMIS rice disease information"
-  ]
+  ],
+  "expertReviewProtocol": "docs/testing/bangladesh-expert-review-protocol.md",
+  "expertReviewPolicy": "No case may be marked expert-validated without named reviewer, designation, organization, review date, reviewed scope, decision, and correction reference."
 }
