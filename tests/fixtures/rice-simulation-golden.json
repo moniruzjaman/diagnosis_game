@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Golden reference set for the Bangla rice disease and pest learning simulation. These are diagnostic cues for educational regression checks, not a field diagnosis model.",
+  "cases": [
+    {
+      "id": "blb",
+      "label": "Bacterial leaf blight",
+      "firstStageCue": "পাতার ডগা বা কিনারায়",
+      "distinction": "Tip or margin blighting; do not treat a leaf spot alone as confirmation.",
+      "sources": [
+        "https://www.knowledgebank.irri.org/step-by-step-production/growth/pests-and-diseases/diseases",
+        "https://doa.gov.lk/rrdi_ricediseases_diagnose/"
+      ]
+    },
+    {
+      "id": "blast",
+      "label": "Rice blast",
+      "firstStageCue": "ছোট ধূসর বা বাদামি কেন্দ্রবিশিষ্ট দাগ",
+      "distinction": "Spindle-shaped lesions and separate node/neck presentation.",
+      "sources": [
+        "https://doa.gov.lk/rrdi_ricediseases_riceblast/"
+      ]
+    },
+    {
+      "id": "sheathrot",
+      "label": "Sheath rot",
+      "firstStageCue": "ওপরের খোলে",
+      "distinction": "Uppermost boot sheath enclosing the young panicle.",
+      "sources": [
+        "https://doa.gov.lk/rrdi_ricediseases_sheathrot/",
+        "https://www.agritech.tnau.ac.in/crop_protection/rice_diseases/rice_5.html"
+      ]
+    },
+    {
+      "id": "sheath",
+      "label": "Sheath blight",
+      "firstStageCue": "নিচের পাতার খোলে",
+      "distinction": "Lower sheath near soil or water level, with upward spread.",
+      "sources": [
+        "https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/sheath-blight",
+        "https://doa.gov.lk/rrdi_ricediseases_sheathblight/"
+      ]
+    },
+    {
+      "id": "bph",
+      "label": "Brown planthopper",
+      "firstStageCue": "গোড়ার কাছে পাতার খোলের ভেতর",
+      "distinction": "Confirm hoppers near the plant base; yellowing alone is not enough.",
+      "sources": [
+        "https://ricetoday.irri.org/wp-content/uploads/2025/05/Safeguarding-Plant-Health-for-Sustainable-Rice-V2.pdf"
+      ]
+    },
+    {
+      "id": "stem",
+      "label": "Stem borer",
+      "firstStageCue": "শূককীট কাণ্ডের ভেতরে প্রবেশ",
+      "distinction": "Deadheart in vegetative growth and whitehead at reproductive stage.",
+      "sources": [
+        "https://databases.nbair.res.in/rice/pest_description.php?user_id=1",
+        "https://ricetoday.irri.org/wp-content/uploads/2025/05/Safeguarding-Plant-Health-for-Sustainable-Rice-V2.pdf"
+      ]
+    }
+  ]
+}
