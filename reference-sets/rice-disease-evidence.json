@@ -336,6 +336,28 @@
       "organization": "Philippine Rice Research Institute",
       "title": "Field Guide: Harmful and useful organisms in Philippine rice fields",
       "url": "https://www.philrice.gov.ph/wp-content/uploads/2023/02/Field-Guide_-Harmful-and-useful-organisms-in-Philippine-rice-fields-Insects-and-Non-insects.pdf"
+    },
+    {
+      "id": "brri-annual-2023-24",
+      "organization": "Bangladesh Rice Research Institute",
+      "title": "BRRI Annual Report 2023–2024 — rice disease survey and major disease context",
+      "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-brri/2024/12/e0931e92e5934bf0ac81365c0ac723e9.pdf"
+    },
+    {
+      "id": "bamis-rice-disease",
+      "organization": "Bangladesh Agro-Meteorological Information Service, Department of Agricultural Extension",
+      "title": "Diseases Information — Rice",
+      "url": "https://www.bamis.gov.bd/en/diseases/1/all/76/"
+    }
+  ],
+  "localContextSources": [
+    {
+      "sourceRef": "brri-annual-2023-24",
+      "scope": "Bangladesh rice disease occurrence/surveillance context, including Rangpur observations; not used as a primary source for detailed symptom morphology."
+    },
+    {
+      "sourceRef": "bamis-rice-disease",
+      "scope": "Bangladesh DAE disease information and crop-stage/weather context; not used as a primary source for detailed symptom morphology or pesticide recommendations."
     }
   ]
 }
