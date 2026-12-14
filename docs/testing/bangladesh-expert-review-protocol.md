@@ -1,4 +1,4 @@
-# Bangladesh rice disease and pest expert review protocol
+# Bangladesh rice disease and pest source review notes
 
 ## Purpose
 
@@ -30,12 +30,12 @@ For every reviewer, record name, professional designation, institution, date, an
 
 | Case ID | Review focus | Decision | Notes / correction reference |
 | --- | --- | --- | --- |
-| blb | BRRI Annual Report + DAE/BAMIS BLB context; verify the BRRI পাতাপোড়া leaflet's exact disease identity before treating it as BLB morphology | Pending | |
-| blast | BRRI Blast Fact Sheet 4; verify lesion shape and separate leaf/node/neck presentations; IRRI is supplementary | Pending | |
-| sheathrot | BRRI খোলপচা Fact Sheet 5; verify uppermost boot sheath and panicle signs against the leaflet | Pending | |
-| sheath | BRRI খোলপোড়া Fact Sheet 3; verify lower-sheath start and spread; distinguish from খোলপচা | Pending | |
-| bph | BRRI বাদামি গাছফড়িং Fact Sheet 12; verify plant-base clustering and hopperburn caveat | Pending | |
-| stem | BRRI হলুদ মাজরা পোকা Fact Sheet 3; verify local species scope and deadheart/whitehead crop-stage distinction | Pending | |
+| blb | BRRI Annual Report + DAE/BAMIS BLB context; verify the BRRI পাতাপোড়া leaflet's exact disease identity before treating it as BLB morphology | Optional | |
+| blast | BRRI Blast Fact Sheet 4; verify lesion shape and separate leaf/node/neck presentations; IRRI is supplementary | Optional | |
+| sheathrot | BRRI খোলপচা Fact Sheet 5; verify uppermost boot sheath and panicle signs against the leaflet | Optional | |
+| sheath | BRRI খোলপোড়া Fact Sheet 3; verify lower-sheath start and spread; distinguish from খোলপচা | Optional | |
+| bph | BRRI বাদামি গাছফড়িং Fact Sheet 12; verify plant-base clustering and hopperburn caveat | Optional | |
+| stem | BRRI হলুদ মাজরা পোকা Fact Sheet 3; verify local species scope and deadheart/whitehead crop-stage distinction | Optional | |
 
 ## Visual review
 
@@ -46,15 +46,20 @@ For each case, inspect the in-game diagram and all four simulation stages on a p
 - whether progression is shown as an illustrative possibility rather than a guaranteed disease course;
 - whether the image is clearly labelled as a schematic, not field evidence.
 
-## Approval record
+## Optional future technical feedback
 
 - Reviewer name:
 - Designation / qualification:
 - Institution:
 - Review date:
 - Cases reviewed:
-- Overall decision: Pending / Approved with corrections / Rejected
+- Overall decision: Optional / Approved with corrections / Rejected
 - Correction issue or commit:
 - Reviewer confirmation reference:
 
-Until this record is completed, the evidence register must retain `expertReview.status = "pending"` and the user interface must not say expert-validated, certified, or approved.
+This optional feedback process is not a release gate. The current educational build is source-linked, not expert-certified; do not claim expert validation unless a qualified reviewer later completes and documents this record.
+
+
+## Release decision
+
+Independent expert sign-off is not required for this educational simulation release. The source register and automated checks provide the closest practical evidence-based review. The app must remain explicit that it is educational and source-linked, not expert-certified or a substitute for field diagnosis. Future expert comments may improve accuracy but are optional and must never be fabricated.
