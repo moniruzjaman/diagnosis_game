@@ -72,6 +72,8 @@ for (const item of scientificEvidence.cases) {
   assert.ok(item.primaryFieldCues.length >= 2, item.id + ' must provide multiple field cues');
   assert.ok(item.differential.length >= 1, item.id + ' must provide a differential/uncertainty note');
   assert.ok(item.visualAnnotations.length >= 2, item.id + ' must provide visual annotation guidance');
+  assert.ok(item.bangla && item.bangla.cues.length >= 2 && item.bangla.differential.length >= 1 && item.bangla.visual.length >= 2 && item.bangla.progressionCaveat,
+    item.id + ' must provide Bangla progression caveat');
   assert.ok(item.bangla && item.bangla.cues.length >= 2 && item.bangla.differential.length >= 1 && item.bangla.visual.length >= 2,
     item.id + ' must provide Bangla-first field, differential, and visual guidance');
   assert.ok(item.progressionCaveat, item.id + ' must state progression limitations');
