@@ -1,0 +1,22 @@
+{
+  "id": "diagnosis-game-rice-simulation-reference-set",
+  "owner": "moniruzjaman/diagnosis_game",
+  "type": "educational-diagnostic-golden-reference-set",
+  "offline": true,
+  "source": "Human-reviewed diagnostic cues linked to IRRI, Sri Lanka Department of Agriculture, TNAU, and ICAR-NBAIR public guidance.",
+  "refreshCommand": "Review source URLs and update reference-sets/rice-simulation-golden.json explicitly; then run npm run test:game.",
+  "updatePolicy": "explicit-review; never refresh automatically during CI",
+  "consumers": [
+    "scripts/check-game-anything.mjs",
+    "games/diagnosis/game/index.html"
+  ],
+  "expectedCaseIds": [
+    "blb",
+    "blast",
+    "sheathrot",
+    "sheath",
+    "bph",
+    "stem"
+  ],
+  "scopeNote": "This is a game-specific symptom/progression regression set. It is not an AI analyzer corpus, RAG retrieval benchmark, PR salvage corpus, discussion classifier, harness matrix, or security scanner evidence pack."
+}
