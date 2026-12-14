@@ -44,6 +44,7 @@ const cases = new Function('return ' + extractExpression('const cases=', '\ncons
 const progressions = new Function('return ' + extractExpression('const progressions=', '\nfunction ', 'progressions'))();
 const referenceSet = JSON.parse(readFileSync(new URL('../reference-sets/rice-simulation-golden.json', import.meta.url), 'utf8'));
 const referenceManifest = JSON.parse(readFileSync(new URL('../reference-sets/manifest.json', import.meta.url), 'utf8'));
+const scientificEvidence = JSON.parse(readFileSync(new URL('../reference-sets/rice-disease-evidence.json', import.meta.url), 'utf8'));
 const ciFailureModes = JSON.parse(readFileSync(new URL('../tests/fixtures/ci-failure-modes.json', import.meta.url), 'utf8'));
 assert.equal(ciFailureModes.schemaVersion, 1, 'CI failure-mode fixture schema must be supported');
 assert.ok(ciFailureModes.cases.length >= 8, 'known game CI failure modes must remain catalogued');
@@ -51,7 +52,37 @@ for (const failure of ciFailureModes.cases) {
   assert.ok(failure.id && failure.fault && failure.expectedFailure && failure.repair,
     'every CI failure-mode fixture must include a reproducible fault, expected failure, and repair');
 }
-assert.equal(referenceSet.schemaVersion, 1, 'golden reference-set schema must be supported');
+assert.equal(referenceSet.schemaVersion, 2, 'golden reference-set schema must be supported');
+assert.equal(scientificEvidence.schemaVersion, 1, 'scientific evidence register schema must be supported');
+assert.equal(referenceManifest.schemaVersion, 2, 'reference manifest schema must be supported');
+assert.equal(referenceManifest.evidenceRegister, 'reference-sets/rice-disease-evidence.json',
+  'manifest must identify the scientific evidence register');
+assert.equal(scientificEvidence.cases.length, 6, 'scientific evidence must cover all six game cases');
+assert.deepEqual(scientificEvidence.cases.map(item => item.id).sort(), [...expectedIds].sort(),
+  'scientific evidence and golden set must cover the same case IDs');
+const sourceIds = scientificEvidence.sources.map(source => source.id);
+assert.equal(new Set(sourceIds).size, sourceIds.length, 'scientific source IDs must be unique');
+for (const source of scientificEvidence.sources) {
+  assert.ok(source.organization && source.title && source.url.startsWith('https://'),
+    'every scientific source must include organization, title, and HTTPS URL');
+}
+for (const item of scientificEvidence.cases) {
+  assert.ok(item.scientificName && item.category, item.id + ' must state its scientific identity/scope');
+  assert.ok(item.primaryFieldCues.length >= 2, item.id + ' must provide multiple field cues');
+  assert.ok(item.differential.length >= 1, item.id + ' must provide a differential/uncertainty note');
+  assert.ok(item.visualAnnotations.length >= 2, item.id + ' must provide visual annotation guidance');
+  assert.ok(item.progressionCaveat, item.id + ' must state progression limitations');
+  assert.ok(item.sourceRefs.length >= 2, item.id + ' must cite at least two supporting sources');
+  assert.ok(item.sourceRefs.every(id => sourceIds.includes(id)), item.id + ' must use known source IDs');
+  assert.match(item.reviewStatus, /expert review pending/,
+    item.id + ' must not be labelled expert-validated before an actual review');
+}
+for (const marker of ['const scientificEvidence=', 'function evidenceDiagram(', 'function evidencePanel(',
+  'বৈজ্ঞানিক প্রমাণ ও চিত্র নির্দেশিকা', 'উৎস-সমর্থিত; বাংলাদেশের বিষয়বিশেষজ্ঞের পর্যালোচনা অপেক্ষমাণ',
+  'চিত্রটি মূল-আঁকা schematic']) {
+  assert.ok(source.includes(marker), 'scientific evidence UI is missing: ' + marker);
+}
+
 assert.equal(referenceManifest.id, 'diagnosis-game-rice-simulation-reference-set',
   'the rice simulation reference-set manifest must be present');
 assert.deepEqual(referenceManifest.expectedCaseIds, referenceSet.cases.map(item => item.id),
