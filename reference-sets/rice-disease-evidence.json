@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "title": "Rice disease and pest scientific evidence register",
   "purpose": "Source-linked field cues and visual interpretation notes for an educational simulation. This is not a validated diagnostic model and does not replace expert confirmation.",
-  "reviewPolicy": "Bangladesh institutional sources are prioritized. Source links establish provenance, not automatic scientific validation. Do not label any case expert-validated until a named qualified Bangladesh reviewer records review date, designation, institution and case scope.",
+  "reviewPolicy": "Educational release does not require independent expert sign-off. Every case must remain transparently labelled source-linked, not expert-validated or certified. Bangladesh institutional sources are prioritized; international institutional sources may supplement specific technical details. Field diagnosis still requires whole-plant inspection and local context.",
   "visualizationPolicy": "All in-game diagrams are original schematic illustrations, not photographs, microscopy, histopathology, or exact-scale representations. Visual sequences communicate characteristic signs and plant-part locations, not fixed disease timelines or inevitable progression.",
   "cases": [
     {
@@ -49,14 +49,14 @@
         "progressionCaveat": "লক্ষণ সব জাত, গাছের বয়স বা মাঠে একইভাবে দেখা যায় না; ধাপগুলো নির্দিষ্ট incubation period বোঝায় না।"
       },
       "expertReview": {
-        "status": "pending",
+        "status": "not-required-for-educational-release",
         "reviewerName": null,
         "designation": null,
         "organization": null,
         "reviewDate": null,
         "reviewedScope": [],
         "decision": null,
-        "notes": null
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
       },
       "bangladeshEvidence": {
         "sourceRefs": [
@@ -64,7 +64,7 @@
           "brri-annual-2023-24"
         ],
         "scope": "BRRI Annual Report 2023–24 documents bacterial blight in Bangladesh including Rangpur survey context; DAE BAMIS separately lists bacterial blight under rice disease information. BRRI Rice Profile's পাতাপোড়া fact sheet is linked as a local leaflet but its title alone is not treated as proof of the pathogen identity.",
-        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
       }
     },
     {
@@ -110,21 +110,21 @@
         "progressionCaveat": "পাতা, গিঁট ও শীষের গলার ব্লাস্ট আলাদা উপস্থাপনা; এগুলো বাধ্যতামূলক ধারাবাহিক ধাপ নয়।"
       },
       "expertReview": {
-        "status": "pending",
+        "status": "not-required-for-educational-release",
         "reviewerName": null,
         "designation": null,
         "organization": null,
         "reviewDate": null,
         "reviewedScope": [],
         "decision": null,
-        "notes": null
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
       },
       "bangladeshEvidence": {
         "sourceRefs": [
           "brri-blast-factsheet"
         ],
         "scope": "Use the BRRI blast fact sheet as the Bangladesh-first extension reference; BRRI's disease guidance page also lists blast and neck-blast advisories. The BRRI annual report provides Bangladesh disease-surveillance context, not a lesion-level diagnosis by itself.",
-        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
       }
     },
     {
@@ -170,21 +170,21 @@
         "progressionCaveat": "রোগের তীব্রতা ও শীষ বের হওয়ার অবস্থা ভিন্ন হতে পারে; প্রতিটি গাছে একই ফল হবে না।"
       },
       "expertReview": {
-        "status": "pending",
+        "status": "not-required-for-educational-release",
         "reviewerName": null,
         "designation": null,
         "organization": null,
         "reviewDate": null,
         "reviewedScope": [],
         "decision": null,
-        "notes": null
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
       },
       "bangladeshEvidence": {
         "sourceRefs": [
           "brri-sheathrot-factsheet"
         ],
         "scope": "BRRI Rice Profile publishes a dedicated খোলপচা রোগ fact sheet. Its case-specific symptom interpretation still requires a Bangladesh rice pathologist to verify the boot-sheath and panicle signs against the leaflet.",
-        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
       }
     },
     {
@@ -230,21 +230,21 @@
         "progressionCaveat": "ওপরের দিকে ও পাশের কুশিতে বিস্তার আর্দ্রতা, ঘনত্ব ও মাঠের অবস্থার ওপর নির্ভরশীল; নির্দিষ্ট গতি বোঝায় না।"
       },
       "expertReview": {
-        "status": "pending",
+        "status": "not-required-for-educational-release",
         "reviewerName": null,
         "designation": null,
         "organization": null,
         "reviewDate": null,
         "reviewedScope": [],
         "decision": null,
-        "notes": null
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
       },
       "bangladeshEvidence": {
         "sourceRefs": [
           "brri-sheathblight-factsheet"
         ],
         "scope": "BRRI Rice Profile publishes a dedicated খোলপোড়া রোগ fact sheet. The BRRI leaflet text describes lower-plant/leaf-sheath lesions and possible spread; the simulation retains the lower-sheath start and does not borrow the upper boot-sheath pattern from sheath rot.",
-        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
       }
     },
     {
@@ -290,21 +290,21 @@
         "progressionCaveat": "পোকার সংখ্যা, প্রাকৃতিক শত্রু ও মাঠের অবস্থার ওপর hopperburn নির্ভর করে; এই দৃশ্য কোনো অর্থনৈতিক threshold নয়।"
       },
       "expertReview": {
-        "status": "pending",
+        "status": "not-required-for-educational-release",
         "reviewerName": null,
         "designation": null,
         "organization": null,
         "reviewDate": null,
         "reviewedScope": [],
         "decision": null,
-        "notes": null
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
       },
       "bangladeshEvidence": {
         "sourceRefs": [
           "brri-bph-factsheet"
         ],
         "scope": "BRRI Rice Profile publishes a dedicated বাদামি গাছফড়িং fact sheet. Use the Bangladesh leaflet as the primary local extension reference; ICAR-NBAIR is supplementary for insect identity and plant-base habit.",
-        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
       }
     },
     {
@@ -350,21 +350,21 @@
         "progressionCaveat": "Deadheart ও whitehead ভিন্ন ফসল-পর্যায়ের ক্ষতি; একই কুশিতে একটির পর আরেকটি ঘটবেই এমন নয়।"
       },
       "expertReview": {
-        "status": "pending",
+        "status": "not-required-for-educational-release",
         "reviewerName": null,
         "designation": null,
         "organization": null,
         "reviewDate": null,
         "reviewedScope": [],
         "decision": null,
-        "notes": null
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
       },
       "bangladeshEvidence": {
         "sourceRefs": [
           "brri-stemborer-factsheet"
         ],
         "scope": "BRRI Rice Profile publishes a dedicated হলুদ মাজরা পোকা fact sheet. The game scopes this as the rice stem-borer complex while illustrating yellow stem borer; expert review must confirm local species coverage and stage-specific deadheart/whitehead interpretation.",
-        "reviewNote": "Bangladesh institutional source linked; case-level expert sign-off remains pending."
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
       }
     }
   ],
