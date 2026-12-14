@@ -401,7 +401,8 @@
       "id": "brri-annual-2023-24",
       "organization": "Bangladesh Rice Research Institute",
       "title": "BRRI Annual Report 2023–2024 — rice disease survey and major disease context",
-      "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-brri/2024/12/e0931e92e5934bf0ac81365c0ac723e9.pdf"
+      "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-brri/2024/12/e0931e92e5934bf0ac81365c0ac723e9.pdf",
+      "citationLocation": "Plant Pathology Division, pp. 181–182; rice disease survey results, including Rangpur district in T. Aman 2023 and Boro 2023–24."
     },
     {
       "id": "bamis-rice-disease",
@@ -413,7 +414,7 @@
   "localContextSources": [
     {
       "sourceRef": "brri-annual-2023-24",
-      "scope": "Bangladesh rice disease occurrence/surveillance context, including Rangpur observations; not used as a primary source for detailed symptom morphology."
+      "scope": "Bangladesh disease-surveillance context: BRRI Annual Report 2023–24, Plant Pathology Division pp. 181–182, reports sheath blight, bacterial leaf blight, brown spot and false smut in Rangpur in T. Aman 2023; for Boro 2023–24 it reports average bacterial blight incidence 35.21% (severity 3.89), brown spot 29.21% (severity 1.73), and blast 6.67% (severity 1.56). Historical survey context only; not a current-season forecast or diagnosis."
     },
     {
       "sourceRef": "bamis-rice-disease",
