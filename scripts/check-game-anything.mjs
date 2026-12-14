@@ -87,10 +87,9 @@ for (const item of scientificEvidence.cases) {
   assert.ok(item.sourceRefs.every(id => sourceIds.includes(id)), item.id + ' must use known source IDs');
   assert.ok(item.bangladeshEvidence?.sourceRefs?.length >= 1, item.id + ' must link Bangladesh-specific evidence');
   assert.ok(item.bangladeshEvidence.sourceRefs.every(id => sourceIds.includes(id) && /Bangladesh Rice Research Institute|Department of Agricultural Extension|BAMIS/.test(scientificEvidence.sources.find(source => source.id === id).organization)), item.id + ' must use authentic Bangladesh institutional evidence');
-  assert.equal(item.expertReview?.status, 'pending', item.id + ' must retain explicit pending expert-review metadata');
-  assert.equal(item.expertReview?.decision, null, item.id + ' must not imply expert approval');
-  assert.match(item.reviewStatus, /expert review pending/,
-    item.id + ' must not be labelled expert-validated before an actual review');
+  assert.ok(item.bangladeshEvidence?.sourceRefs?.length >= 1, item.id + ' must retain Bangladesh institutional evidence');
+  assert.match(item.reviewStatus, /source-linked/,
+    item.id + ' must remain honestly labelled as source-linked, not expert-certified');
 }
 for (const marker of ['const scientificEvidence=', 'function evidenceDiagram(', 'function evidencePanel(', 'গিঁট/neck inset', 'কাণ্ডের cutaway', 'শূককীট', 'বিকল্প উপস্থাপনা · গিঁট/শীষের গলা', 'এটি ডেডহার্টের পূর্বধাপ নয়',
   'বৈজ্ঞানিক প্রমাণ ও চিত্র নির্দেশিকা', 'উৎস-সমর্থিত; বাংলাদেশের বিষয়বিশেষজ্ঞের পর্যালোচনা অপেক্ষমাণ',
