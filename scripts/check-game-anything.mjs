@@ -62,6 +62,11 @@ assert.equal(scientificEvidence.cases.length, 6, 'scientific evidence must cover
 assert.deepEqual(scientificEvidence.cases.map(item => item.id).sort(), [...expectedIds].sort(),
   'scientific evidence and golden set must cover the same case IDs');
 const sourceIds = scientificEvidence.sources.map(source => source.id);
+assert.ok(scientificEvidence.localContextSources.length >= 2, 'Bangladesh context sources must be documented');
+for (const context of scientificEvidence.localContextSources) {
+  assert.ok(sourceIds.includes(context.sourceRef) && context.scope,
+    'Bangladesh context source must be linked with a clear scope limitation');
+}
 assert.equal(new Set(sourceIds).size, sourceIds.length, 'scientific source IDs must be unique');
 for (const source of scientificEvidence.sources) {
   assert.ok(source.organization && source.title && source.url.startsWith('https://'),
