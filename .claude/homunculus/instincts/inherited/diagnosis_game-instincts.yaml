@@ -1,0 +1,151 @@
+# Instincts generated from https://github.com/moniruzjaman/diagnosis_game
+# Generated: 2026-12-14T06:12:50.914Z
+# Version: 2.0
+# NOTE: This file supplements (does not replace) any existing curated instincts.
+# High-confidence manually curated instincts should be preserved alongside these.
+
+---
+id: diagnosis_game-commit-conventional
+trigger: "when writing a commit message"
+confidence: 0.85
+domain: git
+source: repo-analysis
+source_repo: https://github.com/moniruzjaman/diagnosis_game
+---
+
+# Diagnosis_game Commit Conventional
+
+## Action
+
+Use conventional commit format with prefixes: test, docs, ci, chore
+
+## Evidence
+
+- 20 commits analyzed
+- Detected conventional commit pattern
+- Examples: test: validate rice simulation stages and lifecycle, docs: add rice simulation validation and references
+
+---
+id: diagnosis_game-commit-length
+trigger: "when writing a commit message"
+confidence: 0.6
+domain: git
+source: repo-analysis
+source_repo: https://github.com/moniruzjaman/diagnosis_game
+---
+
+# Diagnosis_game Commit Length
+
+## Action
+
+Keep commit messages concise (~48 characters)
+
+## Evidence
+
+- Average commit message length: 48 chars
+- Based on 20 commits
+
+---
+id: diagnosis_game-naming-files
+trigger: "when creating a new file"
+confidence: 0.8
+domain: code-style
+source: repo-analysis
+source_repo: https://github.com/moniruzjaman/diagnosis_game
+---
+
+# Diagnosis_game Naming Files
+
+## Action
+
+Use kebab-case naming convention
+
+## Evidence
+
+- Analyzed file naming patterns in repository
+- Dominant pattern: kebab-case
+
+---
+id: diagnosis_game-import-relative
+trigger: "when importing modules"
+confidence: 0.75
+domain: code-style
+source: repo-analysis
+source_repo: https://github.com/moniruzjaman/diagnosis_game
+---
+
+# Diagnosis_game Import Relative
+
+## Action
+
+Use relative imports for project files
+
+## Evidence
+
+- Import analysis shows relative import pattern
+- Example: import { x } from '../lib/x'
+
+---
+id: diagnosis_game-export-style
+trigger: "when exporting from a module"
+confidence: 0.7
+domain: code-style
+source: repo-analysis
+source_repo: https://github.com/moniruzjaman/diagnosis_game
+---
+
+# Diagnosis_game Export Style
+
+## Action
+
+Prefer named exports
+
+## Evidence
+
+- Export pattern analysis
+- Dominant style: named
+
+---
+id: diagnosis_game-test-separate
+trigger: "when writing tests"
+confidence: 0.8
+domain: testing
+source: repo-analysis
+source_repo: https://github.com/moniruzjaman/diagnosis_game
+---
+
+# Diagnosis_game Test Separate
+
+## Action
+
+Place tests in the tests/ or __tests__/ directory, mirroring src structure
+
+## Evidence
+
+- Separate test directory pattern detected
+- Tests live in dedicated test folders
+
+---
+id: diagnosis_game-workflow-feature-development
+trigger: "when implementing a new feature"
+confidence: 0.9
+domain: workflow
+source: repo-analysis
+source_repo: https://github.com/moniruzjaman/diagnosis_game
+---
+
+# Diagnosis_game Workflow Feature Development
+
+## Action
+
+Follow the feature-development workflow:
+1. Add feature implementation
+2. Add tests for feature
+3. Update documentation
+
+## Evidence
+
+- Workflow detected from commit patterns
+- Frequency: ~8x per month
+- Files: **/*.test.*
+
