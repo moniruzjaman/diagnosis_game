@@ -4,6 +4,15 @@
 
 This protocol is for an independent Bangladesh rice pathologist and rice entomologist to review the six educational cases in the Diagnosis Game. It is a review record, not a certification issued by this repository.
 
+## Bangladesh-first evidence hierarchy
+
+1. **Primary local references:** BRRI Rice Profile disease and insect fact sheets, BRRI Plant Pathology/Entomology Division reports, and DAE/BAMIS disease information.
+2. **Bangladesh research references:** peer-reviewed studies from BRRI, Bangladesh Agricultural University, Sher-e-Bangla Agricultural University, Bangladesh Agricultural Research Institute and other Bangladesh universities, where the study directly supports the specific claim.
+3. **Supplementary references:** IRRI and other recognized international rice research institutions for details not stated clearly in the Bangladesh sources.
+4. Do not use Sri Lanka Department of Agriculture pages as the primary evidence for Bangladesh field guidance. Do not infer local validation merely because an international source agrees.
+
+For each case, reviewers must open the linked Bangladesh source itself, verify the exact symptom/plant-part statement, and record the page/figure or fact-sheet section. If the source is a scanned PDF with unreadable text, inspect the page image; do not rely on the filename alone.
+
 ## Review rules
 
 - Review each case independently; do not approve the whole set based on a sample.
@@ -21,12 +30,12 @@ For every reviewer, record name, professional designation, institution, date, an
 
 | Case ID | Review focus | Decision | Notes / correction reference |
 | --- | --- | --- | --- |
-| blb | Xanthomonas oryzae pv. oryzae; leaf-tip/margin streaks; kresek differential | Pending | |
-| blast | Magnaporthe/Pyricularia naming; leaf, node and neck presentations; lesion morphology | Pending | |
-| sheathrot | Sarocladium oryzae; uppermost boot sheath; panicle emergence | Pending | |
-| sheath | Rhizoctonia solani; lower-sheath initiation; upward/lateral spread | Pending | |
-| bph | Nilaparvata lugens; nymph/adult location; hopperburn consequence | Pending | |
-| stem | Stem-borer complex; Scirpophaga incertulas scope; deadheart vs whitehead by crop stage | Pending | |
+| blb | BRRI Annual Report + DAE/BAMIS BLB context; verify the BRRI পাতাপোড়া leaflet's exact disease identity before treating it as BLB morphology | Pending | |
+| blast | BRRI Blast Fact Sheet 4; verify lesion shape and separate leaf/node/neck presentations; IRRI is supplementary | Pending | |
+| sheathrot | BRRI খোলপচা Fact Sheet 5; verify uppermost boot sheath and panicle signs against the leaflet | Pending | |
+| sheath | BRRI খোলপোড়া Fact Sheet 3; verify lower-sheath start and spread; distinguish from খোলপচা | Pending | |
+| bph | BRRI বাদামি গাছফড়িং Fact Sheet 12; verify plant-base clustering and hopperburn caveat | Pending | |
+| stem | BRRI হলুদ মাজরা পোকা Fact Sheet 3; verify local species scope and deadheart/whitehead crop-stage distinction | Pending | |
 
 ## Visual review
 
