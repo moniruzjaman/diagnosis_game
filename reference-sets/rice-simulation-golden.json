@@ -19,7 +19,7 @@
         "brri-annual-2023-24",
         "tnau-blb"
       ],
-      "reviewStatus": "Bangladesh-source-linked; Bangladesh expert review pending",
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
       "progressionCaveat": "The stages are a symptom teaching sequence. They do not represent a fixed incubation period or a guaranteed sequence in every cultivar or field."
     },
     {
@@ -37,7 +37,7 @@
         "brri-blast-factsheet",
         "irri-blast"
       ],
-      "reviewStatus": "Bangladesh-source-linked; Bangladesh expert review pending",
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
       "progressionCaveat": "Leaf, node and neck blast can occur as separate presentations depending on crop stage and conditions; the four screens are alternative teaching views, not a mandatory disease timeline."
     },
     {
@@ -55,7 +55,7 @@
         "brri-sheathrot-factsheet",
         "tnau-sheathrot"
       ],
-      "reviewStatus": "Bangladesh-source-linked; Bangladesh expert review pending",
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
       "progressionCaveat": "Severity and panicle emergence vary. The simulation illustrates possible signs, not a guaranteed stage-by-stage outcome."
     },
     {
@@ -73,7 +73,7 @@
         "brri-sheathblight-factsheet",
         "irri-sheathblight"
       ],
-      "reviewStatus": "Bangladesh-source-linked; Bangladesh expert review pending",
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
       "progressionCaveat": "Upward and lateral spread depends on canopy humidity, crop density and other conditions; do not encode a fixed speed or inevitable spread."
     },
     {
@@ -91,7 +91,7 @@
         "brri-bph-factsheet",
         "icar-nbair-bph"
       ],
-      "reviewStatus": "Bangladesh-source-linked; Bangladesh expert review pending",
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
       "progressionCaveat": "Population build-up and hopperburn depend on insect density, natural enemies and crop conditions; no numerical threshold is implied by this animation."
     },
     {
@@ -109,10 +109,10 @@
         "brri-stemborer-factsheet",
         "tnau-stemborer"
       ],
-      "reviewStatus": "Bangladesh-source-linked; Bangladesh expert review pending",
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
       "progressionCaveat": "Deadheart and whitehead are stage-specific injury presentations; they are not necessarily sequential symptoms on the same tiller."
     }
   ],
   "evidenceRegister": "reference-sets/rice-disease-evidence.json",
-  "reviewStatus": "Bangladesh-first source-linked; Bangladesh subject-matter expert review pending."
+  "reviewStatus": "Bangladesh-first source-linked; educational release does not require expert sign-off; not expert-certified."
 }
