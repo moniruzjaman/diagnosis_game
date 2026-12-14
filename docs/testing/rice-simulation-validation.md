@@ -125,3 +125,8 @@ Automated checks verify data completeness and wiring, not the scientific truth o
 ### Bangladesh source context
 
 The register also links the BRRI 2023–2024 annual report and DAE BAMIS rice disease information as local context sources. They support Bangladesh relevance and disease-surveillance/advisory context; they are **not** substituted for detailed symptom-morphology references. The BRRI annual report includes disease-survey observations from Rangpur. The DAE BAMIS page is contextual disease information, not a current pesticide-label authority. The game therefore continues to avoid product-specific spray rates and treatment schedules.
+
+
+### Independent Bangladesh expert review gate
+
+A case-by-case review protocol and sign-off matrix is maintained in `docs/testing/bangladesh-expert-review-protocol.md`. Each case now carries explicit `expertReview` metadata with pending status and blank reviewer/decision fields. CI rejects a non-pending or implied approval state unless the data is deliberately updated alongside a recorded review. No reviewer identity or approval has been fabricated.
