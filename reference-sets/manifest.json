@@ -1,14 +1,15 @@
 {
   "id": "diagnosis-game-rice-simulation-reference-set",
   "owner": "moniruzjaman/diagnosis_game",
-  "type": "educational-diagnostic-golden-reference-set",
+  "type": "source-linked-educational-diagnostic-reference-set",
   "offline": true,
-  "source": "Human-reviewed diagnostic cues linked to IRRI, Sri Lanka Department of Agriculture, TNAU, and ICAR-NBAIR public guidance.",
+  "source": "Bangladesh-first BRRI and DAE/BAMIS institutional guidance, with IRRI and other international university/institutional references only as supplementary technical sources.",
   "refreshCommand": "Review source URLs and update reference-sets/rice-simulation-golden.json explicitly; then run npm run test:game.",
   "updatePolicy": "explicit-review; never refresh automatically during CI",
   "consumers": [
     "scripts/check-game-anything.mjs",
-    "games/diagnosis/game/index.html"
+    "games/diagnosis/game/index.html",
+    "reference-sets/rice-disease-evidence.json"
   ],
   "expectedCaseIds": [
     "blb",
@@ -18,5 +19,31 @@
     "bph",
     "stem"
   ],
-  "scopeNote": "This is a game-specific symptom/progression regression set. It is not an AI analyzer corpus, RAG retrieval benchmark, PR salvage corpus, discussion classifier, harness matrix, or security scanner evidence pack."
+  "scopeNote": "This is a game-specific symptom/progression regression set. It is not an AI analyzer corpus, RAG retrieval benchmark, PR salvage corpus, discussion classifier, harness matrix, or security scanner evidence pack.",
+  "schemaVersion": 2,
+  "evidenceRegister": "reference-sets/rice-disease-evidence.json",
+  "scientificReviewStatus": "Bangladesh-first source-linked; educational release does not require expert sign-off; not expert-certified",
+  "visualizationPolicy": "All in-game diagrams are original schematic illustrations, not photographs, microscopy, histopathology, or exact-scale representations. Visual sequences communicate characteristic signs and plant-part locations, not fixed disease timelines or inevitable progression.",
+  "sourceCount": 18,
+  "caseCount": 6,
+  "validationRequirements": [
+    "all six cases have scientific name or clearly stated pest-complex scope",
+    "every case links to at least two institutional or university sources",
+    "visual annotations map to plant parts and documented signs",
+    "differential diagnosis and uncertainty caveats are present",
+    "every case includes Bangla-first field cues, differential notes, and visual annotations",
+    "every case must cite at least one relevant Bangladesh institutional source (BRRI or DAE/BAMIS)",
+    "Sri Lanka Department of Agriculture is not used as a source in the active evidence register",
+    "all six cases remain labelled source-linked and are not described as expert-certified"
+  ],
+  "localContextSources": [
+    "brri-annual-2023-24",
+    "bamis-rice-disease",
+    "brri-disease-catalog",
+    "brri-insect-catalog"
+  ],
+  "expertReviewProtocol": "docs/testing/bangladesh-expert-review-protocol.md",
+  "expertReviewPolicy": "Expert sign-off is not required for educational release. Do not claim expert validation or certification without a documented qualified review.",
+  "sourcePolicy": "Bangladesh-first: use BRRI and DAE/BAMIS as primary local extension and surveillance references wherever a relevant Bangladesh source exists. International institutional sources are supplementary for a technical detail not clearly stated in the accessible Bangladesh source. Sri Lanka Department of Agriculture references are not used in this evidence register.",
+  "releasePolicy": "Source-linked educational release; field use must be supported by crop-stage, whole-plant and field-distribution checks; uncertain cases should be referred to local DAE extension guidance."
 }
