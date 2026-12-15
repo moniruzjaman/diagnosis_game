@@ -1430,7 +1430,7 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
             ধানের ডাক্তার <span className="text-yellow-400 block md:inline drop-shadow-[0_0_30px_rgba(250,204,21,0.5)]">সিমুলেশন</span>
           </h1>
           <p className="text-white/90 text-xl md:text-2xl font-medium max-w-2xl mx-auto leading-relaxed">
-            আধুনিক প্রযুক্তির মাধ্যমে ধানের রোগ শনাক্তকরণ ও সঠিক ব্যবস্থাপনার এক রোমাঞ্চকর অভিজ্ঞতা।
+            CABI ৫-ধাপ প্রোটোকলে ধানের রোগ নির্ণয় — দেখা, বুঝা, মাপা, বিশ্লেষণ, ব্যবস্থা। আপনার হাত ধরে শিখবেন।
           </p>
         </motion.div>
 
@@ -1445,9 +1445,9 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
             <FarmerAvatar className="w-32 h-32 md:w-40 md:h-40 relative z-10" mood="normal" />
           </div>
           <div className="text-center md:text-left">
-            <h2 className="text-3xl font-black text-yellow-400 mb-3 italic">সালাম! আমি কৃষক রহিম।</h2>
+            <h2 className="text-3xl font-black text-yellow-400 mb-3 italic">সালাম! আমি কৃষক রহিম। 🌾</h2>
             <p className="text-white/90 text-xl leading-relaxed font-medium">
-              আমার ধানের জমিতে একটি <span className="text-red-400 font-bold">রহস্যময় সমস্যা</span> দেখা দিয়েছে। সঠিক কারণ নির্ণয় করে বিজ্ঞানভিত্তিক সমাধান দিতে আমার সাথে মাঠে চলুন।
+              আমার ৩ বিঘা জমিতে ধান লাগিয়েছি। গত সপ্তাহে ইউরিয়া দিয়েছিলাম, আজ সকালে দেখি কিছু গাছের পাতা হলুদ হয়ে যাচ্ছে। দোকানদার কড়া বিষ দিতে বলছে, কিন্তু আমি জানি ভুল ঔষধ দিলে ফসলও যাবে, টাকাও যাবে। আপনি কী পরামর্শ দেবেন? <span className="text-yellow-400 font-bold">CABI পদ্ধতিতে ধাপে ধাপে রোগ নির্ণয় করে সঠিক সিদ্ধান্ত নিন।</span>
             </p>
           </div>
         </motion.div>
@@ -1458,7 +1458,7 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
           transition={{ delay: 1.2 }}
           className="space-y-6"
         >
-          <h3 className="text-2xl font-black text-white italic">গেমের ধরন নির্বাচন করুন <span className="text-yellow-400">(Select Difficulty)</span>:</h3>
+          <h3 className="text-2xl font-black text-white italic">দক্ষতা স্তর বেছে নিন <span className="text-yellow-400">(Select Difficulty)</span>:</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {(Object.keys(DIFFICULTY_SETTINGS) as Difficulty[]).map((d) => {
               const settings = DIFFICULTY_SETTINGS[d];
@@ -1491,7 +1491,7 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 1.6 }}
           onClick={onStart}
-          className="group relative bg-red-600 hover:bg-red-500 text-white px-16 py-6 rounded-[2rem] font-black text-2xl shadow-[0_20px_40px_-10px_rgba(220,38,38,0.5)] transition-all active:scale-95 flex items-center gap-4 mx-auto overflow-hidden border-2 border-red-400"
+          className="group relative bg-emerald-600 hover:bg-emerald-700 text-white px-16 py-6 rounded-[2rem] font-black text-2xl shadow-[0_20px_40px_-10px_rgba(16,185,129,0.5)] transition-all active:scale-95 flex items-center gap-4 mx-auto overflow-hidden border-2 border-emerald-400"
         >
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-yellow-400/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
           সিমুলেশন শুরু করুন 
@@ -1535,7 +1535,7 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text={`মাঠে প্রবেশ করেছি! ⌨️ WASD বা তীর কী চেপে (মোবাইলে বামের জয়স্টিক) ধানের সারির ফাঁক দিয়ে হাঁটুন। রোগাগ্রস্ত গাছ কাছে গেলেই হলুদ হয়ে চোখে পড়বে — পাশে গিয়ে E চাপুন বা “পরীক্ষা” বোতামে চাপে ${hotspots.length}টি নমুনা তুলে নিই। পথে ব্যাঙ বা শামুক দেখলে তাদেরও পরীক্ষা করতে ভুলো না!`} mood="normal" />
+        <AvatarDialog text={`মাঠে প্রবেশ করেছি! 🌾 ধানের সারির ফাঁক দিয়ে 'W' আকারে হাঁটুন — এটাই সঠিক স্কাউটিং পদ্ধতি। রোগাগ্রস্ত গাছ পেয়ে গেলে হলুদ হয়ে চোখে পড়বে — পাশে গিয়ে E চাপুন বা "পরীক্ষা" বোতামে চাপে ${hotspots.length}টি নমুনা তুলে নিন। পথে ব্যাঙ, ঝিঁঝিঁ পোকা, পাখি বা মাকড়সা দেখলে তাদেরও পরীক্ষা করুন — এরা বন্ধু, শত্রু নন! মিনি-ম্যাপে লাল বিন্দু = অসংগৃহীত লক্ষণ।`} mood="normal" />
       </div>
 
       <div className="relative aspect-[16/9] md:aspect-[21/9] bg-emerald-800 rounded-[2rem] shadow-2xl overflow-hidden border-4 border-white/10">
@@ -1561,7 +1561,7 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
         
         <button
           disabled={found.length < hotspots.length}
-          onClick={() => onComplete("মাঠে 'W' প্যাটার্নে হেঁটে দেখা গেছে কিছু গাছের পাতা হলুদ হয়ে শুকিয়ে যাচ্ছে।")}
+          onClick={() => onComplete("মাঠে 'W' প্যাটার্নে হেঁটে দেখা গেছে কিছু গাছের পাতা হলুদ হয়ে শুকিয়ে যাচ্ছে। নমুনা সংগ্রহ সম্পন্ন।")}
           className={`group px-10 py-4 rounded-2xl font-black text-lg flex items-center gap-3 transition-all transform active:scale-95
             ${found.length === hotspots.length 
               ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-[0_10px_20px_-5px_rgba(5,150,105,0.4)]' 
@@ -1630,7 +1630,7 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
             <Brain className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.diagnose}
           </h2>
           <HintButton 
-            hint="পাতার কিনারা বরাবর ঢেউখেলানো হলুদ দাগ এবং শুকিয়ে যাওয়া অংশ ব্যাকটেরিয়া জনিত ধসা রোগের (BLB) প্রধান লক্ষণ।" 
+            hint="পাতার কিনারা বরাবর ঢেউখেলানো হলুদ দাগ এবং শুকিয়ে যাওয়া অংশ ব্যাকটেরিয়া জনিত ধসা রোগের (BLB) প্রধান লক্ষণ। পোকার মল না থাকা ইঙ্গিত দেয় রোগজীবাণুর আক্রমণ।" 
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
@@ -1640,7 +1640,7 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text="নমুনাগুলো ল্যাবে নিয়ে এসেছি। চলুন মাইক্রোস্কোপের নিচে রেখে দেখি আসলে কী ঘটছে। লক্ষণগুলো খুব মন দিয়ে দেখুন।" mood="thinking" />
+        <AvatarDialog text="মাঠ থেকে সংগৃহীত নমুনাগুলো এখন ল্যাবে। মাইক্রোস্কোপের আওতায় পাতার কোষ ও ব্যাকটেরিয়া নিক্ষেপ দেখব। লক্ষণগুলো খুব মনোযোগ দিয়ে বিশ্লেষণ করুন — V-আকৃতির দাগ, ব্যাকটেরিয়াল রস, পোকার অনুপস্থিতি — এগুলোই চাবিকাঠি।" mood="thinking" />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-8">
@@ -1733,7 +1733,7 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
         <div className={`space-y-6 flex flex-col justify-center transition-all duration-700 ${step === 0 ? 'opacity-30 blur-sm pointer-events-none' : 'opacity-100'}`}>
           <div className="space-y-2">
             <h3 className="font-black text-2xl text-slate-800 italic">আপনার চূড়ান্ত সিদ্ধান্ত কী?</h3>
-            <p className="text-slate-500 font-medium">CABI প্রোটোকল অনুযায়ী সঠিক কারণটি বেছে নিন।</p>
+            <p className="text-slate-500 font-medium">CABI প্রোটোকল অনুযায়ী সঠিক কারণটি বেছে নিন। লক্ষণগুলো মনে রাখুন: V-দাগ, ব্যাকটেরিয়াল রস, পোকা নেই।</p>
           </div>
           
           <div className="space-y-4">
@@ -1769,13 +1769,13 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
                 ) : (
                   <div className="bg-red-500 text-white p-6 rounded-2xl shadow-lg flex items-start gap-4">
                     <AlertTriangle className="w-8 h-8 shrink-0" />
-                    <p className="font-bold text-lg leading-snug">ভুল বিশ্লেষণ। লক্ষণগুলো আবার ভালো করে দেখুন। এটি একটি সংক্রামক রোগ।</p>
+                    <p className="font-bold text-lg leading-snug">ভুল বিশ্লেষণ। লক্ষণগুলো আবার ভালো করে দেখুন। এটি একটি সংক্রামক রোগ — পোকার কারণে নয়।</p>
                   </div>
                 )}
                 
                 {causes.find(c => c.id === selectedCause)?.correct && (
                   <button
-                    onClick={() => onComplete("লক্ষণ বিশ্লেষণ করে ব্যাকটেরিয়া জনিত রোগ (BLB) শনাক্ত করা হয়েছে।")}
+                    onClick={() => onComplete("লক্ষণ বিশ্লেষণ করে ব্যাকটেরিয়া জনিত রোগ (BLB) শনাক্ত করা হয়েছে। পোকা নয়, রোগজীবাণু কারণ।")}
                     className="w-full bg-slate-900 text-white font-black py-5 rounded-2xl shadow-2xl hover:bg-black transition-colors flex justify-center items-center gap-3 text-xl"
                   >
                     পরবর্তী ধাপে যান <ChevronRight className="w-6 h-6" />
@@ -1834,7 +1834,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             <Ruler className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.measure}
           </h2>
           <HintButton 
-            hint="যেসব গাছের গোছায় (hill) অন্তত একটি পাতায় লক্ষণ দেখা যাচ্ছে, সেগুলোই আক্রান্ত হিসেবে গণ্য করুন।" 
+            hint="যেসব গাছের গোছায় (hill) অন্তত একটি পাতায় লক্ষণ দেখা যাচ্ছে, সেগুলোই আক্রান্ত হিসেবে গণ্য করুন। CABI পদ্ধতিতে গুচ্ছ-ভিত্তিক পরিমাপই মানদণ্ড।" 
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
@@ -1844,7 +1844,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text="রোগ তো বুঝলাম, কিন্তু ক্ষতির পরিমাণ কতটুকু? চলুন ১২টি গুচ্ছের মধ্যে কয়টি আক্রান্ত হয়েছে তা চিহ্নিত করি। হলুদ দাগযুক্ত গাছগুলো খুঁজে বের করুন।" mood="thinking" />
+        <AvatarDialog text="রোগ শনাক্ত হলো — এখন জানতে হবে ক্ষতির পরিমাণ। CABI ETL (Economic Threshold Level) পদ্ধতিতে গুচ্ছ (hill) ভিত্তিক গণনা করি। যেসব গুচ্ছে অন্তত একটি পাতায় হলুদ দাগ আছে, সেগুলোই আক্রান্ত। প্রতিটি গুচ্ছ চাপুন, আমি বোঝাব।" mood="thinking" />
       </div>
 
       <div className="relative bg-emerald-900/90 rounded-[2.5rem] p-8 shadow-2xl border-4 border-white/10 overflow-hidden">
@@ -1868,7 +1868,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             return (
               <VisualAidTooltip 
                 key={i}
-                text={isInfected ? "আক্রান্ত গাছ: পাতার কিনারা হলুদ হয়ে শুকিয়ে যাচ্ছে।" : "সুস্থ গাছ: পাতা সবুজ এবং সতেজ।"}
+                text={isInfected ? "আক্রান্ত গুচ্ছ: পাতার কিনারা হলুদ হয়ে শুকিয়ে যাচ্ছে — ETL গণনার জন্য গণ্য করুন।" : "সুস্থ গুচ্ছ: পাতা সবুজ ও সতেজ — আক্রান্ত নয়।"}
               >
                 <motion.button
                   whileHover={{ scale: 1.05, rotate: isSelected ? 0 : [0, -2, 2, 0] }}
@@ -1918,7 +1918,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             <Target className="w-6 h-6 text-amber-600" />
           </div>
           <div>
-            <div className="text-xs font-bold text-amber-600 uppercase tracking-widest">আক্রান্ত গাছ চিহ্নিত</div>
+            <div className="text-xs font-bold text-amber-600 uppercase tracking-widest">আক্রান্ত গুচ্ছ চিহ্নিত</div>
             <div className="text-2xl font-black text-slate-800">{selectedIndices.length} <span className="text-slate-400">/ {infectedIndices.length}</span></div>
           </div>
         </div>
@@ -1944,7 +1944,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
                   <div className="text-slate-500 text-sm font-medium">ক্ষতির হার ৩৩% (ETL এর কাছাকাছি)</div>
                 </div>
                 <button
-                  onClick={() => onComplete("ক্ষতির মাত্রা পরিমাপ: ১২টির মধ্যে ৪টি গুচ্ছ আক্রান্ত (৩৩%), যা ETL এর কাছাকাছি।")}
+                  onClick={() => onComplete("ক্ষতির মাত্রা পরিমাপ: ১২টির মধ্যে ৪টি গুচ্ছ আক্রান্ত (৩৩%), যা ETL এর কাছাকাছি। এখন ঝুঁকি বিশ্লেষণে যাক।")}
                   className="bg-emerald-600 text-white px-8 py-4 rounded-2xl font-black text-lg hover:bg-emerald-700 shadow-lg flex items-center gap-2"
                 >
                   পরবর্তী ধাপ <ChevronRight className="w-6 h-6" />
@@ -1954,7 +1954,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
               <div className="flex items-center gap-4">
                 <div className="text-right hidden sm:block">
                   <div className="text-red-500 font-black">আবার চেষ্টা করুন</div>
-                  <div className="text-slate-500 text-sm font-medium">কিছু আক্রান্ত গাছ বাদ পড়েছে</div>
+                  <div className="text-slate-500 text-sm font-medium">কিছু আক্রান্ত গুচ্ছ বাদ পড়েছে</div>
                 </div>
                 <button
                   onClick={() => { setAssessed(false); setSelectedIndices([]); }}
@@ -2119,7 +2119,7 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
             <scenario.icon className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.think}
           </h2>
           <HintButton 
-            hint="বৃষ্টি এবং দমকা হাওয়া ব্যাকটেরিয়া ছড়িয়ে দিতে সাহায্য করে। তাই আবহাওয়ার পূর্বাভাস গুরুত্ব সহকারে দেখুন।" 
+            hint="বৃষ্টি ও কুয়াশা আর্দ্রতা বাড়ায় — ব্যাকটেরিয়া অতিশ্রুৎহালভাবে ছড়ায়। বাতাস পাতায় ক্ষত করে রোগ প্রবেশের পথ খোলে। অতিরিক্ত ইউরিয়া গাছকে রোগের উপయোজ্য করে তোলে।" 
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
@@ -2130,7 +2130,7 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
           />
         </div>
         <AvatarDialog 
-          text={`মাঠের আবহাওয়া এখন ${scenario.title.toLowerCase()}। গত সপ্তাহে আবার ইউরিয়াও দিয়েছিলাম। এই অবস্থায় রোগের ঝুঁকি কতটা বলে আপনার মনে হয়?`} 
+          text={`আবহাওয়া বুলেটিন: ${scenario.title} — ${scenario.desc} ${scenario.impact} গত সপ্তাহে আমি অতিরিক্ত ইউরিয়া দিয়েছিলাম, যা গাছের কোষের দেয়াল নরম করে রোগজীবাণুর লালচ বাড়িয়েছে। এখন আপনার মতে এই অবস্থায় রোগের ব্লাস্ট বা মহামারীর ঝুঁকি কতটুকু? সঠিক বিশ্লেষণ করুন, একertas সিদ্ধান্তে ফসল বাঁচবে।`} 
           mood={scenario.type === 'sunny' ? 'thinking' : 'sad'} 
         />
       </div>
@@ -2153,8 +2153,8 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
         >
           <div className="bg-amber-500 text-white p-4 rounded-2xl shadow-lg"><FlaskConical className="w-8 h-8" /></div>
           <div>
-            <h3 className="font-black text-xl text-amber-100 mb-2 italic">সাম্প্রতিক কাজ</h3>
-            <p className="text-amber-200 font-medium leading-relaxed">গত সপ্তাহে জমিতে অতিরিক্ত ইউরিয়া সার প্রয়োগ করা হয়েছে। এটি গাছকে নরম ও রোগপ্রবণ করে তোলে।</p>
+            <h3 className="font-black text-xl text-amber-100 mb-2 italic">সাম্প্রতিক শস্য কার্য</h3>
+            <p className="text-amber-200 font-medium leading-relaxed">গত সপ্তাহে জমিতে অতিরিক্ত ইউরিয়া সার প্রয়োগ করা হয়েছে। এটি গাছকে নরম ও রোগপ্রবণ করে তোলে — ব্যাকটেরিয়ার প্রিয় পরিবেশ তৈরি করেছে।</p>
           </div>
         </motion.div>
       </div>
@@ -2188,7 +2188,7 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
           {selectedRisk !== null && scenario.riskOptions.find(o => o.id === selectedRisk)?.correct && (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-8 overflow-hidden">
               <button
-                onClick={() => onComplete(`ঝুঁকি বিশ্লেষণ: ${scenario.title} ও অতিরিক্ত ইউরিয়ার কারণে ${scenario.type === 'sunny' ? 'মাঝারি' : 'উচ্চ'} ঝুঁকি বিদ্যমান।`)}
+                onClick={() => onComplete(`ঝুঁকি বিশ্লেষণ: ${scenario.title} ও অতিরিক্ত ইউরিয়ার কারণে ${scenario.type === 'sunny' ? 'মাঝারি' : 'উচ্চ'} ঝুঁকি বিদ্যমান। এখন IPM সিদ্ধান্তের পালা।`)}
                 className="w-full bg-slate-900 text-white font-black py-6 px-10 rounded-2xl shadow-2xl hover:bg-black transition-all flex justify-center items-center gap-4 text-2xl group"
               >
                 সিদ্ধান্ত গ্রহণ ধাপে যান 
@@ -2208,19 +2208,19 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
 
   const getActions = (d: Difficulty) => {
     const base = [
-      { id: 1, type: 'chemical', label: 'রাসায়নিক দমন (Chemical)', desc: 'দোকান থেকে কড়া কীটনাশক কিনে স্প্রে করা।', correct: false, feedback: 'ভুল সিদ্ধান্ত! এটি ব্যাকটেরিয়া জনিত রোগ, কীটনাশক (যা পোকা মারে) দিলে কোনো কাজ হবে না, বরং কৃষকের আর্থিক ক্ষতি হবে।', icon: FlaskConical },
-      { id: 2, type: 'cultural', label: 'সাংস্কৃতিক দমন (Cultural - IPM)', desc: 'ইউরিয়া সার প্রয়োগ বন্ধ করা, জমির পানি বের করে দেওয়া এবং পটাশ সার প্রয়োগ করা।', correct: true, feedback: 'সঠিক সিদ্ধান্ত! BLB রোগের ক্ষেত্রে ইউরিয়া বন্ধ করা এবং জমি শুকিয়ে ফেলা সবচেয়ে কার্যকরী প্রাথমিক পদক্ষেপ। পটাশ গাছের রোগ প্রতিরোধ ক্ষমতা বাড়ায়।', icon: ShieldCheck },
-      { id: 3, type: 'biological', label: 'জৈব দমন (Biological)', desc: 'জমিতে উপকারী পোকা (যেমন লেডিবার্ড বিটল) ছেড়ে দেওয়া।', correct: false, feedback: 'ভুল সিদ্ধান্ত। উপকারী পোকা ক্ষতিকর পোকা দমনে সাহায্য করে, কিন্তু এটি একটি ব্যাকটেরিয়া জনিত রোগ।', icon: Bug },
+      { id: 1, type: 'chemical', label: 'রাসায়নিক দমন (Chemical)', desc: 'দোকান থেকে কড়া কীটনাশক/ব্যাকটেরিসাইড কিনে স্প্রে করা।', correct: false, feedback: 'ভুল সিদ্ধান্ত! ব্যাকটেরিসাইড বাজারে সীমিত ও কষ্টসাধ্য। অপ্রয়োজনীয় স্প্রে খরচ বাড়ায়, মাটি-পানি দূষিত করে এবং উপকারী জীবনুকে মেরে ফেলে।', icon: FlaskConical },
+      { id: 2, type: 'cultural', label: 'সাংস্কৃতিক দমন (Cultural - IPM)', desc: 'ইউরিয়া সার প্রয়োগ বন্ধ করা, জমির পানি বের করে দেওয়া এবং পটাশ সার প্রয়োগ করা।', correct: true, feedback: 'সঠিক সিদ্ধান্ত! BLB রোগে ইউরিয়া বন্ধ করা, জমি শুকিয়ে ফেলা এবং পটাশ প্রয়োগ — এই তিনটি সাংস্কৃতিক ব্যবস্থা সবচেয়ে কার্যকরী এবং টেকসই। এটি IPM-এর ভিত্তি।', icon: ShieldCheck },
+      { id: 3, type: 'biological', label: 'জৈব দমন (Biological)', desc: 'জমিতে উপকারী ব্যাকটেরিয়া বা ফাঙ্গাস (যেমন Trichoderma) ছেড়ে দেওয়া।', correct: false, feedback: 'জৈব নিয়ন্ত্রণ দীর্ঘমেয়াদে কার্যকর হতে পারে, কিন্তু তাত্ক্ষণিক রোগ রোধে সাংস্কৃতিক ব্যবস্থা প্রাধান্য পায়। প্রথমে পরিবেশ অনুকূল করুন।', icon: Bug },
     ];
     if (d === 'easy') return base;
     if (d === 'medium') return [
       ...base,
-      { id: 4, type: 'herbal', label: 'ভেষজ দমন (Herbal)', desc: 'নিম পাতার রস স্প্রে করা।', correct: false, feedback: 'নিম পাতা পোকা দমনে কাজ করে, কিন্তু BLB এর মতো ব্যাকটেরিয়া দমনে এটি যথেষ্ট নয়।', icon: Leaf },
+      { id: 4, type: 'herbal', label: 'ভেষজ দমন (Herbal)', desc: 'নিম পাতার রস বা গোবর জ্বালানির পানি স্প্রে করা।', correct: false, feedback: 'দেশী পদ্ধতি সহায়ক হতে পারে, কিন্তু BLB-এর মতো ভাঙচুর রোগে কেবল এটিই যথেষ্ট নয়। বৈজ্ঞানিক ব্যবস্থার সাথে মিলিয়ে ব্যবহার করুন।', icon: Leaf },
     ];
     return [
       ...base,
-      { id: 4, type: 'herbal', label: 'ভেষজ দমন (Herbal)', desc: 'নিম পাতার রস স্প্রে করা।', correct: false, feedback: 'নিম পাতা পোকা দমনে কাজ করে, কিন্তু BLB এর মতো ব্যাকটেরিয়া দমনে এটি যথেষ্ট নয়।', icon: Leaf },
-      { id: 5, type: 'mechanical', label: 'যান্ত্রিক দমন (Mechanical)', desc: 'আক্রান্ত গাছগুলো হাত দিয়ে টেনে তুলে ফেলা।', correct: false, feedback: 'পুরো মাঠের আক্রান্ত গাছ তুলে ফেলা সম্ভব নয় এবং এটি রোগ ছড়াতে সাহায্য করতে পারে।', icon: Hand },
+      { id: 4, type: 'herbal', label: 'ভেষজ দমন (Herbal)', desc: 'নিম পাতার রস বা গোবর জ্বালানির পানি স্প্রে করা।', correct: false, feedback: 'দেশী পদ্ধতি সহায়ক হতে পারে, কিন্তু BLB-এর মতো ভাঙচুর রোগে কেবল এটিই যথেষ্ট নয়। বৈজ্ঞানিক ব্যবস্থার সাথে মিলিয়ে ব্যবহার করুন।', icon: Leaf },
+      { id: 5, type: 'mechanical', label: 'যান্ত্রিক দমন (Mechanical)', desc: 'আক্রান্ত পাতাগুলো কেটে আনে জালিয়ে দেওয়া।', correct: false, feedback: 'আক্রান্ত পাতা সরিয়ে ফেলা পরিচ্ছন্নতা বজায় রাখতে সাহায্য করে, কিন্তু গুচ্ছের মূল gisa রোগজীবাণু থাকলে রোগ ফিরে আসবে। একক সমাধান নয়।', icon: Hand },
     ];
   };
 
@@ -2245,7 +2245,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
             <ShieldCheck className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.act}
           </h2>
           <HintButton 
-            hint="সমন্বিত বালাই ব্যবস্থাপনায় (IPM) রাসায়নিকের আগে সাংস্কৃতিক ও জৈবিক দমনের ওপর গুরুত্ব দেওয়া হয়। ইউরিয়া সার ব্যাকটেরিয়ার বৃদ্ধি বাড়ায়।" 
+            hint="IPM-এ রাসায়নিক সবশেষে। আগে সাংস্কৃতিক: ইউরিয়া বন্ধ, জমি শুকানো, পটাশ দিন। ব্যাকটেরিয়া শুষ্ক ও পটাশ-সমৃদ্ধ মাটিতে বাঁচে না। এটিই টেকসই ও সস্তা সমাধান।" 
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
@@ -2255,7 +2255,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text="সব তো বুঝলাম। এখন আমার কী করা উচিত? দোকানদার তো কড়া বিষ দিতে বলছে। আপনি সঠিক পরামর্শ দিন যাতে আমার ফসল বাঁচে।" mood="thinking" />
+        <AvatarDialog text="আপনার বিশ্লেষণে রোগ: BLB (ব্যাকটেরিয়া)। ক্ষতি: ৩৩% (ETL-এর কাছে)। ঝুঁকি: উচ্চ (বৃষ্টি + অতিরিক্ত ইউরিয়া)। এখন দোকানদার কড়া ব্যাকটেরিসাইড দিতে চাইছে। আমার পক্ষে সঠিক পরামর্শ দিন — ফসল বাঁচাতে হবে!" mood="thinking" />
       </div>
 
       <div className="grid lg:grid-cols-5 gap-8">
@@ -2270,7 +2270,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
               transition={{ delay: 0.2 }} 
               className="bg-red-500/90 text-white text-center py-3 rounded-t-2xl font-black text-xs border-b-2 border-white/20 shadow-lg"
             >
-              রাসায়নিক (Chemical)
+              রাসায়নিক (Chemical) — সর্বশেষ উপায়
             </motion.div>
             <motion.div 
               initial={{ x: -50, opacity: 0 }} 
@@ -2278,7 +2278,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
               transition={{ delay: 0.3 }} 
               className="bg-orange-500/90 text-white text-center py-4 font-black text-xs border-b-2 border-white/20 mx-3 shadow-lg"
             >
-              জৈব (Biological)
+              জৈব (Biological) — সহায়ক
             </motion.div>
             <motion.div 
               initial={{ x: -50, opacity: 0 }} 
@@ -2286,7 +2286,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
               transition={{ delay: 0.4 }} 
               className="bg-amber-500/90 text-white text-center py-6 font-black text-xs border-b-2 border-white/20 mx-6 shadow-lg"
             >
-              যান্ত্রিক (Mechanical)
+              যান্ত্রিক (Mechanical) — পরিচ্ছন্নতা
             </motion.div>
             <motion.div 
               initial={{ x: -50, opacity: 0 }} 
@@ -2294,28 +2294,36 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
               transition={{ delay: 0.5 }} 
               className="bg-emerald-500 text-white text-center py-12 rounded-b-2xl font-black text-xl mx-9 shadow-[0_0_40px_rgba(16,185,129,0.5)] border-2 border-emerald-400/50"
             >
-              সাংস্কৃতিক (Cultural)
+              সাংস্কৃতিক (Cultural) — ভিত্তি
             </motion.div>
           </div>
           
-          <div className="text-center text-[10px] text-slate-500 mt-6 font-black uppercase tracking-[0.3em] z-10">IPM পিরামিড (ভিত্তি থেকে শুরু)</div>
+          <div className="text-center text-[10px] text-slate-500 mt-6 font-black uppercase tracking-[0.3em] z-10">IPM পিরামিড (ভিত্তি থেকে শুরু করুন)</div>
         </div>
 
         <div className="lg:col-span-3 space-y-4">
-          <h3 className="font-black text-2xl text-slate-800 italic mb-4">আপনার চূড়ান্ত পরামর্শ:</h3>
-          {actions.map((action) => (
+          <h3 className="font-black text-2xl text-slate-800 italic mb-4">আপনার চূড়ান্ত পরামর্শ কী? (IPM প্রিন্সিপল মনে রাখুন)</h3>
+          {actions.map((action) => {
+            const isSelected = selectedAction === action.id;
+            const isCorrect = action.correct;
+            const btnClass = isSelected
+              ? isCorrect
+                ? 'border-emerald-500 bg-emerald-50 shadow-xl scale-[1.02]'
+                : 'border-red-500 bg-red-50 shadow-xl scale-[1.02]'
+              : 'border-slate-100 bg-white hover:border-emerald-200 shadow-sm';
+            const baseClass = 'w-full text-left p-6 rounded-[2rem] border-4 transition-all flex items-center gap-6 group relative overflow-hidden';
+            const fullClass = baseClass + ' ' + btnClass;
+            const iconClass = selectedAction === action.id
+              ? (action.correct ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white')
+              : 'bg-slate-100 text-slate-400 group-hover:bg-emerald-100 group-hover:text-emerald-600';
+            const iconFullClass = 'p-4 rounded-2xl transition-colors ' + iconClass;
+            return (
             <button
               key={action.id}
               onClick={() => handleActionSelect(action)}
-              className={`w-full text-left p-6 rounded-[2rem] border-4 transition-all flex items-center gap-6 group relative overflow-hidden
-                ${selectedAction === action.id 
-                  ? action.correct 
-                    ? 'border-emerald-500 bg-emerald-50 shadow-xl scale-[1.02]' 
-                    : 'border-red-500 bg-red-50 shadow-xl scale-[1.02]'
-                  : 'border-slate-100 bg-white hover:border-emerald-200 shadow-sm'}
-              `}
+              className={fullClass}
             >
-              <div className={`p-4 rounded-2xl transition-colors ${selectedAction === action.id ? (action.correct ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white') : 'bg-slate-100 text-slate-400 group-hover:bg-emerald-100 group-hover:text-emerald-600'}`}>
+              <div className={iconFullClass}>
                 <action.icon className="w-8 h-8" />
               </div>
               <div className="flex-1">
@@ -2331,27 +2339,34 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
                 </div>
               )}
             </button>
-          ))}
+          );
+        })}
 
           <AnimatePresence>
-            {selectedAction && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="pt-4 space-y-4">
-                <div className={`p-6 rounded-[1.5rem] shadow-lg flex items-start gap-4 border-l-8 ${actions.find(a => a.id === selectedAction)?.correct ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-red-500 text-white border-red-300'}`}>
-                  {actions.find(a => a.id === selectedAction)?.correct ? <ShieldCheck className="w-8 h-8 shrink-0" /> : <AlertTriangle className="w-8 h-8 shrink-0" />}
-                  <p className="font-bold text-lg leading-snug">{actions.find(a => a.id === selectedAction)?.feedback}</p>
-                </div>
-                
-                {actions.find(a => a.id === selectedAction)?.correct && (
-                  <button
-                    onClick={() => onComplete("ব্যবস্থাপনা: ইউরিয়া বন্ধ, জমি শুকানো এবং পটাশ প্রয়োগের সিদ্ধান্ত গৃহীত।")}
-                    className="w-full bg-slate-900 text-white font-black py-6 px-10 rounded-2xl shadow-2xl hover:bg-black transition-all flex justify-center items-center gap-4 text-2xl group"
-                  >
-                    সিমুলেশন রিপোর্ট দেখুন 
-                    <Activity className="w-8 h-8 group-hover:rotate-12 transition-transform" />
-                  </button>
-                )}
-              </motion.div>
-            )}
+            {selectedAction && (() => {
+              const selected = actions.find(a => a.id === selectedAction);
+              const isCorrect = selected?.correct ?? false;
+              const feedbackClass = isCorrect ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-red-500 text-white border-red-300';
+              const feedbackFullClass = 'p-6 rounded-[1.5rem] shadow-lg flex items-start gap-4 border-l-8 ' + feedbackClass;
+              return (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="pt-4 space-y-4">
+                  <div className={feedbackFullClass}>
+                    {isCorrect ? <ShieldCheck className="w-8 h-8 shrink-0" /> : <AlertTriangle className="w-8 h-8 shrink-0" />}
+                    <p className="font-bold text-lg leading-snug">{selected?.feedback}</p>
+                  </div>
+                  
+                  {isCorrect && (
+                    <button
+                      onClick={() => onComplete("ব্যবস্থাপনা সিদ্ধান্ত: ইউরিয়া বন্ধ, জমি শুকানো এবং পটাশ প্রয়োগ — সাংস্কৃতিক IPM পদ্ধতিতে টেকসই সমাধান গৃহীত।")}
+                      className="w-full bg-slate-900 text-white font-black py-6 px-10 rounded-2xl shadow-2xl hover:bg-black transition-all flex justify-center items-center gap-4 text-2xl group"
+                    >
+                      সিমুলেশন রিপোর্ট দেখুন 
+                      <Activity className="w-8 h-8 group-hover:rotate-12 transition-transform" />
+                    </button>
+                  )}
+                </motion.div>
+              );
+            })()}
           </AnimatePresence>
         </div>
       </div>
@@ -2390,9 +2405,15 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
           {/* Confetti Effect for High Scores (score >= 80) */}
           {showConfetti && (
             <>
-              {Array.from({ length: 40 }).map((_, i) => (
+              {Array.from({ length: 40 }).map((_, i) => {
+                const confettiKey = 'confetti-' + i;
+                const sizeClass = i % 4 === 0 ? 'w-3 h-3 rounded-full' : i % 4 === 1 ? 'w-2 h-6 rounded-sm' : i % 4 === 2 ? 'w-4 h-2 rounded-sm' : 'w-2 h-2 rounded-full';
+                const colorClass = ['bg-emerald-400', 'bg-amber-400', 'bg-yellow-400', 'bg-lime-400', 'bg-green-300', 'bg-red-400', 'bg-blue-400'][i % 7];
+                const confettiClass = 'absolute top-0 ' + sizeClass + ' ' + colorClass;
+                const leftStyle = { left: (Math.random() * 100) + '%' };
+                return (
                 <motion.div
-                  key={`confetti-${i}`}
+                  key={confettiKey}
                   initial={{ y: -20, opacity: 1 }}
                   animate={{
                     y: [0, 600],
@@ -2405,13 +2426,18 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
                     repeat: Infinity,
                     delay: Math.random() * 3
                   }}
-                  className={`absolute top-0 ${i % 4 === 0 ? 'w-3 h-3 rounded-full' : i % 4 === 1 ? 'w-2 h-6 rounded-sm' : i % 4 === 2 ? 'w-4 h-2 rounded-sm' : 'w-2 h-2 rounded-full'} ${['bg-emerald-400', 'bg-amber-400', 'bg-yellow-400', 'bg-lime-400', 'bg-green-300', 'bg-red-400', 'bg-blue-400'][i % 7]}`}
-                  style={{ left: `${Math.random() * 100}%` }}
+                  className={confettiClass}
+                  style={leftStyle}
                 />
-              ))}
+                );
+              })}
             </>
           )}
-          {Array.from({ length: 20 }).map((_, i) => (
+          {Array.from({ length: 20 }).map((_, i) => {
+            const colorClass = i % 2 === 0 ? 'bg-emerald-400' : 'bg-amber-400';
+            const confettiClass = 'absolute top-0 w-3 h-3 rounded-sm ' + colorClass;
+            const leftStyle = { left: (Math.random() * 100) + '%' };
+            return (
             <motion.div
               key={i}
               initial={{ y: -20, opacity: 0 }}
@@ -2426,10 +2452,11 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
                 repeat: Infinity, 
                 delay: Math.random() * 2 
               }}
-              className={`absolute top-0 w-3 h-3 rounded-sm ${i % 2 === 0 ? 'bg-emerald-400' : 'bg-amber-400'}`}
-              style={{ left: `${Math.random() * 100}%` }}
+              className={confettiClass}
+              style={leftStyle}
             />
-          ))}
+            );
+          })}
         </div>
 
         <div className="relative z-10 flex flex-col items-center">
@@ -2514,28 +2541,31 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {ACHIEVEMENTS.map((achievement, idx) => {
               const isUnlocked = state.unlockedAchievements.includes(achievement.id);
+              const cardClass = isUnlocked
+                ? 'p-8 rounded-[2.5rem] border-4 transition-all flex flex-col items-center text-center gap-6 relative group bg-white border-emerald-100 shadow-xl hover:shadow-2xl hover:-translate-y-2'
+                : 'p-8 rounded-[2.5rem] border-4 transition-all flex flex-col items-center text-center gap-6 relative group bg-slate-50 border-slate-100 opacity-40 grayscale';
+              const iconClass = isUnlocked
+                ? 'p-6 rounded-[1.5rem] transition-all duration-500 bg-emerald-50 ' + achievement.color + ' group-hover:scale-110'
+                : 'p-6 rounded-[1.5rem] transition-all duration-500 bg-slate-200 text-slate-400';
+              const titleClass = isUnlocked ? 'font-black text-xl mb-2 text-slate-800' : 'font-black text-xl mb-2 text-slate-400';
               return (
                 <motion.div 
                   key={achievement.id}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: idx * 0.05 }}
-                  className={`p-8 rounded-[2.5rem] border-4 transition-all flex flex-col items-center text-center gap-6 relative group
-                    ${isUnlocked 
-                      ? 'bg-white border-emerald-100 shadow-xl hover:shadow-2xl hover:-translate-y-2' 
-                      : 'bg-slate-50 border-slate-100 opacity-40 grayscale'}
-                  `}
+                  className={cardClass}
                 >
                   {isUnlocked && (
                     <div className="absolute top-4 right-4 text-emerald-500">
                       <CheckCircle className="w-6 h-6" />
                     </div>
                   )}
-                  <div className={`p-6 rounded-[1.5rem] transition-all duration-500 ${isUnlocked ? 'bg-emerald-50 ' + achievement.color + ' group-hover:scale-110' : 'bg-slate-200 text-slate-400'}`}>
+                  <div className={iconClass}>
                     <achievement.icon className="w-12 h-12" />
                   </div>
                   <div>
-                    <div className={`font-black text-xl mb-2 ${isUnlocked ? 'text-slate-800' : 'text-slate-400'}`}>{achievement.title}</div>
+                    <div className={titleClass}>{achievement.title}</div>
                     <div className="text-slate-500 font-medium leading-relaxed">{achievement.description}</div>
                   </div>
                 </motion.div>
@@ -2583,12 +2613,12 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
               className="bg-green-50 border-2 border-green-200 rounded-[2rem] p-6 inline-flex items-center gap-4"
             >
               <div className="flex gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star 
-                    key={star}
-                    className={`w-6 h-6 ${star <= userRating.overall ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
-                  />
-                ))}
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const starClass = star <= userRating.overall ? 'w-6 h-6 fill-yellow-400 text-yellow-400' : 'w-6 h-6 text-gray-300';
+                  return (
+                    <Star key={star} className={starClass} />
+                  );
+                })}
               </div>
               <span className="text-green-800 font-bold">আপনার রেটিং: {userRating.overall}/5</span>
             </motion.div>

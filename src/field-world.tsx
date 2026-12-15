@@ -7,7 +7,7 @@
  *   • WASD / arrow keys on desktop, on-screen joystick + inspect button on touch
  *   • sick plants show a subtle yellowing only when you get close — walk the
  *     rows, then press E (or the পরীক্ষা button) to collect a sample
- *   • flavour objects (frog, weed, snail eggs, fish splash) teach IPM facts,
+ *   • flavour objects (frog, weed, snail eggs, fish splash, dragonfly, bird, spider) teach IPM facts,
  *     worth no score
  *   • Minecraft-flavoured HUD: hotbar of collected samples, minimap, drifting
  *     blocky clouds, and a hint beacon (light pillar) over the nearest
@@ -66,7 +66,7 @@ const SYMPTOM_INFO: Record<number, { title: string; text: string }> = {
   7: { title: 'পাতার কিনারায় ঢেউখেলানো হলুদ দাগ', text: 'পাতার কিনারা বরাবর পানি-ভেজা হলুদ সীমানা — ব্যাকটেরিয়াজনিত ধসা রোগ (BLB)-এর চেনা আলামত। নমুনা সংগ্রহ করা হলো!' },
   12: { title: 'শীষের গলা কালচে পচন', text: 'শীষের গোড়ায় কালচে ভেজা পচন আর ভেতরে ফাঁপা কাণ্ড — মাজরা পোকা বা শীষ-পচা সন্দেহ করা যায়। নমুনা সংগ্রহ করা হলো!' },
   18: { title: 'মরা কুঁড়ি (Deadheart) ও ফাঁপা কাণ্ড', text: 'কেন্দ্রের নতুন পাতা শুকিয়ে মরা কুঁড়ির মতো, টানলে সহজে ওঠে — কাণ্ড-ছিদ্রকারী মাজরা পোকার আলামত। নমুনা সংগ্রহ করা হলো!' },
-  24: { title: 'গোল খয়েরা দাগ, মাঝে ধূসর বিন্দু', text: 'পাতায় ছোট গোল লালচে-বাদামী দাগ, মাঝে ধূসর বিন্দু — খয়েরা দাগ (Brown Spot) রোগের আলামত। নমুনা সংগ্রহ করা হলো!' },
+  24: { title: 'গোল খয়ারা দাগ, মাঝে ধূসর বিন্দু', text: 'পাতায় ছোট গোল লালচে-বাদামী দাগ, মাঝে ধূসর বিন্দু — খয়ারা দাগ (Brown Spot) রোগের আলামত। নমুনা সংগ্রহ করা হলো!' },
 };
 
 const FLAVOR_SPOTS: { id: string; x: number; y: number; title: string; text: string }[] = [
@@ -74,6 +74,9 @@ const FLAVOR_SPOTS: { id: string; x: number; y: number; title: string; text: str
   { id: 'weed', x: 5, y: 10, title: 'দেশি আগাছা', text: 'দামি সার-পানি চুরি করা আগাছা। এখনই তুলে ফেলুন — হাতজালে শুঁড়সহ তোলা সবচেয়ে সস্তা ও নিরাপদ ব্যবস্থা।' },
   { id: 'snail', x: 9, y: 12, title: 'শামুকের ডিমের গোছা', text: 'গোলাপি ডিমের গোছা মানে পতাত্রশামুক বাড়ছে — সরিষা-পানি ছিটিয়ে বা হাতে তুলে নিয়ন্ত্রণ করুন।' },
   { id: 'fish', x: 12.5, y: 7.6, title: 'খালে মাছের ছপ', text: 'খালে মাছ থাকা মানে পানি এখনো প্রাণবন্ত। সেচ-নিষ্কাশনের মুখ পরীক্ষা করে নিন — জমিতে স্থায়ী পানি থাকলে শীষ-পচা বাড়ে।' },
+  { id: 'dragonfly', x: 16, y: 3, title: 'ঝিঁঝিঁ পোকা (Dragonfly)', text: 'ঝিঁঝিঁ পোকা খুবই উপকারী — এরা মশা, গাছ মাছি এবং ধানের ফুড়ো পোকা খায়। জমিতে ঝিঁঝিঁ পোকা দেখলে বুঝবেন প্রাকৃতিক ভারসাম্য ঠিক আছে।' },
+  { id: 'bird', x: 8, y: 1, title: 'চরা পাখি', text: 'পাখিদের মাঠে থাকা ভালো চিহ্ন। ছোট পাখিরা পোকামাকড় খায়। তাদের আশ্রয় দিতে মাঠের প্রান্তে কাঁটা বা ঝাউ রাখুন।' },
+  { id: 'spider', x: 3, y: 5, title: 'মাকড়সার জাল', text: 'গাছের মাঝপথে মাকড়সার জাল মানে সাকলিন মাকড়সা আছে — এরা ধানের পোকা খেয়ে বাঁচায়। বিষ spreye মাকড়সা মরে যায়, এগুঁতো থেকে দূরে থাকুন।' },
 ];
 
 // drifting blocky clouds (deterministic)
@@ -112,7 +115,7 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
   const [flavorToast, setFlavorToast] = useState<PopupInfo | null>(null);
 
   // mutable world state (kept out of React state for the 60fps loop)
-  const playerRef = useRef({ x: 12.5, y: 5.5, dir: 1, walkPhase: 0 });
+  const playerRef = useRef({ x: 12.5, y: 5.5, dir: 1, walkPhase: 0, velocityX: 0, velocityY: 0 });
   const keysRef = useRef<Set<string>>(new Set());
   const joyRef = useRef({ x: 0, y: 0 });
   const viewRef = useRef({ w: 800, h: 450, dpr: 1 });
@@ -179,7 +182,7 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       setFlavorToast({ title: f.title, text: f.text });
       playSound('click', propsRef.current.soundEnabled);
       if (flavorTimerRef.current) window.clearTimeout(flavorTimerRef.current);
-      flavorTimerRef.current = window.setTimeout(() => setFlavorToast(null), 4500);
+      flavorTimerRef.current = window.setTimeout(() => setFlavorToast(null), 5000);
     }
   };
 
@@ -240,78 +243,215 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       const px = x * TILE, py = y * TILE;
       const h = tileHash(x, y);
       if (t === WATER) {
-        ctx!.fillStyle = '#2e6fa8';
-        ctx!.fillRect(px, py, TILE, TILE);
-        ctx!.fillStyle = 'rgba(140,200,240,0.5)';
-        const off = Math.sin(now / 600 + x * 1.7 + y) * 4;
-        ctx!.fillRect(px + 8 + off, py + 14, 14, 3);
-        ctx!.fillRect(px + 30 - off, py + 34, 16, 3);
+        const waveOffset = Math.sin(now / 400 + x * 1.7 + y) * 4;
+        const waveOffset2 = Math.cos(now / 500 + x * 2.1 - y) * 2;
+        
+        // Deep water base
+        ctx.fillStyle = '#1e4d8a';
+        ctx.fillRect(px, py, TILE, TILE);
+        
+        // Animated water surface
+        ctx.fillStyle = 'rgba(80, 160, 220, 0.4)';
+        ctx.fillRect(px + 8 + waveOffset, py + 14, 14, 3);
+        ctx.fillRect(px + 30 - waveOffset, py + 34, 16, 3);
+        
+        // Secondary wave
+        ctx.fillStyle = 'rgba(100, 180, 240, 0.3)';
+        ctx.fillRect(px + 12 + waveOffset2, py + 8, 10, 2);
+        ctx.fillRect(px + 28 - waveOffset2, py + 42, 12, 2);
+        
+        // Water edge highlight
+        ctx.strokeStyle = 'rgba(140, 200, 240, 0.6)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(px, py + 2 + Math.sin(now/300 + x)*1.5);
+        ctx.lineTo(px + TILE, py + 2 + Math.sin(now/300 + x + 1)*1.5);
+        ctx.stroke();
         return;
       }
       const base = t === BUND ? '#b5834a' : '#a5713f';
-      ctx!.fillStyle = base;
-      ctx!.fillRect(px, py, TILE, TILE);
-      ctx!.fillStyle = t === BUND ? '#c89a5f' : '#96622f';
+      ctx.fillStyle = base;
+      ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = t === BUND ? '#c89a5f' : '#96622f';
       for (let i = 0; i < 3; i++) {
         const hx = tileHash(x * 3 + i, y * 7 + i);
         const hy = tileHash(x * 5 + i, y * 11 + i);
-        ctx!.fillRect(px + 4 + hx * (TILE - 12), py + 4 + hy * (TILE - 12), 5, 3);
+        ctx.fillRect(px + 4 + hx * (TILE - 12), py + 4 + hy * (TILE - 12), 5, 3);
       }
-      if (t === BUND) { ctx!.fillStyle = 'rgba(255,255,255,0.14)'; ctx!.fillRect(px, py, TILE, 4); }
+      if (t === BUND) { ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(px, py, TILE, 4); }
       void h;
     };
 
-    const drawPlant = (x: number, y: number, sickNear: boolean) => {
+    const drawPlant = (x: number, y: number, sickNear: boolean, sickId: number, now: number) => {
       const px = x * TILE, py = y * TILE;
       const c1 = sickNear ? '#c9a83a' : '#57b657';
       const c2 = sickNear ? '#a98b2c' : '#3f9a3f';
       const c3 = sickNear ? '#8a7020' : '#2f7d32';
-      ctx!.fillStyle = c3; ctx!.fillRect(px + 6, py + 30, 44, 20);
-      ctx!.fillStyle = c2; ctx!.fillRect(px + 12, py + 18, 32, 14);
-      ctx!.fillStyle = c1; ctx!.fillRect(px + 17, py + 6, 22, 14);
-      ctx!.fillStyle = '#2f7d32'; ctx!.fillRect(px + 26, py + 20, 5, 30);
+      
+      // Subtle sway animation for plants
+      const swayOffset = Math.sin(now / 800 + x * 1.3 + y * 0.7) * 1.5;
+      
+      ctx.fillStyle = c3; 
+      ctx.fillRect(px + 6 + swayOffset, py + 30, 44, 20);
+      ctx.fillStyle = c2; 
+      ctx.fillRect(px + 12 + swayOffset, py + 18, 32, 14);
+      ctx.fillStyle = c1; 
+      ctx.fillRect(px + 17 + swayOffset, py + 6, 22, 14);
+      ctx.fillStyle = '#2f7d32'; 
+      ctx.fillRect(px + 26 + swayOffset, py + 20, 5, 30);
+      
       if (sickNear) {
-        ctx!.fillStyle = '#7a451c';
-        ctx!.fillRect(px + 20, py + 10, 4, 3);
-        ctx!.fillRect(px + 30, py + 24, 5, 3);
-        ctx!.fillRect(px + 14, py + 34, 4, 3);
+        // Pulsing symptom indicators
+        const pulse = 0.5 + 0.5 * Math.sin(now / 300 + sickId * 10);
+        ctx.fillStyle = `rgba(122, 69, 28, ${pulse})`;
+        ctx.fillRect(px + 20 + swayOffset, py + 10, 4, 3);
+        ctx.fillRect(px + 30 + swayOffset, py + 24, 5, 3);
+        ctx.fillRect(px + 14 + swayOffset, py + 34, 4, 3);
       }
     };
 
-    const drawTree = (x: number, y: number) => {
+    const drawTree = (x: number, y: number, now: number) => {
       const px = x * TILE, py = y * TILE;
-      ctx!.fillStyle = '#6b4226'; ctx!.fillRect(px + 24, py + 30, 10, 22);
-      ctx!.fillStyle = '#2e7d32'; ctx!.fillRect(px + 8, py + 6, 42, 30);
-      ctx!.fillStyle = '#3f9a3f'; ctx!.fillRect(px + 14, py + 0, 30, 12);
+      const sway = Math.sin(now / 1200 + x * 2 + y) * 2;
+      ctx.fillStyle = '#6b4226'; 
+      ctx.fillRect(px + 24 + sway, py + 30, 10, 22);
+      ctx.fillStyle = '#2e7d32'; 
+      ctx.fillRect(px + 8 + sway, py + 6, 42, 30);
+      ctx.fillStyle = '#3f9a3f'; 
+      ctx.fillRect(px + 14 + sway, py + 0, 30, 12);
     };
 
     const drawFlavor = (f: typeof FLAVOR_SPOTS[number], now: number) => {
       const px = f.x * TILE, py = f.y * TILE;
-      ctx!.save();
+      ctx.save();
       if (f.id === 'frog') {
-        ctx!.fillStyle = '#4caf50';
-        ctx!.beginPath(); ctx!.ellipse(px + 14, py + 40, 12, 8, 0, 0, Math.PI * 2); ctx!.fill();
-        ctx!.fillStyle = '#0b3d0b';
-        ctx!.fillRect(px + 8, py + 34, 3, 3); ctx!.fillRect(px + 16, py + 34, 3, 3);
+        const hop = Math.abs(Math.sin(now / 600)) * 3;
+        ctx.fillStyle = '#4caf50';
+        ctx.beginPath(); 
+        ctx.ellipse(px + 14, py + 40 - hop, 12, 8, 0, 0, Math.PI * 2); 
+        ctx.fill();
+        ctx.fillStyle = '#0b3d0b';
+        ctx.fillRect(px + 8, py + 34 - hop, 3, 3); 
+        ctx.fillRect(px + 16, py + 34 - hop, 3, 3);
       } else if (f.id === 'weed') {
-        ctx!.strokeStyle = '#5aa64a'; ctx!.lineWidth = 3;
+        ctx.strokeStyle = '#5aa64a'; 
+        ctx.lineWidth = 3;
         for (const [dx, dy] of [[-6, 0], [0, -4], [6, 0]] as const) {
-          ctx!.beginPath(); ctx!.moveTo(px + 16 + dx, py + 44); ctx!.quadraticCurveTo(px + 16 + dx, py + 30, px + 16 + dx + dy * 0.2, py + 24); ctx!.stroke();
+          const sway = Math.sin(now / 700 + dx) * 1.5;
+          ctx.beginPath(); 
+          ctx.moveTo(px + 16 + dx + sway, py + 44); 
+          ctx.quadraticCurveTo(px + 16 + dx + sway, py + 30, px + 16 + dx + dy * 0.2 + sway, py + 24); 
+          ctx.stroke();
         }
       } else if (f.id === 'snail') {
-        ctx!.fillStyle = '#f2c9cf';
+        ctx.fillStyle = '#f2c9cf';
         for (const [dx, dy] of [[0, 0], [7, 2], [3, 6], [9, 7], [1, -5]] as const) {
-          ctx!.beginPath(); ctx!.arc(px + 12 + dx, py + 38 + dy, 3, 0, Math.PI * 2); ctx!.fill();
+          const bob = Math.sin(now / 1000 + dx * 0.5) * 1;
+          ctx.beginPath(); 
+          ctx.arc(px + 12 + dx, py + 38 + dy + bob, 3, 0, Math.PI * 2); 
+          ctx.fill();
         }
       } else if (f.id === 'fish') {
-        ctx!.strokeStyle = 'rgba(220,240,255,0.8)'; ctx!.lineWidth = 2;
+        const swimX = Math.sin(now / 500) * 4;
+        const swimY = Math.cos(now / 700) * 2;
+        ctx.strokeStyle = 'rgba(220,240,255,0.8)'; 
+        ctx.lineWidth = 2;
         const r = 6 + Math.sin(now / 300) * 3;
-        ctx!.beginPath(); ctx!.arc(px, py, r, 0, Math.PI * 2); ctx!.stroke();
-        ctx!.beginPath(); ctx!.arc(px, py, r + 8, 0, Math.PI * 2); ctx!.stroke();
-        ctx!.fillStyle = '#264d33';
-        ctx!.beginPath(); ctx!.ellipse(px, py, 8, 4, 0, 0, Math.PI * 2); ctx!.fill();
+        ctx.beginPath(); 
+        ctx.arc(px + swimX, py + swimY, r, 0, Math.PI * 2); 
+        ctx.stroke();
+        ctx.beginPath(); 
+        ctx.arc(px + swimX, py + swimY, r + 8, 0, Math.PI * 2); 
+        ctx.stroke();
+        ctx.fillStyle = '#264d33';
+        ctx.beginPath(); 
+        ctx.ellipse(px + swimX, py + swimY, 8, 4, 0, 0, Math.PI * 2); 
+        ctx.fill();
+      } else if (f.id === 'dragonfly') {
+        const wingFlap = Math.sin(now / 100) * 0.5;
+        const flyX = Math.sin(now / 800) * 6;
+        const flyY = Math.cos(now / 1000) * 3;
+        // Body
+        ctx.fillStyle = '#2d5a8a';
+        ctx.beginPath();
+        ctx.ellipse(px + 14 + flyX, py + 30 + flyY, 10, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Wings
+        ctx.fillStyle = 'rgba(200, 240, 255, 0.6)';
+        ctx.beginPath();
+        ctx.ellipse(px + 10 + flyX, py + 26 + flyY, 8, 12 * (1 + wingFlap), -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(px + 18 + flyX, py + 26 + flyY, 8, 12 * (1 + wingFlap), 0.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Eyes
+        ctx.fillStyle = '#000';
+        ctx.beginPath();
+        ctx.arc(px + 11 + flyX, py + 29 + flyY, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px + 17 + flyX, py + 29 + flyY, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (f.id === 'bird') {
+        const wing = Math.abs(Math.sin(now / 200)) * 0.8;
+        const birdX = Math.sin(now / 1500) * 10;
+        ctx.fillStyle = '#3d3d3d';
+        // Body
+        ctx.beginPath();
+        ctx.ellipse(px + 14 + birdX, py + 22, 7, 5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Wings
+        ctx.beginPath();
+        ctx.moveTo(px + 14 + birdX, py + 22);
+        ctx.quadraticCurveTo(px + 4 + birdX, py + 15 - wing * 8, px + 14 + birdX, py + 22);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(px + 14 + birdX, py + 22);
+        ctx.quadraticCurveTo(px + 24 + birdX, py + 15 - wing * 8, px + 14 + birdX, py + 22);
+        ctx.fill();
+        // Head
+        ctx.beginPath();
+        ctx.arc(px + 19 + birdX, py + 21, 3, 0, Math.PI * 2);
+        ctx.fill();
+        // Beak
+        ctx.fillStyle = '#e6b800';
+        ctx.beginPath();
+        ctx.moveTo(px + 22 + birdX, py + 21);
+        ctx.lineTo(px + 25 + birdX, py + 22);
+        ctx.lineTo(px + 22 + birdX, py + 23);
+        ctx.fill();
+      } else if (f.id === 'spider') {
+        const pulse = Math.sin(now / 500) * 0.5;
+        ctx.strokeStyle = '#8a8a8a';
+        ctx.lineWidth = 1.5;
+        // Web
+        for (let i = 0; i < 8; i++) {
+          const angle = (i / 8) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(px + 14, py + 35);
+          ctx.lineTo(px + 14 + Math.cos(angle) * 20, py + 35 + Math.sin(angle) * 12);
+          ctx.stroke();
+        }
+        for (let r = 5; r <= 18; r += 5) {
+          ctx.beginPath();
+          ctx.ellipse(px + 14, py + 35, r, r * 0.6, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // Spider
+        ctx.fillStyle = '#2a2a2a';
+        ctx.beginPath();
+        ctx.ellipse(px + 14, py + 35, 4 + pulse, 3 + pulse, 0, 0, Math.PI * 2);
+        ctx.fill();
+        // Legs
+        for (let i = 0; i < 8; i++) {
+          const angle = (i / 8) * Math.PI * 2;
+          ctx.beginPath();
+          ctx.moveTo(px + 14, py + 35);
+          ctx.lineTo(px + 14 + Math.cos(angle) * 8, py + 35 + Math.sin(angle) * 5);
+          ctx.stroke();
+        }
       }
-      ctx!.restore();
+      ctx.restore();
     };
 
     const draw = (now: number) => {
@@ -319,43 +459,57 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       last = now;
       const { w, h, dpr } = viewRef.current;
 
-      // --- update player ---
+      // --- update player with smooth acceleration ---
       const k = keysRef.current;
       let vx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
       let vy = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
-      vx += joyRef.current.x; vy += joyRef.current.y;
+      vx += joyRef.current.x; 
+      vy += joyRef.current.y;
       const len = Math.hypot(vx, vy);
       const p = playerRef.current;
+      
+      const ACCEL = 12;
+      const DECEL = 8;
+      const MAX_SPEED = 4.3;
+      
       if (len > 0.15) {
-        const s = Math.min(1, len) * 4.3;
-        const nx = p.x + (vx / len) * s * dt;
-        const ny = p.y + (vy / len) * s * dt;
-        if (!blocked(nx, p.y)) p.x = nx;
-        if (!blocked(p.x, ny)) p.y = ny;
+        const targetVx = (vx / len) * MAX_SPEED;
+        const targetVy = (vy / len) * MAX_SPEED;
+        p.velocityX += (targetVx - p.velocityX) * ACCEL * dt;
+        p.velocityY += (targetVy - p.velocityY) * ACCEL * dt;
         if (vx !== 0) p.dir = vx > 0 ? 1 : -1;
         p.walkPhase += dt * 10;
         const snd = propsRef.current.soundEnabled;
         if (snd && now - lastWalkRef.current > 380) { lastWalkRef.current = now; playSound('walk', true); }
       } else {
+        p.velocityX *= Math.max(0, 1 - DECEL * dt);
+        p.velocityY *= Math.max(0, 1 - DECEL * dt);
         p.walkPhase = 0;
       }
+      
+      const nx = p.x + p.velocityX * dt;
+      const ny = p.y + p.velocityY * dt;
+      if (!blocked(nx, p.y)) p.x = nx;
+      if (!blocked(p.x, ny)) p.y = ny;
+      
       p.x = Math.max(0.4, Math.min(MAP_W - 0.4, p.x));
       p.y = Math.max(0.4, Math.min(MAP_H - 0.4, p.y));
 
-      // --- camera ---
+      // --- camera with slight lag for cinematic feel ---
       const mapPxW = MAP_W * TILE, mapPxH = MAP_H * TILE;
-      const camX = mapPxW <= w ? (mapPxW - w) / 2 : Math.max(0, Math.min(p.x * TILE - w / 2, mapPxW - w));
-      const camY = mapPxH <= h ? (mapPxH - h) / 2 : Math.max(0, Math.min(p.y * TILE - h / 2, mapPxH - h));
-      camRef.current = { x: camX, y: camY };
+      const targetCamX = mapPxW <= w ? (mapPxW - w) / 2 : Math.max(0, Math.min(p.x * TILE - w / 2, mapPxW - w));
+      const targetCamY = mapPxH <= h ? (mapPxH - h) / 2 : Math.max(0, Math.min(p.y * TILE - h / 2, mapPxH - h));
+      camRef.current.x += (targetCamX - camRef.current.x) * Math.min(1, dt * 8);
+      camRef.current.y += (targetCamY - camRef.current.y) * Math.min(1, dt * 8);
 
-      ctx!.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx!.clearRect(0, 0, w, h);
-      ctx!.save();
-      ctx!.translate(-camX, -camY);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(-camRef.current.x, -camRef.current.y);
 
       // visible tile range
-      const x0 = Math.max(0, Math.floor(camX / TILE) - 1), x1 = Math.min(MAP_W - 1, Math.ceil((camX + w) / TILE) + 1);
-      const y0 = Math.max(0, Math.floor(camY / TILE) - 1), y1 = Math.min(MAP_H - 1, Math.ceil((camY + h) / TILE) + 1);
+      const x0 = Math.max(0, Math.floor(camRef.current.x / TILE) - 1), x1 = Math.min(MAP_W - 1, Math.ceil((camRef.current.x + w) / TILE) + 1);
+      const y0 = Math.max(0, Math.floor(camRef.current.y / TILE) - 1), y1 = Math.min(MAP_H - 1, Math.ceil((camRef.current.y + h) / TILE) + 1);
 
       // ground
       for (let y = y0; y <= y1; y++) {
@@ -364,9 +518,10 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
 
       // cloud shadows (under everything else)
       for (const c of CLOUDS) {
-        const cx = c.x * TILE, cy = c.y * TILE;
-        ctx!.fillStyle = 'rgba(10,25,15,0.12)';
-        ctx!.fillRect(cx + 26, cy + 66, c.w * TILE * 0.9, TILE * 0.8);
+        const cx = (c.x + c.speed * now / 10000) % (MAP_W + 6) * TILE;
+        const cy = c.y * TILE;
+        ctx.fillStyle = 'rgba(10,25,15,0.12)';
+        ctx.fillRect(cx + 26, cy + 66, c.w * TILE * 0.9, TILE * 0.8);
       }
 
       // sick tint reveal (close range) + plants + flags
@@ -380,69 +535,126 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
           }
           const sickNear = sickId >= 0 && !foundRef.current.has(sickId)
             && dist2(p.x, p.y, x + 0.5, y + 0.5) < 2.9;
-          drawPlant(x, y, sickNear);
+          drawPlant(x, y, sickNear, sickId, now);
           if (sickId >= 0 && foundRef.current.has(sickId)) {
-            // collected flag
-            ctx!.fillStyle = '#e2b13c'; ctx!.fillRect(x * TILE + 44, y * TILE + 10, 3, 30);
-            ctx!.fillStyle = '#22c55e';
-            ctx!.beginPath();
-            ctx!.moveTo(x * TILE + 47, y * TILE + 12);
-            ctx!.lineTo(x * TILE + 62, y * TILE + 18);
-            ctx!.lineTo(x * TILE + 47, y * TILE + 24);
-            ctx!.closePath(); ctx!.fill();
+            // collected flag with animation
+            const flagWave = Math.sin(now / 400 + sickId) * 3;
+            ctx.fillStyle = '#e2b13c'; 
+            ctx.fillRect(x * TILE + 44, y * TILE + 10 + flagWave, 3, 30);
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath();
+            ctx.moveTo(x * TILE + 47, y * TILE + 12 + flagWave);
+            ctx.lineTo(x * TILE + 62, y * TILE + 18 + flagWave);
+            ctx.lineTo(x * TILE + 47, y * TILE + 24 + flagWave);
+            ctx.closePath(); 
+            ctx.fill();
           }
         }
       }
 
       // trees + flavour objects
       for (let y = y0; y <= y1; y++) {
-        for (let x = x0; x <= x1; x++) if (mapRef.current[y][x] === TREE) drawTree(x, y);
+        for (let x = x0; x <= x1; x++) if (mapRef.current[y][x] === TREE) drawTree(x, y, now);
       }
       for (const f of FLAVOR_SPOTS) {
         if (!flavorFoundRef.current.has(f.id)) drawFlavor(f, now);
-        else { ctx!.fillStyle = 'rgba(34,197,94,0.8)'; ctx!.font = 'bold 14px sans-serif'; ctx!.fillText('✓', f.x * TILE - 4, f.y * TILE + 16); }
+        else { 
+          ctx.fillStyle = 'rgba(34,197,94,0.8)'; 
+          ctx.font = 'bold 14px sans-serif'; 
+          ctx.fillText('✓', f.x * TILE - 4, f.y * TILE + 16); 
+        }
       }
 
-      // hint beacon (light pillar + rings)
+      // hint beacon (light pillar + rings) - enhanced
       const b = beaconRef.current;
       if (b && now < b.until) {
         const age = (b.until - now) / 1000;
-        ctx!.fillStyle = `rgba(250,204,21,${0.16 + 0.08 * Math.sin(now / 150)})`;
-        ctx!.fillRect(b.x * TILE - 14, b.y * TILE - 120, 28, 150);
-        ctx!.strokeStyle = 'rgba(250,204,21,0.7)';
-        ctx!.lineWidth = 3;
+        // Light pillar
+        const pillarAlpha = 0.16 + 0.08 * Math.sin(now / 150);
+        ctx.fillStyle = `rgba(250,204,21,${pillarAlpha})`;
+        ctx.fillRect(b.x * TILE - 14, b.y * TILE - 120, 28, 150);
+        
+        // Expanding rings
+        ctx.strokeStyle = 'rgba(250,204,21,0.7)';
+        ctx.lineWidth = 3;
         const rr = (1 - (age % 1)) * 46 + 8;
-        ctx!.beginPath(); ctx!.arc(b.x * TILE, b.y * TILE + 8, rr, 0, Math.PI * 2); ctx!.stroke();
+        ctx.beginPath(); 
+        ctx.arc(b.x * TILE, b.y * TILE + 8, rr, 0, Math.PI * 2); 
+        ctx.stroke();
+        
+        // Second ring
+        ctx.strokeStyle = 'rgba(250,204,21,0.4)';
+        ctx.lineWidth = 2;
+        const rr2 = (1 - ((age + 0.5) % 1)) * 46 + 8;
+        ctx.beginPath(); 
+        ctx.arc(b.x * TILE, b.y * TILE + 8, rr2, 0, Math.PI * 2); 
+        ctx.stroke();
+        
+        // Top glow
+        const glowSize = 20 + Math.sin(now / 100) * 5;
+        const glowGrad = ctx.createRadialGradient(b.x * TILE, b.y * TILE - 110, 0, b.x * TILE, b.y * TILE - 110, glowSize);
+        glowGrad.addColorStop(0, 'rgba(250,204,21,0.8)');
+        glowGrad.addColorStop(1, 'rgba(250,204,21,0)');
+        ctx.fillStyle = glowGrad;
+        ctx.beginPath();
+        ctx.arc(b.x * TILE, b.y * TILE - 110, glowSize, 0, Math.PI * 2);
+        ctx.fill();
       }
 
-      // --- player (blocky farmer) ---
+      // --- player (blocky farmer) with enhanced animation ---
       const px = p.x * TILE, py = p.y * TILE;
       const bob = p.walkPhase > 0 ? Math.abs(Math.sin(p.walkPhase)) * 3 : 0;
       const legLift = p.walkPhase > 0 ? Math.sin(p.walkPhase) * 4 : 0;
-      ctx!.fillStyle = 'rgba(10,20,10,0.3)';
-      ctx!.beginPath(); ctx!.ellipse(px, py + 4, 16, 6, 0, 0, Math.PI * 2); ctx!.fill();
-      ctx!.fillStyle = '#5b4636';
-      ctx!.fillRect(px - 10, py - 14 - Math.max(0, legLift), 8, 14 - Math.max(0, legLift));
-      ctx!.fillRect(px + 2, py - 14 - Math.max(0, -legLift), 8, 14 - Math.max(0, -legLift));
-      ctx!.fillStyle = '#2e7d32'; ctx!.fillRect(px - 13, py - 30 - bob, 26, 18);
-      ctx!.fillStyle = '#e2b13c'; ctx!.fillRect(px - 13, py - 24 - bob, 26, 4);
-      ctx!.fillStyle = '#d9a066'; ctx!.fillRect(px - 9, py - 44 - bob, 18, 15);
-      ctx!.fillStyle = '#0b1f0b';
-      ctx!.fillRect(px - 6 + (p.dir > 0 ? 2 : 0), py - 38 - bob, 3, 3);
-      ctx!.fillRect(px + 3 + (p.dir > 0 ? 2 : 0), py - 38 - bob, 3, 3);
-      ctx!.fillStyle = '#e7c14f'; ctx!.fillRect(px - 14, py - 48 - bob, 28, 7);
-      ctx!.fillRect(px - 8, py - 54 - bob, 16, 7);
+      const armSwing = p.walkPhase > 0 ? Math.sin(p.walkPhase + Math.PI) * 3 : 0;
+      
+      // Shadow
+      ctx.fillStyle = 'rgba(10,20,10,0.3)';
+      ctx.beginPath(); 
+      ctx.ellipse(px, py + 4, 16, 6, 0, 0, Math.PI * 2); 
+      ctx.fill();
+      
+      // Legs
+      ctx.fillStyle = '#5b4636';
+      ctx.fillRect(px - 10, py - 14 - Math.max(0, legLift), 8, 14 - Math.max(0, legLift));
+      ctx.fillRect(px + 2, py - 14 - Math.max(0, -legLift), 8, 14 - Math.max(0, -legLift));
+      
+      // Body
+      ctx.fillStyle = '#2e7d32'; 
+      ctx.fillRect(px - 13, py - 30 - bob, 26, 18);
+      
+      // Shirt stripe
+      ctx.fillStyle = '#e2b13c'; 
+      ctx.fillRect(px - 13, py - 24 - bob, 26, 4);
+      
+      // Arms
+      ctx.fillStyle = '#d9a066'; 
+      ctx.fillRect(px - 14 - armSwing, py - 28 - bob, 10, 16);
+      ctx.fillRect(px + 4 + armSwing, py - 28 - bob, 10, 16);
+      
+      // Head
+      ctx.fillStyle = '#0b1f0b';
+      ctx.fillRect(px - 6 + (p.dir > 0 ? 2 : 0), py - 38 - bob, 3, 3);
+      ctx.fillRect(px + 3 + (p.dir > 0 ? 2 : 0), py - 38 - bob, 3, 3);
+      
+      // Hat
+      ctx.fillStyle = '#e7c14f'; 
+      ctx.fillRect(px - 14, py - 48 - bob, 28, 7);
+      ctx.fillRect(px - 8, py - 54 - bob, 16, 7);
+      // Hat brim
+      ctx.fillStyle = '#d4a83a';
+      ctx.fillRect(px - 16, py - 48 - bob, 32, 3);
 
       // floating collect texts
       floatsRef.current = floatsRef.current.filter((f) => now - f.t0 < 1100);
-      ctx!.font = 'bold 15px sans-serif';
-      ctx!.textAlign = 'center';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.textAlign = 'center';
       for (const f of floatsRef.current) {
         const a = 1 - (now - f.t0) / 1100;
-        ctx!.fillStyle = `rgba(250,204,21,${a})`;
-        ctx!.fillText(f.text, f.x * TILE, f.y * TILE - 14 - (now - f.t0) / 60);
+        const rise = (now - f.t0) / 60;
+        ctx.fillStyle = `rgba(250,204,21,${a})`;
+        ctx.fillText(f.text, f.x * TILE, f.y * TILE - 14 - rise);
       }
-      ctx!.textAlign = 'left';
+      ctx.textAlign = 'left';
 
       // inspect prompt (nearest inspectable within reach)
       let prompt: { x: number; y: number } | null = null;
@@ -459,39 +671,60 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       }
       if (prompt && !popup) {
         const label = propsRef.current.touchMode ? 'পরীক্ষা করুন ↓' : 'পরীক্ষা করুন — E';
-        ctx!.font = 'bold 13px sans-serif';
-        const tw = ctx!.measureText(label).width + 18;
+        ctx.font = 'bold 13px sans-serif';
+        const tw = ctx.measureText(label).width + 18;
         const bx = Math.min(Math.max(prompt.x * TILE - tw / 2, 4), mapPxW - tw - 4);
-        const by = prompt.y * TILE - 40;
-        ctx!.fillStyle = 'rgba(8,30,18,0.92)';
-        ctx!.beginPath(); ctx!.roundRect(bx, by, tw, 26, 8); ctx!.fill();
-        ctx!.strokeStyle = 'rgba(250,204,21,0.9)'; ctx!.lineWidth = 2; ctx!.stroke();
-        ctx!.fillStyle = '#fde68a';
-        ctx!.fillText(label, bx + 9, by + 18);
+        const by = prompt.y * TILE - 40 + Math.sin(now / 200) * 3;
+        // Prompt background
+        ctx.fillStyle = 'rgba(8,30,18,0.92)';
+        ctx.beginPath(); 
+        ctx.roundRect(bx, by, tw, 26, 8); 
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(250,204,21,0.9)'; 
+        ctx.lineWidth = 2; 
+        ctx.stroke();
+        ctx.fillStyle = '#fde68a';
+        ctx.fillText(label, bx + 9, by + 18);
       }
-      ctx!.restore();
+      ctx.restore();
 
       // --- minimap (top-right) ---
       const mw = Math.min(150, w / 3), ms = mw / MAP_W, mh = MAP_H * ms;
       const mx = w - mw - 12, my = 12;
-      ctx!.fillStyle = 'rgba(6,20,12,0.85)';
-      ctx!.beginPath(); ctx!.roundRect(mx - 6, my - 6, mw + 12, mh + 12, 10); ctx!.fill();
-      ctx!.strokeStyle = 'rgba(250,204,21,0.4)'; ctx!.stroke();
+      ctx.fillStyle = 'rgba(6,20,12,0.85)';
+      ctx.beginPath(); 
+      ctx.roundRect(mx - 6, my - 6, mw + 12, mh + 12, 10); 
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(250,204,21,0.4)'; 
+      ctx.stroke();
       for (let y = 0; y < MAP_H; y++) {
         for (let x = 0; x < MAP_W; x++) {
           const t = mapRef.current[y][x];
-          ctx!.fillStyle = t === WATER ? '#2e6fa8' : t === PLANT ? '#2f7d32' : t === TREE ? '#1f5c25' : t === BUND ? '#8a5a34' : '#6b4a2a';
-          ctx!.fillRect(mx + x * ms, my + y * ms, ms + 0.5, ms + 0.5);
+          ctx.fillStyle = t === WATER ? '#2e6fa8' : t === PLANT ? '#2f7d32' : t === TREE ? '#1f5c25' : t === BUND ? '#8a5a34' : '#6b4a2a';
+          ctx.fillRect(mx + x * ms, my + y * ms, ms + 0.5, ms + 0.5);
         }
       }
       for (const id of foundRef.current) {
         const s = SICK_SPOTS[id];
-        ctx!.fillStyle = '#22c55e';
-        ctx!.fillRect(mx + s.x * ms - 1, my + s.y * ms - 1, ms + 2, ms + 2);
+        ctx.fillStyle = '#22c55e';
+        ctx.fillRect(mx + s.x * ms - 1, my + s.y * ms - 1, ms + 2, ms + 2);
       }
-      ctx!.fillStyle = '#ffffff';
-      ctx!.beginPath(); ctx!.arc(mx + p.x * ms, my + p.y * ms, 3.2, 0, Math.PI * 2); ctx!.fill();
-      ctx!.strokeStyle = '#facc15'; ctx!.lineWidth = 1.5; ctx!.stroke();
+      // Unfound sick spots as faint red dots
+      for (const id of propsRef.current.hotspots) {
+        if (foundRef.current.has(id)) continue;
+        const s = SICK_SPOTS[id];
+        ctx.fillStyle = 'rgba(220,50,50,0.4)';
+        ctx.beginPath();
+        ctx.arc(mx + s.x * ms + ms/2, my + s.y * ms + ms/2, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); 
+      ctx.arc(mx + p.x * ms, my + p.y * ms, 3.2, 0, Math.PI * 2); 
+      ctx.fill();
+      ctx.strokeStyle = '#facc15'; 
+      ctx.lineWidth = 1.5; 
+      ctx.stroke();
 
       raf = requestAnimationFrame(draw);
     };
@@ -563,14 +796,20 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
         )}
       </AnimatePresence>
 
-      {/* HUD: hotbar */}
+      {/* HUD: hotbar with symptom names */}
       <div className="pointer-events-none absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-xl border-2 border-white/25 bg-emerald-950/85 p-1.5 shadow-xl">
         {hotspots.map((id, i) => {
           const got = items.includes(id);
+          const symptomTitle = SYMPTOM_INFO[id]?.title || `লক্ষণ ${i + 1}`;
           return (
-            <div key={id} title={got ? SYMPTOM_INFO[id]?.title : undefined}
-              className={`flex h-9 w-9 items-center justify-center rounded-md border-2 ${got ? 'border-yellow-300 bg-emerald-400 shadow-[inset_0_-3px_0_rgba(0,0,0,0.25)]' : 'border-t-white/25 border-l-white/25 border-b-black/40 border-r-black/40 bg-black/40'}`}>
+            <div key={id} title={got ? symptomTitle : `লক্ষণ ${i + 1}: ${symptomTitle}`}
+              className={`relative flex h-9 w-9 items-center justify-center rounded-md border-2 group ${got ? 'border-yellow-300 bg-emerald-400 shadow-[inset_0_-3px_0_rgba(0,0,0,0.25)]' : 'border-t-white/25 border-l-white/25 border-b-black/40 border-r-black/40 bg-black/40'}`}>
               {got ? <Sprout className="h-5 w-5 text-green-950" /> : <span className="text-[10px] font-black text-white/40">{i + 1}</span>}
+              {!got && (
+                <div className="absolute -top-10 left-1/2 -translate-x-1/2 px-2 py-1 bg-green-900 text-white text-[10px] rounded whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                  {symptomTitle}
+                </div>
+              )}
             </div>
           );
         })}
