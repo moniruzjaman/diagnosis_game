@@ -11,28 +11,13 @@ import {
   GraduationCap, ArrowRight
 } from 'lucide-react';
 import { getAIHint } from './ai-service';
+import { playSound } from './sound';
+import { FieldWorld } from './field-world';
 import {
   type JourneyGameId, type JourneyStageDef, type JourneyState,
   JOURNEY_STAGES, JOURNEY_STAGE_MAP,
   loadJourney, recordStage, completedCount, totalXP, nextStage, isRiceDoctor,
 } from './journey';
-
-// --- Sound Constants ---
-const SOUND_URLS = {
-  click: 'https://unpkg.com/@notion-render/client@1.2.0/dist/assets/click.mp3',
-  walk: 'https://www.soundjay.com/footsteps/footsteps-4.mp3',
-  success: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3',
-  complete: 'https://www.soundjay.com/misc/sounds/magic-chime-01.mp3',
-  think: 'https://www.soundjay.com/misc/sounds/button-10.mp3',
-  error: 'https://www.soundjay.com/misc/sounds/fail-trombone-01.mp3'
-};
-
-const playSound = (soundName: keyof typeof SOUND_URLS, enabled: boolean) => {
-  if (!enabled) return;
-  const audio = new Audio(SOUND_URLS[soundName]);
-  audio.volume = 0.4;
-  audio.play().catch(() => {});
-};
 
 // --- Game Tab Type ---
 type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything';
@@ -1525,34 +1510,12 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
   };
   const hotspots = getHotspots(difficulty);
   const [found, setFound] = useState<number[]>([]);
-  const [avatarPos, setAvatarPos] = useState<number | null>(null);
-  const [isWalking, setIsWalking] = useState(false);
-  const [justFound, setJustFound] = useState(false);
 
   useEffect(() => {
-    if (found.length === 5) {
+    if (found.length === hotspots.length) {
       onUnlockAchievement('perfect_scout');
     }
-  }, [found.length]);
-
-  const handleClick = (index: number) => {
-    if (avatarPos === index || isWalking) return;
-    
-    setIsWalking(true);
-    playSound('walk', soundEnabled);
-    setAvatarPos(index);
-    setJustFound(false);
-
-    setTimeout(() => {
-      setIsWalking(false);
-      if (hotspots.includes(index) && !found.includes(index)) {
-        setFound(prev => [...prev, index]);
-        setJustFound(true);
-        playSound('success', soundEnabled);
-        setTimeout(() => setJustFound(false), 1500);
-      }
-    }, 600);
-  };
+  }, [found.length, hotspots.length]);
 
   return (
     <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.1 }} className="space-y-6 max-w-5xl mx-auto">
@@ -1562,7 +1525,7 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             <Eye className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.observe}
           </h2>
           <HintButton 
-            hint="মাঠের কোণগুলোতে এবং মাঝখানে ভালো করে লক্ষ্য করুন। 'W' প্যাটার্নে হাঁটলে সবকটি লক্ষণ পাওয়া সহজ হয়।" 
+            hint="রোগাগ্রস্ত গাছগুলো প্লটের কোণা ও মাঝখানে লুকানো — ধানের সারির ফাঁক দিয়ে হাঁটলে কাছ থেকে হলুদ হয়ে চোখে পড়বে। হিন্ট নিলে নিকটতম অসংগৃহীত লক্ষণের ওপর আলোর স্তম্ভ জ্বলবে!"
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
@@ -1572,56 +1535,17 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text={`আসুন মাঠের গভীরে যাই। 'W' প্যাটার্নে হেঁটে ${hotspots.length}টি পয়েন্ট থেকে নমুনা সংগ্রহ করি। মাটির ঘ্রাণ আর ধানের পাতার অবস্থা আমাদের অনেক কিছু বলবে।`} mood="normal" />
+        <AvatarDialog text={`মাঠে প্রবেশ করেছি! ⌨️ WASD বা তীর কী চেপে (মোবাইলে বামের জয়স্টিক) ধানের সারির ফাঁক দিয়ে হাঁটুন। রোগাগ্রস্ত গাছ কাছে গেলেই হলুদ হয়ে চোখে পড়বে — পাশে গিয়ে E চাপুন বা “পরীক্ষা” বোতামে চাপে ${hotspots.length}টি নমুনা তুলে নিই। পথে ব্যাঙ বা শামুক দেখলে তাদেরও পরীক্ষা করতে ভুলো না!`} mood="normal" />
       </div>
 
       <div className="relative aspect-[16/9] md:aspect-[21/9] bg-emerald-800 rounded-[2rem] shadow-2xl overflow-hidden border-4 border-white/10">
-        <div className="absolute inset-0 opacity-40 bg-[url('https://images.unsplash.com/photo-1530507629858-e4977d30e9e0?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center" />
-        <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/80 via-transparent to-emerald-900/20" />
-        
-        <div className="absolute inset-0 p-4 sm:p-8 grid grid-cols-6 grid-rows-5 gap-2 sm:gap-4 z-10">
-          {Array.from({ length: 30 }).map((_, i) => {
-            const isHotspot = hotspots.includes(i);
-            const isFound = found.includes(i);
-            const currentMood = isWalking ? "walking" : (justFound && avatarPos === i ? "happy" : "normal");
-
-            return (
-              <button
-                key={i}
-                onClick={() => handleClick(i)}
-                className={`relative rounded-2xl flex items-center justify-center transition-all duration-500 group
-                  ${isFound ? 'bg-white/20 backdrop-blur-sm shadow-inner' : 'hover:bg-white/10'}
-                `}
-              >
-                {!isFound && (
-                  <div className="sway">
-                    <Sprout className={`w-8 h-8 sm:w-12 sm:h-12 ${isHotspot ? 'text-emerald-400/60' : 'text-emerald-600/30'}`} />
-                  </div>
-                )}
-                
-                {isFound && (
-                  <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="bg-emerald-500 p-2 rounded-full shadow-lg">
-                    <Search className="w-5 h-5 text-white" />
-                  </motion.div>
-                )}
-                
-                {avatarPos === i && (
-                  <motion.div
-                    layoutId="farmer-avatar"
-                    className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none"
-                    transition={{ type: "spring", stiffness: 150, damping: 20 }}
-                  >
-                    <FarmerAvatar className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-2xl" mood={currentMood} />
-                  </motion.div>
-                )}
-              </button>
-            );
-          })}
-        </div>
-        
-        <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-10" preserveAspectRatio="none">
-          <polyline points="5%,20% 25%,80% 50%,20% 75%,80% 95%,20%" fill="none" stroke="white" strokeWidth="8" strokeLinecap="round" strokeDasharray="20,20" />
-        </svg>
+        <FieldWorld
+          difficulty={difficulty}
+          hotspots={hotspots}
+          soundEnabled={soundEnabled}
+          hintsUsed={hintsUsed}
+          onSymptomFound={(id) => setFound(prev => prev.includes(id) ? prev : [...prev, id])}
+        />
       </div>
 
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4 glass-panel p-6 rounded-3xl">

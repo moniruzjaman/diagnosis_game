@@ -168,7 +168,7 @@ The production build will be created in the `dist` folder.
 
 The simulation follows the CABI methodology:
 
-1. **Observe (মাঠ পর্যবেক্ষণ)**: Field scouting and symptom observation
+1. **Observe (মাঠ পর্যবেক্ষণ)**: Field scouting in a Minecraft-style walkable rice field — move the blocky farmer (WASD/arrows, joystick on touch) through the paddy rows, inspect sick plants up close (E / পরীক্ষা button) to collect symptom samples, and check the flavour objects (frog, weeds, snail eggs) for IPM facts. Includes a sample hotbar, minimap, drifting clouds and a hint beacon over the nearest unfound sample.
 2. **Diagnose (রোগ নির্ণয়)**: Problem identification and cause analysis
 3. **Measure (পরিমাপ)**: Damage assessment and economic threshold level (ETL)
 4. **Think (বিশ্লেষণ)**: Risk and context evaluation
