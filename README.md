@@ -59,6 +59,21 @@ A built-in Bangla user guide ships with the app (`src/user-guide.tsx`, mounted a
 - The guide covers quick start, each of the three games (CABI 5-step flow, Smart Farmer 3.0, ধানের মাঠ গোয়েন্দা) and sharing, as expandable sections with tips.
 - Deep links can pre-open a section, e.g. `/games?guide=diagnosis` or `/games/smart-farmer?guide=farmer`.
 
+## 🎓 Rice Doctor Journey (ধানের ডাক্তার যাত্রা)
+
+The three games are linked into one smart learning path (`src/journey.ts`), from spotting symptoms to becoming a Rice Doctor:
+
+| Step | Game | Skill |
+|---|---|---|
+| ১ • গোয়েন্দা | ধানের মাঠ গোয়েন্দা | spot symptoms in the field |
+| ২ • নির্ণয় | ধানের ডাক্তার সিমুলেশন | full CABI 5-step diagnosis |
+| ৩ • ব্যবস্থাপনা | স্মার্ট কৃষক ৩.০ | season-long management decisions |
+
+- The hub renders a **ধানের ডাক্তার যাত্রা** card with per-stage status, best scores (XP), a progress bar and the recommended next step. No stage is locked — every game stays freely playable.
+- Completion flows into the journey automatically: the React simulation records its summary score; the two iframe games `postMessage` their final score to the app shell, which records it.
+- Finishing all three stages earns the **ধানের ডাক্তার** certificate on the hub, with Facebook share and copy-link buttons.
+- Progress persists in the browser via `localStorage` (key `krishi-journey-v1`); no login required. A dismissible toast hands players off to the next step right after each first-time completion.
+
 ## 🚀 Deployment Options
 
 ### Option 1: Deploy to Vercel (Recommended)

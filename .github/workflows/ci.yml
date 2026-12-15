@@ -38,6 +38,7 @@ jobs:
 
       - name: Game-Anything gameplay smoke checks
         run: |
+          set -o pipefail
           mkdir -p artifacts
           npm run test:game 2>&1 | tee artifacts/game-validation.log
 

@@ -2601,6 +2601,7 @@ const game = {
 
         this.updateStats();
         await StatsEngine.recordGame(finalScore, this.decisionLog);
+        try{parent.postMessage({type:"krishi-journey",game:"farmer",score:finalScore},"*")}catch(e){}
         this.launchConfetti();
     },
 
