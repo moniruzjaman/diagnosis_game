@@ -11,6 +11,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SITE = 'https://game.krishiai.live';
+// Bump when the OG artwork changes so WhatsApp/Facebook/Telegram re-fetch
+// the image instead of serving their cached copy of a previously broken one.
+const OG_VERSION = 'v=2';
 const dist = path.resolve(process.cwd(), 'dist');
 const indexHtmlPath = path.join(dist, 'index.html');
 
@@ -25,7 +28,7 @@ const HUB = {
   dir: 'games',
   title: 'কৃষি শেখার গেম হাব | KrishiAI',
   description: 'একটি জায়গা থেকে তিনটি স্বতন্ত্র বাংলা কৃষি গেম খেলুন: ধানের ডাক্তার, স্মার্ট কৃষক ৩.০ এবং ধানের মাঠ গোয়েন্দা।',
-  image: `${SITE}/og/og-hub.jpg`,
+  image: `${SITE}/og/og-hub.jpg?${OG_VERSION}`,
   alt: 'কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম',
   url: `${SITE}/games`,
 };
@@ -35,7 +38,7 @@ const ROUTES = [
     dir: 'games/dhaner-daktar',
     title: 'ধানের ডাক্তার সিমুলেশন | KrishiAI গেম হাব',
     description: 'ধানের রোগ নির্ণয়ের সম্পূর্ণ যাত্রা — মাঠ পর্যবেক্ষণ থেকে IPM সিদ্ধান্ত পর্যন্ত। পয়েন্ট, হিন্ট ও অ্যাচিভমেন্টসহ CABI ৫-ধাপ প্রোটোকলের অনুশীলন।',
-    image: `${SITE}/og/og-dhaner-daktar.jpg`,
+    image: `${SITE}/og/og-dhaner-daktar.jpg?${OG_VERSION}`,
     alt: 'ধানের ডাক্তার সিমুলেশন — CABI ৫-ধাপ প্রোটোকলের অনুশীলন (দেখুন, নির্ণয়, পরিমাপ, বিশ্লেষণ, সিদ্ধান্ত)',
     url: `${SITE}/games/dhaner-daktar`,
   },
@@ -43,7 +46,7 @@ const ROUTES = [
     dir: 'games/smart-farmer',
     title: 'স্মার্ট কৃষক ৩.০ | KrishiAI গেম হাব',
     description: 'কৃষি ব্যবস্থাপনার বিভিন্ন পরিস্থিতিতে সিদ্ধান্ত নিন এবং তার ফলাফল অনুশীলন করুন — ফসল, বালাই ও ঝুঁকি ব্যবস্থাপনার বাস্তব দৃশ্যকল্প।',
-    image: `${SITE}/og/og-smart-farmer.jpg`,
+    image: `${SITE}/og/og-smart-farmer.jpg?${OG_VERSION}`,
     alt: 'স্মার্ট কৃষক ৩.০ — বাস্তব কৃষি ব্যবস্থাপনা সিমুলেশন',
     url: `${SITE}/games/smart-farmer`,
   },
@@ -51,7 +54,7 @@ const ROUTES = [
     dir: 'games/rice-diagnosis',
     title: 'ধানের মাঠ গোয়েন্দা | KrishiAI গেম হাব',
     description: 'ধানের রোগ ও পোকার দৃশ্যমান আলামত দেখুন, পড়ুন ও শুনুন — পর্যবেক্ষণভিত্তিক সিদ্ধান্ত নেওয়ার অনুশীলন।',
-    image: `${SITE}/og/og-rice-scout.jpg`,
+    image: `${SITE}/og/og-rice-scout.jpg?${OG_VERSION}`,
     alt: 'ধানের মাঠ গোয়েন্দা — আলামত দেখে রোগ শনাক্তকরণ',
     url: `${SITE}/games/rice-diagnosis`,
   },
@@ -75,7 +78,7 @@ function buildRoute(cfg) {
     `content="${cfg.description}"`,
     'og:description'
   );
-  html = replaceExact(html, `content="${SITE}/og/og-hub.jpg"`, `content="${cfg.image}"`, 'og:image');
+  html = replaceExact(html, `content="${SITE}/og/og-hub.jpg?${OG_VERSION}"`, `content="${cfg.image}"`, 'og:image');
   html = replaceExact(
     html,
     'content="কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম: ধানের ডাক্তার সিমুলেশন, স্মার্ট কৃষক ৩.০ এবং ধানের মাঠ গোয়েন্দা"',
