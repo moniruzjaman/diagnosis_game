@@ -1,0 +1,102 @@
+#!/usr/bin/env node
+/**
+ * build-route-meta.mjs
+ * Generates per-route HTML entries so every game deep link serves its own
+ * Open Graph / Twitter card meta. Runs after `vite build`:
+ *   dist/index.html stays the hub; route copies get tailored head tags.
+ * Vercel serves static files before rewrites, so crawlers hitting
+ * /games/<slug> receive the per-game OG tags while users get the same SPA.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+
+const SITE = 'https://game.krishiai.live';
+const dist = path.resolve(process.cwd(), 'dist');
+const indexHtmlPath = path.join(dist, 'index.html');
+
+if (!fs.existsSync(indexHtmlPath)) {
+  console.error('build-route-meta: dist/index.html not found — run `vite build` first.');
+  process.exit(1);
+}
+
+const base = fs.readFileSync(indexHtmlPath, 'utf8');
+
+const HUB = {
+  dir: 'games',
+  title: 'কৃষি শেখার গেম হাব | KrishiAI',
+  description: 'একটি জায়গা থেকে তিনটি স্বতন্ত্র বাংলা কৃষি গেম খেলুন: ধানের ডাক্তার, স্মার্ট কৃষক ৩.০ এবং ধানের মাঠ গোয়েন্দা।',
+  image: `${SITE}/og/og-hub.jpg`,
+  alt: 'কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম',
+  url: `${SITE}/games`,
+};
+
+const ROUTES = [
+  {
+    dir: 'games/dhaner-daktar',
+    title: 'ধানের ডাক্তার সিমুলেশন | KrishiAI গেম হাব',
+    description: 'ধানের রোগ নির্ণয়ের সম্পূর্ণ যাত্রা — মাঠ পর্যবেক্ষণ থেকে IPM সিদ্ধান্ত পর্যন্ত। পয়েন্ট, হিন্ট ও অ্যাচিভমেন্টসহ CABI ৫-ধাপ প্রোটোকলের অনুশীলন।',
+    image: `${SITE}/og/og-dhaner-daktar.jpg`,
+    alt: 'ধানের ডাক্তার সিমুলেশন — CABI ৫-ধাপ প্রোটোকলের অনুশীলন (দেখুন, নির্ণয়, পরিমাপ, বিশ্লেষণ, সিদ্ধান্ত)',
+    url: `${SITE}/games/dhaner-daktar`,
+  },
+  {
+    dir: 'games/smart-farmer',
+    title: 'স্মার্ট কৃষক ৩.০ | KrishiAI গেম হাব',
+    description: 'কৃষি ব্যবস্থাপনার বিভিন্ন পরিস্থিতিতে সিদ্ধান্ত নিন এবং তার ফলাফল অনুশীলন করুন — ফসল, বালাই ও ঝুঁকি ব্যবস্থাপনার বাস্তব দৃশ্যকল্প।',
+    image: `${SITE}/og/og-smart-farmer.jpg`,
+    alt: 'স্মার্ট কৃষক ৩.০ — বাস্তব কৃষি ব্যবস্থাপনা সিমুলেশন',
+    url: `${SITE}/games/smart-farmer`,
+  },
+  {
+    dir: 'games/rice-diagnosis',
+    title: 'ধানের মাঠ গোয়েন্দা | KrishiAI গেম হাব',
+    description: 'ধানের রোগ ও পোকার দৃশ্যমান আলামত দেখুন, পড়ুন ও শুনুন — পর্যবেক্ষণভিত্তিক সিদ্ধান্ত নেওয়ার অনুশীলন।',
+    image: `${SITE}/og/og-rice-scout.jpg`,
+    alt: 'ধানের মাঠ গোয়েন্দা — আলামত দেখে রোগ শনাক্তকরণ',
+    url: `${SITE}/games/rice-diagnosis`,
+  },
+];
+
+function replaceExact(html, find, repl, label) {
+  if (!html.includes(find)) {
+    console.error(`build-route-meta: expected marker not found (${label}). Aborting to avoid stale tags.`);
+    process.exit(1);
+  }
+  return html.split(find).join(repl);
+}
+
+function buildRoute(cfg) {
+  let html = base;
+  html = replaceExact(html, '<title>কৃষি শেখার গেম হাব | KrishiAI</title>', `<title>${cfg.title}</title>`, 'title');
+  html = replaceExact(html, 'content="কৃষি শেখার গেম হাব | KrishiAI"', `content="${cfg.title}"`, 'og:title');
+  html = replaceExact(
+    html,
+    'content="একটি জায়গা থেকে তিনটি স্বতন্ত্র বাংলা কৃষি গেম খেলুন: ধানের ডাক্তার, স্মার্ট কৃষক ৩.০ এবং ধানের মাঠ গোয়েন্দা।"',
+    `content="${cfg.description}"`,
+    'og:description'
+  );
+  html = replaceExact(html, `content="${SITE}/og/og-hub.jpg"`, `content="${cfg.image}"`, 'og:image');
+  html = replaceExact(
+    html,
+    'content="কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম: ধানের ডাক্তার সিমুলেশন, স্মার্ট কৃষক ৩.০ এবং ধানের মাঠ গোয়েন্দা"',
+    `content="${cfg.alt}"`,
+    'og:image:alt'
+  );
+  html = replaceExact(
+    html,
+    'content="কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম"',
+    `content="${cfg.alt}"`,
+    'twitter:image:alt'
+  );
+  html = replaceExact(html, `href="${SITE}/"`, `href="${cfg.url}"`, 'canonical');
+  html = replaceExact(html, `property="og:url" content="${SITE}/"`, `property="og:url" content="${cfg.url}"`, 'og:url');
+
+  const outDir = path.join(dist, cfg.dir);
+  fs.mkdirSync(outDir, { recursive: true });
+  const outPath = path.join(outDir, 'index.html');
+  fs.writeFileSync(outPath, html);
+  console.log(`build-route-meta: wrote ${path.relative(process.cwd(), outPath)} (${cfg.title})`);
+}
+
+for (const cfg of [HUB, ...ROUTES]) buildRoute(cfg);
+console.log('build-route-meta: done — 4 route entries generated.');

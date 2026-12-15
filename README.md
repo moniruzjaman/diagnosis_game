@@ -34,6 +34,31 @@ For Facebook:
 
 These are Facebook-shareable web games, not a native Meta Instant Game package. Native Instant Games publication would additionally require a Meta app, SDK integration, platform configuration and review.
 
+## 🖼 Social Preview (Open Graph)
+
+Every share link carries a professional 1200×630 preview card with correctly shaped Bangla typography:
+
+| Route | Preview image |
+|---|---|
+| `/` and `/games` (Game Hub) | `/og/og-hub.jpg` |
+| `/games/dhaner-daktar` | `/og/og-dhaner-daktar.jpg` |
+| `/games/smart-farmer` | `/og/og-smart-farmer.jpg` |
+| `/games/rice-diagnosis` | `/og/og-rice-scout.jpg` |
+
+- Root meta tags (Open Graph + Twitter card + JSON-LD) live in `index.html` and point at `https://game.krishiai.live`.
+- `scripts/build-route-meta.mjs` runs after `vite build` and copies `dist/index.html` into `dist/games/**` with route-specific title, description, preview image and canonical URL. Vercel serves these static files before the SPA rewrite, so crawlers (Facebook, Messenger, WhatsApp, Telegram, LinkedIn, X) read per-game cards while players still get the single-page app.
+- The preview JPEGs are rendered from HTML templates with Chromium (see `scripts/og_render.py` in the tooling workspace) — this keeps Bengali conjuncts and vowel signs pixel-perfect, which server-side text-to-image libraries do not guarantee.
+- Because the repository stays text-only, the images are committed as base64 text in `og-assets/*.jpg.b64`; `scripts/decode-og-assets.mjs` (part of `npm run build`) restores them into `dist/og/` on every deploy. Each card is 75–100 KB, safely under the WhatsApp preview limit.
+- After deploying, validate a link once in the Facebook Sharing Debugger to refresh its cached card.
+
+## 📖 User Guide (ব্যবহার নির্দেশিকা)
+
+A built-in Bangla user guide ships with the app (`src/user-guide.tsx`, mounted around the game via `src/main.tsx`):
+
+- A floating **নির্দেশিকা** button is visible on every page — the hub and all three games — and opens the full guide as a modal.
+- The guide covers quick start, each of the three games (CABI 5-step flow, Smart Farmer 3.0, ধানের মাঠ গোয়েন্দা) and sharing, as expandable sections with tips.
+- Deep links can pre-open a section, e.g. `/games?guide=diagnosis` or `/games/smart-farmer?guide=farmer`.
+
 ## 🚀 Deployment Options
 
 ### Option 1: Deploy to Vercel (Recommended)
