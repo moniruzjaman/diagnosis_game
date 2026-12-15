@@ -29,7 +29,21 @@ const playSound = (soundName: keyof typeof SOUND_URLS, enabled: boolean) => {
 };
 
 // --- Game Tab Type ---
-type GameTab = 'diagnosis' | 'farmer' | 'anything';
+type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything';
+
+const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
+  diagnosis: '/games/dhaner-daktar',
+  farmer: '/games/smart-farmer',
+  anything: '/games/rice-diagnosis'
+};
+
+function getGameFromPath(pathname: string): GameTab {
+  if (pathname === '/games' || pathname === '/games/') return 'hub';
+  if (pathname.startsWith(GAME_ROUTES.farmer)) return 'farmer';
+  if (pathname.startsWith(GAME_ROUTES.anything)) return 'anything';
+  if (pathname.startsWith(GAME_ROUTES.diagnosis)) return 'diagnosis';
+  return 'diagnosis';
+}
 
 // --- Types & Interfaces ---
 type Phase = 'intro' | 'observe' | 'diagnose' | 'measure' | 'think' | 'act' | 'summary';
@@ -900,9 +914,75 @@ const SmartFarmerGame3Tab = () => {
   );
 };
 
+const GameHub = ({ onLaunch }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void }) => {
+  const games = [
+    { id: 'diagnosis' as const, path: GAME_ROUTES.diagnosis, title: 'ধানের ডাক্তার সিমুলেশন', subtitle: 'Observe • Diagnose • Measure • Think • Act', description: 'মাঠের আলামত পর্যবেক্ষণ করে ধানের রোগ নির্ণয়, ক্ষতির মাত্রা বোঝা এবং IPM সিদ্ধান্ত নেওয়ার অনুশীলন।', icon: <Wheat className="w-8 h-8" />, tag: 'ধাপে ধাপে রোগ নির্ণয়' },
+    { id: 'farmer' as const, path: GAME_ROUTES.farmer, title: 'স্মার্ট কৃষক ৩.০', subtitle: 'বাস্তব কৃষি ব্যবস্থাপনা সিমুলেশন', description: 'কৃষি ব্যবস্থাপনার বিভিন্ন পরিস্থিতিতে সিদ্ধান্ত নিয়ে তার ফলাফল অনুশীলন করুন।', icon: <Sprout className="w-8 h-8" />, tag: 'কৃষি ব্যবস্থাপনা' },
+    { id: 'anything' as const, path: GAME_ROUTES.anything, title: 'ধানের মাঠ গোয়েন্দা', subtitle: 'দৃশ্যমান আলামত দেখে রোগ শনাক্তকরণ', description: 'ধানের রোগ ও পোকার লক্ষণ দেখুন, পড়ুন, শুনুন এবং পর্যবেক্ষণভিত্তিক সিদ্ধান্ত নিন।', icon: <Search className="w-8 h-8" />, tag: 'আলামতভিত্তিক শেখা' }
+  ];
+
+  return (
+    <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="max-w-6xl mx-auto space-y-8 py-5">
+      <div className="text-center space-y-3">
+        <div className="inline-flex items-center gap-2 rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-bold text-yellow-300"><Gamepad2 className="w-4 h-4" /> KrishiAI • Agriculture Game Hub</div>
+        <h1 className="text-3xl sm:text-5xl font-black text-white">কৃষি শেখার গেম হাব</h1>
+        <p className="mx-auto max-w-2xl text-base sm:text-lg text-green-100/80">একটি জায়গা থেকে তিনটি স্বতন্ত্র গেম খেলুন। প্রতিটি গেমের নিজস্ব নিয়ম, অভিজ্ঞতা ও সরাসরি শেয়ারযোগ্য লিংক রয়েছে।</p>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {games.map((game, index) => (
+          <article key={game.id} className="flex flex-col rounded-3xl border border-yellow-400/25 bg-green-900/80 p-6 shadow-xl">
+            <div className="flex items-start justify-between gap-3">
+              <div className="rounded-2xl bg-yellow-400 p-3 text-green-950">{game.icon}</div>
+              <span className="rounded-full border border-green-300/20 bg-green-800 px-3 py-1 text-xs font-bold text-yellow-200">গেম {index + 1}</span>
+            </div>
+            <div className="mt-5 flex-1 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wide text-yellow-300">{game.tag}</span>
+              <h2 className="text-2xl font-black text-white">{game.title}</h2>
+              <p className="text-sm font-semibold text-green-200">{game.subtitle}</p>
+              <p className="text-sm leading-7 text-white/75">{game.description}</p>
+            </div>
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onClick={() => onLaunch(game.id)} className="rounded-xl bg-yellow-400 px-4 py-3 font-black text-green-950 transition hover:bg-yellow-300">এখনই খেলুন</button>
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin + game.path)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl border border-green-300/30 bg-green-800 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-700"><Share2 className="h-4 w-4" /> Facebook-এ শেয়ার</a>
+            </div>
+            <a href={game.path} className="mt-3 break-all text-center text-xs text-green-200/70 underline underline-offset-4">সরাসরি গেম লিংক: {game.path}</a>
+          </article>
+        ))}
+      </div>
+      <div className="rounded-2xl border border-green-300/20 bg-green-900/60 p-5 text-center">
+        <p className="font-bold text-yellow-200">শিক্ষামূলক ব্যবহার</p>
+        <p className="mt-1 text-sm leading-6 text-white/70">এই গেমগুলো অনুশীলন ও সচেতনতার জন্য। বাস্তব মাঠের রোগ নির্ণয় ও বালাই ব্যবস্থাপনায় স্থানীয় কৃষি সম্প্রসারণ অধিদপ্তরের পরামর্শ এবং নির্ভরযোগ্য নির্দেশিকা অনুসরণ করুন।</p>
+      </div>
+    </motion.section>
+  );
+};
+
 export default function App() {
-  const [showSplash, setShowSplash] = useState(true);
-  const [activeGame, setActiveGame] = useState<GameTab>('diagnosis');
+  const [showSplash, setShowSplash] = useState(() => window.location.pathname === '/' || window.location.pathname === '/index.html');
+  const [activeGame, setActiveGame] = useState<GameTab>(() => getGameFromPath(window.location.pathname));
+
+  const navigateToGame = useCallback((game: GameTab) => {
+    const nextPath = game === 'hub' ? '/games' : GAME_ROUTES[game];
+    if (window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
+    setActiveGame(game);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const syncRoute = () => setActiveGame(getGameFromPath(window.location.pathname));
+    window.addEventListener('popstate', syncRoute);
+    return () => window.removeEventListener('popstate', syncRoute);
+  }, []);
+
+  useEffect(() => {
+    const titles: Record<GameTab, string> = {
+      hub: 'কৃষি শেখার গেম হাব | KrishiAI',
+      diagnosis: 'ধানের ডাক্তার সিমুলেশন | KrishiAI',
+      farmer: 'স্মার্ট কৃষক ৩.০ | KrishiAI',
+      anything: 'ধানের মাঠ গোয়েন্দা | KrishiAI'
+    };
+    document.title = titles[activeGame];
+  }, [activeGame]);
   const [gameState, setGameState] = useState<GameState>({
     phase: 'intro',
     score: 0,
@@ -1051,8 +1131,12 @@ export default function App() {
           
           {/* Game Tabs */}
           <div className="flex gap-2 pb-3 overflow-x-auto flex-nowrap scrollbar-hide">
+            <button onClick={() => { playSound('click', soundEnabled); navigateToGame('hub'); }}
+              className={`flex items-center gap-2 px-4 py-3 rounded-xl font-bold text-sm transition-all whitespace-nowrap min-w-fit ${activeGame === 'hub' ? 'bg-yellow-500 text-green-950 shadow-lg' : 'bg-green-700/50 text-white/70 hover:bg-green-700 border border-white/10'}`}>
+              <Gamepad2 className="w-5 h-5" /> <span>গেম হাব</span>
+            </button>
             <button
-              onClick={() => { playSound('click', soundEnabled); setActiveGame('diagnosis'); }}
+              onClick={() => { playSound('click', soundEnabled); navigateToGame('diagnosis'); }}
               className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 whitespace-nowrap min-w-fit
                 ${activeGame === 'diagnosis' 
                   ? 'bg-yellow-500 text-green-950 shadow-[0_4px_20px_rgba(250,204,21,0.4)] scale-105' 
@@ -1063,7 +1147,7 @@ export default function App() {
               <span>ধানের ডাক্তার সিমুলেশন</span>
             </button>
             <button
-              onClick={() => { playSound('click', soundEnabled); setActiveGame('farmer'); }}
+              onClick={() => { playSound('click', soundEnabled); navigateToGame('farmer'); }}
               className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 whitespace-nowrap min-w-fit
                 ${activeGame === 'farmer' 
                   ? 'bg-yellow-500 text-green-950 shadow-[0_4px_20px_rgba(250,204,21,0.4)] scale-105' 
@@ -1075,7 +1159,7 @@ export default function App() {
             </button>
 
             <button
-              onClick={() => { playSound('click', soundEnabled); setActiveGame('anything'); }}
+              onClick={() => { playSound('click', soundEnabled); navigateToGame('anything'); }}
               className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all whitespace-nowrap min-w-fit ${activeGame === 'anything' ? 'bg-yellow-500 text-green-950 shadow-lg' : 'bg-green-700/50 text-white/70 hover:bg-green-700 border border-white/10'}`}
             >
               <Gamepad2 className="w-5 h-5" />
@@ -1118,6 +1202,7 @@ export default function App() {
 
       <main className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
         <AnimatePresence mode="wait">
+          {activeGame === 'hub' && <GameHub key="game-hub" onLaunch={navigateToGame} />}
           {activeGame === 'farmer' && <SmartFarmerGame3Tab key="farmer-game" />}
           {activeGame === 'anything' && <GameAnythingTab key="game-anything" />}
           {activeGame === 'diagnosis' && (
