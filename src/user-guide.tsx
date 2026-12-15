@@ -11,7 +11,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
-  ChevronRight, HelpCircle, Lightbulb, MousePointerClick,
+  ChevronRight, GraduationCap, HelpCircle, Lightbulb, MousePointerClick,
   Search, Share2, Sprout, Wheat, X,
 } from 'lucide-react';
 
@@ -29,6 +29,20 @@ interface GuideSectionData {
 }
 
 export const GUIDE_SECTIONS: GuideSectionData[] = [
+  {
+    id: 'journey',
+    title: 'ধানের ডাক্তার যাত্রা — গোয়েন্দা থেকে ডাক্তার',
+    subtitle: '৩টি গেম মিলেই একটি পূর্ণ শেখার পথ',
+    icon: GraduationCap,
+    intro: 'তিনটি গেম আলাদা নয় — এগুলো একটি যাত্রার তিনটি ধাপ। প্রতিটি ধাপ শেষ করলে অগ্রগতি গেম হাবে সংরক্ষিত হয়, আর তিনটি ধাপ শেষ করলে অর্জিত হয় "ধানের ডাক্তার" খেতাব।',
+    steps: [
+      { title: 'ধাপ ১ • গোয়েন্দা — ধানের মাঠ গোয়েন্দা', detail: 'প্রথমে মাঠের দৃশ্যমান আলামত দেখে রোগ ও পোকা চিনতে শিখুন। কেস রিপোর্ট জমা দিলেই এই ধাপ সম্পন্ন হবে।' },
+      { title: 'ধাপ ২ • নির্ণয় — ধানের ডাক্তার সিমুলেশন', detail: 'এবার CABI ৫-ধাপ প্রোটোকলে পূর্ণ রোগ নির্ণয় করুন — দেখা, বোঝা, মাপা, বিশ্লেষণ ও ব্যবস্থা। সারসংক্ষেপ পর্দায় পৌঁছালে ধাপ সম্পন্ন।' },
+      { title: 'ধাপ ৩ • ব্যবস্থাপনা — স্মার্ট কৃষক ৩.০', detail: 'সবশেষে পুরো মৌসুমের ব্যবস্থাপনা ও বাজেটের সিদ্ধান্ত অনুশীলন করুন। ফলাফল পর্দায় পৌঁছালে ধাপ সম্পন্ন।' },
+      { title: 'অগ্রগতি ও খেতাব', detail: 'গেম হাবের "ধানের ডাক্তার যাত্রা" কার্ডে প্রতিটি ধাপের সেরা স্কোর (XP) ও অগ্রগতি দেখা যায়। তিন ধাপ সম্পন্ন হলে সেখানেই ধানের ডাক্তার সার্টিফিকেট — সঙ্গে Facebook শেয়ার ও লিংক কপির সুবিধা।' },
+    ],
+    tip: 'অগ্রগতি আপনার ব্রাউজারেই (localStorage) সংরক্ষিত থাকে — কোনো লগইন লাগে না। একই ব্রাউজারে পরে এলেও অগ্রগতি দেখা যাবে।',
+  },
   {
     id: 'quickstart',
     title: 'দ্রুত শুরু — কীভাবে খেলা শুরু করবেন',

@@ -1,0 +1,160 @@
+/**
+ * src/journey.ts — ধানের ডাক্তার যাত্রা (Rice Doctor Journey)
+ *
+ * Cross-game progression shared by the hub and all three games:
+ *   ধাপ ১  গোয়েন্দা   — ধানের মাঠ গোয়েন্দা   (spot symptoms in the field)
+ *   ধাপ ২  নির্ণয়    — ধানের ডাক্তার সিমুলেশন (CABI 5-step diagnosis)
+ *   ধাপ ৩  ব্যবস্থাপনা — স্মার্ট কৃষক ৩.০      (season-long management)
+ * Finishing all three earns the ধানের ডাক্তার (Rice Doctor) title.
+ *
+ * State lives in localStorage so progress survives reloads. The React
+ * simulation records its own summary; the two iframe games postMessage
+ * their final score to the parent shell, which funnels into recordStage().
+ * No stage is ever locked — the journey recommends an order but every game
+ * stays freely playable.
+ */
+
+export type JourneyGameId = 'scout' | 'doctor' | 'farmer';
+
+export interface StageProgress {
+  done: boolean;
+  bestScore: number;
+  plays: number;
+  lastAt: string | null;
+}
+
+export interface JourneyState {
+  v: 1;
+  stages: Record<JourneyGameId, StageProgress>;
+}
+
+export const JOURNEY_KEY = 'krishi-journey-v1';
+
+export interface JourneyStageDef {
+  id: JourneyGameId;
+  /** GameTab in App.tsx this stage launches. */
+  tab: 'diagnosis' | 'farmer' | 'anything';
+  step: string;
+  /** The skill the player practises at this stage. */
+  skill: string;
+  /** Role label shown on the path nodes. */
+  short: string;
+  title: string;
+  detail: string;
+}
+
+export const JOURNEY_STAGES: JourneyStageDef[] = [
+  {
+    id: 'scout',
+    tab: 'anything',
+    step: '১',
+    skill: 'দেখা ও চেনা',
+    short: 'গোয়েন্দা',
+    title: 'ধানের মাঠ গোয়েন্দা',
+    detail: 'মাঠের দৃশ্যমান আলামত দেখে রোগ ও পোকার সমস্যা শনাক্ত করার অনুশীলন।',
+  },
+  {
+    id: 'doctor',
+    tab: 'diagnosis',
+    step: '২',
+    skill: 'নির্ণয়',
+    short: 'নির্ণয়',
+    title: 'ধানের ডাক্তার সিমুলেশন',
+    detail: 'CABI ৫-ধাপ প্রোটোকলে পূর্ণ রোগ নির্ণয় — দেখা, বোঝা, মাপা, বিশ্লেষণ ও ব্যবস্থা।',
+  },
+  {
+    id: 'farmer',
+    tab: 'farmer',
+    step: '৩',
+    skill: 'ব্যবস্থাপনা',
+    short: 'ব্যবস্থাপনা',
+    title: 'স্মার্ট কৃষক ৩.০',
+    detail: 'পুরো মৌসুমের কৃষি ব্যবস্থাপনা, বাজেট ও সিদ্ধান্তের ফলাফল অনুশীলন।',
+  },
+];
+
+export const JOURNEY_STAGE_MAP: Record<JourneyGameId, JourneyStageDef> =
+  JOURNEY_STAGES.reduce((map, stage) => ({ ...map, [stage.id]: stage }), {} as Record<JourneyGameId, JourneyStageDef>);
+
+const emptyProgress = (): StageProgress => ({ done: false, bestScore: 0, plays: 0, lastAt: null });
+
+const emptyState = (): JourneyState => ({
+  v: 1,
+  stages: { scout: emptyProgress(), doctor: emptyProgress(), farmer: emptyProgress() },
+});
+
+const STAGE_IDS: JourneyGameId[] = ['scout', 'doctor', 'farmer'];
+
+export function loadJourney(): JourneyState {
+  try {
+    const raw = localStorage.getItem(JOURNEY_KEY);
+    if (!raw) return emptyState();
+    const parsed = JSON.parse(raw) as Partial<JourneyState> | null;
+    if (!parsed || parsed.v !== 1 || !parsed.stages) return emptyState();
+    const state = emptyState();
+    for (const id of STAGE_IDS) {
+      const p = parsed.stages[id];
+      if (p && typeof p === 'object') {
+        state.stages[id] = {
+          done: !!p.done,
+          bestScore: Math.max(0, Math.round(Number(p.bestScore) || 0)),
+          plays: Math.max(0, Math.round(Number(p.plays) || 0)),
+          lastAt: typeof p.lastAt === 'string' ? p.lastAt : null,
+        };
+      }
+    }
+    return state;
+  } catch {
+    return emptyState();
+  }
+}
+
+function saveJourney(state: JourneyState): void {
+  try {
+    localStorage.setItem(JOURNEY_KEY, JSON.stringify(state));
+  } catch {
+    /* private mode — progress simply won't persist */
+  }
+}
+
+/** Record a stage completion (or replay). Keeps the best score. Returns the new state. */
+export function recordStage(id: JourneyGameId, score: number): JourneyState {
+  const current = loadJourney();
+  const prev = current.stages[id] ?? emptyProgress();
+  const best = Math.max(prev.bestScore, Math.max(0, Math.round(Number(score) || 0)));
+  const next: JourneyState = {
+    v: 1,
+    stages: {
+      ...current.stages,
+      [id]: { done: true, bestScore: best, plays: prev.plays + 1, lastAt: new Date().toISOString() },
+    },
+  };
+  saveJourney(next);
+  return next;
+}
+
+export function completedCount(state: JourneyState): number {
+  return STAGE_IDS.filter((id) => state.stages[id].done).length;
+}
+
+export function totalXP(state: JourneyState): number {
+  return STAGE_IDS.reduce((sum, id) => sum + (state.stages[id].done ? state.stages[id].bestScore : 0), 0);
+}
+
+/** First unfinished stage in the recommended order, or null when all are done. */
+export function nextStage(state: JourneyState): JourneyStageDef | null {
+  return JOURNEY_STAGES.find((stage) => !state.stages[stage.id].done) ?? null;
+}
+
+export function isRiceDoctor(state: JourneyState): boolean {
+  return completedCount(state) === STAGE_IDS.length;
+}
+
+/** Utility for tests/debugging — clears all journey progress. */
+export function resetJourney(): void {
+  try {
+    localStorage.removeItem(JOURNEY_KEY);
+  } catch {
+    /* ignore */
+  }
+}

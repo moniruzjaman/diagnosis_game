@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { 
   Eye, Brain, Ruler, CloudSun, CheckCircle, 
@@ -7,9 +7,15 @@ import {
   ChevronRight, RotateCcw, Activity, FlaskConical, Target,
   Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
-  MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2
+  MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
+  GraduationCap, ArrowRight
 } from 'lucide-react';
 import { getAIHint } from './ai-service';
+import {
+  type JourneyGameId, type JourneyStageDef, type JourneyState,
+  JOURNEY_STAGES, JOURNEY_STAGE_MAP,
+  loadJourney, recordStage, completedCount, totalXP, nextStage, isRiceDoctor,
+} from './journey';
 
 // --- Sound Constants ---
 const SOUND_URLS = {
@@ -914,7 +920,117 @@ const SmartFarmerGame3Tab = () => {
   );
 };
 
-const GameHub = ({ onLaunch }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void }) => {
+// --- Rice Doctor Journey (ধানের ডাক্তার যাত্রা) ---
+
+const JourneyCard = ({ journey, onLaunch }: { journey: JourneyState; onLaunch: (game: Exclude<GameTab, 'hub'>) => void }) => {
+  const [copied, setCopied] = useState(false);
+  const doneCount = completedCount(journey);
+  const riceDoctor = isRiceDoctor(journey);
+  const next = nextStage(journey);
+
+  const stageIcon: Record<JourneyGameId, React.ReactNode> = {
+    scout: <Search className="h-6 w-6" />,
+    doctor: <Wheat className="h-6 w-6" />,
+    farmer: <Sprout className="h-6 w-6" />,
+  };
+
+  const shareUrl = `${window.location.origin}/games`;
+
+  const copyLink = () => {
+    navigator.clipboard?.writeText(shareUrl).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }).catch(() => {});
+  };
+
+  return (
+    <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl border-2 border-yellow-400/40 bg-gradient-to-br from-green-900 via-green-900 to-emerald-950 p-6 shadow-xl">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="rounded-2xl bg-yellow-400 p-3 text-green-950"><GraduationCap className="h-7 w-7" /></div>
+            <div>
+              <h2 className="text-2xl font-black text-white">ধানের ডাক্তার যাত্রা</h2>
+              <p className="text-sm font-semibold text-yellow-200">গোয়েন্দা → নির্ণয় → ব্যবস্থাপনা → ধানের ডাক্তার</p>
+            </div>
+          </div>
+          <div className="rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-black text-yellow-300">অগ্রগতি: {'০১২৩'[completedCount(journey)]}/৩ • {totalXP(journey)} XP</div>
+        </div>
+
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-green-950/80">
+          <div className="h-full rounded-full bg-gradient-to-r from-yellow-400 to-amber-300 transition-all duration-700" style={{ width: `${(doneCount / JOURNEY_STAGES.length) * 100}%` }} />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {JOURNEY_STAGES.map((stage) => {
+            const prog = journey.stages[stage.id];
+            const isNext = next?.id === stage.id;
+            return (
+              <div key={stage.id} className={`flex flex-col rounded-2xl border p-4 ${prog.done ? 'border-emerald-400/60 bg-emerald-500/10' : isNext ? 'border-yellow-400 bg-yellow-400/10' : 'border-white/10 bg-green-950/50'}`}>
+                <div className="flex items-center justify-between">
+                  <div className={`rounded-xl p-2.5 ${prog.done ? 'bg-emerald-400 text-green-950' : isNext ? 'bg-yellow-400 text-green-950' : 'bg-white/10 text-white/70'}`}>{stageIcon[stage.id]}</div>
+                  <span className="text-xs font-black text-white/50">ধাপ {stage.step}</span>
+                </div>
+                <h3 className="mt-3 text-lg font-black text-white">{stage.title}</h3>
+                <p className="text-xs font-bold text-yellow-200">{stage.skill} • {stage.short}</p>
+                <p className="mt-1 flex-1 text-xs leading-5 text-white/70">{stage.detail}</p>
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  {prog.done
+                    ? <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-300"><CheckCircle className="h-4 w-4" /> সম্পন্ন • সেরা {prog.bestScore} XP</span>
+                    : <span className="text-xs font-bold text-white/50">{isNext ? 'পরবর্তী ধাপ' : 'যখন খুশি খেলুন'}</span>}
+                  <button onClick={() => onLaunch(stage.tab)} className={`rounded-lg px-3 py-2 text-xs font-black transition ${prog.done ? 'border border-emerald-300/40 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30' : 'bg-yellow-400 text-green-950 hover:bg-yellow-300'}`}>
+                    {prog.done ? 'আবার খেলুন' : 'খেলুন'}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {riceDoctor && (
+          <div className="rounded-2xl border-2 border-yellow-400/60 bg-yellow-400/10 p-5 text-center">
+            <div className="mx-auto w-fit rounded-full bg-yellow-400 p-3 text-green-950"><Trophy className="h-8 w-8" /></div>
+            <h3 className="mt-3 text-xl font-black text-yellow-300">🎓 অভিনন্দন! আপনি এখন একজন ধানের ডাক্তার</h3>
+            <p className="mt-1 text-sm text-white/80">গোয়েন্দা, নির্ণয় ও ব্যবস্থাপনা — তিন ধাপই সম্পন্ন। মোট অভিজ্ঞতা: {totalXP(journey)} XP। বাস্তব মাঠে CABI প্রোটোকল মেনে চলুন এবং স্থানীয় কৃষি সম্প্রসারণ অফিসের পরামর্শ নিন।</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-800 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-700"><Share2 className="h-4 w-4" /> Facebook-এ গর্ব করে শেয়ার করুন</a>
+              <button onClick={copyLink} className="rounded-xl border border-yellow-400/40 bg-yellow-400/10 px-4 py-3 text-sm font-bold text-yellow-200 transition hover:bg-yellow-400/20">{copied ? 'লিংক কপি হয়েছে ✓' : 'লিংক কপি করুন'}</button>
+            </div>
+          </div>
+        )}
+
+        {!riceDoctor && next && (
+          <p className="text-center text-xs text-white/60">পরামর্শ: পরের ধাপ — <b className="text-yellow-300">{next.title}</b> ({next.skill})। প্রতিটি ধাপ সম্পন্ন হলে অগ্রগতি এই পেজেই সংরক্ষিত থাকবে।</p>
+        )}
+      </div>
+    </motion.section>
+  );
+};
+
+const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyGameId; score: number; next: JourneyStageDef | null }; onNext: (game: Exclude<GameTab, 'hub'>) => void; onDismiss: () => void }) => {
+  const stage = JOURNEY_STAGE_MAP[toast.stageId];
+  return (
+    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-yellow-400/50 bg-green-900/95 p-4 shadow-2xl backdrop-blur">
+      <div className="flex items-start gap-3">
+        <div className="rounded-xl bg-emerald-400 p-2 text-green-950"><CheckCircle className="h-5 w-5" /></div>
+        <div className="flex-1">
+          <p className="text-sm font-black text-white">✅ {stage.short} ধাপ সম্পন্ন — {stage.title}</p>
+          <p className="text-xs font-bold text-yellow-200">সেরা স্কোর সংরক্ষিত: {toast.score} XP • অগ্রগতি গেম হাবে দেখা যাবে</p>
+          {toast.next ? (
+            <button onClick={() => onNext(toast.next.tab)} className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-yellow-400 px-3 py-2 text-xs font-black text-green-950 transition hover:bg-yellow-300">
+              পরবর্তী ধাপ: {toast.next.title} <ArrowRight className="h-4 w-4" />
+            </button>
+          ) : (
+            <p className="mt-2 text-xs font-black text-yellow-300">🎓 তিন ধাপই সম্পন্ন — আপনি এখন ধানের ডাক্তার! গেম হাবে সার্টিফিকেট দেখুন।</p>
+          )}
+        </div>
+        <button onClick={onDismiss} className="rounded-lg p-1 text-white/60 transition hover:text-white" aria-label="বন্ধ করুন"><X className="h-4 w-4" /></button>
+      </div>
+    </motion.div>
+  );
+};
+
+const GameHub = ({ onLaunch, journey }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState }) => {
   const games = [
     { id: 'diagnosis' as const, path: GAME_ROUTES.diagnosis, title: 'ধানের ডাক্তার সিমুলেশন', subtitle: 'Observe • Diagnose • Measure • Think • Act', description: 'মাঠের আলামত পর্যবেক্ষণ করে ধানের রোগ নির্ণয়, ক্ষতির মাত্রা বোঝা এবং IPM সিদ্ধান্ত নেওয়ার অনুশীলন।', icon: <Wheat className="w-8 h-8" />, tag: 'ধাপে ধাপে রোগ নির্ণয়' },
     { id: 'farmer' as const, path: GAME_ROUTES.farmer, title: 'স্মার্ট কৃষক ৩.০', subtitle: 'বাস্তব কৃষি ব্যবস্থাপনা সিমুলেশন', description: 'কৃষি ব্যবস্থাপনার বিভিন্ন পরিস্থিতিতে সিদ্ধান্ত নিয়ে তার ফলাফল অনুশীলন করুন।', icon: <Sprout className="w-8 h-8" />, tag: 'কৃষি ব্যবস্থাপনা' },
@@ -928,6 +1044,7 @@ const GameHub = ({ onLaunch }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => vo
         <h1 className="text-3xl sm:text-5xl font-black text-white">কৃষি শেখার গেম হাব</h1>
         <p className="mx-auto max-w-2xl text-base sm:text-lg text-green-100/80">একটি জায়গা থেকে তিনটি স্বতন্ত্র গেম খেলুন। প্রতিটি গেমের নিজস্ব নিয়ম, অভিজ্ঞতা ও সরাসরি শেয়ারযোগ্য লিংক রয়েছে।</p>
       </div>
+      <JourneyCard journey={journey} onLaunch={onLaunch} />
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
         {games.map((game, index) => (
           <article key={game.id} className="flex flex-col rounded-3xl border border-yellow-400/25 bg-green-900/80 p-6 shadow-xl">
@@ -996,6 +1113,49 @@ export default function App() {
   const [isEncyclopediaOpen, setIsEncyclopediaOpen] = useState(false);
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [userRating, setUserRating] = useState<RatingData | null>(null);
+  const [journey, setJourney] = useState<JourneyState>(loadJourney);
+  const [journeyToast, setJourneyToast] = useState<{ stageId: JourneyGameId; score: number; next: JourneyStageDef | null } | null>(null);
+  const journeyRef = useRef<JourneyState>(journey);
+
+  useEffect(() => { journeyRef.current = journey; }, [journey]);
+
+  /** Record a journey stage; toast only on first-time completion. */
+  const completeStage = useCallback((id: JourneyGameId, score: number) => {
+    const wasDone = journeyRef.current.stages[id]?.done ?? false;
+    const updated = recordStage(id, score);
+    journeyRef.current = updated;
+    setJourney(updated);
+    if (!wasDone) {
+      setJourneyToast({ stageId: id, score: updated.stages[id].bestScore, next: nextStage(updated) });
+    }
+  }, []);
+
+  // Iframe games (ধানের মাঠ গোয়েন্দা, স্মার্ট কৃষক ৩.০) report their final
+  // score to the shell via postMessage.
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      const d = e.data as { type?: string; game?: string; score?: number } | null;
+      if (!d || d.type !== 'krishi-journey') return;
+      const id = d.game as JourneyGameId;
+      if (!JOURNEY_STAGE_MAP[id]) return;
+      completeStage(id, Number(d.score) || 0);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [completeStage]);
+
+  // ধানের ডাক্তার সিমুলেশন (React) completes when it reaches the summary phase.
+  useEffect(() => {
+    if (gameState.phase === 'summary') {
+      completeStage('doctor', gameState.score);
+    }
+  }, [gameState.phase, gameState.score, completeStage]);
+
+  useEffect(() => {
+    if (!journeyToast) return;
+    const t = window.setTimeout(() => setJourneyToast(null), 15000);
+    return () => window.clearTimeout(t);
+  }, [journeyToast]);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -1061,6 +1221,17 @@ export default function App() {
       {/* Splash Screen */}
       <AnimatePresence>
         {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
+      </AnimatePresence>
+
+      {/* Journey completion toast */}
+      <AnimatePresence>
+        {journeyToast && (
+          <JourneyToast
+            toast={journeyToast}
+            onNext={(game) => { setJourneyToast(null); navigateToGame(game); }}
+            onDismiss={() => setJourneyToast(null)}
+          />
+        )}
       </AnimatePresence>
 
       {/* Rating Modal */}
@@ -1202,7 +1373,7 @@ export default function App() {
 
       <main className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
         <AnimatePresence mode="wait">
-          {activeGame === 'hub' && <GameHub key="game-hub" onLaunch={navigateToGame} />}
+          {activeGame === 'hub' && <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} />}
           {activeGame === 'farmer' && <SmartFarmerGame3Tab key="farmer-game" />}
           {activeGame === 'anything' && <GameAnythingTab key="game-anything" />}
           {activeGame === 'diagnosis' && (

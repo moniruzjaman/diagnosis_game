@@ -195,7 +195,7 @@ document.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{const i=+b.da
 }else{
 symptomCards();const correct=selected===active.answer;
 p.innerHTML='<div class="eyebrow">কেস রিপোর্ট সম্পন্ন</div><h2>আপনার তদন্তের ফলাফল</h2><div class="report"><div class="'+(correct?"good":"wrong")+'">'+(correct?"সঠিক শনাক্তকরণ ✓":"আরও অনুশীলন প্রয়োজন")+'</div><h3>'+active.name+'</h3><p>'+active.explain+'</p><div class="result"><b>ক্ষতির নমুনা:</b> '+bn(damage)+' / '+bn(total)+' ('+bn((damage/total*100).toFixed(1))+'%)</div><div class="result"><b>অভিজ্ঞতা:</b> '+bn(score)+' XP</div></div><div class="callout"><b>ব্যবস্থাপনা:</b><ul>'+active.plan.map(x=>'<li>'+x+'</li>').join("")+'</ul></div><div class="toolbar"><button class="btn" id="listenResult">🔊 ফলাফল শুনুন</button><button class="btn" id="print">প্রতিবেদন প্রিন্ট</button></div><div class="actions"><button class="btn" id="again">আরেকটি কেস</button><button class="btn primary" id="restart">নতুন করে শুরু</button></div>';
-$("listenResult").onclick=()=>speak(active.name+". "+active.explain+". ব্যবস্থাপনা. "+active.plan.join(". "));$("print").onclick=()=>window.print();$("again").onclick=()=>setStep("cases");$("restart").onclick=()=>{score=0;mode="all";setStep("mode");};
+$("listenResult").onclick=()=>speak(active.name+". "+active.explain+". ব্যবস্থাপনা. "+active.plan.join(". "));try{parent.postMessage({type:"krishi-journey",game:"scout",score:score,correct:!!correct,disease:active.name},"*")}catch(e){}$("print").onclick=()=>window.print();$("again").onclick=()=>setStep("cases");$("restart").onclick=()=>{score=0;mode="all";setStep("mode");};
 }
 }
 render();
