@@ -1610,32 +1610,124 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
 }
 
 function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
-  const [step, setStep] = useState(0);
   const [selectedCause, setSelectedCause] = useState<string | null>(null);
-  const [scanning, setScanning] = useState(false);
+  const [feedback, setFeedback] = useState<string | null>(null);
   const [mistakeMade, setMistakeMade] = useState(false);
+  const [diagnosisCorrect, setDiagnosisCorrect] = useState(false);
 
   const getCauses = (d: Difficulty) => {
     const base = [
-      { id: 'abiotic', label: 'অজীবজ (Abiotic)', desc: 'পুষ্টির অভাব, খরা, লবণাক্ততা', icon: ThermometerSun, correct: false, why: 'অজীবজ সমস্যাগুলো সাধারণত পাতার কিনারায় V-আকৃতির দাগ ও ব্যাকটেরিয়াল রস তৈরি করে না।' },
-      { id: 'biotic_pest', label: 'জীবজ - পোকা (Pest)', desc: 'পোকামাকড়ের আক্রমণ (যেমন BPH, Stem Borer)', icon: Bug, correct: false, why: 'পোকার আক্রমণে পোকার মল, খাদ্য নালী বা ইগ-বিন্দু দেখা যায়, কিন্তু V-আকৃতির দাগ বা ব্যাকটেরিয়াল রস থাকে না।' },
-      { id: 'biotic_disease', label: 'জীবজ - ব্যাকটেরিয়া রোগ (Bacterial Disease)', desc: 'Xanthomonas oryzae pv. oryzae (BLB)', icon: FlaskConical, correct: true, why: 'V-আকৃতির দাগ, ব্যাকটেরিয়াল রস, পোকার অনুপস্থিতি — এই লক্ষণগুলো BLB-র নির্দিষ্ট।' },
+      { id: 'abiotic', label: 'অজীবজ সমস্যা (Abiotic)', desc: 'পুষ্টির ঘাটতি, খরা বা লবণাক্ততা', icon: ThermometerSun, correct: false, why: 'অজীবজ চাপে হলদে ভাব হতে পারে; তবে পাতার ডগা/কিনারা থেকে অগ্রসর পোড়া দাগ এবং ভেজা অবস্থায় ব্যাকটেরিয়াল রস একসঙ্গে BLB-এর পক্ষে যায়। জমির বিস্তার ও ফসলের ইতিহাসও যাচাই করুন।' },
+      { id: 'biotic_pest', label: 'জীবজ — পোকা (Insect pest)', desc: 'যেমন বাদামী গাছফড়িং বা মাজরা পোকা', icon: Bug, correct: false, why: 'পোকার ক্ষেত্রে গাছের গোড়ায় পোকা, কাণ্ডে ছিদ্র, মল/কুঁড়ো বা নির্দিষ্ট feeding injury খুঁজুন। শুধু হলুদ বা পোড়া রং দেখে পোকা নিশ্চিত করা যায় না।' },
+      { id: 'biotic_disease', label: 'জীবজ — ব্যাকটেরিয়া রোগ (Bacterial disease)', desc: 'Xanthomonas oryzae pv. oryzae (BLB)', icon: FlaskConical, correct: true, why: 'পাতার ডগা বা কিনারা থেকে হলদে-খয়েরি পোড়া দাগ, ঢেউখেলানো সীমানা এবং ভেজা অবস্থায় ব্যাকটেরিয়াল রস BLB-এর সঙ্গে মেলে। কোনো একক লক্ষণ দিয়ে নিশ্চিত রোগ নির্ণয় হয় না; BLS ও অন্যান্য কারণও মিলিয়ে দেখুন।' },
     ];
     if (d === 'easy') return base;
     if (d === 'medium') return [
       ...base,
-      { id: 'fungal', label: 'ছত্রাক - ব্লাস্ট (Rice Blast)', desc: 'Magnaporthe oryzae (ছত্রাক)', icon: Sprout, correct: false, why: 'ব্লাস্টের দাগ হীরার আকারের, স্লেটি মধ্য ও ভূরো কিনারা — ব্যাকটেরিয়াল রস নেই।' },
+      { id: 'fungal', label: 'ছত্রাক — ধানের ব্লাস্ট (Rice blast)', desc: 'Magnaporthe oryzae', icon: Sprout, correct: false, why: 'ব্লাস্টে সাধারণত চোখ/নৌকা আকৃতির দাগ, ধূসর কেন্দ্র ও বাদামি কিনারা দেখা যায়; এটি BLB-এর পাতার ডগা/কিনারার পোড়া দাগের থেকে আলাদা।' },
     ];
     return [
       ...base,
-      { id: 'fungal', label: 'ছত্রাক - ব্লাস্ট (Rice Blast)', desc: 'Magnaporthe oryzae (ছত্রাক)', icon: Sprout, correct: false, why: 'ব্লাস্টের দাগ হীরার আকারের, স্লেটি মধ্য ও ভূরো কিনারা — ব্যাকটেরিয়াল রস নেই।' },
-      { id: 'bls', label: 'জীবজ - পাতার ধারা (Bacterial Leaf Streak)', desc: 'Xanthomonas oryzae pv. oryzicola (BLS)', icon: FlaskConical, correct: false, why: 'BLS-র দাগ পাতার নালীর মাঝপথে লম্বা, সীমিত — V-আকৃতি নয়।' },
-      { id: 'sheath', label: 'ছত্রাক - গোছা ধসা (Sheath Blight)', desc: 'Rhizoctonia solani (ছত্রাক)', icon: Sprout, correct: false, why: 'গোছা ধসায় পাতার ম্যানে দাগ ও স্ত্রোফোটিয়া (sclerotia) থাকে, পাতায় নয়।' },
+      { id: 'fungal', label: 'ছত্রাক — ধানের ব্লাস্ট (Rice blast)', desc: 'Magnaporthe oryzae', icon: Sprout, correct: false, why: 'ব্লাস্টে সাধারণত চোখ/নৌকা আকৃতির দাগ, ধূসর কেন্দ্র ও বাদামি কিনারা দেখা যায়; এটি BLB-এর পাতার ডগা/কিনারার পোড়া দাগের থেকে আলাদা।' },
+      { id: 'bls', label: 'জীবজ — ব্যাকটেরিয়াল লিফ স্ট্রিক (BLS)', desc: 'Xanthomonas oryzae pv. oryzicola', icon: FlaskConical, correct: false, why: 'BLS-এ পাতার শিরার মাঝ বরাবর সরু, লম্বাটে জলভেজা রেখা দেখা যায়। BLB-তে সাধারণত ডগা বা কিনারা থেকে পোড়া দাগ অগ্রসর হয়।' },
+      { id: 'sheath', label: 'ছত্রাক — খোলপোড়া (Sheath blight)', desc: 'Rhizoctonia solani', icon: Sprout, correct: false, why: 'খোলপোড়ার লক্ষণ সাধারণত পানির কাছাকাছি পাতার খোলে শুরু হয় এবং পরে অনিয়মিত দাগ বড় হতে পারে; পাতার ডগা থেকে BLB-এর মতো পোড়া দাগ নয়।' },
     ];
+  };
+  const causes = getCauses(difficulty);
+  const selected = causes.find((cause) => cause.id === selectedCause);
+
+  const assessDiagnosis = () => {
+    if (!selected || diagnosisCorrect) return;
+    if (selected.correct) {
+      playSound('success', soundEnabled);
+      setDiagnosisCorrect(true);
+      setFeedback(selected.why);
+      if (!mistakeMade) onUnlockAchievement('sharp_eye');
+      return;
+    }
+    playSound('error', soundEnabled);
+    setMistakeMade(true);
+    setFeedback(selected.why);
+    setSelectedCause(null);
   };
 
   return (
-    <div>PhaseDiagnose - Implementation needed</div>
+    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, scale: 1.1 }} className="space-y-6 max-w-5xl mx-auto">
+      <div className="glass-panel p-6 rounded-3xl">
+        <div className="flex justify-between items-start mb-4">
+          <h2 className="text-3xl font-black text-emerald-900 flex items-center gap-3 italic">
+            <Brain className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.diagnose}
+          </h2>
+          <HintButton
+            hint="BLB-এর পক্ষে যায়: পাতার ডগা/কিনারা থেকে হলদে-খয়েরি পোড়া দাগ, ঢেউখেলানো সীমানা এবং ভেজা অবস্থায় ব্যাকটেরিয়াল রস। BLS-এর সরু শিরা-অনুসারী রেখা ও ব্লাস্টের চোখ/নৌকা আকৃতির দাগের সঙ্গে তুলনা করুন।"
+            onUse={onUseHint}
+            score={score}
+            soundEnabled={soundEnabled}
+            phase="diagnose"
+            context={AI_PHASE_CONTEXT.diagnose}
+            difficulty={difficulty}
+            hintsUsed={hintsUsed}
+          />
+        </div>
+        <AvatarDialog text="মাঠে দেখা লক্ষণ ও আলামত মিলিয়ে সবচেয়ে সম্ভাব্য কারণটি বেছে নিন। একটি লক্ষণ নয়—দাগের অবস্থান, আকৃতি, সীমানা এবং ব্যাকটেরিয়াল রসসহ সব তথ্য বিবেচনা করুন।" mood="thinking" />
+      </div>
+
+      <div className="glass-panel p-5 rounded-3xl space-y-4">
+        <h3 className="text-lg font-black text-emerald-900">মাঠের আলামত</h3>
+        <ul className="grid gap-2 sm:grid-cols-2 text-sm text-slate-700">
+          <li className="rounded-xl bg-emerald-50 p-3">পাতার ডগা বা কিনারা থেকে হলদে-খয়েরি পোড়া দাগ</li>
+          <li className="rounded-xl bg-emerald-50 p-3">দাগের সীমানা ঢেউখেলানো হতে পারে</li>
+          <li className="rounded-xl bg-emerald-50 p-3">ভেজা অবস্থায় ব্যাকটেরিয়াল রস দেখা যেতে পারে</li>
+          <li className="rounded-xl bg-emerald-50 p-3">শুধু রং দেখে নয়—BLS, ব্লাস্ট ও অজীবজ কারণের সঙ্গে তুলনা করুন</li>
+        </ul>
+        <h3 className="pt-2 text-lg font-black text-emerald-900">সবচেয়ে সম্ভাব্য কারণ নির্বাচন করুন</h3>
+        <div className="grid gap-3 sm:grid-cols-2">
+          {causes.map((cause) => {
+            const CauseIcon = cause.icon;
+            const chosen = selectedCause === cause.id;
+            return (
+              <button
+                key={cause.id}
+                type="button"
+                disabled={diagnosisCorrect}
+                onClick={() => { setSelectedCause(cause.id); setFeedback(null); }}
+                className={`rounded-2xl border-2 p-4 text-left transition ${chosen ? 'border-emerald-600 bg-emerald-50 shadow-md' : 'border-slate-200 bg-white hover:border-emerald-300'} ${diagnosisCorrect ? 'cursor-default opacity-80' : ''}`}
+              >
+                <span className="flex items-center gap-3">
+                  <CauseIcon className="h-6 w-6 shrink-0 text-emerald-700" />
+                  <span className="font-black text-slate-800">{cause.label}</span>
+                </span>
+                <span className="mt-2 block text-sm text-slate-600">{cause.desc}</span>
+              </button>
+            );
+          })}
+        </div>
+        {feedback && (
+          <div className={`rounded-xl border p-4 text-sm leading-6 ${diagnosisCorrect ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
+            <b>{diagnosisCorrect ? 'সঠিক বিশ্লেষণ' : 'আবার লক্ষণ মিলিয়ে দেখুন'}</b>
+            <p className="mt-1">{feedback}</p>
+          </div>
+        )}
+        {!diagnosisCorrect ? (
+          <button
+            type="button"
+            disabled={!selectedCause}
+            onClick={assessDiagnosis}
+            className="w-full rounded-2xl bg-emerald-700 px-6 py-4 text-lg font-black text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300"
+          >
+            নির্বাচিত কারণ যাচাই করুন
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => onComplete("লক্ষণভিত্তিক বিশ্লেষণে BLB (Xanthomonas oryzae pv. oryzae) সবচেয়ে সম্ভাব্য। পাতার ডগা/কিনারার পোড়া দাগ, ঢেউখেলানো সীমানা ও সম্ভাব্য ব্যাকটেরিয়াল রস নথিভুক্ত করা হয়েছে। এটি শিক্ষামূলক সম্ভাব্যতা—মাঠে নিশ্চিতকরণ ও স্থানীয় DAE/BRRI পরামর্শ প্রয়োজন। এখন নমুনা incidence পরিমাপ করুন।")}
+            className="w-full rounded-2xl bg-emerald-700 px-6 py-4 text-lg font-black text-white transition hover:bg-emerald-800"
+          >
+            পরবর্তী ধাপ: নমুনা পরিমাপ <ChevronRight className="ml-2 inline h-5 w-5" />
+          </button>
+        )}
+      </div>
+    </motion.div>
   );
 }
 
