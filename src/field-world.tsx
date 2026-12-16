@@ -191,7 +191,7 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
     const canvas = canvasRef.current;
     const container = containerRef.current;
     if (!canvas || !container) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
     if (!ctx) return;
 
     const solidAt = (tx: number, ty: number): boolean => {
@@ -205,7 +205,8 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
     };
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // Lower backing-store resolution on touch devices to reduce fill-rate and memory cost.
+      const dpr = Math.min(window.devicePixelRatio || 1, touchMode ? 1.5 : 2);
       const w = container.clientWidth;
       const h = container.clientHeight;
       canvas.width = Math.max(1, Math.round(w * dpr));
@@ -454,7 +455,13 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       ctx.restore();
     };
 
+    const frameInterval = touchMode ? 1000 / 30 : 1000 / 60;
     const draw = (now: number) => {
+      // Keep the simulation responsive while avoiding unnecessary mobile redraws.
+      if (now - last < frameInterval) {
+        raf = requestAnimationFrame(draw);
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       const { w, h, dpr } = viewRef.current;
@@ -729,10 +736,21 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       raf = requestAnimationFrame(draw);
     };
 
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        cancelAnimationFrame(raf);
+        keysRef.current.clear();
+      } else {
+        last = performance.now();
+        raf = requestAnimationFrame(draw);
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibilityChange);
     raf = requestAnimationFrame(draw);
 
     return () => {
       cancelAnimationFrame(raf);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
       ro.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('keyup', onKeyUp);
