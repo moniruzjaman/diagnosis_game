@@ -2601,7 +2601,10 @@ const game = {
 
         this.updateStats();
         await StatsEngine.recordGame(finalScore, this.decisionLog);
-        try{parent.postMessage({type:"krishi-journey",game:"farmer",score:finalScore},"*")}catch(e){}
+        const passed = this.correctAnswers >= 1;
+        if (passed && window.parent !== window) {
+            try { window.parent.postMessage({ type: "krishi-journey", version: 1, game: "farmer", score: finalScore, passed: true, correctAnswers: this.correctAnswers }, window.location.origin); } catch (e) {}
+        }
         this.launchConfetti();
     },
 
