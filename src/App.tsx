@@ -122,38 +122,9 @@ const ACHIEVEMENTS: Achievement[] = [
 const CABI_TERMS = {
   observe: "মাঠ পর্যবেক্ষণ ও লক্ষণ অনুসন্ধান (Scouting & Symptom Observation)",
   diagnose: "সমস্যা চিহ্নিতকরণ ও কারণ বিশ্লেষণ (Diagnosis & Cause Analysis)",
-  measure: "ক্ষতির মাত্রা ও অর্থনৈতিক দ্বারপ্রান্ত (Damage Assessment & ETL)",
+  measure: "ক্ষতির মাত্রা ও রোগের বিস্তার (Disease Incidence Assessment)",
   think: "পরিবেশ, আবহাওয়া ও ঝুঁকি পর্যালোচনা (Risk & Context Evaluation)",
   act: "সমন্বিত বালাই ব্যবস্থাপনা ও সিদ্ধান্ত (IPM & Decision Making)"
-};
-
-// --- Scientific Reference Constants ---
-// Sources: IRRI Rice Knowledge Bank, CABI Plantwise, FAO Rice IPM Guidelines
-const SCIENTIFIC_REFS = {
-  blb: {
-    pathogen: "Xanthomonas oryzae pv. oryzae (Xoo)",
-    etl: {
-      vegetative: "5-10% affected hills",
-      reproductive: "1-5% affected hills",
-      note: "Lower threshold at reproductive stage due to higher yield impact"
-    },
-    differential: {
-      blast: { pathogen: "Magnaporthe oryzae (fungus)", keyDiff: "Diamond-shaped lesions with gray centers, no bacterial ooze" },
-      bls: { pathogen: "Xanthomonas oryzae pv. oryzicola (Xoc)", keyDiff: "Linear lesions between veins, no V-shape, no ooze" },
-      sheathBlight: { pathogen: "Rhizoctonia solani (fungus)", keyDiff: "Lesions on leaf sheaths, sclerotia present" },
-      kresek: { pathogen: "Xoo (same), systemic phase", keyDiff: "Wilting of entire tiller, seedling stage" }
-    },
-    management: {
-      cultural: ["Use resistant varieties (e.g., BRRI dhan28, 29, 58)", "Balanced N fertilizer - avoid excess urea", "Drain field to reduce humidity", "Remove weed hosts"],
-      chemical: "No effective bactericides registered for field use in most countries. Copper compounds only reduce spread, don't cure.",
-      biological: "Limited field efficacy; some Pseudomonas fluorescens strains show promise in research"
-    }
-  },
-  etlStages: {
-    vegetative: { threshold: 10, description: "Vegetative (tillering): ≤10% affected hills" },
-    reproductive: { threshold: 5, description: "Reproductive (panicle initiation): ≤5% affected hills" },
-    ripening: { threshold: 1, description: "Ripening: ≤1% affected hills (minimal impact)" }
-  }
 };
 
 const ENCYCLOPEDIA_DATA = [
@@ -1023,8 +994,8 @@ const JourneyCard = ({ journey, onLaunch }: { journey: JourneyState; onLaunch: (
         {riceDoctor && (
           <div className="rounded-2xl border-2 border-yellow-400/60 bg-yellow-400/10 p-5 text-center">
             <div className="mx-auto w-fit rounded-full bg-yellow-400 p-3 text-green-950"><Trophy className="h-8 w-8" /></div>
-            <h3 className="mt-3 text-xl font-black text-yellow-300">🎓 অভিনন্দন! আপনি এখন একজন ধানের ডাক্তার</h3>
-            <p className="mt-1 text-sm text-white/80">গোয়েন্দা, নির্ণয় ও ব্যবস্থাপনা — তিন ধাপই সম্পন্ন। মোট অভিজ্ঞতা: {totalXP(journey)} XP। বাস্তব মাঠে CABI প্রোটোকল মেনে চলুন এবং স্থানীয় কৃষি সম্প্রসারণ অফিসের পরামর্শ নিন।</p>
+            <h3 className="mt-3 text-xl font-black text-yellow-300">🎓 অভিনন্দন! শেখার যাত্রা সম্পন্ন</h3>
+            <p className="mt-1 text-sm text-white/80">গোয়েন্দা, নির্ণয় ও ব্যবস্থাপনা — তিনটি অনুশীলন ধাপ সম্পন্ন। মোট অভিজ্ঞতা: {totalXP(journey)} XP। এটি শুধু এই ব্রাউজারে সংরক্ষিত শেখার অগ্রগতি; কোনো পেশাগত সনদ, অনুমোদন বা বাস্তব রোগ নির্ণয়ের যোগ্যতার প্রমাণ নয়। বাস্তব মাঠে CABI প্রোটোকল ও স্থানীয় DAE/BRRI পরামর্শ অনুসরণ করুন।</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-800 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-700"><Share2 className="h-4 w-4" /> Facebook-এ গর্ব করে শেয়ার করুন</a>
               <button onClick={copyLink} className="rounded-xl border border-yellow-400/40 bg-yellow-400/10 px-4 py-3 text-sm font-bold text-yellow-200 transition hover:bg-yellow-400/20">{copied ? 'লিংক কপি হয়েছে ✓' : 'লিংক কপি করুন'}</button>
@@ -1152,58 +1123,43 @@ export default function App() {
 
   useEffect(() => { journeyRef.current = journey; }, [journey]);
 
-  /** Record a journey stage; toast only on first-time completion. */
-  const completeStage = useCallback((id: JourneyGameId, score: number) => {
+  /** Record only an explicitly passed learning stage; progress is local, not a credential. */
+  const completeStage = useCallback((id: JourneyGameId, score: number, passed: boolean) => {
+    if (!passed) return;
     const wasDone = journeyRef.current.stages[id]?.done ?? false;
-    const updated = recordStage(id, score);
+    const updated = recordStage(id, score, passed);
     journeyRef.current = updated;
     setJourney(updated);
-    if (!wasDone) {
-      setJourneyToast({ stageId: id, score: updated.stages[id].bestScore, next: nextStage(updated) });
-    }
+    if (!wasDone) setJourneyToast({ stageId: id, score: updated.stages[id].bestScore, next: nextStage(updated) });
   }, []);
 
-  // Iframe games (ধানের মাঠ গোয়েন্দা, স্মার্ট কৃষক ৩.০) report their final
-  // score to the shell via postMessage.
+  // Accept completion only from the exact same-origin iframe that owns that game.
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
-      // Security: validate origin - only accept from same origin or known trusted domains
-      const allowedOrigins = [
-        window.location.origin,
-        'https://krishi-gov-bd.web.app', // example production domain
-        'https://diagnosis-game.pages.dev', // example preview domain
-      ];
-      if (!allowedOrigins.includes(e.origin)) {
-        console.warn('Rejected postMessage from untrusted origin:', e.origin);
-        return;
-      }
-
-      const d = e.data as { type?: string; game?: string; score?: number } | null;
-      if (!d || d.type !== 'krishi-journey') return;
-      const id = d.game as JourneyGameId;
-      if (!JOURNEY_STAGE_MAP[id]) return;
-      
-      // Security: bound score to valid range (0-100)
-      const rawScore = Number(d.score) || 0;
-      const boundedScore = Math.max(0, Math.min(100, Math.round(rawScore)));
-      
-      // Security: verify stage completion data integrity
-      if (typeof d.score !== 'number' || isNaN(d.score)) {
-        console.warn('Invalid score value received:', d.score);
-        return;
-      }
-      
-      completeStage(id, boundedScore);
+      if (e.origin !== window.location.origin) return;
+      const d = e.data as {
+        type?: unknown; version?: unknown; game?: unknown; score?: unknown;
+        passed?: unknown; correct?: unknown; correctAnswers?: unknown;
+      } | null;
+      if (!d || d.type !== 'krishi-journey' || d.version !== 1) return;
+      if (d.game !== 'scout' && d.game !== 'farmer') return;
+      const selector = d.game === 'scout'
+        ? 'iframe[src="/games/diagnosis/game/index.html"]'
+        : 'iframe[src="/smart_farmer_game_v3.html"]';
+      const frame = document.querySelector<HTMLIFrameElement>(selector);
+      if (!frame || e.source !== frame.contentWindow || d.passed !== true) return;
+      if (d.game === 'scout' && d.correct !== true) return;
+      if (d.game === 'farmer' && (!Number.isInteger(d.correctAnswers) || Number(d.correctAnswers) < 1)) return;
+      if (typeof d.score !== 'number' || !Number.isInteger(d.score) || d.score < 0 || d.score > 1000) return;
+      completeStage(d.game, Math.min(100, d.score), true);
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
   }, [completeStage]);
 
-  // ধানের ডাক্তার সিমুলেশন (React) completes when it reaches the summary phase.
+  // The React diagnosis simulation records a completed summary as a passed practice stage.
   useEffect(() => {
-    if (gameState.phase === 'summary') {
-      completeStage('doctor', gameState.score);
-    }
+    if (gameState.phase === 'summary') completeStage('doctor', gameState.score, true);
   }, [gameState.phase, gameState.score, completeStage]);
 
   useEffect(() => {
@@ -1688,11 +1644,6 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
   const [assessed, setAssessed] = useState(false);
   const [mistakeMade, setMistakeMade] = useState(false);
 
-  // Growth stage for this scenario - affects ETL threshold
-  const growthStage = "reproductive"; // panicle initiation stage - most critical for BLB
-  const etlThreshold = SCIENTIFIC_REFS.etlStages[growthStage as keyof typeof SCIENTIFIC_REFS.etlStages];
-  const etlPercent = etlThreshold?.threshold || 5;
-
   const getSettings = (d: Difficulty) => {
     if (d === 'easy') return { total: 8, infected: [1, 4, 7] };
     if (d === 'medium') return { total: 12, infected: [1, 4, 7, 10] };
@@ -1701,7 +1652,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
   const { total: totalHills, infected: infectedIndices } = getSettings(difficulty);
   
   const infectedPercent = Math.round((infectedIndices.length / totalHills) * 100);
-  const isAboveETL = infectedPercent >= etlPercent;
+  const incidenceSummary = `${infectedIndices.length}/${totalHills} গুচ্ছের ${infectedPercent}% নমুনায় লক্ষণ পাওয়া গেছে`;
 
   const togglePlant = (index: number) => {
     if (assessed) return;
@@ -1727,22 +1678,6 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
   const isCorrect = selectedIndices.length === infectedIndices.length && 
                     selectedIndices.every(i => infectedIndices.includes(i));
 
-  const getETLStatus = () => {
-    if (isAboveETL) return { 
-      status: "Above ETL - Action Required", 
-      className: "text-red-400", 
-      bgClass: "bg-red-500/20 border-red-500/30",
-      desc: `সংক্রামণ ${infectedPercent}% — ETL (${etlPercent}%)-এর উপরে। অর্থনৈতিক ক্ষতি রোধে তৎক্ষণ ব্যবস্থা দরকার।`
-    };
-    return { 
-      status: "Below ETL - Monitor", 
-      className: "text-emerald-400", 
-      bgClass: "bg-emerald-500/20 border-emerald-500/30",
-      desc: `সংক্রামণ ${infectedPercent}% — ETL (${etlPercent}%)-এর নিচে। পর্যবেক্ষণ চালিয়ে যান, সার-পানি ব্যবস্থাপনা করুন।`
-    };
-  };
-
-  const etlStatus = getETLStatus();
 
   return (
     <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, scale: 1.1 }} className="space-y-6 max-w-5xl mx-auto">
@@ -1752,7 +1687,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             <Ruler className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.measure}
           </h2>
           <HintButton 
-            hint="যেসব গাছের গোছায় (hill) অন্তত একটি পাতায় লক্ষণ দেখা যাচ্ছে, সেগুলোই আক্রান্ত হিসেবে গণ্য করুন। CABI পদ্ধতিতে গুচ্ছ-ভিত্তিক পরিমাপই মানদণ্ড। বৃদ্ধি পর্যায় অনুযায়ী ETL ভিন্ন হয়।" 
+            hint="প্রতিটি নমুনা গুচ্ছে লক্ষণ আছে কি না যাচাই করুন। লক্ষণযুক্ত গুচ্ছের অনুপাতকে এই অনুশীলনে রোগের incidence হিসেবে দেখানো হচ্ছে; এটি রোগের severity বা স্প্রে-সীমা নয়." 
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
@@ -1762,28 +1697,17 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text={`রোগ শনাক্ত হলো — এখন জানতে হবে ক্ষতির পরিমাণ। এই মাঠটি প্রজনন পর্যায়ে (Panicle Initiation) আছে, যেখানে ETL শুধু ${etlPercent}%। যেসব গুচ্ছে অন্তত একটি পাতায় হলুদ দাগ আছে, সেগুলোই আক্রান্ত। প্রতিটি গুচ্ছ চাপুন, আমি বোঝাব।`} mood="thinking" />
+        <AvatarDialog text={`রোগ শনাক্ত হলো — এখন নমুনা গুচ্ছে লক্ষণযুক্ত গাছের অনুপাত মাপুন। এটি রোগের incidence-এর অনুশীলন; severity বা অর্থনৈতিক দমন-সীমা নয়। প্রতিটি গুচ্ছ পরীক্ষা করুন।`} mood="thinking" />
       </div>
 
-      {/* ETL Reference Panel */}
+      {/* Disease incidence practice — not an ETL or spray threshold */}
       <div className="glass-panel p-4 rounded-2xl border border-white/10 bg-slate-50/50">
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-          <div className="flex items-center gap-3">
-            <div className="bg-amber-100 p-3 rounded-2xl">
-              <Target className="w-6 h-6 text-amber-600" />
-            </div>
-            <div>
-              <div className="text-xs font-bold text-amber-600 uppercase tracking-widest">ETL রেফারেন্স (IRRI/CABI)</div>
-              <div className="text-sm font-medium text-slate-700">{etlThreshold?.description || 'Reproductive stage: ≤5% affected hills'}</div>
-            </div>
-          </div>
-          <div className={`px-4 py-2 rounded-xl border ${etlStatus.bgClass}`}>
-            <div className={`font-black text-sm ${etlStatus.className}`}>{etlStatus.status}</div>
-          </div>
+        <div className="flex flex-col gap-2">
+          <div className="text-xs font-bold text-amber-700 uppercase tracking-widest">নমুনা পর্যবেক্ষণ · রোগের incidence</div>
+          <div className="text-lg font-black text-slate-800">{incidenceSummary}</div>
+          <p className="text-sm text-slate-600">এটি কেবল সিমুলেশনের নমুনা-হার। রোগের severity, অর্থনৈতিক ক্ষতিসীমা (ETL) বা স্প্রে করার নির্দেশ নয়। বাস্তব মাঠে প্রতিনিধিত্বশীল নমুনা, রোগের তীব্রতা, ফসলের পর্যায় এবং স্থানীয় BRRI/DAE পরামর্শ মিলিয়ে সিদ্ধান্ত নিন।</p>
         </div>
-        <div className="mt-3 text-sm text-slate-600">{etlStatus.desc}</div>
       </div>
-
       <div className="relative bg-emerald-900/90 rounded-[2.5rem] p-8 shadow-2xl border-4 border-white/10 overflow-hidden">
         <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1560493676-04071c5f467b?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center" />
         <div className="absolute inset-0 bg-grid-white opacity-10" />
@@ -1805,7 +1729,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             return (
               <VisualAidTooltip 
                 key={i}
-                text={isInfected ? "আক্রান্ত গুচ্ছ: পাতার কিনারা হলুদ হয়ে শুকিয়ে যাচ্ছে — ETL গণনার জন্য গণ্য করুন।" : "সুস্থ গুচ্ছ: পাতা সবুজ ও সতেজ — আক্রান্ত নয়।"}
+                text={isInfected ? "লক্ষণযুক্ত গুচ্ছ: নমুনা incidence গণনায় অন্তর্ভুক্ত করুন।" : "এই নমুনায় দৃশ্যমান লক্ষণ নেই।"}
               >
                 <motion.button
                   whileHover={{ scale: 1.05, rotate: isSelected ? 0 : [0, -2, 2, 0] }}
@@ -1878,10 +1802,10 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
               <div className="flex items-center gap-4">
                 <div className="text-right hidden sm:block">
                   <div className="text-emerald-600 font-black">চমৎকার!</div>
-                  <div className="text-slate-500 text-sm font-medium">সংক্রামণ {infectedPercent}% — {isAboveETL ? 'ETL-এর উপরে (কার্যক্রম দরকার)' : 'ETL-এর নিচে (পর্যবেক্ষণ)'}</div>
+                  <div className="text-slate-500 text-sm font-medium">নমুনা incidence: {infectedPercent}%</div>
                 </div>
                 <button
-                  onClick={() => onComplete("ক্ষতির মাত্রা পরিমাপ: " + totalHills + "টির মধ্যে " + infectedIndices.length + "টি গুচ্ছ আক্রান্ত (" + infectedPercent + "%)। " + (isAboveETL ? "ETL (" + etlPercent + "%)-এর উপরে — ব্যবস্থা দরকার।" : "ETL (" + etlPercent + "%)-এর নিচে — পর্যবেক্ষণ চালু রাখুন।") + " এখন ঝুঁকি বিশ্লেষণে যাক।")}
+                  onClick={() => onComplete("নমুনা পর্যবেক্ষণ: " + totalHills + "টির মধ্যে " + infectedIndices.length + "টি গুচ্ছে লক্ষণ পাওয়া গেছে (" + infectedPercent + "% incidence)। এটি রোগের severity বা ETL নয়। এখন ঝুঁকি বিশ্লেষণে যাক.")}
                   className="bg-emerald-600 text-white px-8 py-4 rounded-2xl font-black text-lg hover:bg-emerald-700 shadow-lg flex items-center gap-2"
                 >
                   পরবর্তী ধাপ <ChevronRight className="w-6 h-6" />
