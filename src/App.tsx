@@ -8,7 +8,7 @@ import {
   Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
-  GraduationCap, ArrowRight
+  GraduationCap, ArrowRight, UserRound, Languages
 } from 'lucide-react';
 import { getAIHint } from './ai-service';
 import { playSound } from './sound';
@@ -18,6 +18,12 @@ import {
   JOURNEY_STAGES, JOURNEY_STAGE_MAP,
   loadJourney, recordStage, completedCount, totalXP, nextStage, isRiceDoctor,
 } from './journey';
+import {
+  type UserProfile, type LearnerRole, type ExperienceLevel,
+  DEFAULT_PROFILE, loadProfile, saveProfile,
+} from './profile';
+import { speakDevice, stopDeviceSpeech } from './speech';
+import { type AppCopy, type AppLanguage, getCopy, loadLanguage, saveLanguage } from './i18n';
 
 // --- Game Tab Type ---
 type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything';
@@ -406,20 +412,42 @@ const FarmerAvatar = ({ className = "w-12 h-12", mood = "normal" }: { className?
   );
 };
 
-const AvatarDialog = ({ text, mood = "normal" }: { text: string, mood?: "normal" | "happy" | "sad" | "thinking" | "walking" }) => (
-  <div className="flex items-start max-w-2xl">
-    <FarmerAvatar className="w-16 h-16" mood={mood} />
-    <motion.div 
-      initial={{ opacity: 0, x: -10, scale: 0.95 }}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 200, damping: 20 }}
-      className="bg-green-800 px-4 py-3 rounded-2xl rounded-tl-none shadow-sm border border-yellow-500/30 relative ml-3 mt-2"
-    >
-      <div className="absolute -left-2 top-0 w-4 h-4 bg-green-800 border-l border-t border-yellow-500/30 transform -skew-x-12" />
-      <p className="text-white font-medium relative z-10 leading-relaxed">{text}</p>
-    </motion.div>
-  </div>
-);
+const AvatarDialog = ({ text, mood = "normal", autoRead = false }: { text: string, mood?: "normal" | "happy" | "sad" | "thinking" | "walking", autoRead?: boolean }) => {
+  useEffect(() => {
+    if (!autoRead) return;
+    const timer = window.setTimeout(() => speakDevice(text), 300);
+    return () => {
+      window.clearTimeout(timer);
+      stopDeviceSpeech();
+    };
+  }, [autoRead, text]);
+
+  return (
+    <div className="flex items-start max-w-2xl">
+      <FarmerAvatar className="w-16 h-16" mood={mood} />
+      <motion.div
+        initial={{ opacity: 0, x: -10, scale: 0.95 }}
+        animate={{ opacity: 1, x: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 200, damping: 20 }}
+        className="bg-green-800 px-4 py-3 rounded-2xl rounded-tl-none shadow-sm border border-yellow-500/30 relative ml-3 mt-2"
+      >
+        <div className="absolute -left-2 top-0 w-4 h-4 bg-green-800 border-l border-t border-yellow-500/30 transform -skew-x-12" />
+        <div className="relative z-10 flex items-start gap-3">
+          <p className="text-white font-medium leading-relaxed flex-1">{text}</p>
+          <button
+            type="button"
+            onClick={() => speakDevice(text)}
+            className="shrink-0 rounded-lg p-1.5 text-yellow-300 transition hover:bg-yellow-400/15 hover:text-yellow-200"
+            title="এই নির্দেশনা আবার শুনুন"
+            aria-label="এই নির্দেশনা আবার শুনুন"
+          >
+            <Volume2 className="h-4 w-4" />
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
 
 // Context handed to the AI endpoint when a player asks for a hint. The built-in
 // Bengali hint is always shown first, so an AI result only upgrades it.
@@ -905,9 +933,146 @@ const SmartFarmerGame3Tab = () => {
   );
 };
 
+const PROFILE_ROLE_LABELS: Record<LearnerRole, string> = {
+  farmer: 'কৃষক / কৃষি উদ্যোক্তা',
+  student: 'শিক্ষার্থী',
+  trainer: 'প্রশিক্ষক / পরামর্শদাতা',
+  curious: 'কৃষি সম্পর্কে আগ্রহী',
+};
+
+const PROFILE_EXPERIENCE_LABELS: Record<ExperienceLevel, string> = {
+  new: 'একদম নতুন',
+  some: 'কিছুটা অভিজ্ঞ',
+  advanced: 'অভিজ্ঞ শিক্ষার্থী',
+};
+
+const PROFILE_DIVISIONS = ['ঢাকা', 'চট্টগ্রাম', 'রাজশাহী', 'খুলনা', 'বরিশাল', 'সিলেট', 'রংপুর', 'ময়মনসিংহ'];
+
+const ProfileDialog = ({
+  isOpen,
+  profile,
+  defaultReadAloud,
+  onSave,
+  onSkip,
+  copy,
+  language,
+}: {
+  isOpen: boolean;
+  profile: UserProfile | null;
+  defaultReadAloud: boolean;
+  onSave: (profile: UserProfile) => void;
+  onSkip: () => void;
+  copy: AppCopy;
+  language: AppLanguage;
+}) => {
+  const [form, setForm] = useState<UserProfile>({ ...DEFAULT_PROFILE, readAloud: defaultReadAloud });
+
+  useEffect(() => {
+    if (isOpen) setForm({ ...(profile ?? DEFAULT_PROFILE), readAloud: profile?.readAloud ?? defaultReadAloud });
+  }, [defaultReadAloud, isOpen, profile]);
+
+  if (!isOpen) return null;
+
+  const update = <K extends keyof UserProfile>(key: K, value: UserProfile[K]) => {
+    setForm((current) => ({ ...current, [key]: value }));
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = form.name.trim().slice(0, 40);
+    if (!name) return;
+    onSave({ ...form, name });
+  };
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="fixed inset-0 z-[280] flex items-center justify-center bg-green-950/90 p-4 backdrop-blur-md"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="profile-dialog-title"
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 18, scale: 0.96 }}
+          className="w-full max-w-xl overflow-hidden rounded-[2rem] border-2 border-yellow-400/40 bg-gradient-to-br from-green-900 to-green-950 shadow-2xl"
+        >
+          <div className="border-b border-yellow-400/20 bg-green-800/80 p-6">
+            <div className="flex items-start gap-4">
+              <div className="rounded-2xl bg-yellow-400 p-3 text-green-950"><UserRound className="h-6 w-6" /></div>
+              <div>
+                <h2 id="profile-dialog-title" className="text-2xl font-black text-white">{copy.profileTitle}</h2>
+                <p className="mt-1 text-sm leading-6 text-green-100/75">{copy.profileDescription}</p>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-yellow-200">
+              <span className="rounded-full border border-yellow-400/25 bg-yellow-400/10 px-3 py-1">{copy.storedHere}</span>
+              <span className="rounded-full border border-green-300/20 bg-green-950/40 px-3 py-1">{copy.profileBadge}</span>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5 p-6">
+            <label className="block">
+              <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileName}</span>
+              <input
+                autoFocus
+                required
+                maxLength={40}
+                value={form.name}
+                onChange={(event) => update('name', event.target.value)}
+                placeholder={copy.profileNamePlaceholder}
+                className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-white outline-none transition placeholder:text-white/35 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20"
+              />
+            </label>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileRole}</span>
+                <select value={form.role} onChange={(event) => update('role', event.target.value as LearnerRole)} className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400">
+                  {Object.keys(PROFILE_ROLE_LABELS).map((value) => <option key={value} value={value}>{copy.roleLabels[value as LearnerRole]}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileDivision}</span>
+                <select value={form.division} onChange={(event) => update('division', event.target.value)} className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400">
+                  {copy.divisions.map((division) => <option key={division} value={division}>{language === 'bn' ? `${division} বিভাগ` : division}</option>)}
+                </select>
+              </label>
+            </div>
+
+            <label className="block">
+              <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileExperience}</span>
+              <select value={form.experience} onChange={(event) => update('experience', event.target.value as ExperienceLevel)} className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400">
+                {Object.keys(PROFILE_EXPERIENCE_LABELS).map((value) => <option key={value} value={value}>{copy.experienceLabels[value as ExperienceLevel]}</option>)}
+              </select>
+            </label>
+
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-yellow-400/20 bg-yellow-400/10 p-4">
+              <input type="checkbox" checked={form.readAloud} onChange={(event) => update('readAloud', event.target.checked)} className="mt-1 h-4 w-4 accent-yellow-400" />
+              <span className="flex-1">
+                <span className="flex items-center gap-2 font-black text-yellow-100"><Volume2 className="h-4 w-4" /> {copy.profileReadAloud}</span>
+                <span className="mt-1 block text-xs leading-5 text-yellow-100/70">{copy.profileReadAloudDescription}</span>
+              </span>
+            </label>
+
+            <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-between">
+              <button type="button" onClick={onSkip} className="rounded-xl px-4 py-3 text-sm font-bold text-white/60 transition hover:bg-white/5 hover:text-white">{copy.notNow}</button>
+              <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-black text-green-950 transition hover:bg-yellow-300 active:scale-95"><CheckCircle className="h-5 w-5" /> {copy.saveAndStart}</button>
+            </div>
+          </form>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
 // --- Rice Doctor Journey (ধানের ডাক্তার যাত্রা) ---
 
-const JourneyCard = ({ journey, onLaunch }: { journey: JourneyState; onLaunch: (game: Exclude<GameTab, 'hub'>) => void }) => {
+const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLaunch: (game: Exclude<GameTab, 'hub'>) => void; copy: AppCopy }) => {
   const [copied, setCopied] = useState(false);
   const doneCount = completedCount(journey);
   const riceDoctor = isRiceDoctor(journey);
@@ -935,11 +1100,11 @@ const JourneyCard = ({ journey, onLaunch }: { journey: JourneyState; onLaunch: (
           <div className="flex items-center gap-3">
             <div className="rounded-2xl bg-yellow-400 p-3 text-green-950"><GraduationCap className="h-7 w-7" /></div>
             <div>
-              <h2 className="text-2xl font-black text-white">ধানের ডাক্তার যাত্রা</h2>
-              <p className="text-sm font-semibold text-yellow-200">গোয়েন্দা → নির্ণয় → ব্যবস্থাপনা → ধানের ডাক্তার</p>
+              <h2 className="text-2xl font-black text-white">{copy.learningPath}</h2>
+              <p className="text-sm font-semibold text-yellow-200">{copy.learningPathSubtitle}</p>
             </div>
           </div>
-          <div className="rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-black text-yellow-300">অগ্রগতি: {'০১২৩'[completedCount(journey)]}/৩ • {totalXP(journey)} XP</div>
+          <div className="rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-black text-yellow-300">{copy.progress}: {doneCount}/৩ • {totalXP(journey)} XP</div>
         </div>
 
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-green-950/80">
@@ -954,17 +1119,17 @@ const JourneyCard = ({ journey, onLaunch }: { journey: JourneyState; onLaunch: (
               <div key={stage.id} className={`flex flex-col rounded-2xl border p-4 ${prog.done ? 'border-emerald-400/60 bg-emerald-500/10' : isNext ? 'border-yellow-400 bg-yellow-400/10' : 'border-white/10 bg-green-950/50'}`}>
                 <div className="flex items-center justify-between">
                   <div className={`rounded-xl p-2.5 ${prog.done ? 'bg-emerald-400 text-green-950' : isNext ? 'bg-yellow-400 text-green-950' : 'bg-white/10 text-white/70'}`}>{stageIcon[stage.id]}</div>
-                  <span className="text-xs font-black text-white/50">ধাপ {stage.step}</span>
+                  <span className="text-xs font-black text-white/50">{copy.steps} {stage.step}</span>
                 </div>
                 <h3 className="mt-3 text-lg font-black text-white">{stage.title}</h3>
                 <p className="text-xs font-bold text-yellow-200">{stage.skill} • {stage.short}</p>
                 <p className="mt-1 flex-1 text-xs leading-5 text-white/70">{stage.detail}</p>
                 <div className="mt-3 flex items-center justify-between gap-2">
                   {prog.done
-                    ? <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-300"><CheckCircle className="h-4 w-4" /> সম্পন্ন • সেরা {prog.bestScore} XP</span>
-                    : <span className="text-xs font-bold text-white/50">{isNext ? 'পরবর্তী ধাপ' : 'যখন খুশি খেলুন'}</span>}
+                    ? <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-300"><CheckCircle className="h-4 w-4" /> ✓ • {prog.bestScore} XP</span>
+                    : <span className="text-xs font-bold text-white/50">{isNext ? copy.nextStage : copy.anytime}</span>}
                   <button onClick={() => onLaunch(stage.tab)} className={`rounded-lg px-3 py-2 text-xs font-black transition ${prog.done ? 'border border-emerald-300/40 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30' : 'bg-yellow-400 text-green-950 hover:bg-yellow-300'}`}>
-                    {prog.done ? 'আবার খেলুন' : 'খেলুন'}
+                    {prog.done ? copy.replay : copy.play}
                   </button>
                 </div>
               </div>
@@ -1015,45 +1180,43 @@ const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyG
   );
 };
 
-const GameHub = ({ onLaunch, journey }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState }) => {
-  const games = [
-    { id: 'diagnosis' as const, path: GAME_ROUTES.diagnosis, title: 'ধানের ডাক্তার সিমুলেশন', subtitle: 'Observe • Diagnose • Measure • Think • Act', description: 'মাঠের আলামত পর্যবেক্ষণ করে ধানের রোগ নির্ণয়, ক্ষতির মাত্রা বোঝা এবং IPM সিদ্ধান্ত নেওয়ার অনুশীলন।', icon: <Wheat className="w-8 h-8" />, tag: 'ধাপে ধাপে রোগ নির্ণয়' },
-    { id: 'farmer' as const, path: GAME_ROUTES.farmer, title: 'স্মার্ট কৃষক ৩.০', subtitle: 'বাস্তব কৃষি ব্যবস্থাপনা সিমুলেশন', description: 'কৃষি ব্যবস্থাপনার বিভিন্ন পরিস্থিতিতে সিদ্ধান্ত নিয়ে তার ফলাফল অনুশীলন করুন।', icon: <Sprout className="w-8 h-8" />, tag: 'কৃষি ব্যবস্থাপনা' },
-    { id: 'anything' as const, path: GAME_ROUTES.anything, title: 'ধানের মাঠ গোয়েন্দা', subtitle: 'দৃশ্যমান আলামত দেখে রোগ শনাক্তকরণ', description: 'ধানের রোগ ও পোকার লক্ষণ দেখুন, পড়ুন, শুনুন এবং পর্যবেক্ষণভিত্তিক সিদ্ধান্ত নিন।', icon: <Search className="w-8 h-8" />, tag: 'আলামতভিত্তিক শেখা' }
-  ];
+const GameHub = ({ onLaunch, journey, profile, copy }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy }) => {
+  const doneCount = completedCount(journey);
+  const next = nextStage(journey);
 
   return (
-    <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="max-w-6xl mx-auto space-y-8 py-5">
-      <div className="text-center space-y-3">
-        <div className="inline-flex items-center gap-2 rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-bold text-yellow-300"><Gamepad2 className="w-4 h-4" /> KrishiAI • Agriculture Game Hub</div>
-        <h1 className="text-3xl sm:text-5xl font-black text-white">কৃষি শেখার গেম হাব</h1>
-        <p className="mx-auto max-w-2xl text-base sm:text-lg text-green-100/80">একটি জায়গা থেকে তিনটি স্বতন্ত্র গেম খেলুন। প্রতিটি গেমের নিজস্ব নিয়ম, অভিজ্ঞতা ও সরাসরি শেয়ারযোগ্য লিংক রয়েছে।</p>
+    <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-5xl space-y-5 py-2">
+      <div className="grid gap-4 lg:grid-cols-[1.35fr_.65fr]">
+        <div className="rounded-[2rem] border border-yellow-400/35 bg-gradient-to-br from-green-800 via-green-900 to-emerald-950 p-6 shadow-xl sm:p-8">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-yellow-200"><GraduationCap className="h-4 w-4" /> {copy.homeEyebrow}</div>
+          <h1 className="max-w-2xl text-3xl font-black leading-tight text-white sm:text-4xl">{profile ? copy.homeTitleNamed(profile.name) : copy.homeTitle}</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-green-100/80 sm:text-base">{copy.homeDescription}</p>
+          {next && (
+            <button onClick={() => onLaunch(next.tab)} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-black text-green-950 shadow-lg transition hover:bg-yellow-300 active:scale-95">
+              {doneCount === 0 ? copy.startFirst : copy.nextStep(next.short)} <ArrowRight className="h-5 w-5" />
+            </button>
+          )}
+          {!next && <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-400/15 px-4 py-3 text-sm font-black text-emerald-200"><Trophy className="h-5 w-5" /> {copy.completedPath}</div>}
+        </div>
+
+        <div className="rounded-[2rem] border border-green-300/20 bg-green-900/70 p-6 shadow-xl sm:p-8">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-yellow-300">{copy.progress}</p>
+              <p className="mt-2 text-4xl font-black text-white">{doneCount}<span className="text-xl text-white/45"> / ৩ {copy.steps}</span></p>
+            </div>
+            <div className="rounded-2xl bg-yellow-400/15 p-3 text-yellow-300"><Target className="h-7 w-7" /></div>
+          </div>
+          <div className="mt-6 h-2.5 overflow-hidden rounded-full bg-green-950/80"><div className="h-full rounded-full bg-gradient-to-r from-yellow-400 to-amber-300 transition-all duration-700" style={{ width: `${(doneCount / JOURNEY_STAGES.length) * 100}%` }} /></div>
+          <p className="mt-4 text-sm leading-6 text-white/65">{copy.xpStored(totalXP(journey))}</p>
+        </div>
       </div>
-      <JourneyCard journey={journey} onLaunch={onLaunch} />
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {games.map((game, index) => (
-          <article key={game.id} className="flex flex-col rounded-3xl border border-yellow-400/25 bg-green-900/80 p-6 shadow-xl">
-            <div className="flex items-start justify-between gap-3">
-              <div className="rounded-2xl bg-yellow-400 p-3 text-green-950">{game.icon}</div>
-              <span className="rounded-full border border-green-300/20 bg-green-800 px-3 py-1 text-xs font-bold text-yellow-200">গেম {index + 1}</span>
-            </div>
-            <div className="mt-5 flex-1 space-y-3">
-              <span className="text-xs font-bold uppercase tracking-wide text-yellow-300">{game.tag}</span>
-              <h2 className="text-2xl font-black text-white">{game.title}</h2>
-              <p className="text-sm font-semibold text-green-200">{game.subtitle}</p>
-              <p className="text-sm leading-7 text-white/75">{game.description}</p>
-            </div>
-            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button onClick={() => onLaunch(game.id)} className="rounded-xl bg-yellow-400 px-4 py-3 font-black text-green-950 transition hover:bg-yellow-300">এখনই খেলুন</button>
-              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin + game.path)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl border border-green-300/30 bg-green-800 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-700"><Share2 className="h-4 w-4" /> Facebook-এ শেয়ার</a>
-            </div>
-            <a href={game.path} className="mt-3 break-all text-center text-xs text-green-200/70 underline underline-offset-4">সরাসরি গেম লিংক: {game.path}</a>
-          </article>
-        ))}
-      </div>
-      <div className="rounded-2xl border border-green-300/20 bg-green-900/60 p-5 text-center">
-        <p className="font-bold text-yellow-200">শিক্ষামূলক ব্যবহার</p>
-        <p className="mt-1 text-sm leading-6 text-white/70">এই গেমগুলো অনুশীলন ও সচেতনতার জন্য। বাস্তব মাঠের রোগ নির্ণয় ও বালাই ব্যবস্থাপনায় স্থানীয় কৃষি সম্প্রসারণ অধিদপ্তরের পরামর্শ এবং নির্ভরযোগ্য নির্দেশিকা অনুসরণ করুন।</p>
+
+      <JourneyCard journey={journey} onLaunch={onLaunch} copy={copy} />
+
+      <div className="flex flex-col gap-3 rounded-2xl border border-green-300/20 bg-green-900/45 p-4 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between">
+        <span><b className="text-yellow-200">{copy.simpleRule.split(':')[0]}:</b>{copy.simpleRule.split(':').slice(1).join(':')}</span>
+        <span className="text-xs text-white/45">{copy.fieldNote}</span>
       </div>
     </motion.section>
   );
@@ -1062,6 +1225,12 @@ const GameHub = ({ onLaunch, journey }: { onLaunch: (game: Exclude<GameTab, 'hub
 export default function App() {
   const [showSplash, setShowSplash] = useState(() => window.location.pathname === '/' || window.location.pathname === '/index.html');
   const [activeGame, setActiveGame] = useState<GameTab>(() => getGameFromPath(window.location.pathname));
+  const [profile, setProfile] = useState<UserProfile | null>(() => loadProfile());
+  const [showProfileDialog, setShowProfileDialog] = useState(false);
+  const [profilePrompted, setProfilePrompted] = useState(false);
+  const [readAloudEnabled, setReadAloudEnabled] = useState(() => loadProfile()?.readAloud ?? true);
+  const [language, setLanguage] = useState<AppLanguage>(() => loadLanguage());
+  const copy = getCopy(language);
 
   const navigateToGame = useCallback((game: GameTab) => {
     const nextPath = game === 'hub' ? '/games' : GAME_ROUTES[game];
@@ -1085,6 +1254,14 @@ export default function App() {
     };
     document.title = titles[activeGame];
   }, [activeGame]);
+
+  useEffect(() => {
+    if (!showSplash && !profile && !profilePrompted) {
+      setProfilePrompted(true);
+      setShowProfileDialog(true);
+    }
+  }, [profile, profilePrompted, showSplash]);
+
   const [gameState, setGameState] = useState<GameState>({
     phase: 'intro',
     score: 0,
@@ -1149,9 +1326,57 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [journeyToast]);
 
+  useEffect(() => {
+    if (showSplash || showProfileDialog || !readAloudEnabled) return;
+    const text = activeGame === 'hub'
+      ? copy.homeDescription
+      : activeGame === 'farmer'
+        ? 'স্মার্ট কৃষক তিন পয়েন্ট শূন্য। পরিস্থিতি পড়ুন, সিদ্ধান্ত নিন এবং ফলাফল থেকে শিখুন।'
+        : activeGame === 'anything'
+          ? 'ধানের মাঠ গোয়েন্দা। লক্ষণ দেখুন, বর্ণনা পড়ুন ও শুনুন, তারপর সবচেয়ে সম্ভাব্য সমস্যা শনাক্ত করুন।'
+          : gameState.phase === 'intro'
+            ? 'ধানের ডাক্তার সিমুলেশন। পাঁচটি ধাপে পর্যবেক্ষণ, নির্ণয়, পরিমাপ, ঝুঁকি বিশ্লেষণ এবং আইপিএম সিদ্ধান্ত অনুশীলন করুন।'
+            : '';
+    if (!text) return;
+    const timer = window.setTimeout(() => speakDevice(text, language === 'bn' ? 'bn-BD' : 'en-US'), 450);
+    return () => {
+      window.clearTimeout(timer);
+      stopDeviceSpeech();
+    };
+  }, [activeGame, copy, gameState.phase, language, readAloudEnabled, showProfileDialog, showSplash]);
+
+  useEffect(() => () => stopDeviceSpeech(), []);
+
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
   }, []);
+
+  const handleProfileSave = useCallback((nextProfile: UserProfile) => {
+    saveProfile(nextProfile);
+    setProfile(nextProfile);
+    setReadAloudEnabled(nextProfile.readAloud);
+    setShowProfileDialog(false);
+  }, []);
+
+  const toggleReadAloud = useCallback(() => {
+    const nextValue = !readAloudEnabled;
+    setReadAloudEnabled(nextValue);
+    if (profile) {
+      const nextProfile = { ...profile, readAloud: nextValue };
+      saveProfile(nextProfile);
+      setProfile(nextProfile);
+    }
+    if (nextValue) {
+      speakDevice(
+        language === 'bn'
+          ? 'ডিভাইসের পড়ে শোনানোর সুবিধা চালু হয়েছে। এখন থেকে গুরুত্বপূর্ণ নির্দেশনা নিজে থেকেই শোনা যাবে।'
+          : 'Device read-aloud is now on. Important guidance will be spoken automatically.',
+        language === 'bn' ? 'bn-BD' : 'en-US',
+      );
+    } else {
+      stopDeviceSpeech();
+    }
+  }, [language, profile, readAloudEnabled]);
 
   const handleShowRating = useCallback((rating: RatingData) => {
     setUserRating(rating);
@@ -1234,6 +1459,16 @@ export default function App() {
         onShowRating={handleShowRating}
       />
 
+      <ProfileDialog
+        isOpen={showProfileDialog}
+        profile={profile}
+        defaultReadAloud={readAloudEnabled}
+        onSave={handleProfileSave}
+        onSkip={() => setShowProfileDialog(false)}
+        copy={copy}
+        language={language}
+      />
+
       {/* Achievement Notification */}
       <AnimatePresence>
         {showAchievement && (
@@ -1266,12 +1501,44 @@ export default function App() {
                 <Wheat className="w-6 h-6" />
               </div>
               <div>
-                <span className="text-yellow-400 font-black text-xl italic">স্মার্ট কৃষক</span>
-                <span className="text-white/60 text-sm ml-2">কৃষি শিক্ষা প্ল্যাটফর্ম</span>
+                <span className="text-yellow-400 font-black text-xl italic">{copy.brandName}</span>
+                <span className="text-white/60 text-sm ml-2">{copy.brandDescriptor}</span>
               </div>
             </div>
             
             <div className="flex items-center gap-3">
+              <button
+                onClick={() => { playSound('click', soundEnabled); setShowProfileDialog(true); }}
+                className="flex items-center gap-2 rounded-xl border border-yellow-500/30 bg-green-700 px-3 py-2 font-bold text-yellow-400 shadow-lg transition-colors hover:bg-green-600"
+                title={copy.profile}
+              >
+                <UserRound className="h-5 w-5" />
+                <span className="hidden max-w-28 truncate sm:inline">{profile?.name ?? copy.profile}</span>
+              </button>
+              <button
+                onClick={toggleReadAloud}
+                className={`flex items-center gap-2 rounded-xl border px-3 py-2 font-bold shadow-lg transition-colors ${readAloudEnabled ? 'border-yellow-500/30 bg-yellow-400/15 text-yellow-300 hover:bg-yellow-400/25' : 'border-white/10 bg-green-700 text-white/65 hover:bg-green-600'}`}
+                title={readAloudEnabled ? copy.readAloudOff : copy.readAloudOn}
+                aria-pressed={readAloudEnabled}
+              >
+                {readAloudEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+                <span className="hidden lg:inline">{readAloudEnabled ? copy.readAloudOn : copy.readAloudOff}</span>
+              </button>
+              <button
+                onClick={() => {
+                  const nextLanguage: AppLanguage = language === 'bn' ? 'en' : 'bn';
+                  playSound('click', soundEnabled);
+                  stopDeviceSpeech();
+                  setLanguage(nextLanguage);
+                  saveLanguage(nextLanguage);
+                }}
+                className="flex items-center gap-2 rounded-xl border border-yellow-500/30 bg-green-700 px-3 py-2 font-bold text-yellow-400 shadow-lg transition-colors hover:bg-green-600"
+                title={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'}
+                aria-label={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'}
+              >
+                <Languages className="h-5 w-5" />
+                <span className="hidden sm:inline">{copy.languageButton}</span>
+              </button>
               <button 
                 onClick={() => {
                   playSound('click', soundEnabled);
@@ -1280,7 +1547,7 @@ export default function App() {
                 className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-700 text-yellow-400 hover:bg-green-600 transition-colors font-bold border border-yellow-500/30 shadow-lg"
               >
                 <BookOpen className="w-5 h-5" />
-                <span className="hidden sm:inline">এনসাইক্লোপিডিয়া</span>
+                <span className="hidden sm:inline">{copy.encyclopedia}</span>
               </button>
               <button 
                 onClick={() => setSoundEnabled(!soundEnabled)}
@@ -1296,7 +1563,7 @@ export default function App() {
           <div className="flex gap-2 pb-3 overflow-x-auto flex-nowrap scrollbar-hide">
             <button onClick={() => { playSound('click', soundEnabled); navigateToGame('hub'); }}
               className={`flex items-center gap-2 px-4 py-3 rounded-xl font-bold text-sm transition-all whitespace-nowrap min-w-fit ${activeGame === 'hub' ? 'bg-yellow-500 text-green-950 shadow-lg' : 'bg-green-700/50 text-white/70 hover:bg-green-700 border border-white/10'}`}>
-              <Gamepad2 className="w-5 h-5" /> <span>গেম হাব</span>
+              <Gamepad2 className="w-5 h-5" /> <span>{copy.hub}</span>
             </button>
             <button
               onClick={() => { playSound('click', soundEnabled); navigateToGame('diagnosis'); }}
@@ -1307,7 +1574,7 @@ export default function App() {
               `}
             >
               <Gamepad2 className="w-5 h-5" />
-              <span>ধানের ডাক্তার সিমুলেশন</span>
+              <span>{copy.diagnosis}</span>
             </button>
             <button
               onClick={() => { playSound('click', soundEnabled); navigateToGame('farmer'); }}
@@ -1318,7 +1585,7 @@ export default function App() {
               `}
             >
               <Sprout className="w-5 h-5" />
-              <span>স্মার্ট কৃষক ৩.০</span>
+              <span>{copy.farmer}</span>
             </button>
 
             <button
@@ -1326,7 +1593,7 @@ export default function App() {
               className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all whitespace-nowrap min-w-fit ${activeGame === 'anything' ? 'bg-yellow-500 text-green-950 shadow-lg' : 'bg-green-700/50 text-white/70 hover:bg-green-700 border border-white/10'}`}
             >
               <Gamepad2 className="w-5 h-5" />
-              <span>Game-Anything</span>
+              <span>{copy.scout}</span>
             </button>
 
             {/* Score Display in Header */}
@@ -1365,17 +1632,17 @@ export default function App() {
 
       <main className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
         <AnimatePresence mode="wait">
-          {activeGame === 'hub' && <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} />}
+          {activeGame === 'hub' && <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} />}
           {activeGame === 'farmer' && <SmartFarmerGame3Tab key="farmer-game" />}
           {activeGame === 'anything' && <GameAnythingTab key="game-anything" />}
           {activeGame === 'diagnosis' && (
             <>
               {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} />}
-              {gameState.phase === 'observe' && <PhaseObserve key="observe" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('diagnose'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'measure' && <PhaseMeasure key="measure" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'think' && <PhaseThink key="think" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'act' && <PhaseAct key="act" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary', gameState.score + Math.round(20 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'observe' && <PhaseObserve key="observe" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('diagnose'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'measure' && <PhaseMeasure key="measure" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'think' && <PhaseThink key="think" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'act' && <PhaseAct key="act" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary', gameState.score + Math.round(20 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} />}
             </>
           )}
@@ -1509,7 +1776,7 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
   );
 }
 
-function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
+function PhaseObserve({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const getHotspots = (d: Difficulty) => {
     if (d === 'easy') return [2, 12, 24];
     if (d === 'medium') return [2, 7, 18, 24];
@@ -1542,7 +1809,7 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text={`মাঠে প্রবেশ করেছি! 🌾 ধানের সারির ফাঁক দিয়ে 'W' আকারে হাঁটুন — এটাই সঠিক স্কাউটিং পদ্ধতি। রোগাগ্রস্ত গাছ পেয়ে গেলে হলুদ হয়ে চোখে পড়বে — পাশে গিয়ে E চাপুন বা "পরীক্ষা" বোতামে চাপে ${hotspots.length}টি নমুনা তুলে নিন। পথে ব্যাঙ, ঝিঁঝিঁ পোকা, পাখি বা মাকড়সা দেখলে তাদেরও পরীক্ষা করুন — এরা বন্ধু, শত্রু নন! মিনি-ম্যাপে লাল বিন্দু = অসংগৃহীত লক্ষণ।`} mood="normal" />
+        <AvatarDialog autoRead={readAloud} text={`মাঠে প্রবেশ করেছি! 🌾 ধানের সারির ফাঁক দিয়ে 'W' আকারে হাঁটুন — এটাই সঠিক স্কাউটিং পদ্ধতি। রোগাগ্রস্ত গাছ পেয়ে গেলে হলুদ হয়ে চোখে পড়বে — পাশে গিয়ে E চাপুন বা "পরীক্ষা" বোতামে চাপে ${hotspots.length}টি নমুনা তুলে নিন। পথে ব্যাঙ, ঝিঁঝিঁ পোকা, পাখি বা মাকড়সা দেখলে তাদেরও পরীক্ষা করুন — এরা বন্ধু, শত্রু নন! মিনি-ম্যাপে লাল বিন্দু = অসংগৃহীত লক্ষণ।`} mood="normal" />
       </div>
 
       <div className="relative aspect-[16/9] md:aspect-[21/9] bg-emerald-800 rounded-[2rem] shadow-2xl overflow-hidden border-4 border-white/10">
@@ -1583,7 +1850,7 @@ function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
   );
 }
 
-function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
+function PhaseDiagnose({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const [selectedCause, setSelectedCause] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [mistakeMade, setMistakeMade] = useState(false);
@@ -1643,7 +1910,7 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text="মাঠে দেখা লক্ষণ ও আলামত মিলিয়ে সবচেয়ে সম্ভাব্য কারণটি বেছে নিন। একটি লক্ষণ নয়—দাগের অবস্থান, আকৃতি, সীমানা এবং ব্যাকটেরিয়াল রসসহ সব তথ্য বিবেচনা করুন।" mood="thinking" />
+        <AvatarDialog autoRead={readAloud} text="মাঠে দেখা লক্ষণ ও আলামত মিলিয়ে সবচেয়ে সম্ভাব্য কারণটি বেছে নিন। একটি লক্ষণ নয়—দাগের অবস্থান, আকৃতি, সীমানা এবং ব্যাকটেরিয়াল রসসহ সব তথ্য বিবেচনা করুন।" mood="thinking" />
       </div>
 
       <div className="glass-panel p-5 rounded-3xl space-y-4">
@@ -1705,7 +1972,7 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
   );
 }
 
-function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
+function PhaseMeasure({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
   const [assessed, setAssessed] = useState(false);
   const [mistakeMade, setMistakeMade] = useState(false);
@@ -1763,7 +2030,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text={`রোগ শনাক্ত হলো — এখন নমুনা গুচ্ছে লক্ষণযুক্ত গাছের অনুপাত মাপুন। এটি রোগের incidence-এর অনুশীলন; severity বা অর্থনৈতিক দমন-সীমা নয়। প্রতিটি গুচ্ছ পরীক্ষা করুন।`} mood="thinking" />
+        <AvatarDialog autoRead={readAloud} text={`রোগ শনাক্ত হলো — এখন নমুনা গুচ্ছে লক্ষণযুক্ত গাছের অনুপাত মাপুন। এটি রোগের incidence-এর অনুশীলন; severity বা অর্থনৈতিক দমন-সীমা নয়। প্রতিটি গুচ্ছ পরীক্ষা করুন।`} mood="thinking" />
       </div>
 
       {/* Disease incidence practice — not an ETL or spray threshold */}
@@ -1965,7 +2232,7 @@ const WEATHER_SCENARIOS: WeatherScenario[] = [
   }
 ];
 
-function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
+function PhaseThink({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const [selectedRisk, setSelectedRisk] = useState<number | null>(null);
   const [mistakeMade, setMistakeMade] = useState(false);
   const [scenario] = useState<WeatherScenario>(() => {
@@ -2058,6 +2325,7 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
         </div>
         <AvatarDialog 
           text={"আবহাওয়া বুলেটিন: " + scenario.title + " — " + scenario.desc + " " + scenario.impact + " গত সপ্তাহে আমি অতিরিক্ত ইউরিয়া দিয়েছিলাম, যা গাছের কোষের দেয়াল নরম করে রোগজীবাণুর লালচ বাড়িয়েছে। এখন আপনার মতে এই অবস্থায় রোগের ব্লাস্ট বা মহামারীর ঝুঁকি কতটুকু? সঠিক বিশ্লেষণ করুন, একertas সিদ্ধান্তে ফসল বাঁচবে।"} 
+          autoRead={readAloud}
           mood={scenario.type === 'sunny' ? 'thinking' : 'sad'} 
         />
       </div>
@@ -2150,7 +2418,7 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
   );
 }
 
-function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
+function PhaseAct({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const [selectedAction, setSelectedAction] = useState<number | null>(null);
   const [mistakeMade, setMistakeMade] = useState(false);
 
@@ -2251,7 +2519,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text="আপনার বিশ্লেষণে রোগ: BLB (ব্যাকটেরিয়া)। সিমুলেশনের নমুনা গুচ্ছের ৩৩%-এ লক্ষণ আছে—এটি incidence, ETL বা স্প্রে-সীমা নয়। ঝুঁকি: উচ্চ (বৃষ্টি + অতিরিক্ত ইউরিয়া)। এখন দোকানদার কপার-ভিত্তিক ব্যাকটেরিসাইড দিতে চাইছে। আমার পক্ষে প্রমাণভিত্তিক ও নিরাপদ সিদ্ধান্ত নিন।" mood="thinking" />
+        <AvatarDialog autoRead={readAloud} text="আপনার বিশ্লেষণে রোগ: BLB (ব্যাকটেরিয়া)। সিমুলেশনের নমুনা গুচ্ছের ৩৩%-এ লক্ষণ আছে—এটি incidence, ETL বা স্প্রে-সীমা নয়। ঝুঁকি: উচ্চ (বৃষ্টি + অতিরিক্ত ইউরিয়া)। এখন দোকানদার কপার-ভিত্তিক ব্যাকটেরিসাইড দিতে চাইছে। আমার পক্ষে প্রমাণভিত্তিক ও নিরাপদ সিদ্ধান্ত নিন।" mood="thinking" />
       </div>
 
       <div className="grid lg:grid-cols-5 gap-8">
