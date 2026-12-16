@@ -165,6 +165,8 @@ assert.ok(journey.includes('recordStage(id: JourneyGameId, score: number, passed
 assert.ok(journey.includes('if (!passed) return current;'), 'failed stages not persisted');
 assert.ok(app.includes('কোনো পেশাগত সনদ'), 'progress is not a credential');
 assert.ok(app.includes('Disease Incidence Assessment'), 'measurement describes incidence');
+assert.ok(!app.includes('PhaseDiagnose - Implementation needed'), 'diagnosis phase must be interactive');
+assert.ok(app.includes('নির্বাচিত কারণ যাচাই করুন') && app.includes('onUnlockAchievement(\'sharp_eye\')'), 'diagnosis phase must validate the selected cause and award first-try achievement');
 assert.ok(app.includes('রোগের severity, অর্থনৈতিক ক্ষতিসীমা (ETL) বা স্প্রে করার নির্দেশ নয়'), 'incidence distinct from severity and ETL');
 assert.ok(!app.includes('etlStages') && !app.includes('etlPercent') && !app.includes('isAboveETL'), 'unsupported BLB ETL removed');
 assert.ok(!app.includes('ETL-এর কাছে'), 'BLB scenario must not imply an unverified ETL threshold');
