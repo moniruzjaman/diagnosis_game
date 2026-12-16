@@ -7,9 +7,9 @@
  *   ধাপ ৩  ব্যবস্থাপনা — স্মার্ট কৃষক ৩.০      (season-long management)
  * Finishing all three earns the ধানের ডাক্তার (Rice Doctor) title.
  *
- * State lives in localStorage so progress survives reloads. The React
- * simulation records its own summary; the two iframe games postMessage
- * their final score to the parent shell, which funnels into recordStage().
+ * State lives in localStorage as a convenience for this browser only. It is
+ * user-editable and is not a secure certificate or verified achievement.
+ * The parent shell validates iframe origin, source window and pass criteria.
  * No stage is ever locked — the journey recommends an order but every game
  * stays freely playable.
  */
@@ -97,7 +97,7 @@ export function loadJourney(): JourneyState {
       if (p && typeof p === 'object') {
         state.stages[id] = {
           done: !!p.done,
-          bestScore: Math.max(0, Math.round(Number(p.bestScore) || 0)),
+          bestScore: Math.min(100, Math.max(0, Math.round(Number(p.bestScore) || 0))),
           plays: Math.max(0, Math.round(Number(p.plays) || 0)),
           lastAt: typeof p.lastAt === 'string' ? p.lastAt : null,
         };
@@ -118,10 +118,11 @@ function saveJourney(state: JourneyState): void {
 }
 
 /** Record a stage completion (or replay). Keeps the best score. Returns the new state. */
-export function recordStage(id: JourneyGameId, score: number): JourneyState {
+export function recordStage(id: JourneyGameId, score: number, passed: boolean): JourneyState {
   const current = loadJourney();
+  if (!passed) return current;
   const prev = current.stages[id] ?? emptyProgress();
-  const best = Math.max(prev.bestScore, Math.max(0, Math.round(Number(score) || 0)));
+  const best = Math.max(prev.bestScore, Math.min(100, Math.max(0, Math.round(Number(score) || 0))));
   const next: JourneyState = {
     v: 1,
     stages: {
