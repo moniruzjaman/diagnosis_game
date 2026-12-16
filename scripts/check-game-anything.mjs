@@ -167,6 +167,7 @@ assert.ok(app.includes('কোনো পেশাগত সনদ'), 'progress i
 assert.ok(app.includes('Disease Incidence Assessment'), 'measurement describes incidence');
 assert.ok(app.includes('রোগের severity, অর্থনৈতিক ক্ষতিসীমা (ETL) বা স্প্রে করার নির্দেশ নয়'), 'incidence distinct from severity and ETL');
 assert.ok(!app.includes('etlStages') && !app.includes('etlPercent') && !app.includes('isAboveETL'), 'unsupported BLB ETL removed');
+assert.ok(!app.includes('ETL-এর কাছে'), 'BLB scenario must not imply an unverified ETL threshold');
 assert.ok(fieldWorld.includes("title: 'ফড়িং (Odonata)'"), 'dragonfly correctly named');
 assert.ok(!/ঝিঁঝিঁ পোকা \/ ড্র্যাগনফ্লাই|৫০-১০০টি|৩০-১০০টি|২০০০\+ পোকা|BLB ব্যাকটেরিয়ার বিকল্প পোষক/.test(fieldWorld), 'unsupported field facts removed');
 
