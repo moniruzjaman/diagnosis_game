@@ -4,6 +4,10 @@ import { readFileSync } from 'node:fs';
 const source = readFileSync(new URL('../games/diagnosis/game/index.html', import.meta.url), 'utf8');
 const workflow = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
 const publicCopy = readFileSync(new URL('../public/games/diagnosis/game/index.html', import.meta.url), 'utf8');
+const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+const fieldWorld = readFileSync(new URL('../src/field-world.tsx', import.meta.url), 'utf8');
+const smartFarmer = readFileSync(new URL('../public/smart_farmer_game_v3.html', import.meta.url), 'utf8');
+const journey = readFileSync(new URL('../src/journey.ts', import.meta.url), 'utf8');
 assert.equal(publicCopy, source, 'Vite public game copy must stay identical to the manifest entry');
 assert.match(workflow, /permissions:\s*\n\s+contents:\s*read/,
   'CI workflow must declare least-privilege read-only repository permissions');
@@ -143,5 +147,27 @@ assert.ok(inlineScript.includes('clearInterval(simTimer)'),
   'simulation interval must be cleared when leaving/restarting a step');
 assert.ok(inlineScript.includes('simStage>=stages.length-1'),
   'simulation must stop at its final stage rather than advancing indefinitely');
+
+// Parent/iframe completion integrity.
+assert.ok(app.includes("e.origin !== window.location.origin"), 'reject non-same-origin messages');
+assert.ok(app.includes("e.source !== frame.contentWindow"), 'bind message to expected iframe');
+assert.ok(app.includes("d.version !== 1") && app.includes("d.passed !== true"), 'require versioned explicit pass');
+assert.ok(app.includes("d.game === 'scout' && d.correct !== true"), 'scout requires correct diagnosis');
+assert.ok(app.includes("Number(d.correctAnswers) < 1"), 'farmer requires correct diagnosis');
+assert.ok(!app.includes('https://krishi-gov-bd.web.app') && !app.includes('https://diagnosis-game.pages.dev'), 'example origins not trusted');
+assert.match(source, /postMessage\(\{type:"krishi-journey",version:1,game:"scout",score:score,passed:true,correct:true\},window\.location\.origin\)/, 'scout sends same-origin pass only');
+assert.ok(!source.includes('},"*")'), 'scout no wildcard target');
+assert.ok(smartFarmer.includes('const passed = this.correctAnswers >= 1;'), 'farmer requires correct diagnosis');
+assert.ok(smartFarmer.includes('passed: true, correctAnswers: this.correctAnswers'), 'farmer includes pass evidence');
+assert.ok(smartFarmer.includes('}, window.location.origin)'), 'farmer same-origin target');
+assert.ok(!smartFarmer.includes('},"*")'), 'farmer no wildcard target');
+assert.ok(journey.includes('recordStage(id: JourneyGameId, score: number, passed: boolean)'), 'journey requires explicit pass');
+assert.ok(journey.includes('if (!passed) return current;'), 'failed stages not persisted');
+assert.ok(app.includes('কোনো পেশাগত সনদ'), 'progress is not a credential');
+assert.ok(app.includes('Disease Incidence Assessment'), 'measurement describes incidence');
+assert.ok(app.includes('রোগের severity, অর্থনৈতিক ক্ষতিসীমা (ETL) বা স্প্রে করার নির্দেশ নয়'), 'incidence distinct from severity and ETL');
+assert.ok(!app.includes('etlStages') && !app.includes('etlPercent') && !app.includes('isAboveETL'), 'unsupported BLB ETL removed');
+assert.ok(fieldWorld.includes("title: 'ফড়িং (Odonata)'"), 'dragonfly correctly named');
+assert.ok(!/ঝিঁঝিঁ পোকা \/ ড্র্যাগনফ্লাই|৫০-১০০টি|৩০-১০০টি|২০০০\+ পোকা|BLB ব্যাকটেরিয়ার বিকল্প পোষক/.test(fieldWorld), 'unsupported field facts removed');
 
 console.log('Passed: Bangla learning UI, six case mappings, four complete stages per case, sheath disease distinction, source/public parity, JS syntax, and simulation timer/end-state checks.');
