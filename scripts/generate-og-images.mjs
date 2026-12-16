@@ -122,7 +122,7 @@ function drawRicePlant(ctx, x, y, scale = 1) {
 
 function drawBadge(ctx, x, y, text, bgColor, textColor = COLORS.white) {
   const padding = 16;
-  const fontSize = 20;
+  const fontSize = 23;
   ctx.font = `bold ${fontSize}px "Arial", sans-serif`;
   const textWidth = ctx.measureText(text).width;
   const w = textWidth + padding * 2;
@@ -151,13 +151,13 @@ function generateHubImage() {
 
   // Main title
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 56px "Arial", sans-serif';
+  ctx.font = 'bold 72px "Arial", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('KrishiAI Game Hub', centerX, centerY - 100);
 
   // Subtitle
-  ctx.font = '28px "Arial", sans-serif';
+  ctx.font = '32px "Arial", sans-serif';
   ctx.fillStyle = COLORS.gold;
   ctx.fillText('Learn Rice Farming Through Play', centerX, centerY - 40);
 
@@ -170,7 +170,7 @@ function generateHubImage() {
   ];
 
   badges.forEach((badge, i) => {
-    const x = centerX - 240 + (i % 2) * 180;
+    const x = centerX - 250 + (i % 2) * 500;
     const y = centerY + 30 + Math.floor(i / 2) * 70;
     drawBadge(ctx, x, y, badge.text, badge.color);
   });
@@ -186,7 +186,7 @@ function generateHubImage() {
   drawRoundedRect(ctx, centerX - 80, HEIGHT - 100, 160, 50, 25);
   ctx.fill();
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 24px "Arial", sans-serif';
+  ctx.font = 'bold 30px "Arial", sans-serif';
   ctx.fillText('PLAY NOW', centerX, HEIGHT - 77);
 
   // Logo area
@@ -208,13 +208,13 @@ function generateDoctorImage() {
 
   // Title
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 48px "Arial", sans-serif';
+  ctx.font = 'bold 64px "Arial", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('Dhaner Daktar Simulation', centerX, centerY - 130);
 
   // Subtitle
-  ctx.font = '26px "Arial", sans-serif';
+  ctx.font = '32px "Arial", sans-serif';
   ctx.fillStyle = COLORS.gold;
   ctx.fillText('Rice Doctor - Bacterial Leaf Blight Diagnosis', centerX, centerY - 80);
 
@@ -238,14 +238,14 @@ function generateDoctorImage() {
     ctx.fill();
 
     // Icon
-    ctx.font = '28px "Arial", sans-serif';
+    ctx.font = '32px "Arial", sans-serif';
     ctx.fillStyle = COLORS.white;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(phase.icon, x, y + 2);
 
     // Label
-    ctx.font = 'bold 16px "Arial", sans-serif';
+    ctx.font = 'bold 19px "Arial", sans-serif';
     ctx.fillText(phase.label, x, y + 55);
   });
 
@@ -259,7 +259,7 @@ function generateDoctorImage() {
 
   features.forEach((feature, i) => {
     ctx.fillStyle = COLORS.white;
-    ctx.font = '18px "Arial", sans-serif';
+    ctx.font = '21px "Arial", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('✓ ' + feature, centerX - 350, centerY + 100 + i * 35);
   });
@@ -273,13 +273,13 @@ function generateDoctorImage() {
   drawRoundedRect(ctx, centerX - 100, HEIGHT - 110, 200, 55, 27);
   ctx.fill();
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 26px "Arial", sans-serif';
+  ctx.font = 'bold 30px "Arial", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('START DIAGNOSIS', centerX, HEIGHT - 85);
 
   // Tagline
   ctx.fillStyle = COLORS.gold;
-  ctx.font = 'italic 20px "Arial", sans-serif';
+  ctx.font = 'italic 24px "Arial", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('Science Meets Farming', centerX, HEIGHT - 35);
 
@@ -297,13 +297,13 @@ function generateScoutImage() {
 
   // Title
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 48px "Arial", sans-serif';
+  ctx.font = 'bold 64px "Arial", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('Rice Field Scout', centerX, centerY - 130);
 
   // Subtitle
-  ctx.font = '26px "Arial", sans-serif';
+  ctx.font = '32px "Arial", sans-serif';
   ctx.fillStyle = COLORS.gold;
   ctx.fillText('Minecraft-Style Field Exploration', centerX, centerY - 80);
 
@@ -318,23 +318,23 @@ function generateScoutImage() {
   ];
 
   highlights.forEach((h, i) => {
-    const x = centerX - 300 + (i % 3) * 200;
+    const x = centerX - 320 + (i % 3) * 320;
     const y = centerY + 20 + Math.floor(i / 3) * 80;
 
     // Card background
-    drawRoundedRect(ctx, x - 90, y - 35, 180, 70, 16);
+    drawRoundedRect(ctx, x - 120, y - 35, 240, 70, 16);
     ctx.fillStyle = 'rgba(0, 106, 78, 0.9)';
     ctx.fill();
     ctx.strokeStyle = COLORS.gold;
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.font = '24px "Arial", sans-serif';
+    ctx.font = '28px "Arial", sans-serif';
     ctx.fillStyle = COLORS.white;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(h.icon, x, y - 5);
-    ctx.font = 'bold 15px "Arial", sans-serif';
+    ctx.font = 'bold 16px "Arial", sans-serif';
     ctx.fillText(h.text, x, y + 25);
   });
 
@@ -393,7 +393,7 @@ function generateScoutImage() {
     { x: WIDTH - 180, y: HEIGHT - 150, icon: '🐦' },
   ];
   beneficials.forEach(b => {
-    ctx.font = '24px "Arial", sans-serif';
+    ctx.font = '28px "Arial", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(b.icon, b.x, b.y);
@@ -404,13 +404,13 @@ function generateScoutImage() {
   drawRoundedRect(ctx, centerX - 100, HEIGHT - 110, 200, 55, 27);
   ctx.fill();
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 26px "Arial", sans-serif';
+  ctx.font = 'bold 30px "Arial", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('EXPLORE FIELD', centerX, HEIGHT - 85);
 
   // Tagline
   ctx.fillStyle = COLORS.gold;
-  ctx.font = 'italic 20px "Arial", sans-serif';
+  ctx.font = 'italic 24px "Arial", sans-serif';
   ctx.fillText('Walk the Rows. Spot the Signs.', centerX, HEIGHT - 35);
 
   return canvas.toBuffer('image/jpeg', { quality: 0.92 });
@@ -427,13 +427,13 @@ function generateFarmerImage() {
 
   // Title
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 48px "Arial", sans-serif';
+  ctx.font = 'bold 64px "Arial", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('Smart Farmer 3.0', centerX, centerY - 130);
 
   // Subtitle
-  ctx.font = '26px "Arial", sans-serif';
+  ctx.font = '32px "Arial", sans-serif';
   ctx.fillStyle = COLORS.gold;
   ctx.fillText('IPM Decision Making Game', centerX, centerY - 80);
 
@@ -459,13 +459,13 @@ function generateFarmerImage() {
 
     // Label
     ctx.fillStyle = COLORS.white;
-    ctx.font = 'bold 20px "Arial", sans-serif';
+    ctx.font = 'bold 24px "Arial", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(d.label, x, y - 35);
 
     // Description
-    ctx.font = '14px "Arial", sans-serif';
+    ctx.font = '16px "Arial", sans-serif';
     ctx.fillStyle = d.correct ? COLORS.gold : COLORS.white;
     // Wrap text
     const words = d.desc.split(' ');
@@ -484,8 +484,8 @@ function generateFarmerImage() {
     });
     ctx.fillText(line, x, lineY);
 
-    // Check/X mark
-    ctx.font = '28px "Arial", sans-serif';
+    // Check/X mark — keep this compact so it stays inside each card.
+    ctx.font = 'bold 16px "Arial", sans-serif';
     ctx.fillStyle = d.correct ? COLORS.gold : COLORS.white;
     ctx.fillText(d.correct ? '✓ APPROVED' : '✗ NOT RECOMMENDED', x, y + 65);
   });
@@ -505,7 +505,7 @@ function generateFarmerImage() {
     ctx.fill();
 
     ctx.fillStyle = COLORS.white;
-    ctx.font = 'bold 14px "Arial", sans-serif';
+    ctx.font = 'bold 17px "Arial", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, centerX, y + h/2 + 2);
@@ -520,13 +520,13 @@ function generateFarmerImage() {
   drawRoundedRect(ctx, centerX - 100, HEIGHT - 110, 200, 55, 27);
   ctx.fill();
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 26px "Arial", sans-serif';
+  ctx.font = 'bold 30px "Arial", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('MAKE DECISIONS', centerX, HEIGHT - 85);
 
   // Tagline
   ctx.fillStyle = COLORS.gold;
-  ctx.font = 'italic 20px "Arial", sans-serif';
+  ctx.font = 'italic 24px "Arial", sans-serif';
   ctx.fillText('Cultural First. Chemical Last.', centerX, HEIGHT - 35);
 
   return canvas.toBuffer('image/jpeg', { quality: 0.92 });
