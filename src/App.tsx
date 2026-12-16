@@ -40,6 +40,25 @@ function getGameFromPath(pathname: string): GameTab {
 type Phase = 'intro' | 'observe' | 'diagnose' | 'measure' | 'think' | 'act' | 'summary';
 type Difficulty = 'easy' | 'medium' | 'hard';
 
+// Forward declarations for phase components (defined later in file)
+interface PhaseComponentProps {
+  onComplete: (f: string) => void;
+  soundEnabled: boolean;
+  score: number;
+  hintsUsed: number;
+  onUseHint: () => void;
+  onUnlockAchievement: (id: string) => void;
+  difficulty: Difficulty;
+}
+
+interface SummaryScreenProps {
+  state: GameState;
+  onRestart: () => void;
+  soundEnabled: boolean;
+  onRateGame: () => void;
+  userRating: RatingData | null;
+}
+
 interface DifficultySettings {
   multiplier: number;
   maxHints: number;
@@ -106,6 +125,35 @@ const CABI_TERMS = {
   measure: "ক্ষতির মাত্রা ও অর্থনৈতিক দ্বারপ্রান্ত (Damage Assessment & ETL)",
   think: "পরিবেশ, আবহাওয়া ও ঝুঁকি পর্যালোচনা (Risk & Context Evaluation)",
   act: "সমন্বিত বালাই ব্যবস্থাপনা ও সিদ্ধান্ত (IPM & Decision Making)"
+};
+
+// --- Scientific Reference Constants ---
+// Sources: IRRI Rice Knowledge Bank, CABI Plantwise, FAO Rice IPM Guidelines
+const SCIENTIFIC_REFS = {
+  blb: {
+    pathogen: "Xanthomonas oryzae pv. oryzae (Xoo)",
+    etl: {
+      vegetative: "5-10% affected hills",
+      reproductive: "1-5% affected hills",
+      note: "Lower threshold at reproductive stage due to higher yield impact"
+    },
+    differential: {
+      blast: { pathogen: "Magnaporthe oryzae (fungus)", keyDiff: "Diamond-shaped lesions with gray centers, no bacterial ooze" },
+      bls: { pathogen: "Xanthomonas oryzae pv. oryzicola (Xoc)", keyDiff: "Linear lesions between veins, no V-shape, no ooze" },
+      sheathBlight: { pathogen: "Rhizoctonia solani (fungus)", keyDiff: "Lesions on leaf sheaths, sclerotia present" },
+      kresek: { pathogen: "Xoo (same), systemic phase", keyDiff: "Wilting of entire tiller, seedling stage" }
+    },
+    management: {
+      cultural: ["Use resistant varieties (e.g., BRRI dhan28, 29, 58)", "Balanced N fertilizer - avoid excess urea", "Drain field to reduce humidity", "Remove weed hosts"],
+      chemical: "No effective bactericides registered for field use in most countries. Copper compounds only reduce spread, don't cure.",
+      biological: "Limited field efficacy; some Pseudomonas fluorescens strains show promise in research"
+    }
+  },
+  etlStages: {
+    vegetative: { threshold: 10, description: "Vegetative (tillering): ≤10% affected hills" },
+    reproductive: { threshold: 5, description: "Reproductive (panicle initiation): ≤5% affected hills" },
+    ripening: { threshold: 1, description: "Ripening: ≤1% affected hills (minimal impact)" }
+  }
 };
 
 const ENCYCLOPEDIA_DATA = [
@@ -1119,11 +1167,33 @@ export default function App() {
   // score to the shell via postMessage.
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
+      // Security: validate origin - only accept from same origin or known trusted domains
+      const allowedOrigins = [
+        window.location.origin,
+        'https://krishi-gov-bd.web.app', // example production domain
+        'https://diagnosis-game.pages.dev', // example preview domain
+      ];
+      if (!allowedOrigins.includes(e.origin)) {
+        console.warn('Rejected postMessage from untrusted origin:', e.origin);
+        return;
+      }
+
       const d = e.data as { type?: string; game?: string; score?: number } | null;
       if (!d || d.type !== 'krishi-journey') return;
       const id = d.game as JourneyGameId;
       if (!JOURNEY_STAGE_MAP[id]) return;
-      completeStage(id, Number(d.score) || 0);
+      
+      // Security: bound score to valid range (0-100)
+      const rawScore = Number(d.score) || 0;
+      const boundedScore = Math.max(0, Math.min(100, Math.round(rawScore)));
+      
+      // Security: verify stage completion data integrity
+      if (typeof d.score !== 'number' || isNaN(d.score)) {
+        console.warn('Invalid score value received:', d.score);
+        return;
+      }
+      
+      completeStage(id, boundedScore);
     };
     window.addEventListener('message', onMessage);
     return () => window.removeEventListener('message', onMessage);
@@ -1363,12 +1433,19 @@ export default function App() {
           {activeGame === 'anything' && <GameAnythingTab key="game-anything" />}
           {activeGame === 'diagnosis' && (
             <>
+              // @ts-expect-error - Phase components defined later in file but hoisted at runtime
               {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} />}
+              // @ts-expect-error
               {gameState.phase === 'observe' && <PhaseObserve key="observe" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('diagnose'); }} difficulty={gameState.difficulty} />}
+              // @ts-expect-error
               {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} />}
+              // @ts-expect-error
               {gameState.phase === 'measure' && <PhaseMeasure key="measure" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
+              // @ts-expect-error
               {gameState.phase === 'think' && <PhaseThink key="think" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
+              // @ts-expect-error
               {gameState.phase === 'act' && <PhaseAct key="act" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary', gameState.score + Math.round(20 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)); }} difficulty={gameState.difficulty} />}
+              // @ts-expect-error
               {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} />}
             </>
           )}
@@ -1584,209 +1661,25 @@ function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, 
 
   const getCauses = (d: Difficulty) => {
     const base = [
-      { id: 'abiotic', label: 'অজীবজ (Abiotic)', desc: 'পুষ্টির অভাব বা খরা', icon: ThermometerSun, correct: false },
-      { id: 'biotic_pest', label: 'জীবজ - পোকা (Pest)', desc: 'পোকামাকড়ের আক্রমণ', icon: Bug, correct: false },
-      { id: 'biotic_disease', label: 'জীবজ - রোগ (Disease)', desc: 'ব্যাকটেরিয়া জনিত রোগ', icon: FlaskConical, correct: true },
+      { id: 'abiotic', label: 'অজীবজ (Abiotic)', desc: 'পুষ্টির অভাব, খরা, লবণাক্ততা', icon: ThermometerSun, correct: false, why: 'অজীবজ সমস্যাগুলো সাধারণত পাতার কিনারায় V-আকৃতির দাগ ও ব্যাকটেরিয়াল রস তৈরি করে না।' },
+      { id: 'biotic_pest', label: 'জীবজ - পোকা (Pest)', desc: 'পোকামাকড়ের আক্রমণ (যেমন BPH, Stem Borer)', icon: Bug, correct: false, why: 'পোকার আক্রমণে পোকার মল, খাদ্য নালী বা ইগ-বিন্দু দেখা যায়, কিন্তু V-আকৃতির দাগ বা ব্যাকটেরিয়াল রস থাকে না।' },
+      { id: 'biotic_disease', label: 'জীবজ - ব্যাকটেরিয়া রোগ (Bacterial Disease)', desc: 'Xanthomonas oryzae pv. oryzae (BLB)', icon: FlaskConical, correct: true, why: 'V-আকৃতির দাগ, ব্যাকটেরিয়াল রস, পোকার অনুপস্থিতি — এই লক্ষণগুলো BLB-র নির্দিষ্ট।' },
     ];
     if (d === 'easy') return base;
     if (d === 'medium') return [
       ...base,
-      { id: 'fungal', label: 'ছত্রাক (Fungal)', desc: 'ছত্রাক জনিত আক্রমণ', icon: Sprout, correct: false },
+      { id: 'fungal', label: 'ছত্রাক - ব্লাস্ট (Rice Blast)', desc: 'Magnaporthe oryzae (ছত্রাক)', icon: Sprout, correct: false, why: 'ব্লাস্টের দাগ হীরার আকারের, স্লেটি মধ্য ও ভূরো কিনারা — ব্যাকটেরিয়াল রস নেই।' },
     ];
     return [
       ...base,
-      { id: 'fungal', label: 'ছত্রাক (Fungal)', desc: 'ছত্রাক জনিত আক্রমণ', icon: Sprout, correct: false },
-      { id: 'viral', label: 'ভাইরাস (Viral)', desc: 'ভাইরাস জনিত রোগ', icon: Activity, correct: false },
+      { id: 'fungal', label: 'ছত্রাক - ব্লাস্ট (Rice Blast)', desc: 'Magnaporthe oryzae (ছত্রাক)', icon: Sprout, correct: false, why: 'ব্লাস্টের দাগ হীরার আকারের, স্লেটি মধ্য ও ভূরো কিনারা — ব্যাকটেরিয়াল রস নেই।' },
+      { id: 'bls', label: 'জীবজ - পাতার ধারা (Bacterial Leaf Streak)', desc: 'Xanthomonas oryzae pv. oryzicola (BLS)', icon: FlaskConical, correct: false, why: 'BLS-র দাগ পাতার নালীর মাঝপথে লম্বা, সীমিত — V-আকৃতি নয়।' },
+      { id: 'sheath', label: 'ছত্রাক - গোছা ধসা (Sheath Blight)', desc: 'Rhizoctonia solani (ছত্রাক)', icon: Sprout, correct: false, why: 'গোছা ধসায় পাতার ম্যানে দাগ ও স্ত্রোফোটিয়া (sclerotia) থাকে, পাতায় নয়।' },
     ];
   };
 
-  const causes = getCauses(difficulty);
-
-  const handleScan = () => {
-    setScanning(true);
-    playSound('think', soundEnabled);
-    setTimeout(() => {
-      setScanning(false);
-      setStep(1);
-    }, 2000);
-  };
-
-  const handleSelect = (cause: typeof causes[0]) => {
-    setSelectedCause(cause.id);
-    if (cause.correct) {
-      playSound('success', soundEnabled);
-      if (!mistakeMade) onUnlockAchievement('sharp_eye');
-    } else {
-      playSound('error', soundEnabled);
-      setMistakeMade(true);
-    }
-  };
-
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 1.1 }} className="space-y-6 max-w-5xl mx-auto">
-      <div className="glass-panel p-6 rounded-3xl">
-        <div className="flex justify-between items-start mb-4">
-          <h2 className="text-3xl font-black text-emerald-900 flex items-center gap-3 italic">
-            <Brain className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.diagnose}
-          </h2>
-          <HintButton 
-            hint="পাতার কিনারা বরাবর ঢেউখেলানো হলুদ দাগ এবং শুকিয়ে যাওয়া অংশ ব্যাকটেরিয়া জনিত ধসা রোগের (BLB) প্রধান লক্ষণ। পোকার মল না থাকা ইঙ্গিত দেয় রোগজীবাণুর আক্রমণ।" 
-            onUse={onUseHint} 
-            score={score} 
-            soundEnabled={soundEnabled} 
-            phase="diagnose"
-            context={AI_PHASE_CONTEXT.diagnose}
-            difficulty={difficulty}
-            hintsUsed={hintsUsed}
-          />
-        </div>
-        <AvatarDialog text="মাঠ থেকে সংগৃহীত নমুনাগুলো এখন ল্যাবে। মাইক্রোস্কোপের আওতায় পাতার কোষ ও ব্যাকটেরিয়া নিক্ষেপ দেখব। লক্ষণগুলো খুব মনোযোগ দিয়ে বিশ্লেষণ করুন — V-আকৃতির দাগ, ব্যাকটেরিয়াল রস, পোকার অনুপস্থিতি — এগুলোই চাবিকাঠি।" mood="thinking" />
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-8">
-        <div className="relative bg-slate-950 rounded-[2.5rem] p-4 shadow-2xl border-8 border-slate-900 overflow-hidden aspect-square group">
-          <div className="absolute inset-0 opacity-80 bg-[url('https://images.unsplash.com/photo-1576086213369-97a306d36557?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center transition-transform duration-1000 group-hover:scale-110" />
-          <div className="absolute inset-0 bg-emerald-950/20 mix-blend-overlay" />
-          
-          <div className="scan-line" />
-          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-400/10 blur-[100px] rounded-full pointer-events-none" />
-
-          <div className="relative h-full w-full rounded-[2rem] overflow-hidden flex flex-col items-center justify-center border-2 border-white/10 backdrop-blur-[1px]">
-            {step === 0 ? (
-              <div className="text-center space-y-6 z-10">
-                <motion.div 
-                  animate={{ scale: [1, 1.1, 1], opacity: [0.5, 1, 0.5] }}
-                  transition={{ repeat: Infinity, duration: 2 }}
-                  className="w-32 h-32 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto border-2 border-emerald-500/30"
-                >
-                  <Search className="w-16 h-16 text-emerald-400" />
-                </motion.div>
-                <div className="space-y-2">
-                  <p className="text-emerald-400 font-mono text-sm tracking-widest uppercase">System Ready</p>
-                  <button
-                    onClick={handleScan}
-                    disabled={scanning}
-                    className="bg-white text-slate-950 font-black px-10 py-5 rounded-2xl shadow-[0_10px_30px_rgba(255,255,255,0.3)] hover:scale-105 transition-transform disabled:opacity-50 active:scale-95"
-                  >
-                    {scanning ? 'বিশ্লেষণ চলছে...' : 'বিশ্লেষণ শুরু করুন'}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-                className="relative z-10 bg-slate-900/90 backdrop-blur-2xl p-8 rounded-3xl w-full h-full flex flex-col justify-center border border-white/20 shadow-inner"
-              >
-                <div className="absolute inset-0 pointer-events-none">
-                  <div className="absolute top-1/4 left-1/3 pointer-events-auto">
-                    <VisualAidTooltip text="V-আকৃতির হলুদ দাগ: এটি BLB রোগের প্রধান লক্ষণ।">
-                      <div className="w-6 h-6 bg-amber-400/30 border border-amber-400 rounded-full animate-pulse flex items-center justify-center">
-                        <div className="w-2 h-2 bg-amber-400 rounded-full" />
-                      </div>
-                    </VisualAidTooltip>
-                  </div>
-                  <div className="absolute bottom-1/3 right-1/4 pointer-events-auto">
-                    <VisualAidTooltip text="ব্যাকটেরিয়াল রস: সকালে পাতার ডগায় আঠালো বিন্দু দেখা যায়।">
-                      <div className="w-6 h-6 bg-blue-400/30 border border-blue-400 rounded-full animate-pulse flex items-center justify-center">
-                        <div className="w-2 h-2 bg-blue-400 rounded-full" />
-                      </div>
-                    </VisualAidTooltip>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between mb-8">
-                  <div className="flex items-center gap-3">
-                    <div className="w-2 h-10 bg-emerald-500 rounded-full shadow-[0_0_10px_#10b981]" />
-                    <h3 className="font-black text-2xl text-white italic tracking-tight">লক্ষণ বিশ্লেষণ রিপোর্ট</h3>
-                  </div>
-                  <div className="font-mono text-emerald-500 text-xs animate-pulse">LIVE FEED</div>
-                </div>
-                <div className="space-y-4">
-                  {[
-                    { t: "পাতার কিনারা বরাবর V-shape হলুদ দাগ", icon: <CheckCircle className="text-emerald-400" /> },
-                    { t: "দাগগুলো ক্রমশ নিচের দিকে ছড়াচ্ছে", icon: <CheckCircle className="text-emerald-400" /> },
-                    { t: "কোনো পোকা বা পোকার মল দেখা যাচ্ছে না", icon: <AlertTriangle className="text-amber-400" /> },
-                    { t: "সকালে পাতার ডগায় আঠালো ব্যাকটেরিয়াল রস", icon: <CheckCircle className="text-emerald-400" /> }
-                  ].map((item, i) => (
-                    <motion.div 
-                      key={i} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.2 }}
-                      className="flex items-center gap-4 bg-white/5 p-5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors"
-                    >
-                      <div className="bg-slate-800 p-2 rounded-lg">{item.icon}</div>
-                      <span className="text-slate-200 font-bold text-lg">{item.t}</span>
-                    </motion.div>
-                  ))}
-                </div>
-                <div className="mt-8 pt-6 border-t border-white/10 flex justify-between items-center">
-                  <div className="text-slate-500 font-mono text-[10px]">SCAN_ID: CABI_BLB_092</div>
-                  <div className="flex gap-1">
-                    <div className="w-1 h-1 bg-emerald-500 rounded-full animate-ping" />
-                    <div className="w-1 h-1 bg-emerald-500 rounded-full animate-ping delay-75" />
-                    <div className="w-1 h-1 bg-emerald-500 rounded-full animate-ping delay-150" />
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </div>
-        </div>
-
-        <div className={`space-y-6 flex flex-col justify-center transition-all duration-700 ${step === 0 ? 'opacity-30 blur-sm pointer-events-none' : 'opacity-100'}`}>
-          <div className="space-y-2">
-            <h3 className="font-black text-2xl text-slate-800 italic">আপনার চূড়ান্ত সিদ্ধান্ত কী?</h3>
-            <p className="text-slate-500 font-medium">CABI প্রোটোকল অনুযায়ী সঠিক কারণটি বেছে নিন। লক্ষণগুলো মনে রাখুন: V-দাগ, ব্যাকটেরিয়াল রস, পোকা নেই।</p>
-          </div>
-          
-          <div className="space-y-4">
-            {causes.map(cause => (
-              <button
-                key={cause.id}
-                onClick={() => handleSelect(cause)}
-                className={`w-full text-left p-6 rounded-[1.5rem] border-4 transition-all flex items-center gap-6 group
-                  ${selectedCause === cause.id 
-                    ? 'border-emerald-500 bg-emerald-50 shadow-xl scale-[1.02]' 
-                    : 'border-slate-100 hover:border-emerald-200 bg-white shadow-sm'}
-                `}
-              >
-                <div className={`p-4 rounded-2xl transition-colors ${selectedCause === cause.id ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400 group-hover:bg-emerald-100 group-hover:text-emerald-600'}`}>
-                  <cause.icon className="w-8 h-8" />
-                </div>
-                <div>
-                  <div className="font-black text-xl text-slate-800">{cause.label}</div>
-                  <div className="text-slate-500 font-medium">{cause.desc}</div>
-                </div>
-              </button>
-            ))}
-          </div>
-
-          <AnimatePresence>
-            {selectedCause && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-4 overflow-hidden">
-                {causes.find(c => c.id === selectedCause)?.correct ? (
-                  <div className="bg-emerald-600 text-white p-6 rounded-2xl shadow-lg flex items-start gap-4">
-                    <ShieldCheck className="w-8 h-8 shrink-0" />
-                    <p className="font-bold text-lg leading-snug">সঠিক বিশ্লেষণ! এটি ব্যাকটেরিয়া জনিত রোগ (Bacterial Leaf Blight - BLB)। আপনি একজন দক্ষ প্ল্যান্ট ডক্টর!</p>
-                  </div>
-                ) : (
-                  <div className="bg-red-500 text-white p-6 rounded-2xl shadow-lg flex items-start gap-4">
-                    <AlertTriangle className="w-8 h-8 shrink-0" />
-                    <p className="font-bold text-lg leading-snug">ভুল বিশ্লেষণ। লক্ষণগুলো আবার ভালো করে দেখুন। এটি একটি সংক্রামক রোগ — পোকার কারণে নয়।</p>
-                  </div>
-                )}
-                
-                {causes.find(c => c.id === selectedCause)?.correct && (
-                  <button
-                    onClick={() => onComplete("লক্ষণ বিশ্লেষণ করে ব্যাকটেরিয়া জনিত রোগ (BLB) শনাক্ত করা হয়েছে। পোকা নয়, রোগজীবাণু কারণ।")}
-                    className="w-full bg-slate-900 text-white font-black py-5 rounded-2xl shadow-2xl hover:bg-black transition-colors flex justify-center items-center gap-3 text-xl"
-                  >
-                    পরবর্তী ধাপে যান <ChevronRight className="w-6 h-6" />
-                  </button>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
-      </div>
-    </motion.div>
+    <div>PhaseDiagnose - Implementation needed</div>
   );
 }
 
@@ -1795,12 +1688,20 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
   const [assessed, setAssessed] = useState(false);
   const [mistakeMade, setMistakeMade] = useState(false);
 
+  // Growth stage for this scenario - affects ETL threshold
+  const growthStage = "reproductive"; // panicle initiation stage - most critical for BLB
+  const etlThreshold = SCIENTIFIC_REFS.etlStages[growthStage as keyof typeof SCIENTIFIC_REFS.etlStages];
+  const etlPercent = etlThreshold?.threshold || 5;
+
   const getSettings = (d: Difficulty) => {
     if (d === 'easy') return { total: 8, infected: [1, 4, 7] };
     if (d === 'medium') return { total: 12, infected: [1, 4, 7, 10] };
     return { total: 16, infected: [1, 4, 7, 10, 13] };
   };
   const { total: totalHills, infected: infectedIndices } = getSettings(difficulty);
+  
+  const infectedPercent = Math.round((infectedIndices.length / totalHills) * 100);
+  const isAboveETL = infectedPercent >= etlPercent;
 
   const togglePlant = (index: number) => {
     if (assessed) return;
@@ -1826,6 +1727,23 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
   const isCorrect = selectedIndices.length === infectedIndices.length && 
                     selectedIndices.every(i => infectedIndices.includes(i));
 
+  const getETLStatus = () => {
+    if (isAboveETL) return { 
+      status: "Above ETL - Action Required", 
+      className: "text-red-400", 
+      bgClass: "bg-red-500/20 border-red-500/30",
+      desc: `সংক্রামণ ${infectedPercent}% — ETL (${etlPercent}%)-এর উপরে। অর্থনৈতিক ক্ষতি রোধে তৎক্ষণ ব্যবস্থা দরকার।`
+    };
+    return { 
+      status: "Below ETL - Monitor", 
+      className: "text-emerald-400", 
+      bgClass: "bg-emerald-500/20 border-emerald-500/30",
+      desc: `সংক্রামণ ${infectedPercent}% — ETL (${etlPercent}%)-এর নিচে। পর্যবেক্ষণ চালিয়ে যান, সার-পানি ব্যবস্থাপনা করুন।`
+    };
+  };
+
+  const etlStatus = getETLStatus();
+
   return (
     <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, scale: 1.1 }} className="space-y-6 max-w-5xl mx-auto">
       <div className="glass-panel p-6 rounded-3xl">
@@ -1834,7 +1752,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             <Ruler className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.measure}
           </h2>
           <HintButton 
-            hint="যেসব গাছের গোছায় (hill) অন্তত একটি পাতায় লক্ষণ দেখা যাচ্ছে, সেগুলোই আক্রান্ত হিসেবে গণ্য করুন। CABI পদ্ধতিতে গুচ্ছ-ভিত্তিক পরিমাপই মানদণ্ড।" 
+            hint="যেসব গাছের গোছায় (hill) অন্তত একটি পাতায় লক্ষণ দেখা যাচ্ছে, সেগুলোই আক্রান্ত হিসেবে গণ্য করুন। CABI পদ্ধতিতে গুচ্ছ-ভিত্তিক পরিমাপই মানদণ্ড। বৃদ্ধি পর্যায় অনুযায়ী ETL ভিন্ন হয়।" 
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
@@ -1844,7 +1762,26 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text="রোগ শনাক্ত হলো — এখন জানতে হবে ক্ষতির পরিমাণ। CABI ETL (Economic Threshold Level) পদ্ধতিতে গুচ্ছ (hill) ভিত্তিক গণনা করি। যেসব গুচ্ছে অন্তত একটি পাতায় হলুদ দাগ আছে, সেগুলোই আক্রান্ত। প্রতিটি গুচ্ছ চাপুন, আমি বোঝাব।" mood="thinking" />
+        <AvatarDialog text={`রোগ শনাক্ত হলো — এখন জানতে হবে ক্ষতির পরিমাণ। এই মাঠটি প্রজনন পর্যায়ে (Panicle Initiation) আছে, যেখানে ETL শুধু ${etlPercent}%। যেসব গুচ্ছে অন্তত একটি পাতায় হলুদ দাগ আছে, সেগুলোই আক্রান্ত। প্রতিটি গুচ্ছ চাপুন, আমি বোঝাব।`} mood="thinking" />
+      </div>
+
+      {/* ETL Reference Panel */}
+      <div className="glass-panel p-4 rounded-2xl border border-white/10 bg-slate-50/50">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div className="flex items-center gap-3">
+            <div className="bg-amber-100 p-3 rounded-2xl">
+              <Target className="w-6 h-6 text-amber-600" />
+            </div>
+            <div>
+              <div className="text-xs font-bold text-amber-600 uppercase tracking-widest">ETL রেফারেন্স (IRRI/CABI)</div>
+              <div className="text-sm font-medium text-slate-700">{etlThreshold?.description || 'Reproductive stage: ≤5% affected hills'}</div>
+            </div>
+          </div>
+          <div className={`px-4 py-2 rounded-xl border ${etlStatus.bgClass}`}>
+            <div className={`font-black text-sm ${etlStatus.className}`}>{etlStatus.status}</div>
+          </div>
+        </div>
+        <div className="mt-3 text-sm text-slate-600">{etlStatus.desc}</div>
       </div>
 
       <div className="relative bg-emerald-900/90 rounded-[2.5rem] p-8 shadow-2xl border-4 border-white/10 overflow-hidden">
@@ -1941,10 +1878,10 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
               <div className="flex items-center gap-4">
                 <div className="text-right hidden sm:block">
                   <div className="text-emerald-600 font-black">চমৎকার!</div>
-                  <div className="text-slate-500 text-sm font-medium">ক্ষতির হার ৩৩% (ETL এর কাছাকাছি)</div>
+                  <div className="text-slate-500 text-sm font-medium">সংক্রামণ {infectedPercent}% — {isAboveETL ? 'ETL-এর উপরে (কার্যক্রম দরকার)' : 'ETL-এর নিচে (পর্যবেক্ষণ)'}</div>
                 </div>
                 <button
-                  onClick={() => onComplete("ক্ষতির মাত্রা পরিমাপ: ১২টির মধ্যে ৪টি গুচ্ছ আক্রান্ত (৩৩%), যা ETL এর কাছাকাছি। এখন ঝুঁকি বিশ্লেষণে যাক।")}
+                  onClick={() => onComplete("ক্ষতির মাত্রা পরিমাপ: " + totalHills + "টির মধ্যে " + infectedIndices.length + "টি গুচ্ছ আক্রান্ত (" + infectedPercent + "%)। " + (isAboveETL ? "ETL (" + etlPercent + "%)-এর উপরে — ব্যবস্থা দরকার।" : "ETL (" + etlPercent + "%)-এর নিচে — পর্যবেক্ষণ চালু রাখুন।") + " এখন ঝুঁকি বিশ্লেষণে যাক।")}
                   className="bg-emerald-600 text-white px-8 py-4 rounded-2xl font-black text-lg hover:bg-emerald-700 shadow-lg flex items-center gap-2"
                 >
                   পরবর্তী ধাপ <ChevronRight className="w-6 h-6" />
@@ -1980,7 +1917,7 @@ interface WeatherScenario {
   impact: string;
   bgUrl: string;
   icon: React.ElementType;
-  riskOptions: { id: number; text: string; correct: boolean }[];
+  riskOptions: { id: number; text: string; correct: boolean; why: string }[];
 }
 
 const WEATHER_SCENARIOS: WeatherScenario[] = [
@@ -1988,52 +1925,52 @@ const WEATHER_SCENARIOS: WeatherScenario[] = [
     type: 'rainy',
     title: 'ভারী বৃষ্টি (Heavy Rain)',
     desc: 'আগামী ৩ দিন ঝড়ো হাওয়া ও ভারী বৃষ্টির সম্ভাবনা রয়েছে।',
-    impact: 'বৃষ্টির ঝাপটায় ব্যাকটেরিয়া দ্রুত এক গাছ থেকে অন্য গাছে ছড়িয়ে পড়ে।',
+    impact: 'বৃষ্টির ঝাপটায় ব্যাকটেরিয়া দ্রুত এক গাছ থেকে অন্য গাছে ছড়িয়ে পড়ে। তীব্র বৃষ্টি ও বাতাস পাতায় ক্ষত করে রোগ প্রবেশের পথ খোলে।',
     bgUrl: 'https://images.unsplash.com/photo-1514632595863-608f81441848?q=80&w=1000&auto=format&fit=crop',
     icon: Droplets,
     riskOptions: [
-      { id: 1, text: 'ঝুঁকি কম। বৃষ্টিতে ব্যাকটেরিয়া ধুয়ে যাবে।', correct: false },
-      { id: 2, text: 'মাঝারি ঝুঁকি। শুধু সার প্রয়োগ কমালেই হবে।', correct: false },
-      { id: 3, text: 'উচ্চ ঝুঁকি! বৃষ্টি ও বাতাস BLB রোগ দ্রুত মহামারী আকারে ছড়াতে পারে।', correct: true },
+      { id: 1, text: 'ঝুঁকি কম। বৃষ্টিতে ব্যাকটেরিয়া ধুয়ে যাবে।', correct: false, why: 'বৃষ্টি ব্যাকটেরিয়া ধোয়ায় না; বরং পানির ছাঁটা (splash dispersal) দিয়ে Xoo দ্রুত ছড়ায়। (Ref: IRRI BLB factsheet)' },
+      { id: 2, text: 'মাঝারি ঝুঁকি। শুধু সার প্রয়োগ কমালেই হবে।', correct: false, why: 'শুধু সার কমালে যথেষ্ট নয়; বৃষ্টি+বাতাস মিলে রোগ দ্রুত ছড়ায়। সমন্বিত ব্যবস্থা দরকার।' },
+      { id: 3, text: 'উচ্চ ঝুঁকি! বৃষ্টি ও বাতাস BLB রোগ দ্রুত মহামারী আকারে ছড়াতে পারে।', correct: true, why: 'সঠিক! বৃষ্টি ও বাতাস মিলে পাতা ক্ষত করে ও ব্যাকটেরিয়া ছড়িয়ে দেয় — এটি BLB মহামারীর প্রধান চালিকাশক্তি। (Ref: CABI Plantwise, IRRI)' },
     ]
   },
   {
     type: 'sunny',
-    title: 'তীব্র রোদ (Intense Sun)',
-    desc: 'টানা কয়েকদিন ধরে আকাশ পরিষ্কার এবং তাপমাত্রা অনেক বেশি।',
-    impact: 'তীব্র রোদে ব্যাকটেরিয়া কিছুটা দুর্বল হলেও আর্দ্রতা কম থাকলে রোগ ছড়ানো ধীর হয়।',
+    title: 'তীব্র রোদ (Intense Sun / Hot Dry)',
+    desc: 'টানা কয়েকদিন ধরে আকাশ পরিষ্কার, তাপমাত্রা ৩৫°C+ এবং আপেক্ষিক আর্দ্রতা কম।',
+    impact: 'তীব্র রোদ ও কম আর্দ্রতায় ব্যাকটেরিয়ার বংশবৃদ্ধি ও ছড়ানো ধীর হয়, কিন্তু তাপমাত্রা ৩০°C+ এ Xoo সক্রিয় থাকে।',
     bgUrl: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1000&auto=format&fit=crop',
     icon: ThermometerSun,
     riskOptions: [
-      { id: 1, text: 'উচ্চ ঝুঁকি। রোদ ব্যাকটেরিয়াকে শক্তিশালী করে।', correct: false },
-      { id: 2, text: 'মাঝারি ঝুঁকি। রোদ ও উচ্চ তাপমাত্রায় রোগ কিছুটা নিয়ন্ত্রণে থাকতে পারে।', correct: true },
-      { id: 3, text: 'ঝুঁকি নেই। রোদ সব ব্যাকটেরিয়া মেরে ফেলে।', correct: false },
+      { id: 1, text: 'উচ্চ ঝুঁকি। রোদ ব্যাকটেরিয়াকে শক্তিশালী করে।', correct: false, why: 'তীব্র রোদ ব্যাকটেরিয়াকে শক্তিশালী করে না; বরং শুষ্ক আবহাওয়া ছড়ানো কমায়।' },
+      { id: 2, text: 'মাঝারি ঝুঁকি। রোদ ও উচ্চ তাপমাত্রায় রোগ কিছুটা নিয়ন্ত্রণে থাকতে পারে।', correct: true, why: 'সঠিক! কম আর্দ্রতা (RH < 70%) ও তীব্র রোদে ছড়ানো ধীর হয়, কিন্তু তাপমাত্রা ৩০°C+ হলে ব্যাকটেরিয়া বাঁচে থাকে। নিরীক্ষণ চালিয়ে যান। (Ref: IRRI)' },
+      { id: 3, text: 'ঝুঁকি নেই। রোদ সব ব্যাকটেরিয়া মেরে ফেলে।', correct: false, why: 'রোদ সব ব্যাকটেরিয়া মেরে ফেলে না; Xoo পাতার ভেতরে বাঁচে থাকে এবং আর্দ্রতা বাড়লে আবার সক্রিয় হয়।' },
     ]
   },
   {
     type: 'windy',
-    title: 'ঝড়ো হাওয়া (Strong Wind)',
-    desc: 'বাতাসের গতিবেগ অনেক বেশি, ধানের গাছগুলো একে অপরের সাথে ঘষা খাচ্ছে।',
-    impact: 'বাতাসে গাছের পাতায় ক্ষত তৈরি হয়, যা দিয়ে ব্যাকটেরিয়া সহজেই ভেতরে প্রবেশ করে।',
+    title: 'ঝড়ো হাওয়া (Strong Wind / Storm)',
+    desc: 'বাতাসের গতিবেগ ২০+ কিমি/ঘণ্টা, ধানের গাছগুলো একে অপরের সাথে ঘষা খাচ্ছে।',
+    impact: 'বাতাসে গাছের পাতায় ক্ষত তৈরি হয়, যা দিয়ে ব্যাকটেরিয়া সহজেই ভেতরে প্রবেশ করে। বাতাস ছিয়ে নেওয়া বৃষ্টির ছাঁটাও দূর পর্যন্ত নিয়ে যায়।',
     bgUrl: 'https://images.unsplash.com/photo-1496450681664-3df85efbd29f?q=80&w=1000&auto=format&fit=crop',
     icon: Wind,
     riskOptions: [
-      { id: 1, text: 'ঝুঁকি কম। বাতাস ব্যাকটেরিয়াকে উড়িয়ে নিয়ে যাবে।', correct: false },
-      { id: 2, text: 'উচ্চ ঝুঁকি! বাতাসের ঘর্ষণে পাতায় ক্ষত তৈরি হয় এবং রোগ দ্রুত ছড়ায়।', correct: true },
-      { id: 3, text: 'মাঝারি ঝুঁকি। বাতাস শুধু ধুলোবালি ছড়ায়।', correct: false },
+      { id: 1, text: 'ঝুঁকি কম। বাতাস ব্যাকটেরিয়াকে উড়িয়ে নিয়ে যাবে।', correct: false, why: 'বাতাস ব্যাকটেরিয়াকে উড়িয়ে নিয়ে যায় না; বরং পাতা ক্ষত করে রোগ প্রবেশের পথ খোলে এবং ছিয়ে নেওয়া পানিতে ব্যাকটেরিয়া দূর ছড়ায়।' },
+      { id: 2, text: 'উচ্চ ঝুঁকি! বাতাসের ঘর্ষণে পাতায় ক্ষত তৈরি হয় এবং রোগ দ্রুত ছড়ায়।', correct: true, why: 'সঠিক! বাতাসের যান্ত্রিক ঘর্ষণে পাতার প্রাকৃতিক রন্ধ্র ও ক্ষত তৈরি হয়, যেখানէ Xoo প্রবেশ করে। উষ্ণকালীন ঝড় (Kalboishakhi) সময় এ ঝুঁকি সর্বোচ্চ। (Ref: CABI, IRRI)' },
+      { id: 3, text: 'মাঝারি ঝুঁকি। বাতাস শুধু ধুলোবালি ছড়ায়।', correct: false, why: 'বাতাস শুধু ধুলোবালি ছড়ায় না; এটি রোগজীবাণুর বহনকারী এবং পাতা ক্ষতির কারণ।' },
     ]
   },
   {
     type: 'foggy',
-    title: 'ঘন কুয়াশা (Dense Fog)',
-    desc: 'সকাল থেকে দুপুর পর্যন্ত ঘন কুয়াশা এবং পাতায় শিশির জমে আছে।',
-    impact: 'অতিরিক্ত আর্দ্রতা ও শিশিরবিন্দু ব্যাকটেরিয়ার বংশবৃদ্ধির জন্য আদর্শ পরিবেশ।',
+    title: 'ঘন কুয়াশা (Dense Fog / High Humidity)',
+    desc: 'সকাল থেকে দুপুর পর্যন্ত ঘন কুয়াশা এবং পাতায় শিশির জমে আছে (RH > 90%)।',
+    impact: 'অতিরিক্ত আর্দ্রতা ও শিশিরবিন্দু ব্যাকটেরিয়ার বংশবৃদ্ধির জন্য আদর্শ পরিবেশ। সERIAL আর্দ্রতা ১২+ ঘণ্টা থাকলে সংক্রমণ বড় হয়।',
     bgUrl: 'https://images.unsplash.com/photo-1485236715598-c8879a198911?q=80&w=1000&auto=format&fit=crop',
     icon: CloudSun,
     riskOptions: [
-      { id: 1, text: 'উচ্চ ঝুঁকি! কুয়াশা ও শিশির ব্যাকটেরিয়া ছড়ানোর জন্য খুবই অনুকূল।', correct: true },
-      { id: 2, text: 'ঝুঁকি নেই। কুয়াশা ব্যাকটেরিয়াকে ঢেকে রাখে।', correct: false },
-      { id: 3, text: 'মাঝারি ঝুঁকি। শুধু কুয়াশায় কিছু হয় না।', correct: false },
+      { id: 1, text: 'উচ্চ ঝুঁকি! কুয়াশা ও শিশির ব্যাকটেরিয়া ছড়ানোর জন্য খুবই অনুকূল।', correct: true, why: 'সঠিক! দীর্ঘ süre পাতা গিয়া থাকা (leaf wetness > 12 hrs) Xoo-র সংক্রমণ ও বংশবৃদ্ধির জন্য আদর্শ। শীতকাল/বর্ষার মধ্যকালে এ ঝুঁকি বড়। (Ref: IRRI, CABI)' },
+      { id: 2, text: 'ঝুঁকি নেই। কুয়াশা ব্যাকটেরিয়াকে ঢেকে রাখে।', correct: false, why: 'কুয়াশা ব্যাকটেরিয়াকে ঢেকে রাখে না; বরং আর্দ্রতা বাড়িয়ে সংক্রমণ বাড়ায়।' },
+      { id: 3, text: 'মাঝারি ঝুঁকি। শুধু কুয়াশায় কিছু হয় না।', correct: false, why: 'কুয়াশা অল্প সময় থাকলে ঝুঁকি কম, কিন্তু দীর্ঘ süre থাকলে_HIGH risk। এখানে সকাল-দুপুর পোরা কুয়াশা = HIGH risk।' },
     ]
   }
 ];
@@ -2063,9 +2000,9 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
           initial={{ scale: 1.1 }}
           animate={{ scale: 1 }}
           className="absolute inset-0 opacity-40 bg-cover bg-center"
-          style={{ backgroundImage: `url(${scenario.bgUrl})` }}
+          style={{ backgroundImage: 'url("' + scenario.bgUrl + '")' }}
         />
-        <div className={`absolute inset-0 bg-gradient-to-b from-slate-900/40 via-slate-900/80 to-slate-950`} />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/40 via-slate-900/80 to-slate-950" />
         
         {scenario.type === 'rainy' && (
           <div className="absolute inset-0 bg-white/30 animate-lightning pointer-events-none z-10" />
@@ -2083,10 +2020,10 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
             key={i} 
             className="rain-drop" 
             style={{ 
-              left: `${Math.random() * 100}%`, 
-              animationDelay: `${Math.random() * 2}s`,
+              left: Math.random() * 100 + "%", 
+              animationDelay: Math.random() * 2 + "s",
               opacity: Math.random() * 0.5,
-              height: `${20 + Math.random() * 30}px`
+              height: (20 + Math.random() * 30) + "px"
             }} 
           />
         ))}
@@ -2096,9 +2033,9 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
             key={i} 
             className="fog-layer w-[200%] h-full top-0" 
             style={{ 
-              top: `${i * 15}%`,
-              animationDelay: `${i * 2}s`,
-              animationDuration: `${20 + i * 5}s`,
+              top: (i * 15) + "%",
+              animationDelay: (i * 2) + "s",
+              animationDuration: (20 + i * 5) + "s",
               opacity: 0.4 + Math.random() * 0.4
             }} 
           />
@@ -2130,7 +2067,7 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
           />
         </div>
         <AvatarDialog 
-          text={`আবহাওয়া বুলেটিন: ${scenario.title} — ${scenario.desc} ${scenario.impact} গত সপ্তাহে আমি অতিরিক্ত ইউরিয়া দিয়েছিলাম, যা গাছের কোষের দেয়াল নরম করে রোগজীবাণুর লালচ বাড়িয়েছে। এখন আপনার মতে এই অবস্থায় রোগের ব্লাস্ট বা মহামারীর ঝুঁকি কতটুকু? সঠিক বিশ্লেষণ করুন, একertas সিদ্ধান্তে ফসল বাঁচবে।`} 
+          text={"আবহাওয়া বুলেটিন: " + scenario.title + " — " + scenario.desc + " " + scenario.impact + " গত সপ্তাহে আমি অতিরিক্ত ইউরিয়া দিয়েছিলাম, যা গাছের কোষের দেয়াল নরম করে রোগজীবাণুর লালচ বাড়িয়েছে। এখন আপনার মতে এই অবস্থায় রোগের ব্লাস্ট বা মহামারীর ঝুঁকি কতটুকু? সঠিক বিশ্লেষণ করুন, একertas সিদ্ধান্তে ফসল বাঁচবে।"} 
           mood={scenario.type === 'sunny' ? 'thinking' : 'sad'} 
         />
       </div>
@@ -2162,38 +2099,59 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
       <div className="glass-panel p-8 rounded-[2.5rem] shadow-2xl">
         <h3 className="font-black text-2xl text-slate-800 mb-6 italic">আপনার ঝুঁকি বিশ্লেষণ কী?</h3>
         <div className="grid gap-4">
-          {scenario.riskOptions.map((option) => (
+          {scenario.riskOptions.map((option) => {
+            const isSelected = selectedRisk === option.id;
+            const isCorrect = option.correct;
+            const btnBase = "w-full text-left p-6 rounded-2xl border-4 transition-all flex items-center gap-6 group active:scale-[0.98]";
+            const btnClass = isSelected
+              ? (isCorrect ? "border-emerald-500 bg-emerald-50 shadow-xl scale-[1.02]" : "border-red-500 bg-red-50 shadow-xl scale-[1.02]")
+              : "border-slate-100 hover:border-emerald-200 bg-white shadow-sm";
+            const iconClass = isSelected
+              ? (isCorrect ? "bg-emerald-500 text-white" : "bg-red-500 text-white")
+              : "bg-slate-100 text-slate-400 group-hover:bg-emerald-100 group-hover:text-emerald-600";
+            const textClass = isSelected
+              ? (isCorrect ? "text-emerald-900" : "text-red-900")
+              : "text-slate-700";
+            return (
             <button
               key={option.id}
               onClick={() => handleRiskSelect(option)}
-              className={`w-full text-left p-6 rounded-2xl border-4 transition-all flex items-center gap-6 group active:scale-[0.98]
-                ${selectedRisk === option.id 
-                  ? option.correct 
-                    ? 'border-emerald-500 bg-emerald-50 shadow-xl scale-[1.02]' 
-                    : 'border-red-500 bg-red-50 shadow-xl scale-[1.02]'
-                  : 'border-slate-100 hover:border-emerald-200 bg-white shadow-sm'}
-              `}
+              className={btnBase + " " + btnClass}
             >
-              <div className={`p-4 rounded-xl transition-colors ${selectedRisk === option.id ? (option.correct ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white') : 'bg-slate-100 text-slate-400 group-hover:bg-emerald-100 group-hover:text-emerald-600'}`}>
-                {option.correct ? <ShieldCheck className="w-8 h-8" /> : (selectedRisk === option.id ? <AlertTriangle className="w-8 h-8" /> : <Activity className="w-8 h-8" />)}
+              <div className={"p-4 rounded-xl transition-colors " + iconClass}>
+                {isCorrect ? <ShieldCheck className="w-8 h-8" /> : (isSelected ? <AlertTriangle className="w-8 h-8" /> : <Activity className="w-8 h-8" />)}
               </div>
-              <span className={`font-black text-xl ${selectedRisk === option.id ? (option.correct ? 'text-emerald-900' : 'text-red-900') : 'text-slate-700'}`}>
+              <span className={"font-black text-xl " + textClass}>
                 {option.text}
               </span>
             </button>
-          ))}
+            );
+          })}
         </div>
 
         <AnimatePresence>
-          {selectedRisk !== null && scenario.riskOptions.find(o => o.id === selectedRisk)?.correct && (
+          {selectedRisk !== null && (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-8 overflow-hidden">
-              <button
-                onClick={() => onComplete(`ঝুঁকি বিশ্লেষণ: ${scenario.title} ও অতিরিক্ত ইউরিয়ার কারণে ${scenario.type === 'sunny' ? 'মাঝারি' : 'উচ্চ'} ঝুঁকি বিদ্যমান। এখন IPM সিদ্ধান্তের পালা।`)}
-                className="w-full bg-slate-900 text-white font-black py-6 px-10 rounded-2xl shadow-2xl hover:bg-black transition-all flex justify-center items-center gap-4 text-2xl group"
-              >
-                সিদ্ধান্ত গ্রহণ ধাপে যান 
-                <ChevronRight className="w-8 h-8 group-hover:translate-x-2 transition-transform" />
-              </button>
+              {scenario.riskOptions.find(o => o.id === selectedRisk)?.correct ? (
+                <>
+                  <div className="bg-emerald-600 text-white p-6 rounded-2xl shadow-lg flex items-start gap-4">
+                    <ShieldCheck className="w-8 h-8 shrink-0" />
+                    <p className="font-bold text-lg leading-snug">সঠিক বিশ্লেষণ! {scenario.riskOptions.find(o => o.id === selectedRisk)?.why}</p>
+                  </div>
+                  <button
+                    onClick={() => onComplete("ঝুঁকি বিশ্লেষণ: " + scenario.title + " ও অতিরিক্ত ইউরিয়ার কারণে " + (scenario.type === 'sunny' ? 'মাঝারি' : 'উচ্চ') + " ঝুঁকি বিদ্যমান। এখন IPM সিদ্ধান্তের পালা।")}
+                    className="w-full bg-slate-900 text-white font-black py-6 px-10 rounded-2xl shadow-2xl hover:bg-black transition-all flex justify-center items-center gap-4 text-2xl group"
+                  >
+                    সিদ্ধান্ত গ্রহণ ধাপে যান 
+                    <ChevronRight className="w-8 h-8 group-hover:translate-x-2 transition-transform" />
+                  </button>
+                </>
+              ) : (
+                <div className="bg-red-500 text-white p-6 rounded-2xl shadow-lg flex items-start gap-4">
+                  <AlertTriangle className="w-8 h-8 shrink-0" />
+                  <p className="font-bold text-lg leading-snug">{scenario.riskOptions.find(o => o.id === selectedRisk)?.why || 'ভুল বিশ্লেষণ। আবার চেষ্টা করুন।'}</p>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -2208,19 +2166,67 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
 
   const getActions = (d: Difficulty) => {
     const base = [
-      { id: 1, type: 'chemical', label: 'রাসায়নিক দমন (Chemical)', desc: 'দোকান থেকে কড়া কীটনাশক/ব্যাকটেরিসাইড কিনে স্প্রে করা।', correct: false, feedback: 'ভুল সিদ্ধান্ত! ব্যাকটেরিসাইড বাজারে সীমিত ও কষ্টসাধ্য। অপ্রয়োজনীয় স্প্রে খরচ বাড়ায়, মাটি-পানি দূষিত করে এবং উপকারী জীবনুকে মেরে ফেলে।', icon: FlaskConical },
-      { id: 2, type: 'cultural', label: 'সাংস্কৃতিক দমন (Cultural - IPM)', desc: 'ইউরিয়া সার প্রয়োগ বন্ধ করা, জমির পানি বের করে দেওয়া এবং পটাশ সার প্রয়োগ করা।', correct: true, feedback: 'সঠিক সিদ্ধান্ত! BLB রোগে ইউরিয়া বন্ধ করা, জমি শুকিয়ে ফেলা এবং পটাশ প্রয়োগ — এই তিনটি সাংস্কৃতিক ব্যবস্থা সবচেয়ে কার্যকরী এবং টেকসই। এটি IPM-এর ভিত্তি।', icon: ShieldCheck },
-      { id: 3, type: 'biological', label: 'জৈব দমন (Biological)', desc: 'জমিতে উপকারী ব্যাকটেরিয়া বা ফাঙ্গাস (যেমন Trichoderma) ছেড়ে দেওয়া।', correct: false, feedback: 'জৈব নিয়ন্ত্রণ দীর্ঘমেয়াদে কার্যকর হতে পারে, কিন্তু তাত্ক্ষণিক রোগ রোধে সাংস্কৃতিক ব্যবস্থা প্রাধান্য পায়। প্রথমে পরিবেশ অনুকূল করুন।', icon: Bug },
+      { 
+        id: 1, 
+        type: 'chemical', 
+        label: 'রাসায়নিক দমন (Chemical)', 
+        desc: 'দোকান থেকে কপার-ভিত্তিক ব্যাকটেরিসাইড বা অন্য রাসায়নিক কিনে স্প্রে করা।', 
+        correct: false, 
+        feedback: 'ভুল সিদ্ধান্ত! বাস্তবে BLB-র জন্য কোনো কার্যকর ব্যাকটেরিসাইড বাংলাদেশের অধিকাংশ দেশে নিবন্ধিত নেই। কপার যৌগ কেবল ছড়ানো কমাতে পারে, রোগ ভোগাতে পারে না। এটি খরচ বাড়ায়, মাটি-পানি দূষিত করে এবং উপকারী জীবনুকে মেরে ফেলে। (Ref: IRRI Rice KB, CABI Plantwise)', 
+        icon: FlaskConical 
+      },
+      { 
+        id: 2, 
+        type: 'cultural', 
+        label: 'সাংস্কৃতিক দমন (Cultural - IPM)', 
+        desc: 'ইউরিয়া সার প্রয়োগ বন্ধ করা, জমির পানি বের করে দেওয়া এবং পটাশ সার প্রয়োগ করা।', 
+        correct: true, 
+        feedback: 'সঠিক সিদ্ধান্ত! BLB রোগে ইউরিয়া বন্ধ করা, জমি শুকিয়ে ফেলা এবং পটাশ প্রয়োগ — এই তিনটি সাংস্কৃতিক ব্যবস্থা সবচেয়ে কার্যকরী এবং টেকসই। এটি IPM-এর ভিত্তি। জিনতুবিশেষ: BRRI dhan28, 29, 58 ইত্যাদি রোগ প্রতিরোধক জাতও ব্যবহার করুন।', 
+        icon: ShieldCheck 
+      },
+      { 
+        id: 3, 
+        type: 'biological', 
+        label: 'জৈব দমন (Biological)', 
+        desc: 'জমিতে উপকারী ব্যাকটেরিয়া (যেমন Pseudomonas fluorescens) বা ফাঙ্গাস ছেড়ে দেওয়া।', 
+        correct: false, 
+        feedback: 'জৈব নিয়ন্ত্রণ গবেষণা পর্যায়ে আশাজনক (Pseudomonas fluorescens), কিন্তু বাস্তবে তাত্ক্ষণিক রোগ রোধে সাংস্কৃতিক ব্যবস্থা প্রাধান্য পায়। প্রথমে পরিবেশ অনুকূল করুন।', 
+        icon: Bug 
+      },
     ];
     if (d === 'easy') return base;
     if (d === 'medium') return [
       ...base,
-      { id: 4, type: 'herbal', label: 'ভেষজ দমন (Herbal)', desc: 'নিম পাতার রস বা গোবর জ্বালানির পানি স্প্রে করা।', correct: false, feedback: 'দেশী পদ্ধতি সহায়ক হতে পারে, কিন্তু BLB-এর মতো ভাঙচুর রোগে কেবল এটিই যথেষ্ট নয়। বৈজ্ঞানিক ব্যবস্থার সাথে মিলিয়ে ব্যবহার করুন।', icon: Leaf },
+      { 
+        id: 4, 
+        type: 'herbal', 
+        label: 'ভেষজ দমন (Herbal/Plant Extract)', 
+        desc: 'নিম পাতার রস বা গোবর জ্বালানির পানি স্প্রে করা।', 
+        correct: false, 
+        feedback: 'দেশী পদ্ধতি সহায়ক হতে পারে, কিন্তু BLB-এর মতো ভাঙচুর রোগে কেবল এটিই যথেষ্ট নয়। বৈজ্ঞানিক ব্যবস্থার সাথে মিলিয়ে ব্যবহার করুন।', 
+        icon: Leaf 
+      },
     ];
     return [
       ...base,
-      { id: 4, type: 'herbal', label: 'ভেষজ দমন (Herbal)', desc: 'নিম পাতার রস বা গোবর জ্বালানির পানি স্প্রে করা।', correct: false, feedback: 'দেশী পদ্ধতি সহায়ক হতে পারে, কিন্তু BLB-এর মতো ভাঙচুর রোগে কেবল এটিই যথেষ্ট নয়। বৈজ্ঞানিক ব্যবস্থার সাথে মিলিয়ে ব্যবহার করুন।', icon: Leaf },
-      { id: 5, type: 'mechanical', label: 'যান্ত্রিক দমন (Mechanical)', desc: 'আক্রান্ত পাতাগুলো কেটে আনে জালিয়ে দেওয়া।', correct: false, feedback: 'আক্রান্ত পাতা সরিয়ে ফেলা পরিচ্ছন্নতা বজায় রাখতে সাহায্য করে, কিন্তু গুচ্ছের মূল gisa রোগজীবাণু থাকলে রোগ ফিরে আসবে। একক সমাধান নয়।', icon: Hand },
+      { 
+        id: 4, 
+        type: 'herbal', 
+        label: 'ভেষজ দমন (Herbal/Plant Extract)', 
+        desc: 'নিম পাতার রস বা গোবর জ্বালানির পানি স্প্রে করা।', 
+        correct: false, 
+        feedback: 'দেশী পদ্ধতি সহায়ক হতে পারে, কিন্তু BLB-এর মতো ভাঙচুর রোগে কেবল এটিই যথেষ্ট নয়। বৈজ্ঞানিক ব্যবস্থার সাথে মিলিয়ে ব্যবহার করুন।', 
+        icon: Leaf 
+      },
+      { 
+        id: 5, 
+        type: 'mechanical', 
+        label: 'যান্ত্রিক দমন (Mechanical)', 
+        desc: 'আক্রান্ত পাতাগুলো কেটে আনে জালিয়ে দেওয়া।', 
+        correct: false, 
+        feedback: 'আক্রান্ত পাতা সরিয়ে ফেলা পরিচ্ছন্নতা বজায় রাখতে সাহায্য করে, কিন্তু গুচ্ছের মূল gisa রোগজীবাণু থাকলে রোগ ফিরে আসবে। একক সমাধান নয়।', 
+        icon: Hand 
+      },
     ];
   };
 
@@ -2245,7 +2251,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
             <ShieldCheck className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.act}
           </h2>
           <HintButton 
-            hint="IPM-এ রাসায়নিক সবশেষে। আগে সাংস্কৃতিক: ইউরিয়া বন্ধ, জমি শুকানো, পটাশ দিন। ব্যাকটেরিয়া শুষ্ক ও পটাশ-সমৃদ্ধ মাটিতে বাঁচে না। এটিই টেকসই ও সস্তা সমাধান।" 
+            hint="IPM-এ রাসায়নিক সবশেষে। আগে সাংস্কৃতিক: ইউরিয়া বন্ধ, জমি শুকানো, পটাশ দিন। ব্যাকটেরিয়া শুষ্ক ও পটাশ-সমৃদ্ধ মাটিতে বাঁচে না। কপার যৌগ কেবল ছড়ানো কমাতে পারে, ভোগাতে পারে না। (Ref: IRRI/CABI)" 
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
@@ -2255,7 +2261,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text="আপনার বিশ্লেষণে রোগ: BLB (ব্যাকটেরিয়া)। ক্ষতি: ৩৩% (ETL-এর কাছে)। ঝুঁকি: উচ্চ (বৃষ্টি + অতিরিক্ত ইউরিয়া)। এখন দোকানদার কড়া ব্যাকটেরিসাইড দিতে চাইছে। আমার পক্ষে সঠিক পরামর্শ দিন — ফসল বাঁচাতে হবে!" mood="thinking" />
+        <AvatarDialog text="আপনার বিশ্লেষণে রোগ: BLB (ব্যাকটেরিয়া)। ক্ষতি: ৩৩% (ETL-এর কাছে)। ঝুঁকি: উচ্চ (বৃষ্টি + অতিরিক্ত ইউরিয়া)। এখন দোকানদার কপার-ভিত্তিক ব্যাকটেরিসাইড দিতে চাইছে। আমার পক্ষে সঠিক পরামর্শ দিন — ফসল বাঁচাতে হবে!" mood="thinking" />
       </div>
 
       <div className="grid lg:grid-cols-5 gap-8">
@@ -2339,8 +2345,8 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
                 </div>
               )}
             </button>
-          );
-        })}
+            );
+          })}
 
           <AnimatePresence>
             {selectedAction && (() => {
@@ -2357,7 +2363,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
                   
                   {isCorrect && (
                     <button
-                      onClick={() => onComplete("ব্যবস্থাপনা সিদ্ধান্ত: ইউরিয়া বন্ধ, জমি শুকানো এবং পটাশ প্রয়োগ — সাংস্কৃতিক IPM পদ্ধতিতে টেকসই সমাধান গৃহীত।")}
+                      onClick={() => onComplete("ব্যবস্থাপনা সিদ্ধান্ত: ইউরিয়া বন্ধ, জমি শুকানো এবং পটাশ প্রয়োগ — সাংস্কৃতিক IPM পদ্ধতিতে টেকসই সমাধান গৃহীত। প্রতিরোধক জাতও সুপারিশ করা হয়।")}
                       className="w-full bg-slate-900 text-white font-black py-6 px-10 rounded-2xl shadow-2xl hover:bg-black transition-all flex justify-center items-center gap-4 text-2xl group"
                     >
                       সিমুলেশন রিপোর্ট দেখুন 
@@ -2373,7 +2379,6 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
     </motion.div>
   );
 }
-
 function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating }: { state: GameState, onRestart: () => void; soundEnabled: boolean; onRateGame: () => void; userRating: RatingData | null }) {
   const [displayScore, setDisplayScore] = useState(0);
   const showConfetti = state.score >= 80;

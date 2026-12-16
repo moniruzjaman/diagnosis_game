@@ -62,21 +62,21 @@ const SICK_SPOTS: Record<number, { x: number; y: number }> = {
 };
 
 const SYMPTOM_INFO: Record<number, { title: string; text: string }> = {
-  2: { title: 'সুঁই-ফোঁড়ার মতো বাদামী দাগ', text: 'পাতার মাঝ বরাবর ভুরু-ভুরু বাদামী দাগ, দুই প্রান্তে ধূসর কেন্দ্র — ধানের ব্লাস্ট (হাওয়া) রোগের আলামত। নমুনা সংগ্রহ করা হলো!' },
-  7: { title: 'পাতার কিনারায় ঢেউখেলানো হলুদ দাগ', text: 'পাতার কিনারা বরাবর পানি-ভেজা হলুদ সীমানা — ব্যাকটেরিয়াজনিত ধসা রোগ (BLB)-এর চেনা আলামত। নমুনা সংগ্রহ করা হলো!' },
-  12: { title: 'শীষের গলা কালচে পচন', text: 'শীষের গোড়ায় কালচে ভেজা পচন আর ভেতরে ফাঁপা কাণ্ড — মাজরা পোকা বা শীষ-পচা সন্দেহ করা যায়। নমুনা সংগ্রহ করা হলো!' },
-  18: { title: 'মরা কুঁড়ি (Deadheart) ও ফাঁপা কাণ্ড', text: 'কেন্দ্রের নতুন পাতা শুকিয়ে মরা কুঁড়ির মতো, টানলে সহজে ওঠে — কাণ্ড-ছিদ্রকারী মাজরা পোকার আলামত। নমুনা সংগ্রহ করা হলো!' },
-  24: { title: 'গোল খয়ারা দাগ, মাঝে ধূসর বিন্দু', text: 'পাতায় ছোট গোল লালচে-বাদামী দাগ, মাঝে ধূসর বিন্দু — খয়ারা দাগ (Brown Spot) রোগের আলামত। নমুনা সংগ্রহ করা হলো!' },
+  2: { title: 'প্রাথমিক পর্যায়ে V-আকৃতির হলুদ দাগ', text: 'পাতার কিনারা থেকে শুরুরelingen ঢেউখেলানো হলুদ দাগ নিচের দিকে ছড়িয়েছে — ব্যাকটেরিয়া জনিত ধসা রোগ (BLB, Xanthomonas oryzae pv. oryzae) এর প্রাথমিক লক্ষণ। নমুনা সংগ্রহ করা হলো!' },
+  7: { title: 'পাতার কিনারায় ঢেউখেলানো হলুদ দাগ', text: 'পাতার কিনারা বরাবর পানি-ভেজা হলুদ সীমানা, দাগ নিচের দিকে এগিয়েছে — BLB-এর класиিক লক্ষণ। নমুনা সংগ্রহ করা হলো!' },
+  12: { title: 'পরिपক্ক পর্যায়ে পাতা পুরো শুকিয়ে যাওয়া', text: 'দাগ পাতার অধিকাংশ ভাগ আড়াল করেছে, পাতা শুখিয়ে নিঝে গেছে — BLB-এর আক্রান্ত পর্যায়। শীর্ষের পাতা সবচেয়ে বেশি আক্রান্ত। নমুনা সংগ্রহ করা হলো!' },
+  18: { title: 'সকালে পাতার ডগায় ব্যাকটেরিয়াল রস (Ooze)', text: 'সকালে পাতার ডগায় আঠালো, পানির ফেনা-ফেনালো বিন্দু (ব্যাকটেরিয়াল রস) দেখা যাচ্ছে — এটি BLB-এর নির্দিষ্ট শনাক্তকারী। নমুনা সংগ্রহ করা হলো!' },
+  24: { title: 'নিচের পাতা থেকে শীর্ষে ছড়ানো', text: 'নিচের পুরানো পাতা আগে আক্রান্ত হয়ে শুকিয়েছে, এখন শীর্ষের নতুন পাতাও আক্রান্ত হচ্ছে — রোগ উপরের দিকে ছড়াচ্ছে। নমুনা সংগ্রহ করা হলো!' },
 };
 
 const FLAVOR_SPOTS: { id: string; x: number; y: number; title: string; text: string }[] = [
-  { id: 'frog', x: 21, y: 6, title: 'ধানের ব্যাঙ', text: 'শুধুই বন্ধু! ব্যাঙ রাতে ধানের মাছি ও মাজরা-মথ শিকার করে — ব্যাঙ মারবেন না, এদের পাহারাই সস্তা জৈবিক নিয়ন্ত্রণ।' },
-  { id: 'weed', x: 5, y: 10, title: 'দেশি আগাছা', text: 'দামি সার-পানি চুরি করা আগাছা। এখনই তুলে ফেলুন — হাতজালে শুঁড়সহ তোলা সবচেয়ে সস্তা ও নিরাপদ ব্যবস্থা।' },
-  { id: 'snail', x: 9, y: 12, title: 'শামুকের ডিমের গোছা', text: 'গোলাপি ডিমের গোছা মানে পতাত্রশামুক বাড়ছে — সরিষা-পানি ছিটিয়ে বা হাতে তুলে নিয়ন্ত্রণ করুন।' },
-  { id: 'fish', x: 12.5, y: 7.6, title: 'খালে মাছের ছপ', text: 'খালে মাছ থাকা মানে পানি এখনো প্রাণবন্ত। সেচ-নিষ্কাশনের মুখ পরীক্ষা করে নিন — জমিতে স্থায়ী পানি থাকলে শীষ-পচা বাড়ে।' },
-  { id: 'dragonfly', x: 16, y: 3, title: 'ঝিঁঝিঁ পোকা (Dragonfly)', text: 'ঝিঁঝিঁ পোকা খুবই উপকারী — এরা মশা, গাছ মাছি এবং ধানের ফুড়ো পোকা খায়। জমিতে ঝিঁঝিঁ পোকা দেখলে বুঝবেন প্রাকৃতিক ভারসাম্য ঠিক আছে।' },
-  { id: 'bird', x: 8, y: 1, title: 'চরা পাখি', text: 'পাখিদের মাঠে থাকা ভালো চিহ্ন। ছোট পাখিরা পোকামাকড় খায়। তাদের আশ্রয় দিতে মাঠের প্রান্তে কাঁটা বা ঝাউ রাখুন।' },
-  { id: 'spider', x: 3, y: 5, title: 'মাকড়সার জাল', text: 'গাছের মাঝপথে মাকড়সার জাল মানে সাকলিন মাকড়সা আছে — এরা ধানের পোকা খেয়ে বাঁচায়। বিষ spreye মাকড়সা মরে যায়, এগুঁতো থেকে দূরে থাকুন।' },
+  { id: 'frog', x: 21, y: 6, title: 'ধানের ব্যাঙ (Fejervarya limnocharis)', text: 'শুধুই বন্ধু! এই ব্যাঙরা রাতে BPH (বাদামী গাছ ফড়িং), শীষ-পচা মশা ও কোয়াকল শিকার করে। একটো ব্যাঙ এক রাতে ৫০-১০০টি পোকা খেতে পারে। এদের সংরক্ষণ করুন — বিষ বন্দ করুন। (Ref: IRRI Biological Control)' },
+  { id: 'weed', x: 5, y: 10, title: 'দেশি আগাছা (Echinochloa crus-galli)', text: 'বার্নিয়ার্ড গ্রাস বা শামা — ধানের প্রধান খরপতরা। এটি BLB ব্যাকটেরিয়ার বিকল্প পোষক (alternate host)। ফুল দিতে আগে কাটা দরকার। (Ref: IRRI Weed Management)' },
+  { id: 'snail', x: 9, y: 12, title: 'গোলাপি শামুক (Pomacea canaliculata)', text: 'গোলাপি ডিমের গোছা মানে আমেরিকান গোলাপি শামুক — এটি আক্রান্তাত্মক প্রজাতি (invasive species)। এরা বীজপোঁড়া ও টানার পাতা কাটে খায়। হাতে তুলে বের করুন বা বাড়ে IPM পদ্ধতি করুন। (Ref: FAO)' },
+  { id: 'fish', x: 12.5, y: 7.6, title: 'খালে মাছ (Rice field fish)', text: 'খালে মাছ থাকা মানে জলগুণ ভালো। মাছরা মশার লার্ভা ও পোকামাকড়ের ডিম খায়। সেচ-নিষ্কাশনের মুখ যেন মাছ ঘুরে বেড়াতে পারে। (Ref: IRRI Rice-Fish Systems)' },
+  { id: 'dragonfly', x: 16, y: 3, title: 'ঝিঁঝিঁ পোকা / ড্র্যাগনফ্লাই (Odonata)', text: 'ঝিঁঝিঁ পোকার লার্ভা (নাইমফ) জলে মশার লার্ভা খায়, প্রোয়াল পোকা মাছি, BPH ও গাছ মাছি শিকার করে। এক প্রোয়াল ঝিঁঝিঁ পোকা দিনে ৩০-১০০টি পোকা খায়। (Ref: CABI Biological Control)' },
+  { id: 'bird', x: 8, y: 1, title: 'চরা পাখি / মুনিয়া (Lonchura spp.)', text: 'পাখিদের মাঠে থাকা ভালো চিহ্ন। ছোট পাখিরা (মুনিয়া, টিআ, বাবুই) পোকামাকড় ও ডিম খায়। তাদের আশ্রয় দিতে মাঠের প্রান্তে ঝাউ বা কাঁটা রাখুন। বিষ স্প্রে পাখিদের ক্ষতি করে। (Ref: IRRI)' },
+  { id: 'spider', x: 3, y: 5, title: 'মাকড়সা (Tetragnatha, Lycosa spp.)', text: 'সাকলিন মাকড়সা (Tetragnatha) ধানের সারিতে জাল বানায় — এরা BPH, গাছ মাছি, শীষ-পচা মশা পড়ে খায়। একটা মাকড়সা মাসিক ২০০০+ পোকা খেতে পারে। রাসায়নিক স্প্রে মাকড়সা মেরে ফেলে। (Ref: IRRI Spider Conservation)' },
 ];
 
 // drifting blocky clouds (deterministic)
@@ -859,12 +859,19 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
         <>
           <div ref={joyBaseRef}
             onPointerDown={onJoyDown} onPointerMove={onJoyMove} onPointerUp={onJoyUp} onPointerCancel={onJoyUp}
-            className="absolute bottom-14 left-4 z-10 h-28 w-28 touch-none rounded-full border-2 border-white/25 bg-emerald-950/60">
-            <div ref={knobRef} className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/40 bg-emerald-400/80" />
+            role="application"
+            aria-label="গেম কন্ট্রোলার - দিক পরিবর্তনের জন্য টেনুন"
+            tabIndex={0}
+            className="absolute bottom-14 left-4 z-10 h-28 w-28 touch-none rounded-full border-2 border-white/25 bg-emerald-950/60 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+            <div ref={knobRef} className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/40 bg-emerald-400/80" aria-hidden="true" />
           </div>
           <button onClick={interact}
-            className="absolute bottom-16 right-4 z-10 flex h-20 w-20 touch-none flex-col items-center justify-center gap-1 rounded-full border-2 border-t-white/30 border-l-white/30 border-b-black/50 border-r-black/50 bg-yellow-400 text-green-950 shadow-xl transition active:scale-95">
-            <Search className="h-6 w-6" />
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); interact(); }}}
+            role="button"
+            aria-label="নমুনা সংগ্রহ করুন - পরীক্ষা বোতাম"
+            tabIndex={0}
+            className="absolute bottom-16 right-4 z-10 flex h-20 w-20 touch-none flex-col items-center justify-center gap-1 rounded-full border-2 border-t-white/30 border-l-white/30 border-b-black/50 border-r-black/50 bg-yellow-400 text-green-950 shadow-xl transition active:scale-95 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2 focus:ring-offset-emerald-950 min-h-[48px] min-w-[48px]">
+            <Search className="h-6 w-6" aria-hidden="true" />
             <span className="text-[11px] font-black leading-none">পরীক্ষা</span>
           </button>
         </>
