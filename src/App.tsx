@@ -2185,7 +2185,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text="আপনার বিশ্লেষণে রোগ: BLB (ব্যাকটেরিয়া)। ক্ষতি: ৩৩% (ETL-এর কাছে)। ঝুঁকি: উচ্চ (বৃষ্টি + অতিরিক্ত ইউরিয়া)। এখন দোকানদার কপার-ভিত্তিক ব্যাকটেরিসাইড দিতে চাইছে। আমার পক্ষে সঠিক পরামর্শ দিন — ফসল বাঁচাতে হবে!" mood="thinking" />
+        <AvatarDialog text="আপনার বিশ্লেষণে রোগ: BLB (ব্যাকটেরিয়া)। সিমুলেশনের নমুনা গুচ্ছের ৩৩%-এ লক্ষণ আছে—এটি incidence, ETL বা স্প্রে-সীমা নয়। ঝুঁকি: উচ্চ (বৃষ্টি + অতিরিক্ত ইউরিয়া)। এখন দোকানদার কপার-ভিত্তিক ব্যাকটেরিসাইড দিতে চাইছে। আমার পক্ষে প্রমাণভিত্তিক ও নিরাপদ সিদ্ধান্ত নিন।" mood="thinking" />
       </div>
 
       <div className="grid lg:grid-cols-5 gap-8">
