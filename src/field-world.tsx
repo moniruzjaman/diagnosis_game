@@ -63,14 +63,6 @@ const BASE_FLAVOR_SPOTS: { id: string; x: number; y: number; title: string; text
   { id: 'spider', x: 5, y: 3, title: 'মাকড়সা (প্রাকৃতিক শিকারি)', text: 'ধানক্ষেতে থাকা কিছু মাকড়সা জাল বা সক্রিয় শিকারের মাধ্যমে ছোট পোকা ধরে। কোন পোকা কতটা খায় তা প্রজাতি, আকার ও পরিবেশভেদে বদলায়; নির্দিষ্ট মাসিক সংখ্যার দাবি এখানে করা হচ্ছে না। অপ্রয়োজনীয় কীটনাশক উপকারী মাকড়সার ক্ষতি করতে পারে।' }
 ];
 
-// drifting blocky clouds (deterministic)
-const CLOUDS = [0, 1, 2, 3, 4].map((i) => ({
-  x: (i * 7.3 + 2) % (MAP_W + 6),
-  y: 1.2 + (i % 3) * 1.6,
-  w: 3 + (i % 3) * 1.4,
-  speed: 0.5 + (i % 4) * 0.22,
-}));
-
 const tileHash = (x: number, y: number): number => {
   let h = (x * 374761393 + y * 668265263) | 0;
   h = ((h ^ (h >>> 13)) * 1274126177) | 0;
