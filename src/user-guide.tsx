@@ -10,6 +10,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { InstallButton } from './install-button';
 import {
   ChevronRight, GraduationCap, HelpCircle, Lightbulb, MousePointerClick,
   Search, Share2, Sprout, Wheat, X,
@@ -213,6 +214,8 @@ export function GuideShell({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}
+
+      <InstallButton />
 
       {/* Floating guide button — visible on every page */}
       <button

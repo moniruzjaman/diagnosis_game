@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "KrishiAI কৃষি শেখার গেম হাব",
+  "short_name": "KrishiAI Games",
+  "description": "তিনটি বাংলা কৃষি শিক্ষামূলক গেম ও ধানের ডাক্তার শেখার যাত্রা।",
+  "lang": "bn",
+  "start_url": "/games",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f8f1",
+  "theme_color": "#063b2c",
+  "categories": ["education", "games"],
+  "icons": [
+    {
+      "src": "/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
