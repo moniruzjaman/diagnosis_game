@@ -6,9 +6,15 @@ import './index.css';
 
 if (window.location.protocol === 'https:' && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js').catch((error: unknown) => {
-      console.error('Service worker registration failed:', error);
-    });
+    void navigator.serviceWorker
+      .register(`${import.meta.env.BASE_URL}sw.js`, {
+        scope: import.meta.env.BASE_URL,
+        updateViaCache: 'none',
+      })
+      .then((registration) => registration.update())
+      .catch((error: unknown) => {
+        console.error('Service worker registration failed:', error);
+      });
   });
 }
 
