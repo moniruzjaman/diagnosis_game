@@ -39,6 +39,11 @@ jobs:
       - name: PWA manifest, icons and offline checks
         run: npm run test:pwa
 
+      - name: GitHub Pages base-path build and PWA validation
+        run: npm run build && npm run test:pwa
+        env:
+          GITHUB_PAGES: "true"
+
       - name: Game-Anything gameplay smoke checks
         run: |
           set -o pipefail
