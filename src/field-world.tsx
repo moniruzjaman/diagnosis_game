@@ -101,11 +101,12 @@ interface FieldWorldProps {
   soundEnabled: boolean;
   hintsUsed: number;
   onSymptomFound: (id: number) => void;
+  onFieldDiscovery: (title: string, text: string) => void;
 }
 
 interface PopupInfo { title: string; text: string }
 
-export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSymptomFound }: FieldWorldProps) {
+export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSymptomFound, onFieldDiscovery }: FieldWorldProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
@@ -126,8 +127,8 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
   const beaconRef = useRef<{ x: number; y: number; until: number } | null>(null);
   const floatsRef = useRef<{ x: number; y: number; t0: number; text: string }[]>([]);
   const lastWalkRef = useRef(0);
-  const propsRef = useRef({ hotspots, soundEnabled, touchMode, onSymptomFound });
-  propsRef.current = { hotspots, soundEnabled, touchMode, onSymptomFound };
+  const propsRef = useRef({ hotspots, soundEnabled, touchMode, onSymptomFound, onFieldDiscovery });
+  propsRef.current = { hotspots, soundEnabled, touchMode, onSymptomFound, onFieldDiscovery };
   const flavorTimerRef = useRef<number | null>(null);
 
   // hint → beacon over the nearest unfound sample (light pillar, 6s)
@@ -175,12 +176,14 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       setPopup(SYMPTOM_INFO[id]);
       playSound('success', propsRef.current.soundEnabled);
       propsRef.current.onSymptomFound(id);
+      propsRef.current.onFieldDiscovery(SYMPTOM_INFO[id].title, SYMPTOM_INFO[id].text);
     } else {
       const f = FLAVOR_SPOTS.find((s) => s.id === bestId)!;
       flavorFoundRef.current.add(f.id);
       floatsRef.current.push({ x: f.x, y: f.y - 0.6, t0: performance.now(), text: '👀 পরীক্ষা' });
       setFlavorToast({ title: f.title, text: f.text });
       playSound('click', propsRef.current.soundEnabled);
+      propsRef.current.onFieldDiscovery(f.title, f.text);
       if (flavorTimerRef.current) window.clearTimeout(flavorTimerRef.current);
       flavorTimerRef.current = window.setTimeout(() => setFlavorToast(null), 5000);
     }
