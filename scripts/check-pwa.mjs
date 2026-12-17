@@ -42,6 +42,13 @@ if (!sw.includes('request.mode === \'navigate\'') || !sw.includes('api/')) {
 if (!html.includes(`${expectedBase}manifest.webmanifest`)) {
   fail(`built HTML does not reference the manifest at ${expectedBase}`);
 }
+const precachePath = path.join(dist, 'precache-manifest.json');
+if (!fs.existsSync(precachePath)) fail('built precache manifest is missing');
+const precacheAssets = JSON.parse(fs.readFileSync(precachePath, 'utf8'));
+if (!Array.isArray(precacheAssets) || precacheAssets.length === 0) fail('precache manifest must include built application assets');
+for (const asset of precacheAssets) {
+  if (!fs.existsSync(path.join(dist, asset))) fail(`precache asset is missing from build: ${asset}`);
+}
 for (const asset of ['sw.js', 'manifest.webmanifest', 'icons/app-192.png', 'icons/app-512.png']) {
   if (!fs.existsSync(path.join(dist, asset))) fail(`built PWA asset is missing: ${asset}`);
 }
