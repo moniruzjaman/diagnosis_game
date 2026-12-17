@@ -1373,6 +1373,64 @@ export default function App() {
     setShowProfileDialog(false);
   }, []);
 
+  const shareGameResult = useCallback(async (state: GameState, learnerName?: string) => {
+    const title = 'ধানের ডাক্তার — খেলার ফলাফল';
+    const skills = [
+      ['মাঠ পর্যবেক্ষণ', 'perfect_scout'], ['রোগ নির্ণয়', 'sharp_eye'],
+      ['ক্ষতি পরিমাপ', 'master_surveyor'], ['ঝুঁকি বিশ্লেষণ', 'risk_analyst'],
+      ['IPM সিদ্ধান্ত', 'ipm_strategist'],
+    ] as const;
+    const demonstrated = skills.filter(([, id]) => state.unlockedAchievements.includes(id)).map(([label]) => label);
+    const skillText = demonstrated.length ? demonstrated.join(' • ') : 'আরও অনুশীলনের সুযোগ আছে';
+    const text = `আমি KrishiAI-এর ধানের ডাক্তার সিমুলেশন সম্পন্ন করেছি। স্কোর: ${state.score}/100। এই খেলায় দেখানো দক্ষতা: ${skillText}। আপনিও খেলুন: ${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
+    const url = `${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200; canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      const gradient = ctx.createLinearGradient(0, 0, 1200, 630);
+      gradient.addColorStop(0, '#052e22'); gradient.addColorStop(1, '#14532d');
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1200, 630);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(64, 64, 10, 500);
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('KRISHIAI • GAME RESULT', 108, 112);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.fillText('ধানের ডাক্তার', 108, 202);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('সিমুলেশন সম্পন্ন', 108, 250);
+      ctx.fillStyle = '#facc15'; ctx.font = 'bold 112px sans-serif'; ctx.fillText(String(state.score), 108, 405);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.fillText('/ 100', 310, 405);
+      ctx.fillStyle = '#d1fae5'; ctx.font = '26px sans-serif'; ctx.fillText('স্কোর', 110, 450);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 27px sans-serif'; ctx.fillText('এই খেলায় প্রদর্শিত দক্ষতা', 600, 330);
+      ctx.font = '24px sans-serif';
+      skills.forEach(([label, id], index) => {
+        const y = 380 + index * 43;
+        const earned = state.unlockedAchievements.includes(id);
+        ctx.fillStyle = earned ? '#86efac' : '#94a3b8';
+        ctx.fillText(`${earned ? '✓' : '○'}  ${label}`, 600, y);
+      });
+      ctx.fillStyle = '#bbf7d0'; ctx.font = '22px sans-serif'; ctx.fillText('খেলুন • শিখুন • মাঠে যাচাই করুন', 108, 555);
+      ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif'; ctx.fillText('game.krishiai.live', 930, 585);
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Image export failed')), 'image/png'));
+      const file = new File([blob], 'krishiai-game-result.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+        await navigator.share({ title, text, url, files: [file] });
+        return;
+      }
+      const imageUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = imageUrl; link.download = 'krishiai-game-result.png'; link.click();
+      window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1500);
+      if (navigator.share) await navigator.share({ title, text, url });
+      else {
+        await navigator.clipboard.writeText(text);
+        window.alert(language === 'bn' ? 'ফলাফলের ছবি ডাউনলোড হয়েছে এবং শেয়ার লেখা কপি হয়েছে।' : 'Result image downloaded and share text copied.');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      try { await navigator.clipboard.writeText(text); window.alert(language === 'bn' ? 'শেয়ার লেখা কপি হয়েছে।' : 'Share text copied.'); }
+      catch { window.prompt(language === 'bn' ? 'শেয়ার লেখা কপি করুন:' : 'Copy share text:', text); }
+    }
+  }, [language]);
+
   const handleShare = useCallback(async () => {
     const shareData = {
       title: 'KrishiAI Game Hub',
@@ -1676,13 +1734,13 @@ export default function App() {
           {activeGame === 'anything' && <GameAnythingTab key="game-anything" />}
           {activeGame === 'diagnosis' && (
             <>
-              {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} />}
+              {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} experience={profile?.experience ?? DEFAULT_PROFILE.experience} />}
               {gameState.phase === 'observe' && <PhaseObserve key="observe" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('diagnose'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'measure' && <PhaseMeasure key="measure" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'think' && <PhaseThink key="think" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'act' && <PhaseAct key="act" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary', gameState.score + Math.round(20 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} />}
+              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} onShare={() => shareGameResult(gameState, profile?.name)} />}
             </>
           )}
         </AnimatePresence>
@@ -1705,7 +1763,7 @@ export default function App() {
 
 // --- Phase Components ---
 
-function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () => void; difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void }) {
+function IntroScreen({ onStart, difficulty, onDifficultyChange, experience }: { onStart: () => void; difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void; experience: ExperienceLevel }) {
   return (
     <motion.div 
       initial={{ opacity: 0 }} 
@@ -2678,7 +2736,7 @@ function PhaseAct({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUse
     </motion.div>
   );
 }
-function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating }: { state: GameState, onRestart: () => void; soundEnabled: boolean; onRateGame: () => void; userRating: RatingData | null }) {
+function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating, onShare }: { state: GameState, onRestart: () => void; soundEnabled: boolean; onRateGame: () => void; userRating: RatingData | null; onShare: () => void }) {
   const [displayScore, setDisplayScore] = useState(0);
   const showConfetti = state.score >= 80;
 
