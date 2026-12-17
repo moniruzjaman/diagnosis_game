@@ -1104,7 +1104,7 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
               <p className="text-sm font-semibold text-yellow-200">{copy.learningPathSubtitle}</p>
             </div>
           </div>
-          <div className="rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-black text-yellow-300">{copy.progress}: {doneCount}/৩ • {totalXP(journey)} XP</div>
+          <div className="rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-black text-yellow-300">{copy.progress}: {copy.progressCount(doneCount, JOURNEY_STAGES.length)} • {totalXP(journey)} XP</div>
         </div>
 
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-green-950/80">
@@ -1115,18 +1115,19 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
           {JOURNEY_STAGES.map((stage) => {
             const prog = journey.stages[stage.id];
             const isNext = next?.id === stage.id;
+            const localized = copy.stageCopy[stage.id];
             return (
               <div key={stage.id} className={`flex flex-col rounded-2xl border p-4 ${prog.done ? 'border-emerald-400/60 bg-emerald-500/10' : isNext ? 'border-yellow-400 bg-yellow-400/10' : 'border-white/10 bg-green-950/50'}`}>
                 <div className="flex items-center justify-between">
                   <div className={`rounded-xl p-2.5 ${prog.done ? 'bg-emerald-400 text-green-950' : isNext ? 'bg-yellow-400 text-green-950' : 'bg-white/10 text-white/70'}`}>{stageIcon[stage.id]}</div>
-                  <span className="text-xs font-black text-white/50">{copy.steps} {stage.step}</span>
+                  <span className="text-xs font-black text-white/50">{copy.steps} {localized.step}</span>
                 </div>
-                <h3 className="mt-3 text-lg font-black text-white">{stage.title}</h3>
-                <p className="text-xs font-bold text-yellow-200">{stage.skill} • {stage.short}</p>
-                <p className="mt-1 flex-1 text-xs leading-5 text-white/70">{stage.detail}</p>
+                <h3 className="mt-3 text-lg font-black text-white">{localized.title}</h3>
+                <p className="text-xs font-bold text-yellow-200">{localized.skill} • {localized.short}</p>
+                <p className="mt-1 flex-1 text-xs leading-5 text-white/70">{localized.detail}</p>
                 <div className="mt-3 flex items-center justify-between gap-2">
                   {prog.done
-                    ? <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-300"><CheckCircle className="h-4 w-4" /> ✓ • {prog.bestScore} XP</span>
+                    ? <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-300"><CheckCircle className="h-4 w-4" /> {copy.completedStage(prog.bestScore)}</span>
                     : <span className="text-xs font-bold text-white/50">{isNext ? copy.nextStage : copy.anytime}</span>}
                   <button onClick={() => onLaunch(stage.tab)} className={`rounded-lg px-3 py-2 text-xs font-black transition ${prog.done ? 'border border-emerald-300/40 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30' : 'bg-yellow-400 text-green-950 hover:bg-yellow-300'}`}>
                     {prog.done ? copy.replay : copy.play}
@@ -1150,7 +1151,7 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
         )}
 
         {!riceDoctor && next && (
-          <p className="text-center text-xs text-white/60">পরামর্শ: পরের ধাপ — <b className="text-yellow-300">{next.title}</b> ({next.skill})। প্রতিটি ধাপ সম্পন্ন হলে অগ্রগতি এই পেজেই সংরক্ষিত থাকবে।</p>
+          <p className="text-center text-xs text-white/60">{copy.recommendation(copy.stageCopy[next.id].title, copy.stageCopy[next.id].skill)}</p>
         )}
       </div>
     </motion.section>
@@ -1193,7 +1194,7 @@ const GameHub = ({ onLaunch, journey, profile, copy }: { onLaunch: (game: Exclud
           <p className="mt-3 max-w-2xl text-sm leading-7 text-green-100/80 sm:text-base">{copy.homeDescription}</p>
           {next && (
             <button onClick={() => onLaunch(next.tab)} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-black text-green-950 shadow-lg transition hover:bg-yellow-300 active:scale-95">
-              {doneCount === 0 ? copy.startFirst : copy.nextStep(next.short)} <ArrowRight className="h-5 w-5" />
+              {doneCount === 0 ? copy.startFirst : copy.nextStep(copy.stageCopy[next.id].short)} <ArrowRight className="h-5 w-5" />
             </button>
           )}
           {!next && <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-400/15 px-4 py-3 text-sm font-black text-emerald-200"><Trophy className="h-5 w-5" /> {copy.completedPath}</div>}

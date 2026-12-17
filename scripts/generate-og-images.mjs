@@ -5,12 +5,17 @@
  * Colors: Bangladesh Green #006A4E, Red #D62618, Gold #F4C600, White #FFFFFF
  */
 
-import { createCanvas } from 'canvas';
+import { createCanvas, registerFont } from 'canvas';
 import fs from 'node:fs';
 import path from 'node:path';
 
 const WIDTH = 1200;
 const HEIGHT = 630;
+
+const BENGALI_FONT = '/usr/share/fonts/truetype/noto/NotoSansBengali-Regular.ttf';
+const BENGALI_FONT_BOLD = '/usr/share/fonts/truetype/noto/NotoSansBengali-SemiBold.ttf';
+if (fs.existsSync(BENGALI_FONT)) registerFont(BENGALI_FONT, { family: 'Noto Sans Bengali', weight: '400' });
+if (fs.existsSync(BENGALI_FONT_BOLD)) registerFont(BENGALI_FONT_BOLD, { family: 'Noto Sans Bengali', weight: '700' });
 
 // Bangladesh official colors
 const COLORS = {
@@ -123,7 +128,7 @@ function drawRicePlant(ctx, x, y, scale = 1) {
 function drawBadge(ctx, x, y, text, bgColor, textColor = COLORS.white) {
   const padding = 16;
   const fontSize = 23;
-  ctx.font = `bold ${fontSize}px "Arial", sans-serif`;
+  ctx.font = `bold ${fontSize}px "Noto Sans Bengali", Arial, sans-serif`;
   const textWidth = ctx.measureText(text).width;
   const w = textWidth + padding * 2;
   const h = fontSize + 16;
@@ -333,34 +338,34 @@ function generateHubImage() {
   ctx.fillStyle = 'rgba(244,198,0,0.16)'; ctx.fill();
   ctx.strokeStyle = 'rgba(244,198,0,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 19px Arial, sans-serif';
+  ctx.font = 'bold 19px "Noto Sans Bengali", Arial, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('KRISHIAI  •  INTERACTIVE FARM GAMES', 234, 70);
+  ctx.fillText('স্মার্ট কৃষি  •  ইন্টার‍্যাক্টিভ গেম', 234, 70);
 
   // The hook is a question, not a generic product label.
   ctx.textAlign = 'left';
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 57px Arial, sans-serif';
-  ctx.fillText('CAN YOU', 66, 178);
+  ctx.font = 'bold 57px "Noto Sans Bengali", Arial, sans-serif';
+  ctx.fillText('আপনি কি', 66, 178);
   ctx.fillStyle = '#f5d46f';
-  ctx.fillText('READ THE FIELD?', 66, 244);
+  ctx.fillText('মাঠ পড়তে পারেন?', 66, 244);
 
   ctx.fillStyle = 'rgba(255,255,255,0.9)';
-  ctx.font = '23px Arial, sans-serif';
-  ctx.fillText('Spot crop symptoms. Make smarter farm decisions.', 69, 291);
+  ctx.font = '23px "Noto Sans Bengali", Arial, sans-serif';
+  ctx.fillText('লক্ষণ চিনুন। আরও ভালো কৃষি সিদ্ধান্ত নিন।', 69, 291);
 
   // Three game promises, designed as a compact conversion strip.
   const chips = [
-    { x: 66, w: 218, label: '01  SPOT THE SIGNS' },
-    { x: 294, w: 220, label: '02  CHOOSE WISELY' },
-    { x: 524, w: 225, label: '03  EXPLORE THE FIELD' },
+    { x: 66, w: 218, label: '০১  আলামত দেখুন' },
+    { x: 294, w: 220, label: '০২  বুদ্ধিমান সিদ্ধান্ত' },
+    { x: 524, w: 225, label: '০৩  মাঠ ঘুরে দেখুন' },
   ];
   for (const chip of chips) {
     drawRoundedRect(ctx, chip.x, 337, chip.w, 43, 12);
     ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fill();
     ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = COLORS.white;
-    ctx.font = 'bold 14px Arial, sans-serif';
+    ctx.font = 'bold 14px "Noto Sans Bengali", Arial, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(chip.label, chip.x + chip.w / 2, 359);
   }
@@ -370,14 +375,14 @@ function generateHubImage() {
   ctx.fillStyle = COLORS.red; ctx.fill();
   ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 27px Arial, sans-serif';
+  ctx.font = 'bold 27px "Noto Sans Bengali", Arial, sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('PLAY FREE  →', 183, 452);
+  ctx.fillText('ফ্রি খেলুন  →', 183, 452);
 
   ctx.fillStyle = 'rgba(255,255,255,0.68)';
-  ctx.font = '17px Arial, sans-serif';
+  ctx.font = '17px "Noto Sans Bengali", Arial, sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('Three Bengali games  •  Learn by doing', 68, 535);
+  ctx.fillText('তিনটি বাংলা গেম  •  খেলতে খেলতে শিখুন', 68, 535);
 
   // Safe-area frame for social-feed crops.
   ctx.strokeStyle = 'rgba(244,198,0,0.58)';
@@ -398,23 +403,23 @@ function generateDoctorImage() {
 
   // Title
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 64px "Arial", sans-serif';
+  ctx.font = 'bold 64px "Noto Sans Bengali", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Dhaner Daktar Simulation', centerX, centerY - 130);
+  ctx.fillText('ধানের ডাক্তার সিমুলেশন', centerX, centerY - 130);
 
   // Subtitle
-  ctx.font = '32px "Arial", sans-serif';
+  ctx.font = '32px "Noto Sans Bengali", Arial, sans-serif';
   ctx.fillStyle = COLORS.gold;
-  ctx.fillText('Rice Doctor - Bacterial Leaf Blight Diagnosis', centerX, centerY - 80);
+  ctx.fillText('ধানের রোগ দেখুন ও সঠিক সিদ্ধান্ত নিন', centerX, centerY - 80);
 
   // Phase indicators
   const phases = [
-    { icon: '👁', label: 'Observe', color: COLORS.green },
-    { icon: '🔬', label: 'Diagnose', color: COLORS.red },
-    { icon: '📏', label: 'Measure', color: COLORS.gold },
-    { icon: '🧠', label: 'Think', color: '#2196F3' },
-    { icon: '🛡', label: 'Act', color: '#9C27B0' },
+    { icon: '👁', label: 'দেখুন', color: COLORS.green },
+    { icon: '🔬', label: 'নির্ণয়', color: COLORS.red },
+    { icon: '📏', label: 'মাপুন', color: COLORS.gold },
+    { icon: '🧠', label: 'ভাবুন', color: '#2196F3' },
+    { icon: '🛡', label: 'ব্যবস্থা', color: '#9C27B0' },
   ];
 
   phases.forEach((phase, i) => {
@@ -428,28 +433,28 @@ function generateDoctorImage() {
     ctx.fill();
 
     // Icon
-    ctx.font = '32px "Arial", sans-serif';
+    ctx.font = '32px "Noto Sans Bengali", Arial, sans-serif';
     ctx.fillStyle = COLORS.white;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(phase.icon, x, y + 2);
 
     // Label
-    ctx.font = 'bold 19px "Arial", sans-serif';
+    ctx.font = 'bold 19px "Noto Sans Bengali", Arial, sans-serif';
     ctx.fillText(phase.label, x, y + 55);
   });
 
   // Key features
   const features = [
-    'Differential Diagnosis: Blast vs BLS vs Sheath Blight',
-    'Growth-Stage ETL Thresholds (IRRI/CABI)',
-    'IPM Pyramid: Cultural > Biological > Chemical',
-    'No Effective Bactericides - Science-Based Advice',
+    'আলামত মিলিয়ে রোগ আলাদা করুন',
+    'বৃদ্ধি-পর্যায়ের সীমা বুঝুন',
+    'সমন্বিত বালাই ব্যবস্থাপনা (IPM)',
+    'বৈজ্ঞানিক পরামর্শ, অকারণ ওষুধ নয়',
   ];
 
   features.forEach((feature, i) => {
     ctx.fillStyle = COLORS.white;
-    ctx.font = '21px "Arial", sans-serif';
+    ctx.font = '21px "Noto Sans Bengali", Arial, sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText('✓ ' + feature, centerX - 350, centerY + 100 + i * 35);
   });
@@ -463,15 +468,15 @@ function generateDoctorImage() {
   drawRoundedRect(ctx, centerX - 100, HEIGHT - 110, 200, 55, 27);
   ctx.fill();
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 30px "Arial", sans-serif';
+  ctx.font = 'bold 30px "Noto Sans Bengali", Arial, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('START DIAGNOSIS', centerX, HEIGHT - 85);
+  ctx.fillText('নির্ণয় শুরু করুন', centerX, HEIGHT - 85);
 
   // Tagline
   ctx.fillStyle = COLORS.gold;
-  ctx.font = 'italic 24px "Arial", sans-serif';
+  ctx.font = 'italic 24px "Noto Sans Bengali", Arial, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('Science Meets Farming', centerX, HEIGHT - 35);
+  ctx.fillText('বিজ্ঞান ও কৃষির মিলন', centerX, HEIGHT - 35);
 
   return canvas.toBuffer('image/jpeg', { quality: 0.92 });
 }
@@ -487,24 +492,24 @@ function generateScoutImage() {
 
   // Title
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 64px "Arial", sans-serif';
+  ctx.font = 'bold 64px "Noto Sans Bengali", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Rice Field Scout', centerX, centerY - 130);
+  ctx.fillText('ধানের মাঠ গোয়েন্দা', centerX, centerY - 130);
 
   // Subtitle
-  ctx.font = '32px "Arial", sans-serif';
+  ctx.font = '32px "Noto Sans Bengali", Arial, sans-serif';
   ctx.fillStyle = COLORS.gold;
-  ctx.fillText('Minecraft-Style Field Exploration', centerX, centerY - 80);
+  ctx.fillText('মাঠে হাঁটুন, আলামত খুঁজুন', centerX, centerY - 80);
 
   // Feature highlights
   const highlights = [
-    { icon: '🎮', text: 'WASD / Joystick Controls' },
-    { icon: '🗺', text: 'Minimap with Hint Beacon' },
-    { icon: '🎒', text: 'Hotbar Sample Collection' },
-    { icon: '🐸', text: '7 Beneficial Organisms' },
-    { icon: '📱', text: 'Touch & Keyboard Ready' },
-    { icon: '♿', text: 'Screen Reader Support' },
+    { icon: '🎮', text: 'কীবোর্ড / জয়স্টিক' },
+    { icon: '🗺', text: 'ইঙ্গিতসহ মানচিত্র' },
+    { icon: '🎒', text: 'নমুনা সংগ্রহ' },
+    { icon: '🐸', text: 'উপকারী জীব চিনুন' },
+    { icon: '📱', text: 'টাচ ও কীবোর্ড' },
+    { icon: '♿', text: 'স্ক্রিন রিডার সহায়তা' },
   ];
 
   highlights.forEach((h, i) => {
@@ -519,12 +524,12 @@ function generateScoutImage() {
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    ctx.font = '28px "Arial", sans-serif';
+    ctx.font = '28px "Noto Sans Bengali", Arial, sans-serif';
     ctx.fillStyle = COLORS.white;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(h.icon, x, y - 5);
-    ctx.font = 'bold 16px "Arial", sans-serif';
+    ctx.font = 'bold 16px "Noto Sans Bengali", Arial, sans-serif';
     ctx.fillText(h.text, x, y + 25);
   });
 
@@ -551,7 +556,7 @@ function generateScoutImage() {
   ctx.arc(centerX, centerY - 20, 12, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = COLORS.white;
-  ctx.font = '16px "Arial", sans-serif';
+  ctx.font = '16px "Noto Sans Bengali", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('👨‍🌾', centerX, centerY - 16);
@@ -583,7 +588,7 @@ function generateScoutImage() {
     { x: WIDTH - 180, y: HEIGHT - 150, icon: '🐦' },
   ];
   beneficials.forEach(b => {
-    ctx.font = '28px "Arial", sans-serif';
+    ctx.font = '28px "Noto Sans Bengali", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(b.icon, b.x, b.y);
@@ -594,14 +599,14 @@ function generateScoutImage() {
   drawRoundedRect(ctx, centerX - 100, HEIGHT - 110, 200, 55, 27);
   ctx.fill();
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 30px "Arial", sans-serif';
+  ctx.font = 'bold 30px "Noto Sans Bengali", Arial, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('EXPLORE FIELD', centerX, HEIGHT - 85);
+  ctx.fillText('মাঠ অনুসন্ধান করুন', centerX, HEIGHT - 85);
 
   // Tagline
   ctx.fillStyle = COLORS.gold;
-  ctx.font = 'italic 24px "Arial", sans-serif';
-  ctx.fillText('Walk the Rows. Spot the Signs.', centerX, HEIGHT - 35);
+  ctx.font = 'italic 24px "Noto Sans Bengali", Arial, sans-serif';
+  ctx.fillText('সারি ধরে হাঁটুন, আলামত খুঁজুন', centerX, HEIGHT - 35);
 
   return canvas.toBuffer('image/jpeg', { quality: 0.92 });
 }
@@ -617,22 +622,22 @@ function generateFarmerImage() {
 
   // Title
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 64px "Arial", sans-serif';
+  ctx.font = 'bold 64px "Noto Sans Bengali", Arial, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Smart Farmer 3.0', centerX, centerY - 130);
+  ctx.fillText('স্মার্ট কৃষক ৩.০', centerX, centerY - 130);
 
   // Subtitle
-  ctx.font = '32px "Arial", sans-serif';
+  ctx.font = '32px "Noto Sans Bengali", Arial, sans-serif';
   ctx.fillStyle = COLORS.gold;
-  ctx.fillText('IPM Decision Making Game', centerX, centerY - 80);
+  ctx.fillText('সমন্বিত বালাই ব্যবস্থাপনা', centerX, centerY - 80);
 
   // Decision cards
   const decisions = [
-    { label: 'Cultural', desc: 'Stop Urea, Drain Water, Add Potash', color: COLORS.green, correct: true },
-    { label: 'Chemical', desc: 'Copper Spray (Limited Effect)', color: COLORS.red, correct: false },
-    { label: 'Biological', desc: 'Pseudomonas fluorescens', color: '#2196F3', correct: false },
-    { label: 'Mechanical', desc: 'Remove Infected Leaves', color: COLORS.gold, correct: false },
+    { label: 'সাংস্কৃতিক', desc: 'ইউরিয়া বন্ধ, পানি ঝরান, পটাশ দিন', color: COLORS.green, correct: true },
+    { label: 'রাসায়নিক', desc: 'কপার স্প্রে (সীমিত ফল)', color: COLORS.red, correct: false },
+    { label: 'জৈবিক', desc: 'উপকারী জীব ব্যবহার করুন', color: '#2196F3', correct: false },
+    { label: 'যান্ত্রিক', desc: 'আক্রান্ত পাতা সরান', color: COLORS.gold, correct: false },
   ];
 
   decisions.forEach((d, i) => {
@@ -649,13 +654,13 @@ function generateFarmerImage() {
 
     // Label
     ctx.fillStyle = COLORS.white;
-    ctx.font = 'bold 24px "Arial", sans-serif';
+    ctx.font = 'bold 24px "Noto Sans Bengali", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(d.label, x, y - 35);
 
     // Description
-    ctx.font = '16px "Arial", sans-serif';
+    ctx.font = '16px "Noto Sans Bengali", Arial, sans-serif';
     ctx.fillStyle = d.correct ? COLORS.gold : COLORS.white;
     // Wrap text
     const words = d.desc.split(' ');
@@ -675,15 +680,15 @@ function generateFarmerImage() {
     ctx.fillText(line, x, lineY);
 
     // Check/X mark — keep this compact so it stays inside each card.
-    ctx.font = 'bold 16px "Arial", sans-serif';
+    ctx.font = 'bold 16px "Noto Sans Bengali", Arial, sans-serif';
     ctx.fillStyle = d.correct ? COLORS.gold : COLORS.white;
-    ctx.fillText(d.correct ? '✓ APPROVED' : '✗ NOT RECOMMENDED', x, y + 65);
+    ctx.fillText(d.correct ? '✓ ভালো পছন্দ' : '✗ এড়িয়ে চলুন', x, y + 65);
   });
 
   // IPM Pyramid visual
   const pyramidY = centerY + 120;
   const pyramidColors = [COLORS.green, '#2196F3', COLORS.gold, COLORS.red];
-  const pyramidLabels = ['Cultural (Base)', 'Biological', 'Mechanical', 'Chemical (Top)'];
+  const pyramidLabels = ['সাংস্কৃতিক (ভিত্তি)', 'জৈবিক', 'যান্ত্রিক', 'রাসায়নিক (শীর্ষ)'];
   pyramidLabels.forEach((label, i) => {
     const w = 300 - i * 50;
     const h = 30;
@@ -695,7 +700,7 @@ function generateFarmerImage() {
     ctx.fill();
 
     ctx.fillStyle = COLORS.white;
-    ctx.font = 'bold 17px "Arial", sans-serif';
+    ctx.font = 'bold 17px "Noto Sans Bengali", Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(label, centerX, y + h/2 + 2);
@@ -710,14 +715,14 @@ function generateFarmerImage() {
   drawRoundedRect(ctx, centerX - 100, HEIGHT - 110, 200, 55, 27);
   ctx.fill();
   ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 30px "Arial", sans-serif';
+  ctx.font = 'bold 30px "Noto Sans Bengali", Arial, sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('MAKE DECISIONS', centerX, HEIGHT - 85);
+  ctx.fillText('সিদ্ধান্ত নিন', centerX, HEIGHT - 85);
 
   // Tagline
   ctx.fillStyle = COLORS.gold;
-  ctx.font = 'italic 24px "Arial", sans-serif';
-  ctx.fillText('Cultural First. Chemical Last.', centerX, HEIGHT - 35);
+  ctx.font = 'italic 24px "Noto Sans Bengali", Arial, sans-serif';
+  ctx.fillText('আগে সাংস্কৃতিক, শেষে রাসায়নিক', centerX, HEIGHT - 35);
 
   return canvas.toBuffer('image/jpeg', { quality: 0.92 });
 }
@@ -745,7 +750,7 @@ async function main() {
 
   console.log('All OG images generated successfully!');
   console.log('Colors used: Bangladesh Green (#006A4E), Red (#D62618), Gold (#F4C600), White');
-  console.log('No Bangla fonts used - English text only for reliable rendering');
+  console.log('Bangla typography enabled when Noto Sans Bengali is available; committed .b64 assets are used in production builds');
 }
 
 main().catch(console.error);
