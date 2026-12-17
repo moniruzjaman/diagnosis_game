@@ -53,6 +53,7 @@ for (const asset of precacheAssets) {
   if (!fs.existsSync(path.join(dist, asset))) fail(`precache asset is missing from build: ${asset}`);
 }
 if (!html.includes(`${expectedBase}icons/app-192.png`) || !html.includes('mobile-web-app-capable')) fail('HTML must provide a base-aware Android/iOS app icon and mobile app metadata');
+if (!html.includes(`${expectedBase}assets/`) || html.includes(`${expectedBase}src/main.tsx`)) fail('Vite must rewrite the source entry to a base-aware built asset path');
 for (const asset of ['sw.js', 'manifest.webmanifest', 'precache-manifest.json', 'icons/app-192.png', 'icons/app-512.png']) {
   if (!fs.existsSync(path.join(dist, asset))) fail(`built PWA asset is missing: ${asset}`);
 }
