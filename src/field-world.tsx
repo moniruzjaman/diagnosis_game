@@ -24,52 +24,36 @@ import { playSound } from './sound';
 export type FieldDifficulty = 'easy' | 'medium' | 'hard';
 
 // --- world geometry ---
+// Rotate the tile grid itself: portrait mobile, landscape desktop.
 const TILE = 56;
-const MAP_W = 16;
-const MAP_H = 26;
-
 const PATH = 0, BUND = 1, WATER = 2, PLANT = 3, TREE = 4;
 const isSolid = (t: number) => t === WATER || t === PLANT || t === TREE;
-
-function buildMap(): number[][] {
+function orientPoint(point: { x: number; y: number }, portrait: boolean) {
+  return portrait ? point : { x: point.y, y: point.x };
+}
+function buildMap(portrait: boolean): number[][] {
+  const width = portrait ? 16 : 26, height = portrait ? 26 : 16;
   const g: number[][] = [];
-  for (let y = 0; y < MAP_H; y++) {
+  for (let y = 0; y < height; y++) {
     const row: number[] = [];
-    for (let x = 0; x < MAP_W; x++) {
-      const border = x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1;
-      row.push(border ? BUND : PATH);
-    }
+    for (let x = 0; x < width; x++) row.push(x === 0 || y === 0 || x === width - 1 || y === height - 1 ? BUND : PATH);
     g.push(row);
   }
-  // North–south irrigation canal with a cross-field soil bridge.
-  for (let y = 1; y < MAP_H - 1; y++) g[y][7] = y === 12 || y === 13 ? PATH : WATER;
-  // Long north–south rice rows with walkable alleys between them.
-  for (const x of [2, 4, 9, 11, 13]) {
-    for (let y = 2; y <= 23; y += 2) g[y][x] = PLANT;
+  if (portrait) {
+    for (let y = 1; y < height - 1; y++) g[y][7] = y === 12 || y === 13 ? PATH : WATER;
+    for (const x of [2, 4, 9, 11, 13]) for (let y = 2; y <= 23; y += 2) g[y][x] = PLANT;
+    for (const [x, y] of [[1, 1], [14, 1], [1, 24], [14, 24]] as const) g[y][x] = TREE;
+  } else {
+    for (let x = 1; x < width - 1; x++) g[7][x] = x === 12 || x === 13 ? PATH : WATER;
+    for (const y of [2, 4, 9, 11, 13]) for (let x = 2; x <= 23; x += 2) g[y][x] = PLANT;
+    for (const [x, y] of [[1, 1], [24, 1], [1, 14], [24, 14]] as const) g[y][x] = TREE;
   }
-  // Corner trees frame the long field.
-  for (const [x, y] of [[1, 1], [14, 1], [1, 24], [14, 24]] as const) g[y][x] = TREE;
   return g;
 }
-
-// sick plants keyed by the original hotspot ids (difficulty picks a subset)
-const SICK_SPOTS: Record<number, { x: number; y: number }> = {
-  2: { x: 2, y: 4 },
-  7: { x: 4, y: 18 },
-  12: { x: 9, y: 8 },
-  18: { x: 11, y: 22 },
-  24: { x: 13, y: 14 },
+const BASE_SICK_SPOTS: Record<number, { x: number; y: number }> = {
+  2: { x: 2, y: 4 }, 7: { x: 4, y: 18 }, 12: { x: 9, y: 8 }, 18: { x: 11, y: 22 }, 24: { x: 13, y: 14 },
 };
-
-const SYMPTOM_INFO: Record<number, { title: string; text: string }> = {
-  2: { title: 'প্রাথমিক পর্যায়ে V-আকৃতির হলুদ দাগ', text: 'পাতার কিনারা থেকে শুরুরelingen ঢেউখেলানো হলুদ দাগ নিচের দিকে ছড়িয়েছে — ব্যাকটেরিয়া জনিত ধসা রোগ (BLB, Xanthomonas oryzae pv. oryzae) এর প্রাথমিক লক্ষণ। নমুনা সংগ্রহ করা হলো!' },
-  7: { title: 'পাতার কিনারায় ঢেউখেলানো হলুদ দাগ', text: 'পাতার কিনারা বরাবর পানি-ভেজা হলুদ সীমানা, দাগ নিচের দিকে এগিয়েছে — BLB-এর класиিক লক্ষণ। নমুনা সংগ্রহ করা হলো!' },
-  12: { title: 'পরिपক্ক পর্যায়ে পাতা পুরো শুকিয়ে যাওয়া', text: 'দাগ পাতার অধিকাংশ ভাগ আড়াল করেছে, পাতা শুখিয়ে নিঝে গেছে — BLB-এর আক্রান্ত পর্যায়। শীর্ষের পাতা সবচেয়ে বেশি আক্রান্ত। নমুনা সংগ্রহ করা হলো!' },
-  18: { title: 'সকালে পাতার ডগায় ব্যাকটেরিয়াল রস (Ooze)', text: 'সকালে পাতার ডগায় আঠালো, পানির ফেনা-ফেনালো বিন্দু (ব্যাকটেরিয়াল রস) দেখা যাচ্ছে — এটি BLB-এর নির্দিষ্ট শনাক্তকারী। নমুনা সংগ্রহ করা হলো!' },
-  24: { title: 'নিচের পাতা থেকে শীর্ষে ছড়ানো', text: 'নিচের পুরানো পাতা আগে আক্রান্ত হয়ে শুকিয়েছে, এখন শীর্ষের নতুন পাতাও আক্রান্ত হচ্ছে — রোগ উপরের দিকে ছড়াচ্ছে। নমুনা সংগ্রহ করা হলো!' },
-};
-
-const FLAVOR_SPOTS: { id: string; x: number; y: number; title: string; text: string }[] = [
+const BASE_FLAVOR_SPOTS: { id: string; x: number; y: number; title: string; text: string }[] = [
   { id: 'frog', x: 6, y: 21, title: 'ধানক্ষেতের ব্যাঙ', text: 'ধানক্ষেতের কিছু ব্যাঙ পোকামাকড় ও অন্যান্য ছোট প্রাণী খায়; খাদ্যতালিকা প্রজাতি ও পরিবেশভেদে বদলায়। নির্দিষ্ট সংখ্যক পোকা খাওয়ার দাবি এখানে করা হচ্ছে না। অপ্রয়োজনীয় কীটনাশক ব্যবহার কমিয়ে উপকারী প্রাণী সংরক্ষণ করুন।' },
   { id: 'weed', x: 10, y: 5, title: 'শামা/বার্নইয়ার্ডগ্রাস (Echinochloa crus-galli)', text: 'এটি ধানক্ষেতের একটি আগাছা; ধানের সঙ্গে আলো, পানি ও পুষ্টির জন্য প্রতিযোগিতা করতে পারে। এখানে BLB-এর বিকল্প পোষক হিসেবে দাবি করা হচ্ছে না। ফসলের পর্যায় ও স্থানীয় পরামর্শ অনুযায়ী আগাছা দমন করুন।' },
   { id: 'snail', x: 12, y: 9, title: 'গোলাপি ডিমের গোছা (Pomacea spp. হতে পারে)', text: 'গোলাপি ডিমের গোছা Pomacea গণের apple snail-এর হতে পারে; শুধু ডিম দেখে নির্দিষ্ট প্রজাতি নিশ্চিত করবেন না। এদের কিছু প্রজাতি কচি ধানের চারা ক্ষতিগ্রস্ত করে। স্থানীয় কৃষি/মৎস্য দপ্তরের নির্দেশনা মেনে নিরাপদভাবে শনাক্ত ও ব্যবস্থাপনা করুন; ডিম খালি হাতে ধরবেন না।' },
@@ -111,17 +95,22 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const [touchMode] = useState(() => typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window));
+  const MAP_W = touchMode ? 16 : 26;
+  const MAP_H = touchMode ? 26 : 16;
+  const SICK_SPOTS = Object.fromEntries(Object.entries(BASE_SICK_SPOTS).map(([id, point]) => [Number(id), orientPoint(point, touchMode)])) as Record<number, { x: number; y: number }>;
+  const FLAVOR_SPOTS = BASE_FLAVOR_SPOTS.map((spot) => ({ ...spot, ...orientPoint(spot, touchMode) }));
+  const CLOUDS = Array.from({ length: 5 }, (_, i) => ({ x: (i * 7.3 + 2) % (MAP_W + 6), y: 1.2 + (i % 3) * 1.6, w: 3 + (i % 3) * 1.4, speed: 0.5 + (i % 4) * 0.22 }));
   const [items, setItems] = useState<number[]>([]);
   const [popup, setPopup] = useState<PopupInfo | null>(null);
   const [flavorToast, setFlavorToast] = useState<PopupInfo | null>(null);
 
   // mutable world state (kept out of React state for the 60fps loop)
-  const playerRef = useRef({ x: 5.5, y: 12.5, dir: 1, walkPhase: 0, velocityX: 0, velocityY: 0 });
+  const playerRef = useRef({ x: touchMode ? 5.5 : 12.5, y: touchMode ? 12.5 : 5.5, dir: 1, walkPhase: 0, velocityX: 0, velocityY: 0 });
   const keysRef = useRef<Set<string>>(new Set());
   const joyRef = useRef({ x: 0, y: 0 });
   const viewRef = useRef({ w: 800, h: 450, dpr: 1 });
   const camRef = useRef({ x: 0, y: 0 });
-  const mapRef = useRef<number[][]>(buildMap());
+  const mapRef = useRef<number[][]>(buildMap(touchMode));
   const foundRef = useRef<Set<number>>(new Set());
   const flavorFoundRef = useRef<Set<string>>(new Set());
   const beaconRef = useRef<{ x: number; y: number; until: number } | null>(null);
