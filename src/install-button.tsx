@@ -65,7 +65,7 @@ export function InstallButton() {
           id="install-help"
           role="dialog"
           aria-label="অ্যাপ ইনস্টল করার নির্দেশনা"
-          className="mb-3 w-[min( calc(100vw - 2.5rem), 21rem)] rounded-2xl border border-emerald-200 bg-white p-4 text-sm text-slate-800 shadow-2xl"
+          className="mb-3 w-[min(21rem,calc(100vw-2.5rem))] rounded-2xl border border-emerald-200 bg-white p-4 text-sm text-slate-800 shadow-2xl"
         >
           <div className="mb-2 flex items-center justify-between gap-3">
             <strong className="text-base text-emerald-900">হোম স্ক্রিনে যুক্ত করুন</strong>
