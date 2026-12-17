@@ -1340,7 +1340,7 @@ export default function App() {
 
   // The React diagnosis simulation records a completed summary as a passed practice stage.
   useEffect(() => {
-    if (gameState.phase === 'summary') completeStage('doctor', gameState.score, true);
+    if (gameState.phase === 'summary') completeStage('doctor', Math.round((gameState.score / (100 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)) * 100), true);
   }, [gameState.phase, gameState.score, completeStage]);
 
   useEffect(() => {
@@ -1509,7 +1509,7 @@ export default function App() {
     
     if (newPhase === 'summary') {
       unlockAchievement('quick_learner');
-      if (scoreAfterCompletion >= 100) {
+      if (scoreAfterCompletion >= 100 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier) {
         unlockAchievement('smart_farmer');
       }
     }
@@ -2758,7 +2758,7 @@ function PhaseAct({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUse
 }
 function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating, onShare }: { state: GameState, onRestart: () => void; soundEnabled: boolean; onRateGame: () => void; userRating: RatingData | null; onShare: () => void }) {
   const [displayScore, setDisplayScore] = useState(0);
-  const showConfetti = state.score >= 80;
+  const showConfetti = state.score >= 80 * DIFFICULTY_SETTINGS[state.difficulty].multiplier;
 
   useEffect(() => {
     playSound('complete', soundEnabled);
