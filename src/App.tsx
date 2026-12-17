@@ -1098,7 +1098,7 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
     farmer: <Sprout className="h-6 w-6" />,
   };
 
-  const shareUrl = `${window.location.origin}/games`;
+  const shareUrl = `${window.location.origin}${withAppBase('/games')}`;
 
   const copyLink = () => {
     navigator.clipboard?.writeText(shareUrl).then(() => {
@@ -1377,7 +1377,7 @@ export default function App() {
     const shareData = {
       title: 'KrishiAI Game Hub',
       text: 'ধানের রোগ-পোকা চিনুন, মাঠ পর্যবেক্ষণ ও সঠিক কৃষি সিদ্ধান্ত অনুশীলন করুন।',
-      url: `${window.location.origin}/games`,
+      url: `${window.location.origin}${withAppBase('/games')}`,
     };
     try {
       if (navigator.share) {
