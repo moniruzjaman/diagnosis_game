@@ -1,5 +1,5 @@
 const CACHE_PREFIX = 'krishiai-game-shell-';
-const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const CACHE_NAME = `${CACHE_PREFIX}v3`;
 const APP_BASE = new URL('./', self.registration.scope);
 const APP_SHELL = [
   '',
@@ -14,9 +14,16 @@ const APP_SHELL = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting()),
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const manifestUrl = new URL('precache-manifest.json', APP_BASE);
+      const manifestResponse = await fetch(manifestUrl);
+      if (!manifestResponse.ok) throw new Error('Unable to load PWA precache manifest');
+      const assets = await manifestResponse.json();
+      if (!Array.isArray(assets)) throw new Error('Invalid PWA precache manifest');
+      const assetUrls = assets.map((asset) => new URL(asset, APP_BASE).toString());
+      await cache.addAll([...APP_SHELL, ...assetUrls]);
+      await self.skipWaiting();
+    }),
   );
 });
 
