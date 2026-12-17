@@ -2,9 +2,13 @@
 <img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 </div>
 
-# ধানের ডাক্তার সিমুলেশন (Smart Farmer Simulation)
+# KrishiAI Game Hub — ধানের ডাক্তার যাত্রা
 
-An engaging agricultural simulation game for rice disease identification and proper management using modern technology.
+## About this project
+
+KrishiAI Game Hub is a Bangla-first, installable Progressive Web App that brings three independent rice and farm-learning games into one guided experience. Learners practise field scouting, symptom recognition, CABI-inspired diagnosis, damage assessment, integrated pest management (IPM), and practical farm decisions. It is designed for phones and desktops, can be installed as a standalone app, and keeps game progress locally in the browser without requiring an account.
+
+এটি বাস্তব রোগ নির্ণয় বা কীটনাশক ব্যবহারের বিকল্প নয়। মাঠের বাস্তব সিদ্ধান্তে নমুনা যাচাই, স্থানীয় কৃষি সম্প্রসারণ অধিদপ্তরের পরামর্শ এবং অনুমোদিত বালাইনাশক লেবেল অনুসরণ করুন.
 
 ## ✨ Features
 
