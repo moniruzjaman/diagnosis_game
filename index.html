@@ -8,10 +8,11 @@
     <meta name="author" content="Smart Farmer Team" />
     <meta name="theme-color" content="#063b2c" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="KrishiAI Games" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icons/app-icon.svg" />
+    <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
+    <link rel="apple-touch-icon" sizes="192x192" href="%BASE_URL%icons/app-192.png" />
 
     <title>আপনি কি ধানের মাঠ পড়তে পারেন? | KrishiAI</title>
     <link rel="canonical" href="https://game.krishiai.live/" />
@@ -60,11 +61,10 @@
     }
     </script>
 
-    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌾</text></svg>" />
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <script type="module" src="%BASE_URL%src/main.tsx"></script>
   </body>
 </html>

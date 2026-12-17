@@ -31,6 +31,21 @@ interface GuideSectionData {
 
 export const GUIDE_SECTIONS: GuideSectionData[] = [
   {
+    id: 'about',
+    title: 'এই গেম হাব সম্পর্কে',
+    subtitle: 'বাংলা কৃষি শেখা, মাঠ পর্যবেক্ষণ ও সিদ্ধান্ত অনুশীলন',
+    icon: GraduationCap,
+    intro: 'KrishiAI Game Hub হলো ধানভিত্তিক কৃষি শেখার তিনটি স্বতন্ত্র গেমের একটি প্রবেশদ্বার। এখানে বাস্তব মাঠের কাজকে নিরাপদ অনুশীলনে রূপ দেওয়া হয়েছে—লক্ষণ দেখা, তথ্য মিলিয়ে সমস্যা বোঝা, ক্ষতির মাত্রা বিবেচনা করা এবং সমন্বিত বালাই ব্যবস্থাপনার সিদ্ধান্ত নেওয়া।',
+    steps: [
+      { title: 'ধানের মাঠ গোয়েন্দা', detail: 'ছবি, দৃশ্যমান আলামত, লেখা ও অডিওর সাহায্যে রোগ-পোকার লক্ষণ পর্যবেক্ষণ ও তুলনা করুন।' },
+      { title: 'ধানের ডাক্তার সিমুলেশন', detail: 'CABI-অনুপ্রাণিত পাঁচ ধাপে মাঠ পর্যবেক্ষণ, রোগ নির্ণয়, ক্ষতি পরিমাপ, ঝুঁকি বিশ্লেষণ এবং IPM সিদ্ধান্ত অনুশীলন করুন।' },
+      { title: 'স্মার্ট কৃষক ৩.০', detail: 'ফসল ব্যবস্থাপনা, সম্পদ, সময় ও সম্ভাব্য ফলাফলের মধ্যে ভারসাম্য রেখে পরিস্থিতিভিত্তিক সিদ্ধান্ত নিন।' },
+      { title: 'অগ্রগতি ও গোপনীয়তা', detail: 'গেমের স্কোর ও শেখার অগ্রগতি এই ডিভাইসের ব্রাউজারে সংরক্ষিত হয়। প্রোফাইল ঐচ্ছিক; গেম খেলতে অ্যাকাউন্ট বা লগইন দরকার নেই।' },
+      { title: 'শেখার সীমা', detail: 'এগুলো শিক্ষামূলক সিমুলেশন—বাস্তব মাঠে রোগ নিশ্চিতকরণ বা কীটনাশক ব্যবহারের নির্দেশ নয়। বাস্তব সিদ্ধান্তে নমুনা পরীক্ষা, স্থানীয় DAE পরামর্শ এবং অনুমোদিত লেবেল অনুসরণ করুন।' },
+    ],
+    tip: 'ইন্টারনেট সংযোগে প্রথমবার অ্যাপ খুলে ইনস্টল করুন। অ্যাপের ডাউনলোড করা মূল ফাইল পরে অফলাইনে খুলতে পারে; AI, লাইভ তথ্য ও বাহ্যিক গেম কনটেন্টে ইন্টারনেট লাগতে পারে।',
+  },
+  {
     id: 'journey',
     title: 'ধানের ডাক্তার যাত্রা — গোয়েন্দা থেকে ডাক্তার',
     subtitle: '৩টি গেম মিলেই একটি পূর্ণ শেখার পথ',
@@ -200,8 +215,10 @@ export function GuideShell({ children }: { children: React.ReactNode }) {
   // replaceState keeps the address bar honest; the synthetic popstate event
   // nudges the app's own route sync without touching its internals.
   useEffect(() => {
-    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
-      window.history.replaceState({}, '', '/games');
+    const basePath = import.meta.env.BASE_URL;
+    const baseRoot = basePath.endsWith('/') ? basePath : `${basePath}/`;
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html' || window.location.pathname === baseRoot || window.location.pathname === `${baseRoot}index.html`) {
+      window.history.replaceState({}, '', `${baseRoot}games`);
       window.dispatchEvent(new PopStateEvent('popstate'));
     }
   }, []);

@@ -34,7 +34,22 @@ const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
   anything: '/games/rice-diagnosis'
 };
 
+const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function withAppBase(path: string): string {
+  return `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}` || '/';
+}
+
+function getAppRelativePath(pathname: string): string {
+  if (APP_BASE_PATH && pathname.startsWith(`${APP_BASE_PATH}/`)) {
+    return pathname.slice(APP_BASE_PATH.length) || '/';
+  }
+  if (pathname === APP_BASE_PATH) return '/';
+  return pathname;
+}
+
 function getGameFromPath(pathname: string): GameTab {
+  pathname = getAppRelativePath(pathname);
   if (pathname === '/games' || pathname === '/games/') return 'hub';
   if (pathname.startsWith(GAME_ROUTES.farmer)) return 'farmer';
   if (pathname.startsWith(GAME_ROUTES.anything)) return 'anything';
@@ -911,7 +926,7 @@ const RatingModal = ({
 const GameAnythingTab = () => (
   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
     className="w-full h-[calc(100vh-200px)] min-h-[650px] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-yellow-500/30">
-    <iframe src="/games/diagnosis/game/index.html" className="w-full h-full border-0"
+    <iframe src={withAppBase('/games/diagnosis/game/index.html')} data-game-frame="scout" className="w-full h-full border-0"
       title="Game-Anything: ধানের রোগ নির্ণয়" allow="fullscreen" />
   </motion.div>
 );
@@ -924,7 +939,8 @@ const SmartFarmerGame3Tab = () => {
       className="w-full h-[calc(100vh-200px)] min-h-[600px] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-yellow-500/30"
     >
       <iframe 
-        src="/smart_farmer_game_v3.html"
+        src={withAppBase('/smart_farmer_game_v3.html')}
+        data-game-frame="farmer"
         className="w-full h-full border-0"
         title="স্মার্ট কৃষক ৩.০"
         allow="fullscreen"
@@ -1082,7 +1098,7 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
     farmer: <Sprout className="h-6 w-6" />,
   };
 
-  const shareUrl = `${window.location.origin}/games`;
+  const shareUrl = `${window.location.origin}${withAppBase('/games')}`;
 
   const copyLink = () => {
     navigator.clipboard?.writeText(shareUrl).then(() => {
@@ -1222,7 +1238,7 @@ const GameHub = ({ onLaunch, journey, profile, copy }: { onLaunch: (game: Exclud
 };
 
 export default function App() {
-  const [showSplash, setShowSplash] = useState(() => window.location.pathname === '/' || window.location.pathname === '/index.html');
+  const [showSplash, setShowSplash] = useState(() => getAppRelativePath(window.location.pathname) === '/' || getAppRelativePath(window.location.pathname) === '/index.html');
   const [activeGame, setActiveGame] = useState<GameTab>(() => getGameFromPath(window.location.pathname));
   const [profile, setProfile] = useState<UserProfile | null>(() => loadProfile());
   const [showProfileDialog, setShowProfileDialog] = useState(false);
@@ -1232,7 +1248,7 @@ export default function App() {
   const copy = getCopy(language);
 
   const navigateToGame = useCallback((game: GameTab) => {
-    const nextPath = game === 'hub' ? '/games' : GAME_ROUTES[game];
+    const nextPath = withAppBase(game === 'hub' ? '/games' : GAME_ROUTES[game]);
     if (window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
     setActiveGame(game);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1301,8 +1317,8 @@ export default function App() {
       if (!d || d.type !== 'krishi-journey' || d.version !== 1) return;
       if (d.game !== 'scout' && d.game !== 'farmer') return;
       const selector = d.game === 'scout'
-        ? 'iframe[src="/games/diagnosis/game/index.html"]'
-        : 'iframe[src="/smart_farmer_game_v3.html"]';
+        ? 'iframe[data-game-frame="scout"]'
+        : 'iframe[data-game-frame="farmer"]';
       const frame = document.querySelector<HTMLIFrameElement>(selector);
       if (!frame || e.source !== frame.contentWindow || d.passed !== true) return;
       if (d.game === 'scout' && d.correct !== true) return;
@@ -1361,7 +1377,7 @@ export default function App() {
     const shareData = {
       title: 'KrishiAI Game Hub',
       text: 'ধানের রোগ-পোকা চিনুন, মাঠ পর্যবেক্ষণ ও সঠিক কৃষি সিদ্ধান্ত অনুশীলন করুন।',
-      url: `${window.location.origin}/games`,
+      url: `${window.location.origin}${withAppBase('/games')}`,
     };
     try {
       if (navigator.share) {

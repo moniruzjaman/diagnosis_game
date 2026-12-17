@@ -36,6 +36,9 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: PWA manifest, icons and offline checks
+        run: npm run test:pwa
+
       - name: Game-Anything gameplay smoke checks
         run: |
           set -o pipefail

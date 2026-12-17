@@ -2,9 +2,13 @@
 <img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
 </div>
 
-# ধানের ডাক্তার সিমুলেশন (Smart Farmer Simulation)
+# KrishiAI Game Hub — ধানের ডাক্তার যাত্রা
 
-An engaging agricultural simulation game for rice disease identification and proper management using modern technology.
+## About this project
+
+KrishiAI Game Hub is a Bangla-first, installable Progressive Web App that brings three independent rice and farm-learning games into one guided experience. Learners practise field scouting, symptom recognition, CABI-inspired diagnosis, damage assessment, integrated pest management (IPM), and practical farm decisions. It is designed for phones and desktops, can be installed as a standalone app, and keeps game progress locally in the browser without requiring an account.
+
+এটি বাস্তব রোগ নির্ণয় বা কীটনাশক ব্যবহারের বিকল্প নয়। মাঠের বাস্তব সিদ্ধান্তে নমুনা যাচাই, স্থানীয় কৃষি সম্প্রসারণ অধিদপ্তরের পরামর্শ এবং অনুমোদিত বালাইনাশক লেবেল অনুসরণ করুন.
 
 ## ✨ Features
 
@@ -74,6 +78,13 @@ The three games are linked into one smart learning path (`src/journey.ts`), from
 - Finishing all three stages earns the **ধানের ডাক্তার** certificate on the hub, with Facebook share and copy-link buttons.
 - Progress persists in the browser via `localStorage` (key `krishi-journey-v1`); no login required. A dismissible toast hands players off to the next step right after each first-time completion.
 
+## ℹ️ About the Game Hub\n\nThe hub is a learning platform with three complementary experiences: visual symptom recognition, a CABI-inspired rice diagnosis simulation, and scenario-based farm management. It is intended for farmers, students, trainers and agricultural extension learning. The games demonstrate observation and decision processes; they do not confirm field diagnoses or replace local technical advice. Scores and journey progress stay in the user's browser storage, and profile entry is optional.\n\n## 📲 Installable PWA and Offline Use
+
+- The hub is a standalone-installable Progressive Web App (PWA), not just a browser bookmark. Its install control uses the browser's native install prompt when the platform exposes it.
+- The web manifest provides standalone display mode and 192×192 / 512×512 app icons. A scoped service worker precaches the app shell and Vite-built application assets, and precaches the two locally hosted game entry pages. Once installed and opened online at least once, the hub and locally hosted game experiences can reopen offline; online AI services still require connectivity.
+- The first install requires an internet connection. Previously downloaded application assets and visited same-origin pages can reopen offline; AI endpoints, external iframe content and live online services still require connectivity.
+- The build supports both the Vercel root domain and the GitHub Pages project path (/diagnosis_game/) without breaking manifest, icon or service-worker URLs.
+
 ## 🚀 Deployment Options
 
 ### Option 1: Deploy to Vercel (Recommended)
@@ -111,7 +122,7 @@ GitHub Pages deployment works as a static site without AI features.
 1. Push the code to your GitHub repository
 2. Go to your repository **Settings** → **Pages**
 3. Under "Build and deployment" → Source, select **"GitHub Actions"**
-4. The repository includes a CI workflow (`.github/workflows/ci.yml`); add a Pages workflow or deploy to Vercel to publish the site
+4. The repository includes `.github/workflows/deploy-pages.yml`; merging to `main` automatically builds and publishes the PWA through GitHub Actions
 5. Your site will be available at: `https://[username].github.io/diagnosis_game/`
 
 ## 🏃 Run Locally
