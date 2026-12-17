@@ -475,9 +475,12 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       const len = Math.hypot(vx, vy);
       const p = playerRef.current;
       
-      const ACCEL = 12;
-      const DECEL = 8;
-      const MAX_SPEED = 4.3;
+      // A field scout should move at a farmer's walking pace, not a game-runner pace.
+      // Lower top speed and gentler acceleration keep movement deliberate on both
+      // keyboard and touch joystick controls.
+      const ACCEL = 8;
+      const DECEL = 6;
+      const MAX_SPEED = 2.4;
       
       if (len > 0.15) {
         const targetVx = (vx / len) * MAX_SPEED;
@@ -485,9 +488,9 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
         p.velocityX += (targetVx - p.velocityX) * ACCEL * dt;
         p.velocityY += (targetVy - p.velocityY) * ACCEL * dt;
         if (vx !== 0) p.dir = vx > 0 ? 1 : -1;
-        p.walkPhase += dt * 10;
+        p.walkPhase += dt * 6.2;
         const snd = propsRef.current.soundEnabled;
-        if (snd && now - lastWalkRef.current > 380) { lastWalkRef.current = now; playSound('walk', true); }
+        if (snd && now - lastWalkRef.current > 520) { lastWalkRef.current = now; playSound('walk', true); }
       } else {
         p.velocityX *= Math.max(0, 1 - DECEL * dt);
         p.velocityY *= Math.max(0, 1 - DECEL * dt);
@@ -610,9 +613,11 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
 
       // --- player (blocky farmer) with enhanced animation ---
       const px = p.x * TILE, py = p.y * TILE;
-      const bob = p.walkPhase > 0 ? Math.abs(Math.sin(p.walkPhase)) * 3 : 0;
-      const legLift = p.walkPhase > 0 ? Math.sin(p.walkPhase) * 4 : 0;
-      const armSwing = p.walkPhase > 0 ? Math.sin(p.walkPhase + Math.PI) * 3 : 0;
+      // Short, grounded steps: restrained torso bounce and small opposing arm swing.
+      // The slower cadence reads as a steady walk through the paddy, not a run cycle.
+      const bob = p.walkPhase > 0 ? Math.abs(Math.sin(p.walkPhase)) * 1.5 : 0;
+      const legLift = p.walkPhase > 0 ? Math.sin(p.walkPhase) * 2.2 : 0;
+      const armSwing = p.walkPhase > 0 ? Math.sin(p.walkPhase + Math.PI) * 1.8 : 0;
       
       // Shadow
       ctx.fillStyle = 'rgba(10,20,10,0.3)';
