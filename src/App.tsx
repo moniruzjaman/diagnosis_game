@@ -1866,7 +1866,10 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange, experience }: { 
         </motion.div>
 
         <section className="rounded-3xl border border-yellow-400/25 bg-green-950/75 p-5 sm:p-6 text-left">
-          <h3 className="text-xl font-black text-yellow-300 mb-2">খেলার আগে: আপনার শুরুর দক্ষতা</h3>
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <h3 className="text-xl font-black text-yellow-300">খেলার আগে: আপনার শুরুর দক্ষতা</h3>
+            <span className="rounded-full bg-yellow-400/15 px-3 py-1.5 text-sm font-black text-yellow-200">শুরুর স্কোর: ০ / {100 * DIFFICULTY_SETTINGS[difficulty].multiplier}</span>
+          </div>
           <p className="text-sm text-white/70 mb-4">এটি আপনার স্ব-মূল্যায়িত শুরুর স্তর; খেলার ফলাফলে কোন দক্ষতা কাজে দেখাতে পেরেছেন তা আলাদাভাবে দেখানো হবে।</p>
           <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
             {SKILL_AREAS.map((skill) => <div key={skill.achievement} className="rounded-2xl bg-white/5 p-3">
