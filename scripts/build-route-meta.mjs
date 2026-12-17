@@ -26,10 +26,10 @@ const base = fs.readFileSync(indexHtmlPath, 'utf8');
 
 const HUB = {
   dir: 'games',
-  title: 'কৃষি শেখার গেম হাব | KrishiAI',
-  description: 'একটি জায়গা থেকে তিনটি স্বতন্ত্র বাংলা কৃষি গেম খেলুন: ধানের ডাক্তার, স্মার্ট কৃষক ৩.০ এবং ধানের মাঠ গোয়েন্দা।',
+  title: 'আপনি কি ধানের মাঠ পড়তে পারেন? | KrishiAI',
+  description: 'ধানক্ষেতে আলামত খুঁজুন, রোগ-পোকা চিনুন, সঠিক কৃষি সিদ্ধান্ত নিন—তিনটি ফ্রি বাংলা গেমে খেলতে খেলতে শিখুন।',
   image: `${SITE}/og/og-hub.jpg?${OG_VERSION}`,
-  alt: 'কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম',
+  alt: 'ধানক্ষেতের মাঝে একজন কৃষক; ধানের রোগ শনাক্ত, স্মার্ট সিদ্ধান্ত ও মাঠ অনুসন্ধানের তিনটি বাংলা কৃষি গেম।',
   url: `${SITE}/games`,
 };
 
@@ -70,25 +70,25 @@ function replaceExact(html, find, repl, label) {
 
 function buildRoute(cfg) {
   let html = base;
-  html = replaceExact(html, '<title>কৃষি শেখার গেম হাব | KrishiAI</title>', `<title>${cfg.title}</title>`, 'title');
-  html = replaceExact(html, 'content="কৃষি শেখার গেম হাব | KrishiAI"', `content="${cfg.title}"`, 'og:title');
-  html = replaceExact(
-    html,
-    'content="একটি জায়গা থেকে তিনটি স্বতন্ত্র বাংলা কৃষি গেম খেলুন: ধানের ডাক্তার, স্মার্ট কৃষক ৩.০ এবং ধানের মাঠ গোয়েন্দা।"',
-    `content="${cfg.description}"`,
-    'og:description'
-  );
+  html = replaceExact(html, '<title>আপনি কি ধানের মাঠ পড়তে পারেন? | KrishiAI</title>', `<title>${cfg.title}</title>`, 'title');
+  html = replaceExact(html, 'name="description" content="ধানক্ষেতে আলামত খুঁজুন, রোগ-পোকা চিনুন, সঠিক কৃষি সিদ্ধান্ত নিন—তিনটি ফ্রি বাংলা গেমে খেলতে খেলতে শিখুন."', `name="description" content="${cfg.description}"`, 'meta description');
+  html = replaceExact(html, 'content="আপনি কি ধানের মাঠ পড়তে পারেন? | KrishiAI"', `content="${cfg.title}"`, 'og:title');
+  html = replaceExact(html, 'content="ধানক্ষেতে আলামত খুঁজুন, রোগ-পোকা চিনুন, সঠিক কৃষি সিদ্ধান্ত নিন—তিনটি ফ্রি বাংলা গেমে খেলতে খেলতে শিখুন."', `content="${cfg.description}"`, 'og:description');
+  html = replaceExact(html, 'content="আপনি কি ধানের মাঠ পড়তে পারেন? | KrishiAI"', `content="${cfg.title}"`, 'twitter:title');
+  html = replaceExact(html, 'content="ধানক্ষেতে আলামত খুঁজুন, রোগ-পোকা চিনুন, সঠিক কৃষি সিদ্ধান্ত নিন—তিনটি ফ্রি বাংলা গেমে খেলতে খেলতে শিখুন."', `content="${cfg.description}"`, 'twitter:description');
   html = replaceExact(html, `content="${SITE}/og/og-hub.jpg?${OG_VERSION}"`, `content="${cfg.image}"`, 'og:image');
   html = replaceExact(html, `"url": "${SITE}/"`, `"url": "${cfg.url}"`, 'structured-data url');
+  html = replaceExact(html, `"image": "${SITE}/og/og-hub.jpg?${OG_VERSION}"`, `"image": "${cfg.image}"`, 'structured-data image');
+  html = replaceExact(html, '"description": "তিনটি ফ্রি বাংলা কৃষি গেমে আলামত শনাক্ত, সঠিক সিদ্ধান্ত ও মাঠ পর্যবেক্ষণ অনুশীলন করুন."', `"description": "${cfg.description}"`, 'structured-data description');
   html = replaceExact(
     html,
-    'content="কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম: ধানের ডাক্তার সিমুলেশন, স্মার্ট কৃষক ৩.০ এবং ধানের মাঠ গোয়েন্দা"',
+    'content="ধানক্ষেতের মাঝে একজন কৃষক; ধানের রোগ শনাক্ত, স্মার্ট সিদ্ধান্ত ও মাঠ অনুসন্ধানের তিনটি বাংলা কৃষি গেম।"',
     `content="${cfg.alt}"`,
     'og:image:alt'
   );
   html = replaceExact(
     html,
-    'content="কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম"',
+    'content="ধানক্ষেতের মাঝে একজন কৃষক; খেলতে খেলতে কৃষি শিখুন।"',
     `content="${cfg.alt}"`,
     'twitter:image:alt'
   );
