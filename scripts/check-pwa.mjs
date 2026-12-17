@@ -49,7 +49,8 @@ if (!Array.isArray(precacheAssets) || precacheAssets.length === 0) fail('precach
 for (const asset of precacheAssets) {
   if (!fs.existsSync(path.join(dist, asset))) fail(`precache asset is missing from build: ${asset}`);
 }
-for (const asset of ['sw.js', 'manifest.webmanifest', 'icons/app-192.png', 'icons/app-512.png']) {
+if (!html.includes(`${expectedBase}icons/app-192.png`) || !html.includes('mobile-web-app-capable')) fail('HTML must provide a base-aware Android/iOS app icon and mobile app metadata');
+for (const asset of ['sw.js', 'manifest.webmanifest', 'precache-manifest.json', 'icons/app-192.png', 'icons/app-512.png']) {
   if (!fs.existsSync(path.join(dist, asset))) fail(`built PWA asset is missing: ${asset}`);
 }
 console.log(`PWA checks passed (base: ${expectedBase}; standalone, manifest icons, service worker and offline fallback).`);
