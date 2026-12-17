@@ -79,7 +79,6 @@ function buildRoute(cfg) {
     'og:description'
   );
   html = replaceExact(html, `content="${SITE}/og/og-hub.jpg?${OG_VERSION}"`, `content="${cfg.image}"`, 'og:image');
-  html = replaceExact(html, 'content="কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম"', `content="${cfg.alt}"`, 'twitter:image:alt');
   html = replaceExact(html, `"url": "${SITE}/"`, `"url": "${cfg.url}"`, 'structured-data url');
   html = replaceExact(
     html,
