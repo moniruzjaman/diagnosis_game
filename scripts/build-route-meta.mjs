@@ -13,7 +13,7 @@ import path from 'node:path';
 const SITE = 'https://game.krishiai.live';
 // Bump when the OG artwork changes so WhatsApp/Facebook/Telegram re-fetch
 // the image instead of serving their cached copy of a previously broken one.
-const OG_VERSION = 'v=2';
+const OG_VERSION = 'v=3';
 const dist = path.resolve(process.cwd(), 'dist');
 const indexHtmlPath = path.join(dist, 'index.html');
 
@@ -79,6 +79,11 @@ function buildRoute(cfg) {
     'og:description'
   );
   html = replaceExact(html, `content="${SITE}/og/og-hub.jpg?${OG_VERSION}"`, `content="${cfg.image}"`, 'og:image');
+  html = replaceExact(html, 'content="একটি জায়গা থেকে তিনটি স্বতন্ত্র বাংলা কৃষি গেম খেলুন: ধানের ডাক্তার, স্মার্ট কৃষক ৩.০ এবং ধানের মাঠ গোয়েন্দা।"', `content="${cfg.description}"`, 'twitter:description');
+  html = replaceExact(html, 'content="কৃষি শেখার গেম হাব | KrishiAI"', `content="${cfg.title}"`, 'twitter:title');
+  html = replaceExact(html, 'content="কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম"', `content="${cfg.alt}"`, 'twitter:image:alt');
+  html = replaceExact(html, `"image": "${SITE}/og/og-hub.jpg?${OG_VERSION}"`, `"image": "${cfg.image}"`, 'structured-data image');
+  html = replaceExact(html, `"url": "${SITE}/"`, `"url": "${cfg.url}"`, 'structured-data url');
   html = replaceExact(
     html,
     'content="কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম: ধানের ডাক্তার সিমুলেশন, স্মার্ট কৃষক ৩.০ এবং ধানের মাঠ গোয়েন্দা"',
