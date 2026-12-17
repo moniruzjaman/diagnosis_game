@@ -1,8 +1,11 @@
 export type AppLanguage = 'bn' | 'en';
 
+import type { JourneyGameId } from './journey';
+
 export const LANGUAGE_KEY = 'krishiai-language-v1';
 
 export interface AppCopy {
+  stageCopy: Record<JourneyGameId, { step: string; skill: string; short: string; title: string; detail: string }>;
   languageButton: string;
   brandName: string;
   brandDescriptor: string;
@@ -23,6 +26,9 @@ export interface AppCopy {
   completedPath: string;
   progress: string;
   steps: string;
+  progressCount: (done: number, total: number) => string;
+  completedStage: (score: number) => string;
+  recommendation: (title: string, skill: string) => string;
   xpStored: (xp: number) => string;
   learningPath: string;
   learningPathSubtitle: string;
@@ -51,6 +57,11 @@ export interface AppCopy {
 }
 
 const BN: AppCopy = {
+  stageCopy: {
+    scout: { step: '১', skill: 'দেখা ও চেনা', short: 'গোয়েন্দা', title: 'ধানের মাঠ গোয়েন্দা', detail: 'মাঠের দৃশ্যমান আলামত দেখে রোগ ও পোকার সমস্যা শনাক্ত করার অনুশীলন।' },
+    doctor: { step: '২', skill: 'নির্ণয়', short: 'নির্ণয়', title: 'ধানের ডাক্তার সিমুলেশন', detail: 'CABI ৫-ধাপ প্রোটোকলে পূর্ণ রোগ নির্ণয় — দেখা, বোঝা, মাপা, বিশ্লেষণ ও ব্যবস্থা।' },
+    farmer: { step: '৩', skill: 'ব্যবস্থাপনা', short: 'ব্যবস্থাপনা', title: 'স্মার্ট কৃষক ৩.০', detail: 'পুরো মৌসুমের কৃষি ব্যবস্থাপনা, বাজেট ও সিদ্ধান্তের ফলাফল অনুশীলন।' },
+  },
   languageButton: 'English',
   brandName: 'স্মার্ট কৃষক',
   brandDescriptor: 'কৃষি শিক্ষা প্ল্যাটফর্ম',
@@ -71,6 +82,9 @@ const BN: AppCopy = {
   completedPath: 'আপনার শেখার পথ সম্পন্ন হয়েছে',
   progress: 'অগ্রগতি',
   steps: 'ধাপ',
+  progressCount: (done, total) => `${done}/${total} ধাপ`,
+  completedStage: (score) => `✓ সম্পন্ন • ${score} XP`,
+  recommendation: (title, skill) => `পরামর্শ: পরের ধাপ — ${title} (${skill})। প্রতিটি ধাপ সম্পন্ন হলে অগ্রগতি এই পেজেই সংরক্ষিত থাকবে।`,
   xpStored: (xp) => `${xp} XP জমা হয়েছে। অগ্রগতি শুধু এই ব্রাউজারেই থাকে; কোনো লগইন বা পেশাগত সনদ তৈরি হয় না।`,
   learningPath: 'আপনার শেখার পথ',
   learningPathSubtitle: 'দেখুন → নির্ণয় করুন → টেকসই ব্যবস্থা নিন',
@@ -99,6 +113,11 @@ const BN: AppCopy = {
 };
 
 const EN: AppCopy = {
+  stageCopy: {
+    scout: { step: '1', skill: 'Observe & identify', short: 'Scout', title: 'Rice Field Scout', detail: 'Practise identifying crop disease and pest problems from visible field evidence.' },
+    doctor: { step: '2', skill: 'Diagnose', short: 'Diagnosis', title: 'Rice Doctor Simulation', detail: 'Work through the CABI 5-step diagnosis protocol: observe, understand, measure, analyse, and act.' },
+    farmer: { step: '3', skill: 'Manage', short: 'Management', title: 'Smart Farmer 3.0', detail: 'Practise season-long crop management, budgeting, and the consequences of each decision.' },
+  },
   languageButton: 'বাংলা',
   brandName: 'Smart Farmer',
   brandDescriptor: 'Agriculture learning platform',
@@ -119,6 +138,9 @@ const EN: AppCopy = {
   completedPath: 'You completed the learning path',
   progress: 'Progress',
   steps: 'stages',
+  progressCount: (done, total) => `${done}/${total} stages`,
+  completedStage: (score) => `✓ Complete • ${score} XP`,
+  recommendation: (title, skill) => `Recommendation: next up — ${title} (${skill}). Your progress is saved on this page after each completed stage.`,
   xpStored: (xp) => `${xp} XP earned. Progress stays in this browser; no login or professional certificate is created.`,
   learningPath: 'Your learning path',
   learningPathSubtitle: 'Observe → Diagnose → Manage sustainably',

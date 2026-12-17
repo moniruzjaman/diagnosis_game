@@ -1104,7 +1104,7 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
               <p className="text-sm font-semibold text-yellow-200">{copy.learningPathSubtitle}</p>
             </div>
           </div>
-          <div className="rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-black text-yellow-300">{copy.progress}: {doneCount}/৩ • {totalXP(journey)} XP</div>
+          <div className="rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-black text-yellow-300">{copy.progress}: {copy.progressCount(doneCount, JOURNEY_STAGES.length)} • {totalXP(journey)} XP</div>
         </div>
 
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-green-950/80">
@@ -1115,18 +1115,19 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
           {JOURNEY_STAGES.map((stage) => {
             const prog = journey.stages[stage.id];
             const isNext = next?.id === stage.id;
+            const localized = copy.stageCopy[stage.id];
             return (
               <div key={stage.id} className={`flex flex-col rounded-2xl border p-4 ${prog.done ? 'border-emerald-400/60 bg-emerald-500/10' : isNext ? 'border-yellow-400 bg-yellow-400/10' : 'border-white/10 bg-green-950/50'}`}>
                 <div className="flex items-center justify-between">
                   <div className={`rounded-xl p-2.5 ${prog.done ? 'bg-emerald-400 text-green-950' : isNext ? 'bg-yellow-400 text-green-950' : 'bg-white/10 text-white/70'}`}>{stageIcon[stage.id]}</div>
-                  <span className="text-xs font-black text-white/50">{copy.steps} {stage.step}</span>
+                  <span className="text-xs font-black text-white/50">{copy.steps} {localized.step}</span>
                 </div>
-                <h3 className="mt-3 text-lg font-black text-white">{stage.title}</h3>
-                <p className="text-xs font-bold text-yellow-200">{stage.skill} • {stage.short}</p>
-                <p className="mt-1 flex-1 text-xs leading-5 text-white/70">{stage.detail}</p>
+                <h3 className="mt-3 text-lg font-black text-white">{localized.title}</h3>
+                <p className="text-xs font-bold text-yellow-200">{localized.skill} • {localized.short}</p>
+                <p className="mt-1 flex-1 text-xs leading-5 text-white/70">{localized.detail}</p>
                 <div className="mt-3 flex items-center justify-between gap-2">
                   {prog.done
-                    ? <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-300"><CheckCircle className="h-4 w-4" /> ✓ • {prog.bestScore} XP</span>
+                    ? <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-300"><CheckCircle className="h-4 w-4" /> {copy.completedStage(prog.bestScore)}</span>
                     : <span className="text-xs font-bold text-white/50">{isNext ? copy.nextStage : copy.anytime}</span>}
                   <button onClick={() => onLaunch(stage.tab)} className={`rounded-lg px-3 py-2 text-xs font-black transition ${prog.done ? 'border border-emerald-300/40 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30' : 'bg-yellow-400 text-green-950 hover:bg-yellow-300'}`}>
                     {prog.done ? copy.replay : copy.play}
@@ -1150,7 +1151,7 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
         )}
 
         {!riceDoctor && next && (
-          <p className="text-center text-xs text-white/60">পরামর্শ: পরের ধাপ — <b className="text-yellow-300">{next.title}</b> ({next.skill})। প্রতিটি ধাপ সম্পন্ন হলে অগ্রগতি এই পেজেই সংরক্ষিত থাকবে।</p>
+          <p className="text-center text-xs text-white/60">{copy.recommendation(copy.stageCopy[next.id].title, copy.stageCopy[next.id].skill)}</p>
         )}
       </div>
     </motion.section>
@@ -1193,7 +1194,7 @@ const GameHub = ({ onLaunch, journey, profile, copy }: { onLaunch: (game: Exclud
           <p className="mt-3 max-w-2xl text-sm leading-7 text-green-100/80 sm:text-base">{copy.homeDescription}</p>
           {next && (
             <button onClick={() => onLaunch(next.tab)} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-black text-green-950 shadow-lg transition hover:bg-yellow-300 active:scale-95">
-              {doneCount === 0 ? copy.startFirst : copy.nextStep(next.short)} <ArrowRight className="h-5 w-5" />
+              {doneCount === 0 ? copy.startFirst : copy.nextStep(copy.stageCopy[next.id].short)} <ArrowRight className="h-5 w-5" />
             </button>
           )}
           {!next && <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-400/15 px-4 py-3 text-sm font-black text-emerald-200"><Trophy className="h-5 w-5" /> {copy.completedPath}</div>}
@@ -1491,40 +1492,49 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Main Header with Game Tabs */}
-      <header className="bg-gradient-to-r from-green-900 via-green-800 to-green-900 border-b-4 border-yellow-500/30 sticky top-0 z-50 shadow-xl">
-        <div className="max-w-6xl mx-auto px-4">
-          {/* Logo and Title Row */}
-          <div className="h-16 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="bg-yellow-500 text-green-950 p-2 rounded-xl shadow-lg">
-                <Wheat className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="text-yellow-400 font-black text-xl italic">{copy.brandName}</span>
-                <span className="text-white/60 text-sm ml-2">{copy.brandDescriptor}</span>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-3">
+      {/* Reader-first shell: compact, non-sticky navigation leaves the full viewport for learning. */}
+      <header className="relative z-20 border-b border-white/10 bg-green-950/95 shadow-lg">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2 sm:px-5 lg:flex-row lg:items-center lg:justify-between lg:gap-5 lg:py-3">
+          <div className="flex min-w-0 items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={() => navigateToGame('hub')}
+              className="flex min-w-0 items-center gap-2.5 rounded-xl text-left outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-green-950"
+              aria-label="KrishiAI Game Hub"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400 text-green-950 shadow-md">
+                <Wheat className="h-5 w-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-base font-black leading-tight tracking-tight text-yellow-300 sm:text-lg">{copy.brandName}</span>
+                <span className="block truncate text-[11px] leading-tight text-white/55 sm:text-xs">{copy.brandDescriptor}</span>
+              </span>
+            </button>
+
+            <div className="flex shrink-0 items-center gap-1.5 lg:order-3 lg:gap-2">
               <button
+                type="button"
                 onClick={() => { playSound('click', soundEnabled); setShowProfileDialog(true); }}
-                className="flex items-center gap-2 rounded-xl border border-yellow-500/30 bg-green-700 px-3 py-2 font-bold text-yellow-400 shadow-lg transition-colors hover:bg-green-600"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
                 title={copy.profile}
+                aria-label={copy.profile}
               >
-                <UserRound className="h-5 w-5" />
-                <span className="hidden max-w-28 truncate sm:inline">{profile?.name ?? copy.profile}</span>
+                <UserRound className="h-4 w-4" />
+                <span className="hidden max-w-24 truncate xl:inline">{profile?.name ?? copy.profile}</span>
               </button>
               <button
+                type="button"
                 onClick={toggleReadAloud}
-                className={`flex items-center gap-2 rounded-xl border px-3 py-2 font-bold shadow-lg transition-colors ${readAloudEnabled ? 'border-yellow-500/30 bg-yellow-400/15 text-yellow-300 hover:bg-yellow-400/25' : 'border-white/10 bg-green-700 text-white/65 hover:bg-green-600'}`}
+                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 ${readAloudEnabled ? 'border-yellow-400/40 bg-yellow-400/10 text-yellow-200' : 'border-white/10 bg-white/5 text-white/75 hover:bg-white/10'}`}
                 title={readAloudEnabled ? copy.readAloudOff : copy.readAloudOn}
+                aria-label={readAloudEnabled ? copy.readAloudOff : copy.readAloudOn}
                 aria-pressed={readAloudEnabled}
               >
-                {readAloudEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
-                <span className="hidden lg:inline">{readAloudEnabled ? copy.readAloudOn : copy.readAloudOff}</span>
+                {readAloudEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                <span className="hidden xl:inline">{readAloudEnabled ? copy.readAloudOn : copy.readAloudOff}</span>
               </button>
               <button
+                type="button"
                 onClick={() => {
                   const nextLanguage: AppLanguage = language === 'bn' ? 'en' : 'bn';
                   playSound('click', soundEnabled);
@@ -1532,105 +1542,87 @@ export default function App() {
                   setLanguage(nextLanguage);
                   saveLanguage(nextLanguage);
                 }}
-                className="flex items-center gap-2 rounded-xl border border-yellow-500/30 bg-green-700 px-3 py-2 font-bold text-yellow-400 shadow-lg transition-colors hover:bg-green-600"
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
                 title={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'}
                 aria-label={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'}
               >
-                <Languages className="h-5 w-5" />
+                <Languages className="h-4 w-4" />
                 <span className="hidden sm:inline">{copy.languageButton}</span>
               </button>
-              <button 
-                onClick={() => {
-                  playSound('click', soundEnabled);
-                  setIsEncyclopediaOpen(true);
-                }}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-700 text-yellow-400 hover:bg-green-600 transition-colors font-bold border border-yellow-500/30 shadow-lg"
+              <button
+                type="button"
+                onClick={() => { playSound('click', soundEnabled); setIsEncyclopediaOpen(true); }}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+                title={copy.encyclopedia}
+                aria-label={copy.encyclopedia}
               >
-                <BookOpen className="w-5 h-5" />
+                <BookOpen className="h-4 w-4" />
                 <span className="hidden sm:inline">{copy.encyclopedia}</span>
               </button>
-              <button 
+              <button
+                type="button"
                 onClick={() => setSoundEnabled(!soundEnabled)}
-                className="p-2 rounded-xl bg-green-700 hover:bg-green-600 transition-colors text-yellow-400 border border-yellow-500/30 shadow-lg"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/75 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
                 title={soundEnabled ? "শব্দ বন্ধ করুন" : "শব্দ চালু করুন"}
+                aria-label={soundEnabled ? "শব্দ বন্ধ করুন" : "শব্দ চালু করুন"}
               >
-                {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
+                {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
               </button>
             </div>
           </div>
-          
-          {/* Game Tabs */}
-          <div className="flex gap-2 pb-3 overflow-x-auto flex-nowrap scrollbar-hide">
-            <button onClick={() => { playSound('click', soundEnabled); navigateToGame('hub'); }}
-              className={`flex items-center gap-2 px-4 py-3 rounded-xl font-bold text-sm transition-all whitespace-nowrap min-w-fit ${activeGame === 'hub' ? 'bg-yellow-500 text-green-950 shadow-lg' : 'bg-green-700/50 text-white/70 hover:bg-green-700 border border-white/10'}`}>
-              <Gamepad2 className="w-5 h-5" /> <span>{copy.hub}</span>
-            </button>
-            <button
-              onClick={() => { playSound('click', soundEnabled); navigateToGame('diagnosis'); }}
-              className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 whitespace-nowrap min-w-fit
-                ${activeGame === 'diagnosis' 
-                  ? 'bg-yellow-500 text-green-950 shadow-[0_4px_20px_rgba(250,204,21,0.4)] scale-105' 
-                  : 'bg-green-700/50 text-white/70 hover:bg-green-700 hover:text-white border border-white/10'}
-              `}
-            >
-              <Gamepad2 className="w-5 h-5" />
-              <span>{copy.diagnosis}</span>
-            </button>
-            <button
-              onClick={() => { playSound('click', soundEnabled); navigateToGame('farmer'); }}
-              className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 whitespace-nowrap min-w-fit
-                ${activeGame === 'farmer' 
-                  ? 'bg-yellow-500 text-green-950 shadow-[0_4px_20px_rgba(250,204,21,0.4)] scale-105' 
-                  : 'bg-green-700/50 text-white/70 hover:bg-green-700 hover:text-white border border-white/10'}
-              `}
-            >
-              <Sprout className="w-5 h-5" />
-              <span>{copy.farmer}</span>
-            </button>
 
-            <button
-              onClick={() => { playSound('click', soundEnabled); navigateToGame('anything'); }}
-              className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all whitespace-nowrap min-w-fit ${activeGame === 'anything' ? 'bg-yellow-500 text-green-950 shadow-lg' : 'bg-green-700/50 text-white/70 hover:bg-green-700 border border-white/10'}`}
-            >
-              <Gamepad2 className="w-5 h-5" />
-              <span>{copy.scout}</span>
-            </button>
-
-            {/* Score Display in Header */}
+          <nav aria-label="গেম নেভিগেশন" className="scrollbar-hide -mx-1 flex min-w-0 items-center gap-1.5 overflow-x-auto px-1 pb-0.5 lg:order-2 lg:mx-0 lg:flex-1 lg:justify-center lg:gap-2 lg:overflow-visible">
+            {([
+              { id: 'hub' as const, label: copy.hub, icon: Gamepad2 },
+              { id: 'diagnosis' as const, label: copy.diagnosis, icon: Microscope },
+              { id: 'farmer' as const, label: copy.farmer, icon: Sprout },
+              { id: 'anything' as const, label: copy.scout, icon: Eye },
+            ]).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => { playSound('click', soundEnabled); navigateToGame(item.id); }}
+                aria-current={activeGame === item.id ? 'page' : undefined}
+                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-1 focus-visible:ring-offset-green-950 ${activeGame === item.id ? 'border-yellow-300 bg-yellow-400 text-green-950 shadow-sm' : 'border-white/10 bg-white/[0.04] text-white/75 hover:border-white/20 hover:bg-white/10 hover:text-white'}`}
+              >
+                <item.icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </button>
+            ))}
             {activeGame === 'diagnosis' && gameState.phase !== 'intro' && (
-              <div className="flex items-center gap-2 ml-auto px-4 py-2 bg-yellow-500/20 border border-yellow-500/30 rounded-xl whitespace-nowrap">
-                <Trophy className="w-4 h-4 text-yellow-400" />
-                <span className="text-yellow-400 font-black text-sm">{gameState.score}</span>
-                <span className="text-yellow-400/60 text-xs">পয়েন্ট</span>
+              <div className="ml-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-yellow-400/20 bg-yellow-400/10 px-3 text-xs font-bold text-yellow-200 lg:ml-0">
+                <Trophy className="h-4 w-4" />
+                <span>{gameState.score}</span>
+                <span className="text-yellow-100/65">পয়েন্ট</span>
               </div>
             )}
-          </div>
+          </nav>
         </div>
-        
-        {/* Progress Indicator for Diagnosis Game */}
+
         {activeGame === 'diagnosis' && gameState.phase !== 'intro' && (
-          <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center text-xs sm:text-sm overflow-x-auto border-t border-white/10">
-            {['observe', 'diagnose', 'measure', 'think', 'act'].map((p, i) => {
-              const phases = ['observe', 'diagnose', 'measure', 'think', 'act'];
-              const currentIndex = phases.indexOf(gameState.phase);
-              const isPast = i < currentIndex;
-              const isCurrent = p === gameState.phase;
-              
-              return (
-                <div key={p} className={`flex items-center gap-2 whitespace-nowrap ${isCurrent ? 'text-yellow-400 font-bold' : isPast ? 'text-yellow-500' : 'text-white/40'}`}>
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center border-2 ${isCurrent ? 'border-yellow-400 bg-yellow-500/20' : isPast ? 'border-yellow-500 bg-yellow-500 text-green-950' : 'border-white/30'}`}>
-                    {isPast ? <CheckCircle className="w-4 h-4" /> : i + 1}
+          <div className="border-t border-white/[0.07] bg-black/10">
+            <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2 text-[11px] sm:justify-center sm:gap-4 sm:px-5 sm:text-xs">
+              {['observe', 'diagnose', 'measure', 'think', 'act'].map((phase, i) => {
+                const phases = ['observe', 'diagnose', 'measure', 'think', 'act'];
+                const currentIndex = phases.indexOf(gameState.phase);
+                const isPast = i < currentIndex;
+                const isCurrent = phase === gameState.phase;
+                return (
+                  <div key={phase} className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap ${isCurrent ? 'font-bold text-yellow-300' : isPast ? 'text-emerald-300' : 'text-white/40'}`}>
+                    <span className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${isCurrent ? 'border-yellow-300 bg-yellow-300/15' : isPast ? 'border-emerald-300 bg-emerald-300/15' : 'border-white/20'}`}>
+                      {isPast ? <CheckCircle className="h-3 w-3" /> : i + 1}
+                    </span>
+                    <span className="capitalize">{phase}</span>
+                    {i < 4 && <span className={`ml-1 h-px w-3 sm:w-7 ${isPast ? 'bg-emerald-300/70' : 'bg-white/15'}`} />}
                   </div>
-                  <span className="hidden sm:inline capitalize">{p}</span>
-                  {i < 4 && <div className={`w-4 sm:w-8 h-0.5 ${isPast ? 'bg-yellow-500' : 'bg-white/20'}`} />}
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
       </header>
 
-      <main className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
+      <main id="main-content" className="mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9">
         <AnimatePresence mode="wait">
           {activeGame === 'hub' && <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} />}
           {activeGame === 'farmer' && <SmartFarmerGame3Tab key="farmer-game" />}
@@ -1650,14 +1642,13 @@ export default function App() {
       </main>
 
       <Encyclopedia isOpen={isEncyclopediaOpen} onClose={() => setIsEncyclopediaOpen(false)} />
-      
-      {/* Footer */}
-      <footer className="bg-green-900 border-t-2 border-yellow-500/30 py-4 mt-8">
-        <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-white/60">
-          <p>© স্মার্ট কৃষি প্রকল্প v3.0 | IRRI & বাংলাদেশ কৃষি গবেষণা ইনস্টিটিউট</p>
-          <p className="flex items-center gap-2">
-            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-            কৃষি শিক্ষা প্ল্যাটফর্ম
+
+      <footer className="mt-5 border-t border-white/10 bg-green-950/80">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1.5 px-4 py-3 text-center text-[11px] text-white/50 sm:flex-row sm:px-5 sm:text-left">
+          <p>© KrishiAI Game Hub <span className="mx-1 text-white/25">•</span> কৃষি শেখা, খেলার ছলে</p>
+          <p className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+            শিক্ষামূলক গেম ও সিমুলেশন
           </p>
         </div>
       </footer>
