@@ -143,84 +143,248 @@ function generateHubImage() {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext('2d');
 
-  // Editorial, high-contrast composition designed for a 1200x630 social card.
-  const gradient = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
-  gradient.addColorStop(0, '#022c22');
-  gradient.addColorStop(0.58, '#075c43');
-  gradient.addColorStop(1, '#013b2c');
-  ctx.fillStyle = gradient;
+  // Marketing-first key art: a recognisable rice landscape, a field-walking
+  // farmer, one memorable question, and three clear ways to play.
+  const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
+  sky.addColorStop(0, '#062b25');
+  sky.addColorStop(0.42, '#0d684b');
+  sky.addColorStop(0.72, '#76a95c');
+  sky.addColorStop(1, '#183f2b');
+  ctx.fillStyle = sky;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  // Restrained field-line texture keeps the background atmospheric, not noisy.
-  ctx.save();
-  ctx.strokeStyle = 'rgba(255,255,255,0.055)';
-  ctx.lineWidth = 1;
-  for (let x = 0; x <= WIDTH; x += 48) {
+  // Warm late-afternoon light.
+  const sun = ctx.createRadialGradient(920, 150, 12, 920, 150, 310);
+  sun.addColorStop(0, 'rgba(255,221,132,0.72)');
+  sun.addColorStop(0.35, 'rgba(255,205,104,0.20)');
+  sun.addColorStop(1, 'rgba(255,205,104,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(570, 0, 630, 470);
+
+  // Distant tree line and village silhouettes.
+  ctx.fillStyle = '#174a34';
+  ctx.beginPath();
+  ctx.moveTo(0, 258);
+  for (let x = 0; x <= WIDTH; x += 36) {
+    const y = 220 + Math.sin(x * 0.017) * 13 + Math.sin(x * 0.043) * 7;
+    ctx.lineTo(x, y);
+  }
+  ctx.lineTo(WIDTH, 350);
+  ctx.lineTo(0, 350);
+  ctx.closePath();
+  ctx.fill();
+
+  // Layered rice plots, converging toward the horizon for depth.
+  const fieldRows = [
+    { y: 270, color: '#4b8a43', alpha: 0.95 },
+    { y: 330, color: '#34783d', alpha: 0.96 },
+    { y: 405, color: '#205d35', alpha: 0.98 },
+    { y: 500, color: '#17472d', alpha: 1 },
+  ];
+  for (const row of fieldRows) {
+    ctx.fillStyle = row.color;
+    ctx.globalAlpha = row.alpha;
     ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, HEIGHT);
+    ctx.moveTo(0, row.y);
+    ctx.lineTo(WIDTH, row.y - 18);
+    ctx.lineTo(WIDTH, row.y + 85);
+    ctx.lineTo(0, row.y + 105);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Water channels catch the warm sky and define the rice-field geometry.
+  ctx.save();
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const x = 660 + i * 70;
+    ctx.strokeStyle = i % 2 ? 'rgba(173,218,172,0.34)' : 'rgba(246,213,137,0.42)';
+    ctx.lineWidth = 2 + i * 0.45;
+    ctx.beginPath();
+    ctx.moveTo(590 + (x - 590) * 0.22, 270);
+    ctx.lineTo(x, 630);
+    ctx.stroke();
+  }
+  for (let i = 0; i < 7; i++) {
+    const y = 345 + i * 42;
+    ctx.strokeStyle = 'rgba(201,225,157,0.22)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(560, y);
+    ctx.lineTo(1200, y - 24);
     ctx.stroke();
   }
   ctx.restore();
 
-  ctx.fillStyle = COLORS.red;
-  ctx.fillRect(0, 0, WIDTH, 9);
-  ctx.fillStyle = COLORS.gold;
-  ctx.fillRect(0, HEIGHT - 9, WIDTH, 9);
-
-  // Brand and headline: large type remains readable in compact social previews.
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 28px Arial, sans-serif';
-  ctx.fillText('KRISHIAI', 72, 62);
-  ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 48px Arial, sans-serif';
-  ctx.fillText('AGRICULTURE LEARNING', 72, 125);
-  ctx.fillText('GAME HUB', 72, 178);
-  ctx.fillStyle = 'rgba(255,255,255,0.78)';
-  ctx.font = '24px Arial, sans-serif';
-  ctx.fillText('Three interactive Bengali learning games', 74, 220);
-
-  const cards = [
-    { x: 72, number: '01', title: 'RICE DOCTOR', subtitle: 'Observe • Diagnose • Decide', accent: '#F4C600' },
-    { x: 435, number: '02', title: 'SMART FARMER 3.0', subtitle: 'Practice better farm decisions', accent: '#63D6A2' },
-    { x: 798, number: '03', title: 'RICE FIELD SCOUT', subtitle: 'Explore • Find • Learn', accent: '#FF806F' },
-  ];
-
-  for (const card of cards) {
-    drawRoundedRect(ctx, card.x, 278, 330, 208, 22);
-    ctx.fillStyle = 'rgba(0, 25, 18, 0.72)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-
-    ctx.fillStyle = card.accent;
+  // Rice plants in the foreground: stylised leaves and golden panicles.
+  function stalk(x, y, scale, lean, ripe) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.strokeStyle = '#9bc66c';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.arc(card.x + 48, 328, 25, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#022c22';
-    ctx.font = 'bold 18px Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(card.number, card.x + 48, 334);
-
-    ctx.textAlign = 'left';
-    ctx.fillStyle = COLORS.white;
-    ctx.font = 'bold 25px Arial, sans-serif';
-    ctx.fillText(card.title, card.x + 28, 397);
-    ctx.fillStyle = 'rgba(255,255,255,0.72)';
-    ctx.font = '17px Arial, sans-serif';
-    ctx.fillText(card.subtitle, card.x + 28, 440);
+    ctx.moveTo(0, 0);
+    ctx.quadraticCurveTo(lean * 0.3, -35, lean, -82);
+    ctx.stroke();
+    for (let j = 0; j < 4; j++) {
+      const yy = -18 - j * 15;
+      ctx.fillStyle = j % 2 ? '#5d9a48' : '#83b75b';
+      ctx.beginPath();
+      ctx.moveTo(0, yy);
+      ctx.quadraticCurveTo(lean - 34, yy - 24, lean - 8, yy - 5);
+      ctx.quadraticCurveTo(lean - 2, yy + 2, 0, yy);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(lean * 0.45, yy - 5);
+      ctx.quadraticCurveTo(lean + 32, yy - 28, lean + 18, yy - 1);
+      ctx.quadraticCurveTo(lean + 8, yy + 5, lean * 0.45, yy - 5);
+      ctx.fill();
+    }
+    ctx.strokeStyle = ripe ? '#e7c56b' : '#9bc66c';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(lean, -82);
+    ctx.quadraticCurveTo(lean + 22, -94, lean + 26, -116);
+    ctx.stroke();
+    for (let k = 0; k < 5; k++) {
+      ctx.fillStyle = ripe ? '#f3d27a' : '#b5cf71';
+      ctx.beginPath();
+      ctx.ellipse(lean + 12 + k * 5, -91 - k * 4, 3.5, 7, -0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+  for (let i = 0; i < 12; i++) {
+    stalk(600 + i * 58, 640, 0.72 + (i % 3) * 0.1, (i % 2 ? 1 : -1) * (12 + i), i % 3 === 0);
   }
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 21px Arial, sans-serif';
-  ctx.fillText('PLAY  •  LEARN  •  DIAGNOSE', WIDTH / 2, 548);
+  // A field farmer walking between rows (vector artwork, not emoji).
+  // Grounded stance, modest stride, gamcha and a traditional sun hat.
+  const fx = 965, fy = 500;
+  ctx.save();
+  ctx.translate(fx, fy);
+  // Soft ground shadow.
+  ctx.fillStyle = 'rgba(0,20,12,0.32)';
+  ctx.beginPath();
+  ctx.ellipse(0, 5, 58, 12, 0, 0, Math.PI * 2);
+  ctx.fill();
+  // Rear leg and sandal.
+  ctx.fillStyle = '#27352b';
+  ctx.beginPath();
+  ctx.moveTo(-13, -74); ctx.lineTo(-1, -74); ctx.lineTo(-8, -18); ctx.lineTo(-28, -8);
+  ctx.lineTo(-34, -14); ctx.lineTo(-18, -31); ctx.closePath(); ctx.fill();
+  // Front leg in a small walking stride.
+  ctx.fillStyle = '#344235';
+  ctx.beginPath();
+  ctx.moveTo(7, -74); ctx.lineTo(22, -74); ctx.lineTo(30, -22); ctx.lineTo(47, -10);
+  ctx.lineTo(43, -3); ctx.lineTo(15, -8); ctx.lineTo(1, -34); ctx.closePath(); ctx.fill();
+  // Lungi.
+  ctx.fillStyle = '#e8dfc3';
+  ctx.beginPath();
+  ctx.moveTo(-24, -116); ctx.lineTo(25, -116); ctx.lineTo(22, -70);
+  ctx.lineTo(-20, -70); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#5a7958';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-20, -103); ctx.lineTo(21, -103); ctx.stroke();
+  // Shirt and torso.
+  ctx.fillStyle = '#176b4b';
+  drawRoundedRect(ctx, -27, -174, 56, 65, 12);
+  ctx.fill();
+  // Gamcha across the shoulder.
+  ctx.strokeStyle = '#e8e1c9';
+  ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(-17, -165); ctx.lineTo(18, -118); ctx.stroke();
+  ctx.strokeStyle = '#c84b35';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-12, -157); ctx.lineTo(21, -119); ctx.stroke();
+  // Arms: relaxed, low swing rather than raised running arms.
+  ctx.strokeStyle = '#bd8658';
+  ctx.lineWidth = 12;
+  ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(-24, -160); ctx.lineTo(-39, -111); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(24, -160); ctx.lineTo(35, -119); ctx.stroke();
+  // Neck and face.
+  ctx.fillStyle = '#bd8658';
+  drawRoundedRect(ctx, -9, -190, 18, 22, 5); ctx.fill();
+  ctx.fillStyle = '#c99162';
+  ctx.beginPath(); ctx.arc(0, -205, 25, 0, Math.PI * 2); ctx.fill();
+  // Hair and moustache.
+  ctx.fillStyle = '#1b241c';
+  ctx.beginPath(); ctx.arc(0, -215, 24, Math.PI, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(4, -196, 9, 3, 0, 0, Math.PI * 2); ctx.fill();
+  // Straw hat.
+  ctx.fillStyle = '#e7c66d';
+  ctx.beginPath(); ctx.ellipse(0, -232, 42, 9, -0.04, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0, -240, 24, 15, 0, Math.PI, Math.PI * 2); ctx.fill();
+  ctx.restore();
 
-  return canvas.toBuffer('image/jpeg', { quality: 0.94, progressive: true });
+  // Left-side readability scrim keeps the hook legible over the landscape.
+  const scrim = ctx.createLinearGradient(0, 0, 850, 0);
+  scrim.addColorStop(0, 'rgba(1,28,22,0.96)');
+  scrim.addColorStop(0.62, 'rgba(1,35,26,0.84)');
+  scrim.addColorStop(1, 'rgba(1,35,26,0)');
+  ctx.fillStyle = scrim;
+  ctx.fillRect(0, 0, 900, HEIGHT);
+
+  // Brand ribbon.
+  drawRoundedRect(ctx, 64, 48, 340, 44, 22);
+  ctx.fillStyle = 'rgba(244,198,0,0.16)'; ctx.fill();
+  ctx.strokeStyle = 'rgba(244,198,0,0.55)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = 'bold 19px Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('KRISHIAI  •  INTERACTIVE FARM GAMES', 234, 70);
+
+  // The hook is a question, not a generic product label.
+  ctx.textAlign = 'left';
+  ctx.fillStyle = COLORS.white;
+  ctx.font = 'bold 57px Arial, sans-serif';
+  ctx.fillText('CAN YOU', 66, 178);
+  ctx.fillStyle = '#f5d46f';
+  ctx.fillText('READ THE FIELD?', 66, 244);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  ctx.font = '23px Arial, sans-serif';
+  ctx.fillText('Spot crop symptoms. Make smarter farm decisions.', 69, 291);
+
+  // Three game promises, designed as a compact conversion strip.
+  const chips = [
+    { x: 66, w: 218, label: '01  SPOT THE SIGNS' },
+    { x: 294, w: 220, label: '02  CHOOSE WISELY' },
+    { x: 524, w: 225, label: '03  EXPLORE THE FIELD' },
+  ];
+  for (const chip of chips) {
+    drawRoundedRect(ctx, chip.x, 337, chip.w, 43, 12);
+    ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = COLORS.white;
+    ctx.font = 'bold 14px Arial, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(chip.label, chip.x + chip.w / 2, 359);
+  }
+
+  // Strong, high-contrast call to action.
+  drawRoundedRect(ctx, 66, 420, 235, 64, 18);
+  ctx.fillStyle = COLORS.red; ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5; ctx.stroke();
+  ctx.fillStyle = COLORS.white;
+  ctx.font = 'bold 27px Arial, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('PLAY FREE  →', 183, 452);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.68)';
+  ctx.font = '17px Arial, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('Three Bengali games  •  Learn by doing', 68, 535);
+
+  // Safe-area frame for social-feed crops.
+  ctx.strokeStyle = 'rgba(244,198,0,0.58)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(12, 12, WIDTH - 24, HEIGHT - 24);
+
+  return canvas.toBuffer('image/jpeg', { quality: 0.95, progressive: true });
 }
 
 function generateDoctorImage() {
