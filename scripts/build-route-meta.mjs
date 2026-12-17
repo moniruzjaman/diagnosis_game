@@ -74,8 +74,6 @@ function buildRoute(cfg) {
   html = replaceExact(html, 'name="description" content="ধানক্ষেতে আলামত খুঁজুন, রোগ-পোকা চিনুন, সঠিক কৃষি সিদ্ধান্ত নিন—তিনটি ফ্রি বাংলা গেমে খেলতে খেলতে শিখুন."', `name="description" content="${cfg.description}"`, 'meta description');
   html = replaceExact(html, 'content="আপনি কি ধানের মাঠ পড়তে পারেন? | KrishiAI"', `content="${cfg.title}"`, 'og:title');
   html = replaceExact(html, 'content="ধানক্ষেতে আলামত খুঁজুন, রোগ-পোকা চিনুন, সঠিক কৃষি সিদ্ধান্ত নিন—তিনটি ফ্রি বাংলা গেমে খেলতে খেলতে শিখুন."', `content="${cfg.description}"`, 'og:description');
-  html = replaceExact(html, 'content="আপনি কি ধানের মাঠ পড়তে পারেন? | KrishiAI"', `content="${cfg.title}"`, 'twitter:title');
-  html = replaceExact(html, 'content="ধানক্ষেতে আলামত খুঁজুন, রোগ-পোকা চিনুন, সঠিক কৃষি সিদ্ধান্ত নিন—তিনটি ফ্রি বাংলা গেমে খেলতে খেলতে শিখুন."', `content="${cfg.description}"`, 'twitter:description');
   html = replaceExact(html, `content="${SITE}/og/og-hub.jpg?${OG_VERSION}"`, `content="${cfg.image}"`, 'og:image');
   html = replaceExact(html, `"url": "${SITE}/"`, `"url": "${cfg.url}"`, 'structured-data url');
   html = replaceExact(html, `"image": "${SITE}/og/og-hub.jpg?${OG_VERSION}"`, `"image": "${cfg.image}"`, 'structured-data image');
