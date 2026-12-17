@@ -2,6 +2,7 @@
   "name": "diagnosis-game-api",
   "version": "1.0.0",
   "dependencies": {
-    "@vercel/node": "^3.0.0"
+    "@vercel/node": "^3.0.0",
+    "typescript": "~5.8.2"
   }
 }

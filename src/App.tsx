@@ -990,18 +990,17 @@ const ProfileDialog = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[280] flex items-center justify-center bg-green-950/90 p-4 backdrop-blur-md"
-        role="dialog"
-        aria-modal="true"
+        className="pointer-events-none fixed inset-x-0 top-16 z-[280] flex items-start justify-center px-3 pb-3 sm:inset-0 sm:items-center sm:p-4"
+        role="region"
         aria-labelledby="profile-dialog-title"
       >
         <motion.div
           initial={{ opacity: 0, y: 18, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 18, scale: 0.96 }}
-          className="w-full max-w-xl overflow-hidden rounded-[2rem] border-2 border-yellow-400/40 bg-gradient-to-br from-green-900 to-green-950 shadow-2xl"
+          className="pointer-events-auto max-h-[calc(100dvh-5.5rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-yellow-400/40 bg-gradient-to-br from-green-900 to-green-950 shadow-2xl sm:max-h-[min(85dvh,48rem)] sm:rounded-[2rem]"
         >
-          <div className="border-b border-yellow-400/20 bg-green-800/80 p-6">
+          <div className="border-b border-yellow-400/20 bg-green-800/80 p-4 sm:p-6">
             <div className="flex items-start gap-4">
               <div className="rounded-2xl bg-yellow-400 p-3 text-green-950"><UserRound className="h-6 w-6" /></div>
               <div>
@@ -1015,11 +1014,10 @@ const ProfileDialog = ({
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-5 p-6">
+          <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:space-y-5 sm:p-6">
             <label className="block">
               <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileName}</span>
               <input
-                autoFocus
                 required
                 maxLength={40}
                 value={form.name}
@@ -1359,6 +1357,30 @@ export default function App() {
     setShowProfileDialog(false);
   }, []);
 
+  const handleShare = useCallback(async () => {
+    const shareData = {
+      title: 'KrishiAI Game Hub',
+      text: 'ধানের রোগ-পোকা চিনুন, মাঠ পর্যবেক্ষণ ও সঠিক কৃষি সিদ্ধান্ত অনুশীলন করুন।',
+      url: `${window.location.origin}/games`,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        return;
+      }
+      await navigator.clipboard.writeText(shareData.url);
+      window.alert(language === 'bn' ? 'লিংক কপি হয়েছে। এখন শেয়ার করতে পারবেন।' : 'Link copied. You can share it now.');
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      try {
+        await navigator.clipboard.writeText(shareData.url);
+        window.alert(language === 'bn' ? 'লিংক কপি হয়েছে।' : 'Link copied.');
+      } catch {
+        window.prompt(language === 'bn' ? 'এই লিংকটি কপি করুন:' : 'Copy this link:', shareData.url);
+      }
+    }
+  }, [language]);
+
   const toggleReadAloud = useCallback(() => {
     const nextValue = !readAloudEnabled;
     setReadAloudEnabled(nextValue);
@@ -1521,6 +1543,15 @@ export default function App() {
               >
                 <UserRound className="h-4 w-4" />
                 <span className="hidden max-w-24 truncate xl:inline">{profile?.name ?? copy.profile}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleShare}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-yellow-400/30 bg-yellow-400/10 text-yellow-200 transition hover:bg-yellow-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+                title={language === 'bn' ? 'গেমটি শেয়ার করুন' : 'Share this game'}
+                aria-label={language === 'bn' ? 'গেমটি শেয়ার করুন' : 'Share this game'}
+              >
+                <Share2 className="h-4 w-4" />
               </button>
               <button
                 type="button"
