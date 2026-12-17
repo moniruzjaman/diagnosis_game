@@ -24,52 +24,48 @@ import { playSound } from './sound';
 export type FieldDifficulty = 'easy' | 'medium' | 'hard';
 
 // --- world geometry ---
+// Rotate the tile grid itself: portrait mobile, landscape desktop.
 const TILE = 56;
-const MAP_W = 16;
-const MAP_H = 26;
-
 const PATH = 0, BUND = 1, WATER = 2, PLANT = 3, TREE = 4;
 const isSolid = (t: number) => t === WATER || t === PLANT || t === TREE;
-
-function buildMap(): number[][] {
+function orientPoint(point: { x: number; y: number }, portrait: boolean) {
+  return portrait ? point : { x: point.y, y: point.x };
+}
+function buildMap(portrait: boolean): number[][] {
+  const width = portrait ? 16 : 26, height = portrait ? 26 : 16;
   const g: number[][] = [];
-  for (let y = 0; y < MAP_H; y++) {
+  for (let y = 0; y < height; y++) {
     const row: number[] = [];
-    for (let x = 0; x < MAP_W; x++) {
-      const border = x === 0 || y === 0 || x === MAP_W - 1 || y === MAP_H - 1;
-      row.push(border ? BUND : PATH);
-    }
+    for (let x = 0; x < width; x++) row.push(x === 0 || y === 0 || x === width - 1 || y === height - 1 ? BUND : PATH);
     g.push(row);
   }
-  // North–south irrigation canal with a cross-field soil bridge.
-  for (let y = 1; y < MAP_H - 1; y++) g[y][7] = y === 12 || y === 13 ? PATH : WATER;
-  // Long north–south rice rows with walkable alleys between them.
-  for (const x of [2, 4, 9, 11, 13]) {
-    for (let y = 2; y <= 23; y += 2) g[y][x] = PLANT;
+  if (portrait) {
+    for (let y = 1; y < height - 1; y++) g[y][7] = y === 12 || y === 13 ? PATH : WATER;
+    for (const x of [2, 4, 9, 11, 13]) for (let y = 2; y <= 23; y += 2) g[y][x] = PLANT;
+    for (const [x, y] of [[1, 1], [14, 1], [1, 24], [14, 24]] as const) g[y][x] = TREE;
+  } else {
+    for (let x = 1; x < width - 1; x++) g[7][x] = x === 12 || x === 13 ? PATH : WATER;
+    for (const y of [2, 4, 9, 11, 13]) for (let x = 2; x <= 23; x += 2) g[y][x] = PLANT;
+    for (const [x, y] of [[1, 1], [24, 1], [1, 14], [24, 14]] as const) g[y][x] = TREE;
   }
-  // Corner trees frame the long field.
-  for (const [x, y] of [[1, 1], [14, 1], [1, 24], [14, 24]] as const) g[y][x] = TREE;
   return g;
 }
-
-// sick plants keyed by the original hotspot ids (difficulty picks a subset)
-const SICK_SPOTS: Record<number, { x: number; y: number }> = {
-  2: { x: 2, y: 4 },
-  7: { x: 4, y: 18 },
-  12: { x: 9, y: 8 },
-  18: { x: 11, y: 22 },
-  24: { x: 13, y: 14 },
+const BASE_SICK_SPOTS: Record<number, { x: number; y: number }> = {
+  2: { x: 2, y: 4 }, 5: { x: 4, y: 8 }, 7: { x: 4, y: 18 }, 12: { x: 9, y: 8 },
+  15: { x: 9, y: 20 }, 18: { x: 11, y: 22 }, 21: { x: 13, y: 6 }, 24: { x: 13, y: 14 },
 };
-
 const SYMPTOM_INFO: Record<number, { title: string; text: string }> = {
-  2: { title: 'প্রাথমিক পর্যায়ে V-আকৃতির হলুদ দাগ', text: 'পাতার কিনারা থেকে শুরুরelingen ঢেউখেলানো হলুদ দাগ নিচের দিকে ছড়িয়েছে — ব্যাকটেরিয়া জনিত ধসা রোগ (BLB, Xanthomonas oryzae pv. oryzae) এর প্রাথমিক লক্ষণ। নমুনা সংগ্রহ করা হলো!' },
-  7: { title: 'পাতার কিনারায় ঢেউখেলানো হলুদ দাগ', text: 'পাতার কিনারা বরাবর পানি-ভেজা হলুদ সীমানা, দাগ নিচের দিকে এগিয়েছে — BLB-এর класиিক লক্ষণ। নমুনা সংগ্রহ করা হলো!' },
-  12: { title: 'পরिपক্ক পর্যায়ে পাতা পুরো শুকিয়ে যাওয়া', text: 'দাগ পাতার অধিকাংশ ভাগ আড়াল করেছে, পাতা শুখিয়ে নিঝে গেছে — BLB-এর আক্রান্ত পর্যায়। শীর্ষের পাতা সবচেয়ে বেশি আক্রান্ত। নমুনা সংগ্রহ করা হলো!' },
-  18: { title: 'সকালে পাতার ডগায় ব্যাকটেরিয়াল রস (Ooze)', text: 'সকালে পাতার ডগায় আঠালো, পানির ফেনা-ফেনালো বিন্দু (ব্যাকটেরিয়াল রস) দেখা যাচ্ছে — এটি BLB-এর নির্দিষ্ট শনাক্তকারী। নমুনা সংগ্রহ করা হলো!' },
-  24: { title: 'নিচের পাতা থেকে শীর্ষে ছড়ানো', text: 'নিচের পুরানো পাতা আগে আক্রান্ত হয়ে শুকিয়েছে, এখন শীর্ষের নতুন পাতাও আক্রান্ত হচ্ছে — রোগ উপরের দিকে ছড়াচ্ছে। নমুনা সংগ্রহ করা হলো!' },
+  2: { title: 'পাতার ডগা/কিনারা থেকে ঢেউখেলানো পোড়া দাগ', text: 'পাতার ডগা বা কিনারা থেকে জলভেজা হলুদ রেখা ও ঢেউখেলানো সীমানা দেখা যেতে পারে—এটি BLB-এর সঙ্গে মেলে, তবে একা নিশ্চিত নয়। BLS ও অজীবজ কারণও তুলনা করুন। নমুনা সংগ্রহ করা হলো।' },
+  5: { title: 'কচি শীষ ঘিরে ওপরের খোলে অনিয়মিত দাগ', text: 'বুটিং পর্যায়ে কচি শীষকে ঘিরে থাকা ওপরের খোলে অনিয়মিত ধূসর/বাদামি দাগ—খোলপচা রোগের সঙ্গে সামঞ্জস্যপূর্ণ হতে পারে। নমুনা সংগ্রহ করা হলো।' },
+  7: { title: 'পাতায় চোখ/হীরক আকৃতির দাগ', text: 'দুই প্রান্ত সূচালো, ধূসর কেন্দ্র ও বাদামি কিনারাযুক্ত দাগ ধানের ব্লাস্টের লক্ষণ হতে পারে। পাতার দাগ ও গিঁট/শীষের গলার ক্ষতি আলাদা করে দেখুন। নমুনা সংগ্রহ করা হলো।' },
+  12: { title: 'নিচের পাতার খোলে ডিম্বাকার ধূসর দাগ', text: 'মাটি বা পানির রেখার সামান্য ওপরে নিচের খোলে ডিম্বাকার সবুজাভ-ধূসর দাগ খোলপোড়ার সঙ্গে মেলে; অনুকূল পরিবেশে ওপরের দিকে ছড়াতে পারে। নমুনা সংগ্রহ করা হলো।' },
+  15: { title: 'পুরোনো পাতায় সমানভাবে ফ্যাকাশে হলুদভাব', text: 'পুরোনো পাতায় তুলনামূলক সমান হলদে ভাব ও দুর্বল বৃদ্ধি নাইট্রোজেন ঘাটতির সঙ্গে মেলে। জলাবদ্ধতা, শিকড়ের সমস্যা ও রোগও বাদ দিতে হবে। নমুনা সংগ্রহ করা হলো।' },
+  18: { title: 'গাছের গোড়ায় রসচোষা পোকা ও হলদে গুচ্ছ', text: 'গোড়ার কাছে পাতার খোলের ভেতর বাদামী গাছফড়িং খুঁজুন। বেশি আক্রমণে hopperburn হতে পারে; শুধু হলদে গুচ্ছ দিয়ে পোকা নিশ্চিত নয়। নমুনা সংগ্রহ করা হলো।' },
+  21: { title: 'পুরোনো পাতার কিনারায় হলুদ/শুকনো পোড়া ভাব', text: 'পুরোনো পাতার কিনারায় হলুদ বা শুকনো পোড়া ভাব পটাশিয়াম ঘাটতির সঙ্গে মেলে, তবে BLB ও অন্য দাগের সঙ্গে গুলিয়ে যেতে পারে। মাটি/উদ্ভিদ পরীক্ষা প্রয়োজন হতে পারে। নমুনা সংগ্রহ করা হলো।' },
+  24: { title: 'মাঝের কুশি শুকিয়ে যাওয়া বা শীষ সাদা হওয়া', text: 'কাণ্ডে ছিদ্র, কুঁড়ো/মলসহ deadheart অথবা শীষ আসার পর whitehead কাণ্ড ছিদ্রকারী পোকার ক্ষতির ইঙ্গিত দিতে পারে। BLB-এর kresek থেকেও আলাদা করতে হবে। নমুনা সংগ্রহ করা হলো।' },
 };
 
-const FLAVOR_SPOTS: { id: string; x: number; y: number; title: string; text: string }[] = [
+const BASE_FLAVOR_SPOTS: { id: string; x: number; y: number; title: string; text: string }[] = [
   { id: 'frog', x: 6, y: 21, title: 'ধানক্ষেতের ব্যাঙ', text: 'ধানক্ষেতের কিছু ব্যাঙ পোকামাকড় ও অন্যান্য ছোট প্রাণী খায়; খাদ্যতালিকা প্রজাতি ও পরিবেশভেদে বদলায়। নির্দিষ্ট সংখ্যক পোকা খাওয়ার দাবি এখানে করা হচ্ছে না। অপ্রয়োজনীয় কীটনাশক ব্যবহার কমিয়ে উপকারী প্রাণী সংরক্ষণ করুন।' },
   { id: 'weed', x: 10, y: 5, title: 'শামা/বার্নইয়ার্ডগ্রাস (Echinochloa crus-galli)', text: 'এটি ধানক্ষেতের একটি আগাছা; ধানের সঙ্গে আলো, পানি ও পুষ্টির জন্য প্রতিযোগিতা করতে পারে। এখানে BLB-এর বিকল্প পোষক হিসেবে দাবি করা হচ্ছে না। ফসলের পর্যায় ও স্থানীয় পরামর্শ অনুযায়ী আগাছা দমন করুন।' },
   { id: 'snail', x: 12, y: 9, title: 'গোলাপি ডিমের গোছা (Pomacea spp. হতে পারে)', text: 'গোলাপি ডিমের গোছা Pomacea গণের apple snail-এর হতে পারে; শুধু ডিম দেখে নির্দিষ্ট প্রজাতি নিশ্চিত করবেন না। এদের কিছু প্রজাতি কচি ধানের চারা ক্ষতিগ্রস্ত করে। স্থানীয় কৃষি/মৎস্য দপ্তরের নির্দেশনা মেনে নিরাপদভাবে শনাক্ত ও ব্যবস্থাপনা করুন; ডিম খালি হাতে ধরবেন না।' },
@@ -78,14 +74,6 @@ const FLAVOR_SPOTS: { id: string; x: number; y: number; title: string; text: str
   { id: 'bird', x: 1, y: 8, title: 'ধানক্ষেতের পাখি', text: 'কিছু পাখি পোকামাকড়সহ নানা খাদ্য গ্রহণ করে; খাদ্যাভ্যাস প্রজাতিভেদে আলাদা। শুধু পাখি দেখা দিয়ে বালাই নিয়ন্ত্রণের মাত্রা বোঝা যায় না। অপ্রয়োজনীয় কীটনাশক এড়িয়ে পাখি ও অন্যান্য উপকারী প্রাণীর আবাস রক্ষা করুন।' },
   { id: 'spider', x: 5, y: 3, title: 'মাকড়সা (প্রাকৃতিক শিকারি)', text: 'ধানক্ষেতে থাকা কিছু মাকড়সা জাল বা সক্রিয় শিকারের মাধ্যমে ছোট পোকা ধরে। কোন পোকা কতটা খায় তা প্রজাতি, আকার ও পরিবেশভেদে বদলায়; নির্দিষ্ট মাসিক সংখ্যার দাবি এখানে করা হচ্ছে না। অপ্রয়োজনীয় কীটনাশক উপকারী মাকড়সার ক্ষতি করতে পারে।' }
 ];
-
-// drifting blocky clouds (deterministic)
-const CLOUDS = [0, 1, 2, 3, 4].map((i) => ({
-  x: (i * 7.3 + 2) % (MAP_W + 6),
-  y: 1.2 + (i % 3) * 1.6,
-  w: 3 + (i % 3) * 1.4,
-  speed: 0.5 + (i % 4) * 0.22,
-}));
 
 const tileHash = (x: number, y: number): number => {
   let h = (x * 374761393 + y * 668265263) | 0;
@@ -111,6 +99,11 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const [touchMode] = useState(() => typeof window !== 'undefined' && (window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window));
+  const MAP_W = touchMode ? 16 : 26;
+  const MAP_H = touchMode ? 26 : 16;
+  const SICK_SPOTS = Object.fromEntries(Object.entries(BASE_SICK_SPOTS).map(([id, point]) => [Number(id), orientPoint(point, touchMode)])) as Record<number, { x: number; y: number }>;
+  const FLAVOR_SPOTS = BASE_FLAVOR_SPOTS.map((spot) => ({ ...spot, ...orientPoint(spot, touchMode) }));
+  const CLOUDS = Array.from({ length: 5 }, (_, i) => ({ x: (i * 7.3 + 2) % (MAP_W + 6), y: 1.2 + (i % 3) * 1.6, w: 3 + (i % 3) * 1.4, speed: 0.5 + (i % 4) * 0.22 }));
   const [items, setItems] = useState<number[]>([]);
   const [popup, setPopup] = useState<PopupInfo | null>(null);
   const [flavorToast, setFlavorToast] = useState<PopupInfo | null>(null);
@@ -121,7 +114,7 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
   const joyRef = useRef({ x: 0, y: 0 });
   const viewRef = useRef({ w: 800, h: 450, dpr: 1 });
   const camRef = useRef({ x: 0, y: 0 });
-  const mapRef = useRef<number[][]>(buildMap());
+  const mapRef = useRef<number[][]>(buildMap(touchMode));
   const foundRef = useRef<Set<number>>(new Set());
   const flavorFoundRef = useRef<Set<string>>(new Set());
   const beaconRef = useRef<{ x: number; y: number; until: number } | null>(null);
@@ -288,9 +281,14 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
 
     const drawPlant = (x: number, y: number, sickNear: boolean, sickId: number, now: number) => {
       const px = x * TILE, py = y * TILE;
-      const c1 = sickNear ? '#c9a83a' : '#57b657';
-      const c2 = sickNear ? '#a98b2c' : '#3f9a3f';
-      const c3 = sickNear ? '#8a7020' : '#2f7d32';
+      const symptomPalette: Record<number, [string, string, string]> = {
+        2: ['#d7b943', '#a98b2c', '#6d7528'], 5: ['#9a754d', '#8a6244', '#6b4a32'],
+        7: ['#b7a85a', '#7d8a43', '#3f7138'], 12: ['#a58b4d', '#8c7540', '#6b5c35'],
+        15: ['#d7cf68', '#c2b957', '#9c9845'], 18: ['#b9a83f', '#8b8434', '#5b6d2c'],
+        21: ['#c6a64c', '#a17b35', '#7d632e'], 24: ['#b0a14a', '#88743a', '#5d5830'],
+      };
+      const palette = sickNear ? (symptomPalette[sickId] || ['#c9a83a', '#a98b2c', '#8a7020']) : ['#57b657', '#3f9a3f', '#2f7d32'];
+      const [c1, c2, c3] = palette;
       
       // Subtle sway animation for plants
       const swayOffset = Math.sin(now / 800 + x * 1.3 + y * 0.7) * 1.5;
@@ -305,12 +303,32 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       ctx.fillRect(px + 26 + swayOffset, py + 20, 5, 30);
       
       if (sickNear) {
-        // Pulsing symptom indicators
+        // Distinct schematic field cues: tip blight, spindle lesion, sheath lesions,
+        // uniform chlorosis, hopper presence, marginal scorch and deadheart.
         const pulse = 0.5 + 0.5 * Math.sin(now / 300 + sickId * 10);
-        ctx.fillStyle = `rgba(122, 69, 28, ${pulse})`;
-        ctx.fillRect(px + 20 + swayOffset, py + 10, 4, 3);
-        ctx.fillRect(px + 30 + swayOffset, py + 24, 5, 3);
-        ctx.fillRect(px + 14 + swayOffset, py + 34, 4, 3);
+        ctx.save();
+        ctx.globalAlpha = 0.65 + pulse * 0.3;
+        if (sickId === 2) { // BLB: tip/margin blight
+          ctx.fillStyle = '#8a5427'; ctx.fillRect(px + 17 + swayOffset, py + 5, 22, 5);
+          ctx.fillRect(px + 17 + swayOffset, py + 5, 4, 15);
+        } else if (sickId === 7) { // blast: spindle-shaped lesion
+          ctx.fillStyle = '#6b4b37'; ctx.beginPath(); ctx.ellipse(px + 28 + swayOffset, py + 15, 4, 10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#d7d0b2'; ctx.beginPath(); ctx.ellipse(px + 28 + swayOffset, py + 15, 2, 6, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (sickId === 5 || sickId === 12) { // upper/lower sheath lesions
+          ctx.fillStyle = '#75432c'; ctx.fillRect(px + (sickId === 5 ? 15 : 7), py + (sickId === 5 ? 23 : 37), 27, 7);
+        } else if (sickId === 15) { // nitrogen deficiency: general chlorosis
+          ctx.fillStyle = '#e8d96a'; ctx.fillRect(px + 17 + swayOffset, py + 6, 22, 14);
+          ctx.fillRect(px + 12 + swayOffset, py + 18, 32, 14);
+        } else if (sickId === 18) { // BPH: insects clustered near plant base
+          ctx.fillStyle = '#30251c';
+          for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(px + 12 + i * 7, py + 39 + (i % 2) * 4, 2.2, 0, Math.PI * 2); ctx.fill(); }
+        } else if (sickId === 21) { // potassium: marginal scorch on older leaves
+          ctx.fillStyle = '#8a5427'; ctx.fillRect(px + 12 + swayOffset, py + 18, 4, 14); ctx.fillRect(px + 40 + swayOffset, py + 18, 4, 14);
+        } else if (sickId === 24) { // stem borer: dead central shoot
+          ctx.fillStyle = '#6f4a2d'; ctx.fillRect(px + 25 + swayOffset, py + 4, 7, 29);
+          ctx.fillStyle = '#c9b36b'; ctx.fillRect(px + 26 + swayOffset, py + 2, 5, 9);
+        }
+        ctx.restore();
       }
     };
 

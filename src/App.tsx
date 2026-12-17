@@ -58,7 +58,7 @@ function getGameFromPath(pathname: string): GameTab {
 }
 
 // --- Types & Interfaces ---
-type Phase = 'intro' | 'observe' | 'diagnose' | 'measure' | 'think' | 'act' | 'summary';
+type Phase = 'intro' | 'observe' | 'review' | 'diagnose' | 'measure' | 'think' | 'act' | 'summary';
 type Difficulty = 'easy' | 'medium' | 'hard';
 
 interface DifficultySettings {
@@ -68,6 +68,14 @@ interface DifficultySettings {
   label: string;
   description: string;
 }
+
+const SKILL_AREAS = [
+  { label: 'মাঠ পর্যবেক্ষণ', achievement: 'perfect_scout' },
+  { label: 'রোগ নির্ণয়', achievement: 'sharp_eye' },
+  { label: 'ক্ষতি পরিমাপ', achievement: 'master_surveyor' },
+  { label: 'ঝুঁকি বিশ্লেষণ', achievement: 'risk_analyst' },
+  { label: 'IPM সিদ্ধান্ত', achievement: 'ipm_strategist' },
+] as const;
 
 const DIFFICULTY_SETTINGS: Record<Difficulty, DifficultySettings> = {
   easy: {
@@ -1332,7 +1340,7 @@ export default function App() {
 
   // The React diagnosis simulation records a completed summary as a passed practice stage.
   useEffect(() => {
-    if (gameState.phase === 'summary') completeStage('doctor', gameState.score, true);
+    if (gameState.phase === 'summary') completeStage('doctor', Math.round((gameState.score / (100 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)) * 100), true);
   }, [gameState.phase, gameState.score, completeStage]);
 
   useEffect(() => {
@@ -1372,6 +1380,65 @@ export default function App() {
     setReadAloudEnabled(nextProfile.readAloud);
     setShowProfileDialog(false);
   }, []);
+
+  const shareGameResult = useCallback(async (state: GameState) => {
+    const title = 'ধানের ডাক্তার — খেলার ফলাফল';
+    const skills = [
+      ['মাঠ পর্যবেক্ষণ', 'perfect_scout'], ['রোগ নির্ণয়', 'sharp_eye'],
+      ['ক্ষতি পরিমাপ', 'master_surveyor'], ['ঝুঁকি বিশ্লেষণ', 'risk_analyst'],
+      ['IPM সিদ্ধান্ত', 'ipm_strategist'],
+    ] as const;
+    const demonstrated = skills.filter(([, id]) => state.unlockedAchievements.includes(id)).map(([label]) => label);
+    const skillText = demonstrated.length ? demonstrated.join(' • ') : 'আরও অনুশীলনের সুযোগ আছে';
+    const maxScore = 100 * DIFFICULTY_SETTINGS[state.difficulty].multiplier;
+    const text = `আমি KrishiAI-এর ধানের ডাক্তার সিমুলেশন সম্পন্ন করেছি। স্কোর: ${state.score}/${maxScore}। এই খেলায় দেখানো দক্ষতা: ${skillText}। আপনিও খেলুন: ${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
+    const url = `${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200; canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      const gradient = ctx.createLinearGradient(0, 0, 1200, 630);
+      gradient.addColorStop(0, '#052e22'); gradient.addColorStop(1, '#14532d');
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1200, 630);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(64, 64, 10, 500);
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('KRISHIAI • GAME RESULT', 108, 112);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.fillText('ধানের ডাক্তার', 108, 202);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('সিমুলেশন সম্পন্ন', 108, 250);
+      ctx.fillStyle = '#facc15'; ctx.font = 'bold 112px sans-serif'; ctx.fillText(String(state.score), 108, 405);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(`/ ${maxScore}`, 310, 405);
+      ctx.fillStyle = '#d1fae5'; ctx.font = '26px sans-serif'; ctx.fillText('স্কোর', 110, 450);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 27px sans-serif'; ctx.fillText('এই খেলায় প্রদর্শিত দক্ষতা', 600, 330);
+      ctx.font = '24px sans-serif';
+      skills.forEach(([label, id], index) => {
+        const y = 380 + index * 43;
+        const earned = state.unlockedAchievements.includes(id);
+        ctx.fillStyle = earned ? '#86efac' : '#94a3b8';
+        ctx.fillText(`${earned ? '✓' : '○'}  ${label}`, 600, y);
+      });
+      ctx.fillStyle = '#bbf7d0'; ctx.font = '22px sans-serif'; ctx.fillText('খেলুন • শিখুন • মাঠে যাচাই করুন', 108, 555);
+      ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif'; ctx.fillText('game.krishiai.live', 930, 585);
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Image export failed')), 'image/png'));
+      const file = new File([blob], 'krishiai-game-result.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+        await navigator.share({ title, text, url, files: [file] });
+        return;
+      }
+      const imageUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = imageUrl; link.download = 'krishiai-game-result.png'; link.click();
+      window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1500);
+      if (navigator.share) await navigator.share({ title, text, url });
+      else {
+        await navigator.clipboard.writeText(text);
+        window.alert(language === 'bn' ? 'ফলাফলের ছবি ডাউনলোড হয়েছে এবং শেয়ার লেখা কপি হয়েছে।' : 'Result image downloaded and share text copied.');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      try { await navigator.clipboard.writeText(text); window.alert(language === 'bn' ? 'শেয়ার লেখা কপি হয়েছে।' : 'Share text copied.'); }
+      catch { window.prompt(language === 'bn' ? 'শেয়ার লেখা কপি করুন:' : 'Copy share text:', text); }
+    }
+  }, [language]);
 
   const handleShare = useCallback(async () => {
     const shareData = {
@@ -1442,7 +1509,7 @@ export default function App() {
     
     if (newPhase === 'summary') {
       unlockAchievement('quick_learner');
-      if (scoreAfterCompletion >= 100) {
+      if (scoreAfterCompletion >= 100 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier) {
         unlockAchievement('smart_farmer');
       }
     }
@@ -1676,13 +1743,14 @@ export default function App() {
           {activeGame === 'anything' && <GameAnythingTab key="game-anything" />}
           {activeGame === 'diagnosis' && (
             <>
-              {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} />}
-              {gameState.phase === 'observe' && <PhaseObserve key="observe" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('diagnose'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} experience={profile?.experience ?? DEFAULT_PROFILE.experience} />}
+              {gameState.phase === 'observe' && <PhaseObserve key="observe" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(ids) => { ids.forEach(id => addFinding('FIELD_EVIDENCE:' + id)); addScore(20); updatePhase('review'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'review' && <PhaseEvidenceReview key="review" findings={gameState.findings} readAloud={readAloudEnabled} onContinue={() => updatePhase('diagnose')} />}
+              {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} findings={gameState.findings} />}
               {gameState.phase === 'measure' && <PhaseMeasure key="measure" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'think' && <PhaseThink key="think" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'act' && <PhaseAct key="act" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary', gameState.score + Math.round(20 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} />}
+              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} onShare={() => shareGameResult(gameState)} />}
             </>
           )}
         </AnimatePresence>
@@ -1705,7 +1773,7 @@ export default function App() {
 
 // --- Phase Components ---
 
-function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () => void; difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void }) {
+function IntroScreen({ onStart, difficulty, onDifficultyChange, experience }: { onStart: () => void; difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void; experience: ExperienceLevel }) {
   return (
     <motion.div 
       initial={{ opacity: 0 }} 
@@ -1798,6 +1866,20 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
           </div>
         </motion.div>
 
+        <section className="rounded-3xl border border-yellow-400/25 bg-green-950/75 p-5 sm:p-6 text-left">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <h3 className="text-xl font-black text-yellow-300">খেলার আগে: আপনার শুরুর দক্ষতা</h3>
+            <span className="rounded-full bg-yellow-400/15 px-3 py-1.5 text-sm font-black text-yellow-200">শুরুর স্কোর: ০ / {100 * DIFFICULTY_SETTINGS[difficulty].multiplier}</span>
+          </div>
+          <p className="text-sm text-white/70 mb-4">এটি আপনার স্ব-মূল্যায়িত শুরুর স্তর; খেলার ফলাফলে কোন দক্ষতা কাজে দেখাতে পেরেছেন তা আলাদাভাবে দেখানো হবে।</p>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+            {SKILL_AREAS.map((skill) => <div key={skill.achievement} className="rounded-2xl bg-white/5 p-3">
+              <div className="text-sm font-bold text-white">{skill.label}</div>
+              <div className="mt-2 text-xs font-black text-yellow-300">{experience === 'advanced' ? 'অভিজ্ঞ' : experience === 'some' ? 'মৌলিক অভিজ্ঞতা' : 'শেখার শুরু'}</div>
+            </div>)}
+          </div>
+        </section>
+
         <motion.button 
           initial={{ y: 50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -1814,201 +1896,105 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
   );
 }
 
-function PhaseObserve({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
+const FIELD_CASES: Record<number, { id: string; title: string; category: string; cue: string; note: string }> = {
+  2: { id: 'blb', title: 'পাতার ডগা/কিনারা থেকে ঢেউখেলানো পোড়া দাগ', category: 'ব্যাকটেরিয়াজনিত রোগ', cue: 'জলভেজা হলুদ রেখা, ঢেউখেলানো কিনারা; ভোরে কখনও ব্যাকটেরিয়ার রস দেখা যেতে পারে।', note: 'শুধু হলুদ রং দিয়ে BLB নিশ্চিত নয়; BLS, খরা ও অন্যান্য কারণের সঙ্গে তুলনা করুন।' },
+  5: { id: 'sheathrot', title: 'কচি শীষ ঘিরে ওপরের খোলে অনিয়মিত দাগ', category: 'ছত্রাকজনিত রোগ', cue: 'বুটিং পর্যায়ে ওপরের খোল আক্রান্ত; শীষ আংশিক আটকে যেতে পারে।', note: 'নিচের খোলে পানির কাছের দাগ হলে খোলপোড়া বেশি বিবেচ্য।' },
+  7: { id: 'blast', title: 'পাতায় চোখ/হীরক আকৃতির দাগ', category: 'ছত্রাকজনিত রোগ', cue: 'দুই প্রান্ত সূচালো, ধূসর কেন্দ্র ও বাদামি কিনারা থাকতে পারে।', note: 'পাতা, গিঁট ও শীষের গলার ব্লাস্ট আলাদা উপস্থাপনা; সবগুলো ধারাবাহিকভাবে হয় না।' },
+  12: { id: 'sheath', title: 'নিচের পাতার খোলে ডিম্বাকার ধূসর দাগ', category: 'ছত্রাকজনিত রোগ', cue: 'মাটি/পানির রেখার একটু ওপরে শুরু; অনুকূল পরিবেশে ওপরের দিকে ছড়াতে পারে।', note: 'ওপরের বুট-খোলের ক্ষত খোলপচার সঙ্গে তুলনা করুন।' },
+  15: { id: 'nitrogen', title: 'পুরোনো পাতায় সমানভাবে ফ্যাকাশে হলুদভাব', category: 'পুষ্টিঘাটতি', cue: 'পুরোনো পাতায় তুলনামূলক সমান হলদে ভাব ও গাছের বৃদ্ধি কম হতে পারে।', note: 'জলাবদ্ধতা, শিকড়ের সমস্যা ও রোগেও হলদে ভাব হয়; সার প্রয়োগের আগে জমির ইতিহাস/মাটি যাচাই করুন।' },
+  18: { id: 'bph', title: 'গাছের গোড়ায় রসচোষা পোকা ও হলদে গুচ্ছ', category: 'পোকামাকড়', cue: 'গোড়ার কাছে পাতার খোলের ভেতর বাদামী গাছফড়িং খুঁজুন; বেশি আক্রমণে hopperburn হতে পারে।', note: 'শুধু হলদে গুচ্ছ নয়—জীবন্ত পোকা ও তাদের ঘনত্ব পর্যবেক্ষণ করুন।' },
+  21: { id: 'potassium', title: 'পুরোনো পাতার কিনারায় হলুদ/শুকনো পোড়া ভাব', category: 'পুষ্টিঘাটতি', cue: 'বিশেষত পুরোনো পাতার কিনারা থেকে হলদে/বাদামি পোড়া ভাব দেখা যেতে পারে।', note: 'BLB ও অন্য পাতার দাগের সঙ্গে গুলিয়ে যেতে পারে; পাতার দাগের ধরন, জমির ইতিহাস ও মাটি পরীক্ষা মিলিয়ে দেখুন।' },
+  24: { id: 'stem', title: 'মাঝের কুশি শুকিয়ে যাওয়া বা শীষ সাদা হওয়া', category: 'পোকামাকড়', cue: 'কাণ্ডে ছিদ্র/কুঁড়ো বা মলসহ deadheart; শীষ আসার পর whitehead দেখা যেতে পারে।', note: 'BLB-এর kresek-ও মাঝের কুশি শুকাতে পারে; কাণ্ড, গোড়া ও শিকড় পরীক্ষা করুন।' },
+};
+
+function PhaseObserve({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (ids: number[]) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const getHotspots = (d: Difficulty) => {
-    if (d === 'easy') return [2, 12, 24];
-    if (d === 'medium') return [2, 7, 18, 24];
-    return [2, 7, 12, 18, 24];
+    if (d === 'easy') return [2, 7, 15];
+    if (d === 'medium') return [2, 7, 12, 15, 18];
+    return [2, 5, 7, 12, 15, 18, 21, 24];
   };
   const hotspots = getHotspots(difficulty);
   const [found, setFound] = useState<number[]>([]);
-
   useEffect(() => {
-    if (found.length === hotspots.length) {
-      onUnlockAchievement('perfect_scout');
-    }
+    if (found.length === hotspots.length) onUnlockAchievement('perfect_scout');
   }, [found.length, hotspots.length]);
 
   return (
     <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.1 }} className="space-y-6 max-w-5xl mx-auto">
       <div className="glass-panel p-6 rounded-3xl">
         <div className="flex justify-between items-start mb-4">
-          <h2 className="text-3xl font-black text-emerald-900 flex items-center gap-3 italic">
-            <Eye className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.observe}
-          </h2>
-          <HintButton 
-            hint="রোগাগ্রস্ত গাছগুলো প্লটের কোণা ও মাঝখানে লুকানো — ধানের সারির ফাঁক দিয়ে হাঁটলে কাছ থেকে হলুদ হয়ে চোখে পড়বে। হিন্ট নিলে নিকটতম অসংগৃহীত লক্ষণের ওপর আলোর স্তম্ভ জ্বলবে!"
-            onUse={onUseHint} 
-            score={score} 
-            soundEnabled={soundEnabled} 
-            phase="observe"
-            context={AI_PHASE_CONTEXT.observe}
-            difficulty={difficulty}
-            hintsUsed={hintsUsed}
-          />
+          <h2 className="text-2xl sm:text-3xl font-black text-emerald-900 flex items-center gap-3 italic"><Eye className="w-8 h-8 text-emerald-600" /> {CABI_TERMS.observe}</h2>
+          <HintButton hint="এটি একটি মিশ্র ধানের মাঠ। পাতার ডগা, পাতার মাঝ, পুরোনো পাতা, ওপর-নিচের খোল, গাছের গোড়া ও কাণ্ড—সব অংশ পরীক্ষা করুন। একই রকম হলদে ভাবের পেছনে ভিন্ন কারণ থাকতে পারে।" onUse={onUseHint} score={score} soundEnabled={soundEnabled} phase="observe" context={AI_PHASE_CONTEXT.observe} difficulty={difficulty} hintsUsed={hintsUsed} />
         </div>
-        <AvatarDialog autoRead={readAloud} text={`মাঠে প্রবেশ করেছি! 🌾 ধানের সারির ফাঁক দিয়ে 'W' আকারে হাঁটুন — এটাই সঠিক স্কাউটিং পদ্ধতি। রোগাগ্রস্ত গাছ পেয়ে গেলে হলুদ হয়ে চোখে পড়বে — পাশে গিয়ে E চাপুন বা "পরীক্ষা" বোতামে চাপে ${hotspots.length}টি নমুনা তুলে নিন। পথে ব্যাঙ, ঝিঁঝিঁ পোকা, পাখি বা মাকড়সা দেখলে তাদেরও পরীক্ষা করুন — এরা বন্ধু, শত্রু নন! মিনি-ম্যাপে লাল বিন্দু = অসংগৃহীত লক্ষণ।`} mood="normal" />
+        <AvatarDialog autoRead={readAloud} text={`এটি মিশ্র সমস্যাযুক্ত ধানের মাঠ। সব লক্ষণ একই রোগের নয়। মাঠে 'W' প্যাটার্নে হাঁটুন; পাতার ডগা, মাঝ, পুরোনো পাতা, খোল, গোড়া ও কাণ্ড পরীক্ষা করুন। নমুনা সংগ্রহ করলে প্রতিটি আলামত আলাদাভাবে নথিভুক্ত হবে।`} mood="normal" />
       </div>
-
       <div className="relative aspect-[3/4] sm:aspect-[16/9] md:aspect-[21/9] bg-emerald-800 rounded-[1.5rem] sm:rounded-[2rem] shadow-2xl overflow-hidden border-4 border-white/10">
-        <FieldWorld
-          difficulty={difficulty}
-          hotspots={hotspots}
-          soundEnabled={soundEnabled}
-          hintsUsed={hintsUsed}
+        <FieldWorld difficulty={difficulty} hotspots={hotspots} soundEnabled={soundEnabled} hintsUsed={hintsUsed}
           onSymptomFound={(id) => setFound(prev => prev.includes(id) ? prev : [...prev, id])}
-          onFieldDiscovery={(title, text) => {
-            if (readAloud) speakDevice(`${title}. ${text}`);
-          }}
-        />
+          onFieldDiscovery={(title, text) => { if (readAloud) speakDevice(`${title}. ${text}`); }} />
       </div>
-
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 glass-panel p-6 rounded-3xl">
-        <div className="flex items-center gap-4">
-          <div className="bg-emerald-100 p-3 rounded-2xl">
-            <Activity className="w-6 h-6 text-emerald-600" />
-          </div>
-          <div>
-            <div className="text-xs font-bold text-emerald-600 uppercase tracking-widest">নমুনা সংগ্রহ প্রগতি</div>
-            <div className="text-2xl font-black text-slate-800">{found.length} <span className="text-slate-400">/ {hotspots.length}</span></div>
-          </div>
-        </div>
-        
-        <button
-          disabled={found.length < hotspots.length}
-          onClick={() => onComplete("মাঠে 'W' প্যাটার্নে হেঁটে দেখা গেছে কিছু গাছের পাতা হলুদ হয়ে শুকিয়ে যাচ্ছে। নমুনা সংগ্রহ সম্পন্ন।")}
-          className={`group px-10 py-4 rounded-2xl font-black text-lg flex items-center gap-3 transition-all transform active:scale-95
-            ${found.length === hotspots.length 
-              ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-[0_10px_20px_-5px_rgba(5,150,105,0.4)]' 
-              : 'bg-slate-200 text-slate-400 cursor-not-allowed'}
-          `}
-        >
-          পরবর্তী ধাপ 
-          <ChevronRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
-        </button>
+      <div className="glass-panel p-5 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div><div className="text-xs font-bold text-emerald-700">সংগৃহীত আলামত</div><div className="text-2xl font-black text-slate-800">{found.length} / {hotspots.length}</div><p className="text-xs text-slate-500">রোগ, পুষ্টিঘাটতি ও পোকার লক্ষণ আলাদা করে পর্যালোচনা হবে।</p></div>
+        <button disabled={found.length < hotspots.length} onClick={() => onComplete(found)} className={`px-8 py-4 rounded-2xl font-black text-lg ${found.length === hotspots.length ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}>আলামত পর্যালোচনা <ChevronRight className="inline ml-2" /></button>
       </div>
     </motion.div>
   );
 }
 
-function PhaseDiagnose({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
-  const [selectedCause, setSelectedCause] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<string | null>(null);
-  const [mistakeMade, setMistakeMade] = useState(false);
-  const [diagnosisCorrect, setDiagnosisCorrect] = useState(false);
-
-  const getCauses = (d: Difficulty) => {
-    const base = [
-      { id: 'abiotic', label: 'অজীবজ সমস্যা (Abiotic)', desc: 'পুষ্টির ঘাটতি, খরা বা লবণাক্ততা', icon: ThermometerSun, correct: false, why: 'অজীবজ চাপে হলদে ভাব হতে পারে; তবে পাতার ডগা/কিনারা থেকে অগ্রসর পোড়া দাগ এবং ভেজা অবস্থায় ব্যাকটেরিয়াল রস একসঙ্গে BLB-এর পক্ষে যায়। জমির বিস্তার ও ফসলের ইতিহাসও যাচাই করুন।' },
-      { id: 'biotic_pest', label: 'জীবজ — পোকা (Insect pest)', desc: 'যেমন বাদামী গাছফড়িং বা মাজরা পোকা', icon: Bug, correct: false, why: 'পোকার ক্ষেত্রে গাছের গোড়ায় পোকা, কাণ্ডে ছিদ্র, মল/কুঁড়ো বা নির্দিষ্ট feeding injury খুঁজুন। শুধু হলুদ বা পোড়া রং দেখে পোকা নিশ্চিত করা যায় না।' },
-      { id: 'biotic_disease', label: 'জীবজ — ব্যাকটেরিয়া রোগ (Bacterial disease)', desc: 'Xanthomonas oryzae pv. oryzae (BLB)', icon: FlaskConical, correct: true, why: 'পাতার ডগা বা কিনারা থেকে হলদে-খয়েরি পোড়া দাগ, ঢেউখেলানো সীমানা এবং ভেজা অবস্থায় ব্যাকটেরিয়াল রস BLB-এর সঙ্গে মেলে। কোনো একক লক্ষণ দিয়ে নিশ্চিত রোগ নির্ণয় হয় না; BLS ও অন্যান্য কারণও মিলিয়ে দেখুন।' },
-    ];
-    if (d === 'easy') return base;
-    if (d === 'medium') return [
-      ...base,
-      { id: 'fungal', label: 'ছত্রাক — ধানের ব্লাস্ট (Rice blast)', desc: 'Magnaporthe oryzae', icon: Sprout, correct: false, why: 'ব্লাস্টে সাধারণত চোখ/নৌকা আকৃতির দাগ, ধূসর কেন্দ্র ও বাদামি কিনারা দেখা যায়; এটি BLB-এর পাতার ডগা/কিনারার পোড়া দাগের থেকে আলাদা।' },
-    ];
-    return [
-      ...base,
-      { id: 'fungal', label: 'ছত্রাক — ধানের ব্লাস্ট (Rice blast)', desc: 'Magnaporthe oryzae', icon: Sprout, correct: false, why: 'ব্লাস্টে সাধারণত চোখ/নৌকা আকৃতির দাগ, ধূসর কেন্দ্র ও বাদামি কিনারা দেখা যায়; এটি BLB-এর পাতার ডগা/কিনারার পোড়া দাগের থেকে আলাদা।' },
-      { id: 'bls', label: 'জীবজ — ব্যাকটেরিয়াল লিফ স্ট্রিক (BLS)', desc: 'Xanthomonas oryzae pv. oryzicola', icon: FlaskConical, correct: false, why: 'BLS-এ পাতার শিরার মাঝ বরাবর সরু, লম্বাটে জলভেজা রেখা দেখা যায়। BLB-তে সাধারণত ডগা বা কিনারা থেকে পোড়া দাগ অগ্রসর হয়।' },
-      { id: 'sheath', label: 'ছত্রাক — খোলপোড়া (Sheath blight)', desc: 'Rhizoctonia solani', icon: Sprout, correct: false, why: 'খোলপোড়ার লক্ষণ সাধারণত পানির কাছাকাছি পাতার খোলে শুরু হয় এবং পরে অনিয়মিত দাগ বড় হতে পারে; পাতার ডগা থেকে BLB-এর মতো পোড়া দাগ নয়।' },
-    ];
-  };
-  const causes = getCauses(difficulty);
-  const selected = causes.find((cause) => cause.id === selectedCause);
-
-  const assessDiagnosis = () => {
-    if (!selected || diagnosisCorrect) return;
-    if (selected.correct) {
-      playSound('success', soundEnabled);
-      setDiagnosisCorrect(true);
-      setFeedback(selected.why);
-      if (!mistakeMade) onUnlockAchievement('sharp_eye');
-      return;
-    }
-    playSound('error', soundEnabled);
-    setMistakeMade(true);
-    setFeedback(selected.why);
-    setSelectedCause(null);
-  };
-
+function PhaseEvidenceReview({ findings, onContinue, readAloud }: { findings: string[]; onContinue: () => void; readAloud: boolean }) {
+  const ids = findings.filter(item => item.startsWith('FIELD_EVIDENCE:')).map(item => Number(item.split(':')[1]));
+  const evidence = ids.map(id => FIELD_CASES[id]).filter(Boolean);
+  const groups = ['ব্যাকটেরিয়াজনিত রোগ', 'ছত্রাকজনিত রোগ', 'পোকামাকড়', 'পুষ্টিঘাটতি'];
+  const summary = groups.map(group => ({ group, items: evidence.filter(item => item.category === group) })).filter(group => group.items.length);
+  const spoken = summary.map(group => group.group + ': ' + group.items.map(item => item.title + '. ' + item.cue).join('. ')).join('. ');
+  useEffect(() => { if (readAloud && spoken) speakDevice('মাঠের প্রমাণ পর্যালোচনা। ' + spoken); }, [readAloud, spoken]);
   return (
-    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, scale: 1.1 }} className="space-y-6 max-w-5xl mx-auto">
-      <div className="glass-panel p-6 rounded-3xl">
-        <div className="flex justify-between items-start mb-4">
-          <h2 className="text-3xl font-black text-emerald-900 flex items-center gap-3 italic">
-            <Brain className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.diagnose}
-          </h2>
-          <HintButton
-            hint="BLB-এর পক্ষে যায়: পাতার ডগা/কিনারা থেকে হলদে-খয়েরি পোড়া দাগ, ঢেউখেলানো সীমানা এবং ভেজা অবস্থায় ব্যাকটেরিয়াল রস। BLS-এর সরু শিরা-অনুসারী রেখা ও ব্লাস্টের চোখ/নৌকা আকৃতির দাগের সঙ্গে তুলনা করুন।"
-            onUse={onUseHint}
-            score={score}
-            soundEnabled={soundEnabled}
-            phase="diagnose"
-            context={AI_PHASE_CONTEXT.diagnose}
-            difficulty={difficulty}
-            hintsUsed={hintsUsed}
-          />
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="max-w-5xl mx-auto space-y-5">
+      <div className="glass-panel rounded-3xl p-5 sm:p-7">
+        <h2 className="text-2xl sm:text-3xl font-black text-emerald-900">মাঠের প্রমাণ পর্যালোচনা</h2>
+        <p className="mt-2 text-sm text-slate-600">সংগৃহীত আলামতগুলো কারণের ধরন অনুযায়ী সাজানো হয়েছে। একই মাঠে একাধিক সমস্যা থাকতে পারে; এই তালিকা চূড়ান্ত রোগনির্ণয় নয়।</p>
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {groups.map(group => <div key={group} className="rounded-xl bg-emerald-50 p-3"><div className="text-xs text-emerald-800">{group}</div><div className="text-2xl font-black text-emerald-950">{evidence.filter(item => item.category === group).length}</div></div>)}
         </div>
-        <AvatarDialog autoRead={readAloud} text="মাঠে দেখা লক্ষণ ও আলামত মিলিয়ে সবচেয়ে সম্ভাব্য কারণটি বেছে নিন। একটি লক্ষণ নয়—দাগের অবস্থান, আকৃতি, সীমানা এবং ব্যাকটেরিয়াল রসসহ সব তথ্য বিবেচনা করুন।" mood="thinking" />
       </div>
+      {summary.map(group => <section key={group.group} className="glass-panel rounded-2xl p-4"><h3 className="font-black text-emerald-900">{group.group}</h3><div className="mt-3 grid gap-3 sm:grid-cols-2">{group.items.map(item => <article key={item.id} className="rounded-xl border border-emerald-100 bg-white p-3"><div className="font-bold text-slate-900">{item.title}</div><p className="mt-1 text-sm text-slate-700">{item.cue}</p><p className="mt-2 text-xs text-amber-800">যাচাই করুন: {item.note}</p></article>)}</div></section>)}
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">সতর্কতা: লক্ষণের মিল মানেই নিশ্চিত রোগ নয়। পুষ্টি নির্ণয়ে মাটি/উদ্ভিদ পরীক্ষা এবং পোকা শনাক্তে গোড়া ও কাণ্ড সরাসরি পরীক্ষা প্রয়োজন হতে পারে। বাস্তব ব্যবস্থাপনার আগে স্থানীয় DAE/BRRI পরামর্শ নিন।</div>
+      <button onClick={onContinue} className="w-full rounded-2xl bg-emerald-700 px-6 py-4 font-black text-white">সব আলামত মিলিয়ে কারণ নির্বাচন করুন <ChevronRight className="inline ml-2" /></button>
+    </motion.div>
+  );
+}
 
-      <div className="glass-panel p-5 rounded-3xl space-y-4">
-        <h3 className="text-lg font-black text-emerald-900">মাঠের আলামত</h3>
-        <ul className="grid gap-2 sm:grid-cols-2 text-sm text-slate-700">
-          <li className="rounded-xl bg-emerald-50 p-3">পাতার ডগা বা কিনারা থেকে হলদে-খয়েরি পোড়া দাগ</li>
-          <li className="rounded-xl bg-emerald-50 p-3">দাগের সীমানা ঢেউখেলানো হতে পারে</li>
-          <li className="rounded-xl bg-emerald-50 p-3">ভেজা অবস্থায় ব্যাকটেরিয়াল রস দেখা যেতে পারে</li>
-          <li className="rounded-xl bg-emerald-50 p-3">শুধু রং দেখে নয়—BLS, ব্লাস্ট ও অজীবজ কারণের সঙ্গে তুলনা করুন</li>
-        </ul>
-        <h3 className="pt-2 text-lg font-black text-emerald-900">সবচেয়ে সম্ভাব্য কারণ নির্বাচন করুন</h3>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {causes.map((cause) => {
-            const CauseIcon = cause.icon;
-            const chosen = selectedCause === cause.id;
-            return (
-              <button
-                key={cause.id}
-                type="button"
-                disabled={diagnosisCorrect}
-                onClick={() => { setSelectedCause(cause.id); setFeedback(null); }}
-                className={`rounded-2xl border-2 p-4 text-left transition ${chosen ? 'border-emerald-600 bg-emerald-50 shadow-md' : 'border-slate-200 bg-white hover:border-emerald-300'} ${diagnosisCorrect ? 'cursor-default opacity-80' : ''}`}
-              >
-                <span className="flex items-center gap-3">
-                  <CauseIcon className="h-6 w-6 shrink-0 text-emerald-700" />
-                  <span className="font-black text-slate-800">{cause.label}</span>
-                </span>
-                <span className="mt-2 block text-sm text-slate-600">{cause.desc}</span>
-              </button>
-            );
-          })}
-        </div>
-        {feedback && (
-          <div className={`rounded-xl border p-4 text-sm leading-6 ${diagnosisCorrect ? 'border-emerald-300 bg-emerald-50 text-emerald-900' : 'border-amber-300 bg-amber-50 text-amber-900'}`}>
-            <b>{diagnosisCorrect ? 'সঠিক বিশ্লেষণ' : 'আবার লক্ষণ মিলিয়ে দেখুন'}</b>
-            <p className="mt-1">{feedback}</p>
-          </div>
-        )}
-        {!diagnosisCorrect ? (
-          <button
-            type="button"
-            disabled={!selectedCause}
-            onClick={assessDiagnosis}
-            className="w-full rounded-2xl bg-emerald-700 px-6 py-4 text-lg font-black text-white transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:bg-slate-300"
-          >
-            নির্বাচিত কারণ যাচাই করুন
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => onComplete("লক্ষণভিত্তিক বিশ্লেষণে BLB (Xanthomonas oryzae pv. oryzae) সবচেয়ে সম্ভাব্য। পাতার ডগা/কিনারার পোড়া দাগ, ঢেউখেলানো সীমানা ও সম্ভাব্য ব্যাকটেরিয়াল রস নথিভুক্ত করা হয়েছে। এটি শিক্ষামূলক সম্ভাব্যতা—মাঠে নিশ্চিতকরণ ও স্থানীয় DAE/BRRI পরামর্শ প্রয়োজন। এখন নমুনা incidence পরিমাপ করুন।")}
-            className="w-full rounded-2xl bg-emerald-700 px-6 py-4 text-lg font-black text-white transition hover:bg-emerald-800"
-          >
-            পরবর্তী ধাপ: নমুনা পরিমাপ <ChevronRight className="ml-2 inline h-5 w-5" />
-          </button>
-        )}
+function PhaseDiagnose({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty, findings }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty; findings: string[] }) {
+  const evidenceIds = findings.filter(item => item.startsWith('FIELD_EVIDENCE:')).map(item => Number(item.split(':')[1]));
+  const expected = [...new Set(evidenceIds.map(id => FIELD_CASES[id]?.id).filter(Boolean))];
+  const options = [
+    { id:'blb', label:'ব্যাকটেরিয়াজনিত পাতাপোড়া (BLB)', why:'পাতার ডগা/কিনারা থেকে জলভেজা, ঢেউখেলানো পোড়া দাগ; ভোরে কখনও ব্যাকটেরিয়ার রস।' },
+    { id:'blast', label:'ধানের ব্লাস্ট', why:'দুই প্রান্ত সূচালো, ধূসর কেন্দ্র ও বাদামি কিনারাযুক্ত চোখ/হীরক আকৃতির দাগ।' },
+    { id:'sheathrot', label:'ধানের খোলপচা', why:'বুটিং পর্যায়ে কচি শীষকে ঘিরে থাকা ওপরের খোল আক্রান্ত হতে পারে।' },
+    { id:'sheath', label:'ধানের খোলপোড়া', why:'সাধারণত মাটি/পানির রেখার সামান্য ওপরে নিচের খোলে দাগ শুরু হয়।' },
+    { id:'bph', label:'বাদামী গাছফড়িং', why:'গোড়ার কাছে পাতার খোলের ভেতর জীবন্ত ফড়িং খুঁজুন; hopperburn একা যথেষ্ট নয়।' },
+    { id:'stem', label:'কাণ্ড ছিদ্রকারী পোকা', why:'কাণ্ডে ছিদ্র/কুঁড়ো, deadheart বা crop stage অনুযায়ী whitehead পরীক্ষা করুন।' },
+    { id:'nitrogen', label:'নাইট্রোজেন ঘাটতি', why:'পুরোনো পাতায় তুলনামূলক সমান হলদে ভাব ও দুর্বল বৃদ্ধি হতে পারে; অন্য কারণ বাদ দিন।' },
+    { id:'potassium', label:'পটাশিয়াম ঘাটতি', why:'পুরোনো পাতার কিনারায় হলুদ/শুকনো পোড়া ভাব হতে পারে; BLB-র সঙ্গে গুলিয়ে যেতে পারে।' },
+  ];
+  const [selected, setSelected] = useState<string[]>([]);
+  const [checked, setChecked] = useState(false);
+  const correct = expected.length > 0 && expected.length === selected.length && expected.every(id => selected.includes(id));
+  const toggle = (id: string) => { if (checked) return; setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]); };
+  const assess = () => { setChecked(true); if (correct) { playSound('success', soundEnabled); onUnlockAchievement('sharp_eye'); } else playSound('error', soundEnabled); };
+  const matched = options.filter(option => selected.includes(option.id));
+  useEffect(() => { if (readAloud && checked) speakDevice('আপনার নির্বাচিত কারণগুলো পর্যালোচনা করুন। ' + matched.map(item => item.label + '. ' + item.why).join('. ')); }, [readAloud, checked]);
+  return (
+    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-5 max-w-5xl mx-auto">
+      <div className="glass-panel p-5 rounded-3xl"><div className="flex flex-wrap items-start justify-between gap-3"><h2 className="text-2xl sm:text-3xl font-black text-emerald-900"><Brain className="inline mr-2 text-emerald-600" /> একাধিক সম্ভাব্য কারণ নির্ণয়</h2><HintButton hint="প্রতিটি সংগৃহীত আলামতের জন্য তার নির্দিষ্ট অবস্থান, আকৃতি ও উদ্ভিদ অংশ মিলিয়ে দেখুন। একই মাঠে রোগ, পোকা ও পুষ্টিঘাটতি একসঙ্গে থাকতে পারে। শুধু হলুদ রং দেখে কারণ নির্বাচন করবেন না।" onUse={onUseHint} score={score} soundEnabled={soundEnabled} phase="diagnose" context={AI_PHASE_CONTEXT.diagnose} difficulty={difficulty} hintsUsed={hintsUsed} /></div><p className="mt-2 text-sm text-slate-600">মিশ্র মাঠে একাধিক সমস্যা থাকতে পারে। সংগৃহীত আলামতের ভিত্তিতে প্রযোজ্য সব কারণ নির্বাচন করুন; অনুমান করে অতিরিক্ত কারণ যোগ করবেন না।</p></div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {options.map(option => <button key={option.id} type="button" onClick={() => toggle(option.id)} disabled={checked} className={`rounded-2xl border-2 p-4 text-left ${selected.includes(option.id) ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white'} `}>
+          <span className="flex items-center gap-3"><span className={`flex h-6 w-6 items-center justify-center rounded border ${selected.includes(option.id) ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-400'}`}>{selected.includes(option.id) ? '✓' : ''}</span><b className="text-slate-900">{option.label}</b></span>
+          <span className="mt-2 block text-sm text-slate-600">{option.why}</span>
+        </button>)}
       </div>
+      {checked && <div className={`rounded-2xl p-4 text-sm ${correct ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'}`}><b>{correct ? 'সঠিক: সব সংগৃহীত সমস্যার সঙ্গে মিলেছে' : 'এখনও সব আলামত মেলেনি'}</b><p className="mt-1">{correct ? 'প্রতিটি সংগৃহীত আলামতের সম্ভাব্য কারণ সঠিকভাবে চিহ্নিত করেছেন।' : 'পর্যালোচনায় ফিরে প্রতিটি আলামতের অবস্থান, আকৃতি ও মাঠের বিস্তার আবার মিলিয়ে দেখুন।'}</p></div>}
+      {!checked ? <button disabled={!selected.length} onClick={assess} className="w-full rounded-2xl bg-emerald-700 px-6 py-4 font-black text-white disabled:bg-slate-300">নির্বাচন যাচাই করুন</button> : correct ? <button onClick={() => onComplete('মিশ্র মাঠের সব সংগৃহীত আলামত পৃথকভাবে শ্রেণিবদ্ধ করা হয়েছে; এগুলো শিক্ষামূলক সম্ভাব্যতা, নিশ্চিত ল্যাব/বিশেষজ্ঞ নির্ণয় নয়।')} className="w-full rounded-2xl bg-emerald-700 px-6 py-4 font-black text-white">পরবর্তী ধাপ: ক্ষতির মাত্রা মাপুন <ChevronRight className="inline ml-2" /></button> : <button onClick={() => { setSelected([]); setChecked(false); }} className="w-full rounded-2xl bg-amber-600 px-6 py-4 font-black text-white">আবার চেষ্টা করুন</button>}
     </motion.div>
   );
 }
@@ -2678,9 +2664,9 @@ function PhaseAct({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUse
     </motion.div>
   );
 }
-function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating }: { state: GameState, onRestart: () => void; soundEnabled: boolean; onRateGame: () => void; userRating: RatingData | null }) {
+function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating, onShare }: { state: GameState, onRestart: () => void; soundEnabled: boolean; onRateGame: () => void; userRating: RatingData | null; onShare: () => void }) {
   const [displayScore, setDisplayScore] = useState(0);
-  const showConfetti = state.score >= 80;
+  const showConfetti = state.score >= 80 * DIFFICULTY_SETTINGS[state.difficulty].multiplier;
 
   useEffect(() => {
     playSound('complete', soundEnabled);
@@ -2786,10 +2772,32 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
             </div>
             <div className="text-sm text-emerald-600 font-black uppercase tracking-[0.2em] mb-2 opacity-60">আপনার দক্ষতা স্কোর</div>
             <div className="text-8xl font-black text-emerald-700 tabular-nums leading-none">
-              {displayScore}<span className="text-3xl text-emerald-400">/100</span>
+              {displayScore}<span className="text-3xl text-emerald-400">/{100 * DIFFICULTY_SETTINGS[state.difficulty].multiplier}</span>
             </div>
           </motion.div>
         </div>
+
+        <div className="flex justify-center -mt-8 mb-12">
+          <button onClick={onShare} className="inline-flex items-center justify-center gap-3 rounded-2xl bg-emerald-700 px-7 py-4 text-lg font-black text-white shadow-lg transition hover:bg-emerald-800 active:scale-95">
+            <Share2 className="h-5 w-5" /> স্কোর ও দক্ষতার কার্ড শেয়ার করুন
+          </button>
+        </div>
+        <section className="mb-14 rounded-3xl border-2 border-emerald-100 bg-emerald-50 p-6 md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <h3 className="text-2xl font-black text-slate-900">খেলার পরে: দক্ষতার প্রমাণ</h3>
+            <span className="rounded-full bg-emerald-700 px-3 py-1 text-xs font-bold text-white">এই খেলায় পর্যবেক্ষিত</span>
+          </div>
+          <p className="text-sm text-slate-600 mb-5">গেমের কাজ ও অর্জনের ভিত্তিতে দেখানো হয়েছে; এটি পেশাগত সনদ বা বাস্তব মাঠের দক্ষতার নিশ্চয়তা নয়।</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {SKILL_AREAS.map((skill) => {
+              const earned = state.unlockedAchievements.includes(skill.achievement);
+              return <div key={skill.achievement} className={`rounded-2xl border p-4 ${earned ? 'border-emerald-300 bg-white' : 'border-slate-200 bg-slate-100'}`}>
+                <div className="font-bold text-slate-800">{skill.label}</div>
+                <div className={`mt-2 text-sm font-black ${earned ? 'text-emerald-700' : 'text-slate-500'}`}>{earned ? '✓ দেখিয়েছেন' : 'আরও অনুশীলন প্রয়োজন'}</div>
+              </div>;
+            })}
+          </div>
+        </section>
 
         <div className="space-y-10">
           <div className="flex items-center gap-4 border-b-4 border-slate-100 pb-4">
