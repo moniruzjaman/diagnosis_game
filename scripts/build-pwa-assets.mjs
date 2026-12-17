@@ -20,7 +20,7 @@ function walk(directory) {
   });
 }
 
-const assets = walk(assetsDir).sort();
+const assets = walk(dist).filter((asset) => asset !== 'sw.js' && asset !== 'precache-manifest.json').sort();
 if (assets.length === 0) {
   console.error('build-pwa-assets: no built assets found to precache.');
   process.exit(1);
