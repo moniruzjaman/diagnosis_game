@@ -215,8 +215,10 @@ export function GuideShell({ children }: { children: React.ReactNode }) {
   // replaceState keeps the address bar honest; the synthetic popstate event
   // nudges the app's own route sync without touching its internals.
   useEffect(() => {
-    if (window.location.pathname === '/' || window.location.pathname === '/index.html') {
-      window.history.replaceState({}, '', '/games');
+    const basePath = import.meta.env.BASE_URL;
+    const baseRoot = basePath.endsWith('/') ? basePath : `${basePath}/`;
+    if (window.location.pathname === '/' || window.location.pathname === '/index.html' || window.location.pathname === baseRoot || window.location.pathname === `${baseRoot}index.html`) {
+      window.history.replaceState({}, '', `${baseRoot}games`);
       window.dispatchEvent(new PopStateEvent('popstate'));
     }
   }, []);
