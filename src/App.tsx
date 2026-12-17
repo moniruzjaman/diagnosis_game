@@ -34,7 +34,7 @@ const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
   anything: '/games/rice-diagnosis'
 };
 
-const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\\/$/, '');
+const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function withAppBase(path: string): string {
   return `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}` || '/';
