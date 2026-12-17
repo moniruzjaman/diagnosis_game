@@ -21,7 +21,8 @@ self.addEventListener('install', (event) => {
       const assets = await manifestResponse.json();
       if (!Array.isArray(assets)) throw new Error('Invalid PWA precache manifest');
       const assetUrls = assets.map((asset) => new URL(asset, APP_BASE).toString());
-      await cache.addAll([...APP_SHELL, ...assetUrls]);
+      const uniqueUrls = [...new Set([...APP_SHELL, ...assetUrls])];
+      await cache.addAll(uniqueUrls);
       await self.skipWaiting();
     }),
   );
