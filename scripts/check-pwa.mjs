@@ -36,7 +36,7 @@ if (!entry.includes('import.meta.env.BASE_URL') || !entry.includes('navigator.se
 if (!sw.includes('self.skipWaiting()') || !sw.includes('self.clients.claim()')) {
   fail('service worker must activate updates and claim controlled pages');
 }
-if (!sw.includes('request.mode === \'navigate\'') || !sw.includes('api/')) {
+if (!sw.includes('request.mode === \'navigate\'') || !sw.includes('api/') || !sw.includes('precache-manifest.json')) {
   fail('service worker must provide an offline navigation fallback and bypass API requests');
 }
 if (!html.includes(`${expectedBase}manifest.webmanifest`)) {
