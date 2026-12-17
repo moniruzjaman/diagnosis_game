@@ -121,30 +121,31 @@
   "firstlook": {
     "en": {
       "about": [
-        "Rice disease identification game",
-        "Smart farmer simulation",
-        "CABI methodology for plant disease diagnosis",
-        "Identifying crop diseases in the field"
+        "Bangla-first educational simulation for rice crop diagnosis",
+        "Practise the path from field observation to integrated pest management",
+        "A five-step diagnosis workflow inspired by CABI field methods",
+        "Use symptoms, damage assessment and field context to practise decisions"
       ],
       "goal": [
-        "Identify the disease affecting the rice crop",
-        "Apply appropriate management treatment",
-        "Prevent disease spread"
+        "Observe and compare visible rice-plant symptoms",
+        "Use symptoms and field context to identify a likely problem",
+        "Practise IPM decisions using damage and risk information",
+        "Plan follow-up monitoring and record observations"
       ],
       "firstAction": [
-        "examine the rice plants",
-        "identify the disease",
-        "choose the right treatment"
+        "Inspect the rice plants and field signs",
+        "Collect relevant symptoms and context",
+        "Compare evidence and select a likely problem"
       ],
       "confirmed": [
-        "disease identified",
-        "treatment selected",
-        "action taken"
+        "Field observations completed",
+        "Likely problem selected",
+        "Management decision recorded"
       ],
       "nextAction": [
-        "apply treatment",
-        "monitor results",
-        "record observation"
+        "Review the likely outcome of the decision",
+        "Continue field monitoring",
+        "Verify real-field actions with local agricultural guidance"
       ]
     },
     "zh-CN": {
@@ -173,6 +174,35 @@
         "施用治疗",
         "监测结果",
         "记录观察结果"
+      ]
+    },
+    "bn": {
+      "about": [
+        "বাংলা কৃষি শিক্ষামূলক ধান রোগ শনাক্তকরণ সিমুলেশন",
+        "মাঠ পর্যবেক্ষণ থেকে সমন্বিত বালাই ব্যবস্থাপনা পর্যন্ত অনুশীলন",
+        "CABI-অনুপ্রাণিত পাঁচ ধাপের রোগ নির্ণয় পদ্ধতি",
+        "লক্ষণ, ক্ষতির মাত্রা ও পরিবেশগত ঝুঁকি মিলিয়ে সিদ্ধান্ত নেওয়া"
+      ],
+      "goal": [
+        "ধান গাছের দৃশ্যমান লক্ষণ পর্যবেক্ষণ ও তুলনা করা",
+        "লক্ষণ ও প্রেক্ষাপট মিলিয়ে সম্ভাব্য সমস্যা চিহ্নিত করা",
+        "ক্ষতির মাত্রা ও ঝুঁকি বিবেচনা করে IPM সিদ্ধান্ত অনুশীলন করা",
+        "পরবর্তী পর্যবেক্ষণ ও ফলাফল নথিভুক্ত করা"
+      ],
+      "firstAction": [
+        "মাঠের গাছ ও আলামত পর্যবেক্ষণ করুন",
+        "প্রয়োজনীয় লক্ষণ ও তথ্য সংগ্রহ করুন",
+        "লক্ষণ মিলিয়ে সম্ভাব্য রোগ বা সমস্যা বাছাই করুন"
+      ],
+      "confirmed": [
+        "পর্যবেক্ষণ সম্পন্ন",
+        "সম্ভাব্য সমস্যা নির্বাচন করা হয়েছে",
+        "ব্যবস্থাপনা সিদ্ধান্ত নেওয়া হয়েছে"
+      ],
+      "nextAction": [
+        "নির্বাচিত সিদ্ধান্তের ফল পর্যালোচনা করুন",
+        "ক্ষেত্র পর্যবেক্ষণ চালিয়ে যান",
+        "বাস্তব মাঠে স্থানীয় কৃষি পরামর্শ যাচাই করুন"
       ]
     }
   }
