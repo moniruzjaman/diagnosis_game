@@ -69,6 +69,14 @@ interface DifficultySettings {
   description: string;
 }
 
+const SKILL_AREAS = [
+  { label: 'মাঠ পর্যবেক্ষণ', achievement: 'perfect_scout' },
+  { label: 'রোগ নির্ণয়', achievement: 'sharp_eye' },
+  { label: 'ক্ষতি পরিমাপ', achievement: 'master_surveyor' },
+  { label: 'ঝুঁকি বিশ্লেষণ', achievement: 'risk_analyst' },
+  { label: 'IPM সিদ্ধান্ত', achievement: 'ipm_strategist' },
+] as const;
+
 const DIFFICULTY_SETTINGS: Record<Difficulty, DifficultySettings> = {
   easy: {
     multiplier: 1,
@@ -1856,6 +1864,17 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange, experience }: { 
           </div>
         </motion.div>
 
+        <section className="rounded-3xl border border-yellow-400/25 bg-green-950/75 p-5 sm:p-6 text-left">
+          <h3 className="text-xl font-black text-yellow-300 mb-2">খেলার আগে: আপনার শুরুর দক্ষতা</h3>
+          <p className="text-sm text-white/70 mb-4">এটি আপনার স্ব-মূল্যায়িত শুরুর স্তর; খেলার ফলাফলে কোন দক্ষতা কাজে দেখাতে পেরেছেন তা আলাদাভাবে দেখানো হবে।</p>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+            {SKILL_AREAS.map((skill) => <div key={skill.achievement} className="rounded-2xl bg-white/5 p-3">
+              <div className="text-sm font-bold text-white">{skill.label}</div>
+              <div className="mt-2 text-xs font-black text-yellow-300">{experience === 'advanced' ? 'অভিজ্ঞ' : experience === 'some' ? 'মৌলিক অভিজ্ঞতা' : 'শেখার শুরু'}</div>
+            </div>)}
+          </div>
+        </section>
+
         <motion.button 
           initial={{ y: 50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
@@ -2848,6 +2867,28 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating,
             </div>
           </motion.div>
         </div>
+
+        <div className="flex justify-center -mt-8 mb-12">
+          <button onClick={onShare} className="inline-flex items-center justify-center gap-3 rounded-2xl bg-emerald-700 px-7 py-4 text-lg font-black text-white shadow-lg transition hover:bg-emerald-800 active:scale-95">
+            <Share2 className="h-5 w-5" /> স্কোর ও দক্ষতার কার্ড শেয়ার করুন
+          </button>
+        </div>
+        <section className="mb-14 rounded-3xl border-2 border-emerald-100 bg-emerald-50 p-6 md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <h3 className="text-2xl font-black text-slate-900">খেলার পরে: দক্ষতার প্রমাণ</h3>
+            <span className="rounded-full bg-emerald-700 px-3 py-1 text-xs font-bold text-white">এই খেলায় পর্যবেক্ষিত</span>
+          </div>
+          <p className="text-sm text-slate-600 mb-5">গেমের কাজ ও অর্জনের ভিত্তিতে দেখানো হয়েছে; এটি পেশাগত সনদ বা বাস্তব মাঠের দক্ষতার নিশ্চয়তা নয়।</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {SKILL_AREAS.map((skill) => {
+              const earned = state.unlockedAchievements.includes(skill.achievement);
+              return <div key={skill.achievement} className={`rounded-2xl border p-4 ${earned ? 'border-emerald-300 bg-white' : 'border-slate-200 bg-slate-100'}`}>
+                <div className="font-bold text-slate-800">{skill.label}</div>
+                <div className={`mt-2 text-sm font-black ${earned ? 'text-emerald-700' : 'text-slate-500'}`}>{earned ? '✓ দেখিয়েছেন' : 'আরও অনুশীলন প্রয়োজন'}</div>
+              </div>;
+            })}
+          </div>
+        </section>
 
         <div className="space-y-10">
           <div className="flex items-center gap-4 border-b-4 border-slate-100 pb-4">
