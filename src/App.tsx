@@ -1018,7 +1018,6 @@ const ProfileDialog = ({
             <label className="block">
               <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileName}</span>
               <input
-                autoFocus
                 required
                 maxLength={40}
                 value={form.name}
