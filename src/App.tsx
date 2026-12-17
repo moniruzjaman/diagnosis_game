@@ -1850,13 +1850,16 @@ function PhaseObserve({ onComplete, readAloud, soundEnabled, score, hintsUsed, o
         <AvatarDialog autoRead={readAloud} text={`মাঠে প্রবেশ করেছি! 🌾 ধানের সারির ফাঁক দিয়ে 'W' আকারে হাঁটুন — এটাই সঠিক স্কাউটিং পদ্ধতি। রোগাগ্রস্ত গাছ পেয়ে গেলে হলুদ হয়ে চোখে পড়বে — পাশে গিয়ে E চাপুন বা "পরীক্ষা" বোতামে চাপে ${hotspots.length}টি নমুনা তুলে নিন। পথে ব্যাঙ, ঝিঁঝিঁ পোকা, পাখি বা মাকড়সা দেখলে তাদেরও পরীক্ষা করুন — এরা বন্ধু, শত্রু নন! মিনি-ম্যাপে লাল বিন্দু = অসংগৃহীত লক্ষণ।`} mood="normal" />
       </div>
 
-      <div className="relative aspect-[16/9] md:aspect-[21/9] bg-emerald-800 rounded-[2rem] shadow-2xl overflow-hidden border-4 border-white/10">
+      <div className="relative aspect-[3/4] sm:aspect-[16/9] md:aspect-[21/9] bg-emerald-800 rounded-[1.5rem] sm:rounded-[2rem] shadow-2xl overflow-hidden border-4 border-white/10">
         <FieldWorld
           difficulty={difficulty}
           hotspots={hotspots}
           soundEnabled={soundEnabled}
           hintsUsed={hintsUsed}
           onSymptomFound={(id) => setFound(prev => prev.includes(id) ? prev : [...prev, id])}
+          onFieldDiscovery={(title, text) => {
+            if (readAloud) speakDevice(`${title}. ${text}`);
+          }}
         />
       </div>
 

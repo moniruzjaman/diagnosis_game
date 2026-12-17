@@ -101,11 +101,12 @@ interface FieldWorldProps {
   soundEnabled: boolean;
   hintsUsed: number;
   onSymptomFound: (id: number) => void;
+  onFieldDiscovery: (title: string, text: string) => void;
 }
 
 interface PopupInfo { title: string; text: string }
 
-export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSymptomFound }: FieldWorldProps) {
+export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSymptomFound, onFieldDiscovery }: FieldWorldProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
@@ -126,8 +127,8 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
   const beaconRef = useRef<{ x: number; y: number; until: number } | null>(null);
   const floatsRef = useRef<{ x: number; y: number; t0: number; text: string }[]>([]);
   const lastWalkRef = useRef(0);
-  const propsRef = useRef({ hotspots, soundEnabled, touchMode, onSymptomFound });
-  propsRef.current = { hotspots, soundEnabled, touchMode, onSymptomFound };
+  const propsRef = useRef({ hotspots, soundEnabled, touchMode, onSymptomFound, onFieldDiscovery });
+  propsRef.current = { hotspots, soundEnabled, touchMode, onSymptomFound, onFieldDiscovery };
   const flavorTimerRef = useRef<number | null>(null);
 
   // hint → beacon over the nearest unfound sample (light pillar, 6s)
@@ -175,12 +176,14 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       setPopup(SYMPTOM_INFO[id]);
       playSound('success', propsRef.current.soundEnabled);
       propsRef.current.onSymptomFound(id);
+      propsRef.current.onFieldDiscovery(SYMPTOM_INFO[id].title, SYMPTOM_INFO[id].text);
     } else {
       const f = FLAVOR_SPOTS.find((s) => s.id === bestId)!;
       flavorFoundRef.current.add(f.id);
       floatsRef.current.push({ x: f.x, y: f.y - 0.6, t0: performance.now(), text: '👀 পরীক্ষা' });
       setFlavorToast({ title: f.title, text: f.text });
       playSound('click', propsRef.current.soundEnabled);
+      propsRef.current.onFieldDiscovery(f.title, f.text);
       if (flavorTimerRef.current) window.clearTimeout(flavorTimerRef.current);
       flavorTimerRef.current = window.setTimeout(() => setFlavorToast(null), 5000);
     }
@@ -794,8 +797,9 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
   const allDone = items.length >= hotspots.length;
 
   return (
-    <div ref={containerRef} className="absolute inset-0 overflow-hidden bg-emerald-950">
-      <canvas ref={canvasRef} className="block h-full w-full" />
+    <div className="flex h-full w-full flex-col overflow-hidden bg-emerald-950">
+      <div ref={containerRef} className="relative min-h-0 flex-1 overflow-hidden">
+        <canvas ref={canvasRef} className="block h-full w-full" />
 
       {/* HUD: progress chip */}
       <div className="pointer-events-none absolute left-3 top-3 rounded-xl border-2 border-white/25 bg-emerald-950/80 px-3 py-2 text-xs font-black text-white shadow-lg">
@@ -877,27 +881,32 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
         )}
       </AnimatePresence>
 
-      {/* touch controls */}
+      </div>
+
+      {/* Touch controls live in a dedicated dock below the field, never over the crop view. */}
       {touchMode && (
-        <>
+        <div className="relative z-20 flex shrink-0 items-center justify-between gap-3 border-t border-white/15 bg-emerald-950 px-3 py-2.5">
           <div ref={joyBaseRef}
             onPointerDown={onJoyDown} onPointerMove={onJoyMove} onPointerUp={onJoyUp} onPointerCancel={onJoyUp}
             role="application"
             aria-label="গেম কন্ট্রোলার - দিক পরিবর্তনের জন্য টেনুন"
             tabIndex={0}
-            className="absolute bottom-14 left-4 z-10 h-28 w-28 touch-none rounded-full border-2 border-white/25 bg-emerald-950/60 focus:outline-none focus:ring-2 focus:ring-yellow-400">
-            <div ref={knobRef} className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/40 bg-emerald-400/80" aria-hidden="true" />
+            className="relative h-[4.5rem] w-[4.5rem] shrink-0 touch-none rounded-full border-2 border-white/25 bg-emerald-900/90 focus:outline-none focus:ring-2 focus:ring-yellow-400">
+            <div ref={knobRef} className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/40 bg-emerald-400/90" aria-hidden="true" />
           </div>
+          <p className="min-w-0 flex-1 text-center text-[10px] font-semibold leading-4 text-emerald-100/75">
+            টানুন: মাঠে হাঁটুন<br />কাছে গিয়ে পরীক্ষা করুন
+          </p>
           <button onClick={interact}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); interact(); }}}
             role="button"
             aria-label="নমুনা সংগ্রহ করুন - পরীক্ষা বোতাম"
             tabIndex={0}
-            className="absolute bottom-16 right-4 z-10 flex h-20 w-20 touch-none flex-col items-center justify-center gap-1 rounded-full border-2 border-t-white/30 border-l-white/30 border-b-black/50 border-r-black/50 bg-yellow-400 text-green-950 shadow-xl transition active:scale-95 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2 focus:ring-offset-emerald-950 min-h-[48px] min-w-[48px]">
-            <Search className="h-6 w-6" aria-hidden="true" />
-            <span className="text-[11px] font-black leading-none">পরীক্ষা</span>
+            className="flex h-14 w-14 shrink-0 touch-none flex-col items-center justify-center gap-0.5 rounded-full border-2 border-t-white/30 border-l-white/30 border-b-black/50 border-r-black/50 bg-yellow-400 text-green-950 shadow-lg transition active:scale-95 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2 focus:ring-offset-emerald-950">
+            <Search className="h-5 w-5" aria-hidden="true" />
+            <span className="text-[10px] font-black leading-none">পরীক্ষা</span>
           </button>
-        </>
+        </div>
       )}
     </div>
   );
