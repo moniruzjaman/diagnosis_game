@@ -166,7 +166,10 @@ assert.ok(journey.includes('if (!passed) return current;'), 'failed stages not p
 assert.ok(app.includes('কোনো পেশাগত সনদ'), 'progress is not a credential');
 assert.ok(app.includes('Disease Incidence Assessment'), 'measurement describes incidence');
 assert.ok(!app.includes('PhaseDiagnose - Implementation needed'), 'diagnosis phase must be interactive');
-assert.ok(app.includes('নির্বাচিত কারণ যাচাই করুন') && app.includes('onUnlockAchievement(\'sharp_eye\')'), 'diagnosis phase must validate the selected cause and award first-try achievement');
+assert.ok(app.includes('const expected = [...new Set(evidenceIds.map(id => FIELD_CASES[id]?.id).filter(Boolean))]'), 'diagnosis targets must derive from collected field evidence');
+assert.ok(app.includes('const correct = expected.length > 0 && expected.length === selected.length && expected.every(id => selected.includes(id))'), 'multi-cause diagnosis must require an exact match with all collected evidence');
+assert.ok(app.includes('নির্বাচন যাচাই করুন') && app.includes('একাধিক সম্ভাব্য কারণ নির্ণয়'), 'diagnosis phase must expose the multi-select assessment flow');
+assert.ok(app.includes("if (correct) { playSound('success', soundEnabled); onUnlockAchievement('sharp_eye'); } else playSound('error', soundEnabled);"), 'Sharp Eye achievement must unlock only after an exact multi-cause match');
 assert.ok(app.includes('রোগের severity, অর্থনৈতিক ক্ষতিসীমা (ETL) বা স্প্রে করার নির্দেশ নয়'), 'incidence distinct from severity and ETL');
 assert.ok(!app.includes('etlStages') && !app.includes('etlPercent') && !app.includes('isAboveETL'), 'unsupported BLB ETL removed');
 assert.ok(!app.includes('ETL-এর কাছে'), 'BLB scenario must not imply an unverified ETL threshold');
