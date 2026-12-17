@@ -79,10 +79,7 @@ function buildRoute(cfg) {
     'og:description'
   );
   html = replaceExact(html, `content="${SITE}/og/og-hub.jpg?${OG_VERSION}"`, `content="${cfg.image}"`, 'og:image');
-  html = replaceExact(html, 'content="একটি জায়গা থেকে তিনটি স্বতন্ত্র বাংলা কৃষি গেম খেলুন: ধানের ডাক্তার, স্মার্ট কৃষক ৩.০ এবং ধানের মাঠ গোয়েন্দা।"', `content="${cfg.description}"`, 'twitter:description');
-  html = replaceExact(html, 'content="কৃষি শেখার গেম হাব | KrishiAI"', `content="${cfg.title}"`, 'twitter:title');
   html = replaceExact(html, 'content="কৃষি শেখার গেম হাব — তিনটি বাংলা কৃষি গেম"', `content="${cfg.alt}"`, 'twitter:image:alt');
-  html = replaceExact(html, `"image": "${SITE}/og/og-hub.jpg?${OG_VERSION}"`, `"image": "${cfg.image}"`, 'structured-data image');
   html = replaceExact(html, `"url": "${SITE}/"`, `"url": "${cfg.url}"`, 'structured-data url');
   html = replaceExact(
     html,
