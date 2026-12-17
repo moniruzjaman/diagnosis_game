@@ -1381,7 +1381,7 @@ export default function App() {
     setShowProfileDialog(false);
   }, []);
 
-  const shareGameResult = useCallback(async (state: GameState, learnerName?: string) => {
+  const shareGameResult = useCallback(async (state: GameState) => {
     const title = 'ধানের ডাক্তার — খেলার ফলাফল';
     const skills = [
       ['মাঠ পর্যবেক্ষণ', 'perfect_scout'], ['রোগ নির্ণয়', 'sharp_eye'],
@@ -1390,7 +1390,8 @@ export default function App() {
     ] as const;
     const demonstrated = skills.filter(([, id]) => state.unlockedAchievements.includes(id)).map(([label]) => label);
     const skillText = demonstrated.length ? demonstrated.join(' • ') : 'আরও অনুশীলনের সুযোগ আছে';
-    const text = `আমি KrishiAI-এর ধানের ডাক্তার সিমুলেশন সম্পন্ন করেছি। স্কোর: ${state.score}/100। এই খেলায় দেখানো দক্ষতা: ${skillText}। আপনিও খেলুন: ${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
+    const maxScore = 100 * DIFFICULTY_SETTINGS[state.difficulty].multiplier;
+    const text = `আমি KrishiAI-এর ধানের ডাক্তার সিমুলেশন সম্পন্ন করেছি। স্কোর: ${state.score}/${maxScore}। এই খেলায় দেখানো দক্ষতা: ${skillText}। আপনিও খেলুন: ${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
     const url = `${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
     try {
       const canvas = document.createElement('canvas');
@@ -1405,7 +1406,7 @@ export default function App() {
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.fillText('ধানের ডাক্তার', 108, 202);
       ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('সিমুলেশন সম্পন্ন', 108, 250);
       ctx.fillStyle = '#facc15'; ctx.font = 'bold 112px sans-serif'; ctx.fillText(String(state.score), 108, 405);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.fillText('/ 100', 310, 405);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(`/ ${maxScore}`, 310, 405);
       ctx.fillStyle = '#d1fae5'; ctx.font = '26px sans-serif'; ctx.fillText('স্কোর', 110, 450);
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 27px sans-serif'; ctx.fillText('এই খেলায় প্রদর্শিত দক্ষতা', 600, 330);
       ctx.font = '24px sans-serif';
@@ -1748,7 +1749,7 @@ export default function App() {
               {gameState.phase === 'measure' && <PhaseMeasure key="measure" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'think' && <PhaseThink key="think" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'act' && <PhaseAct key="act" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary', gameState.score + Math.round(20 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} onShare={() => shareGameResult(gameState, profile?.name)} />}
+              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} onShare={() => shareGameResult(gameState)} />}
             </>
           )}
         </AnimatePresence>
@@ -2863,7 +2864,7 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating,
             </div>
             <div className="text-sm text-emerald-600 font-black uppercase tracking-[0.2em] mb-2 opacity-60">আপনার দক্ষতা স্কোর</div>
             <div className="text-8xl font-black text-emerald-700 tabular-nums leading-none">
-              {displayScore}<span className="text-3xl text-emerald-400">/100</span>
+              {displayScore}<span className="text-3xl text-emerald-400">/{100 * DIFFICULTY_SETTINGS[state.difficulty].multiplier}</span>
             </div>
           </motion.div>
         </div>
