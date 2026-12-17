@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Download, Smartphone, X } from 'lucide-react';
+import { Download } from 'lucide-react';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
+interface InstallCapableNavigator extends Navigator {
+  install?: () => Promise<void>;
 }
 
 function isStandalone(): boolean {
@@ -13,11 +17,13 @@ function isStandalone(): boolean {
 
 export function InstallButton() {
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
+  const [nativeInstallAvailable, setNativeInstallAvailable] = useState(false);
   const [installed, setInstalled] = useState(false);
-  const [showHelp, setShowHelp] = useState(false);
+  const [installing, setInstalling] = useState(false);
 
   useEffect(() => {
     setInstalled(isStandalone());
+    setNativeInstallAvailable(typeof (navigator as InstallCapableNavigator).install === 'function');
 
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
@@ -26,7 +32,6 @@ export function InstallButton() {
     const onInstalled = () => {
       setInstalled(true);
       setInstallPrompt(null);
-      setShowHelp(false);
     };
     const onDisplayModeChange = () => {
       if (isStandalone()) setInstalled(true);
@@ -45,53 +50,45 @@ export function InstallButton() {
   }, []);
 
   const handleInstall = async () => {
-    if (!installPrompt) {
-      setShowHelp((open) => !open);
-      return;
-    }
+    if (installing) return;
+    setInstalling(true);
 
-    await installPrompt.prompt();
-    const choice = await installPrompt.userChoice;
-    if (choice.outcome === 'accepted') setInstalled(true);
-    setInstallPrompt(null);
+    try {
+      const install = (navigator as InstallCapableNavigator).install;
+      if (typeof install === 'function') {
+        await install.call(navigator);
+        setInstalled(true);
+        return;
+      }
+
+      const promptEvent = installPrompt;
+      if (!promptEvent) return;
+
+      // The browser prompt event is single-use; clear it before awaiting the choice.
+      setInstallPrompt(null);
+      await promptEvent.prompt();
+      const choice = await promptEvent.userChoice;
+      if (choice.outcome === 'accepted') setInstalled(true);
+    } finally {
+      setInstalling(false);
+    }
   };
 
-  if (installed) return null;
+  // Never render a fake install button or an instruction panel when the browser
+  // has not made a native installation action available.
+  if (installed || (!nativeInstallAvailable && !installPrompt)) return null;
 
   return (
     <div className="fixed bottom-5 left-5 z-[150]">
-      {showHelp && (
-        <div
-          id="install-help"
-          role="dialog"
-          aria-label="অ্যাপ ইনস্টল করার নির্দেশনা"
-          className="mb-3 w-[min(21rem,calc(100vw-2.5rem))] rounded-2xl border border-emerald-200 bg-white p-4 text-sm text-slate-800 shadow-2xl"
-        >
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <strong className="text-base text-emerald-900">হোম স্ক্রিনে যুক্ত করুন</strong>
-            <button
-              type="button"
-              onClick={() => setShowHelp(false)}
-              className="rounded-lg p-1 text-slate-500 hover:bg-slate-100"
-              aria-label="বন্ধ করুন"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <p className="mb-2">Android (Chrome): উপরের ⋮ মেনু থেকে “Install app” বা “Add to Home screen” নির্বাচন করুন।</p>
-          <p>iPhone/iPad (Safari): Share বোতাম চাপুন, তারপর “Add to Home Screen” নির্বাচন করুন।</p>
-          <p className="mt-2 text-xs text-slate-500">ইনস্টল অপশন ব্রাউজার ও ডিভাইস অনুযায়ী ভিন্ন হতে পারে।</p>
-        </div>
-      )}
       <button
         type="button"
         onClick={handleInstall}
-        aria-expanded={showHelp}
-        aria-controls="install-help"
-        className="flex items-center gap-2 rounded-full border-2 border-emerald-200 bg-emerald-700 px-4 py-3 font-black text-white shadow-[0_8px_28px_rgba(6,95,70,0.3)] transition hover:bg-emerald-800 active:scale-95"
+        disabled={installing}
+        aria-label="Install KrishiAI Game Hub"
+        className="flex items-center gap-2 rounded-full border-2 border-emerald-200 bg-emerald-700 px-4 py-3 font-black text-white shadow-[0_8px_28px_rgba(6,95,70,0.3)] transition hover:bg-emerald-800 active:scale-95 disabled:cursor-wait disabled:opacity-70"
       >
-        {installPrompt ? <Download className="h-5 w-5" /> : <Smartphone className="h-5 w-5" />}
-        <span>অ্যাপ ইনস্টল</span>
+        <Download className="h-5 w-5" />
+        <span>{installing ? 'ইনস্টল হচ্ছে…' : 'অ্যাপ ইনস্টল'}</span>
       </button>
     </div>
   );
