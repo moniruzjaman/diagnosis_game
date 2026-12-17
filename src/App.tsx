@@ -1857,6 +1857,9 @@ function PhaseObserve({ onComplete, readAloud, soundEnabled, score, hintsUsed, o
           soundEnabled={soundEnabled}
           hintsUsed={hintsUsed}
           onSymptomFound={(id) => setFound(prev => prev.includes(id) ? prev : [...prev, id])}
+          onFieldDiscovery={(title, text) => {
+            if (readAloud) speakDevice(`${title}. ${text}`);
+          }}
         />
       </div>
 
