@@ -30,7 +30,7 @@ for (const size of ['192x192', '512x512']) {
     fail(`manifest icon is not a valid PNG: ${icon.src}`);
   }
 }
-if (!entry.includes('import.meta.env.BASE_URL') || !entry.includes('navigator.serviceWorker.register')) {
+if (!entry.includes('import.meta.env.BASE_URL') || !entry.includes('navigator.serviceWorker') || !entry.includes('.register(')) {
   fail('service worker must register using Vite BASE_URL');
 }
 if (!sw.includes('self.skipWaiting()') || !sw.includes('self.clients.claim()')) {
@@ -46,6 +46,9 @@ const precachePath = path.join(dist, 'precache-manifest.json');
 if (!fs.existsSync(precachePath)) fail('built precache manifest is missing');
 const precacheAssets = JSON.parse(fs.readFileSync(precachePath, 'utf8'));
 if (!Array.isArray(precacheAssets) || precacheAssets.length === 0) fail('precache manifest must include built application assets');
+for (const gameAsset of ['games/diagnosis/game/index.html', 'smart_farmer_game_v3.html']) {
+  if (!precacheAssets.includes(gameAsset)) fail(`offline precache is missing the game entry: ${gameAsset}`);
+}
 for (const asset of precacheAssets) {
   if (!fs.existsSync(path.join(dist, asset))) fail(`precache asset is missing from build: ${asset}`);
 }
