@@ -74,6 +74,13 @@ The three games are linked into one smart learning path (`src/journey.ts`), from
 - Finishing all three stages earns the **ধানের ডাক্তার** certificate on the hub, with Facebook share and copy-link buttons.
 - Progress persists in the browser via `localStorage` (key `krishi-journey-v1`); no login required. A dismissible toast hands players off to the next step right after each first-time completion.
 
+## 📲 Installable PWA and Offline Use
+
+- The hub is a standalone-installable Progressive Web App (PWA), not just a browser bookmark. Its install control uses the browser's native install prompt when the platform exposes it.
+- The web manifest provides standalone display mode and 192×192 / 512×512 app icons. A scoped service worker precaches the app shell and Vite-built application assets, then caches visited same-origin resources for offline fallback.
+- The first install requires an internet connection. Previously downloaded application assets and visited same-origin pages can reopen offline; AI endpoints, external iframe content and live online services still require connectivity.
+- The build supports both the Vercel root domain and the GitHub Pages project path (/diagnosis_game/) without breaking manifest, icon or service-worker URLs.
+
 ## 🚀 Deployment Options
 
 ### Option 1: Deploy to Vercel (Recommended)
