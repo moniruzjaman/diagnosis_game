@@ -110,10 +110,10 @@ function drawRicePlant(ctx, x, y, scale = 1) {
   // Grains
   ctx.fillStyle = '#FFD54F';
   for (let i = 0; i < 8; i++) {
-    const gx = (Math.random() - 0.5) * 20;
-    const gy = -65 + (Math.random() - 0.5) * 30;
+    const gx = Math.sin(i * 12.9898 + x * 0.1 + y * 0.07) * 10;
+    const gy = -65 + Math.cos(i * 7.233 + x * 0.03) * 15;
     ctx.beginPath();
-    ctx.ellipse(gx, gy, 3, 5, Math.random() * Math.PI, 0, Math.PI * 2);
+    ctx.ellipse(gx, gy, 3, 5, i * 0.37, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -143,58 +143,84 @@ function generateHubImage() {
   const canvas = createCanvas(WIDTH, HEIGHT);
   const ctx = canvas.getContext('2d');
 
-  drawGradientBackground(ctx);
+  // Editorial, high-contrast composition designed for a 1200x630 social card.
+  const gradient = ctx.createLinearGradient(0, 0, WIDTH, HEIGHT);
+  gradient.addColorStop(0, '#022c22');
+  gradient.addColorStop(0.58, '#075c43');
+  gradient.addColorStop(1, '#013b2c');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  // Center content area
-  const centerX = WIDTH / 2;
-  const centerY = HEIGHT / 2 - 20;
+  // Restrained field-line texture keeps the background atmospheric, not noisy.
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.055)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x <= WIDTH; x += 48) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, HEIGHT);
+    ctx.stroke();
+  }
+  ctx.restore();
 
-  // Main title
-  ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 72px "Arial", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('KrishiAI Game Hub', centerX, centerY - 100);
-
-  // Subtitle
-  ctx.font = '32px "Arial", sans-serif';
+  ctx.fillStyle = COLORS.red;
+  ctx.fillRect(0, 0, WIDTH, 9);
   ctx.fillStyle = COLORS.gold;
-  ctx.fillText('Learn Rice Farming Through Play', centerX, centerY - 40);
+  ctx.fillRect(0, HEIGHT - 9, WIDTH, 9);
 
-  // Feature badges
-  const badges = [
-    { text: '5-Phase CABI Protocol', color: COLORS.green },
-    { text: 'Field World Explorer', color: COLORS.red },
-    { text: 'IPM Decision Making', color: COLORS.gold },
-    { text: 'Scientific Accuracy', color: '#2196F3' },
+  // Brand and headline: large type remains readable in compact social previews.
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = COLORS.gold;
+  ctx.font = 'bold 28px Arial, sans-serif';
+  ctx.fillText('KRISHIAI', 72, 62);
+  ctx.fillStyle = COLORS.white;
+  ctx.font = 'bold 48px Arial, sans-serif';
+  ctx.fillText('AGRICULTURE LEARNING', 72, 125);
+  ctx.fillText('GAME HUB', 72, 178);
+  ctx.fillStyle = 'rgba(255,255,255,0.78)';
+  ctx.font = '24px Arial, sans-serif';
+  ctx.fillText('Three interactive Bengali learning games', 74, 220);
+
+  const cards = [
+    { x: 72, number: '01', title: 'RICE DOCTOR', subtitle: 'Observe • Diagnose • Decide', accent: '#F4C600' },
+    { x: 435, number: '02', title: 'SMART FARMER 3.0', subtitle: 'Practice better farm decisions', accent: '#63D6A2' },
+    { x: 798, number: '03', title: 'RICE FIELD SCOUT', subtitle: 'Explore • Find • Learn', accent: '#FF806F' },
   ];
 
-  badges.forEach((badge, i) => {
-    const x = centerX - 250 + (i % 2) * 500;
-    const y = centerY + 30 + Math.floor(i / 2) * 70;
-    drawBadge(ctx, x, y, badge.text, badge.color);
-  });
+  for (const card of cards) {
+    drawRoundedRect(ctx, card.x, 278, 330, 208, 22);
+    ctx.fillStyle = 'rgba(0, 25, 18, 0.72)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
-  // Decorative rice plants
-  drawRicePlant(ctx, 150, HEIGHT - 100, 1.2);
-  drawRicePlant(ctx, WIDTH - 150, HEIGHT - 100, 1.2);
-  drawRicePlant(ctx, 100, 150, 0.8);
-  drawRicePlant(ctx, WIDTH - 100, 150, 0.8);
+    ctx.fillStyle = card.accent;
+    ctx.beginPath();
+    ctx.arc(card.x + 48, 328, 25, 0, Math.PI * 2);
+    ctx.fill();
 
-  // Play button indicator
-  ctx.fillStyle = COLORS.red;
-  drawRoundedRect(ctx, centerX - 80, HEIGHT - 100, 160, 50, 25);
-  ctx.fill();
-  ctx.fillStyle = COLORS.white;
-  ctx.font = 'bold 30px "Arial", sans-serif';
-  ctx.fillText('PLAY NOW', centerX, HEIGHT - 77);
+    ctx.fillStyle = '#022c22';
+    ctx.font = 'bold 18px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(card.number, card.x + 48, 334);
 
-  // Logo area
+    ctx.textAlign = 'left';
+    ctx.fillStyle = COLORS.white;
+    ctx.font = 'bold 25px Arial, sans-serif';
+    ctx.fillText(card.title, card.x + 28, 397);
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    ctx.font = '17px Arial, sans-serif';
+    ctx.fillText(card.subtitle, card.x + 28, 440);
+  }
+
+  ctx.textAlign = 'center';
   ctx.fillStyle = COLORS.gold;
-  ctx.font = 'bold 32px "Arial", sans-serif';
-  ctx.fillText('KrishiAI', centerX, HEIGHT - 30);
+  ctx.font = 'bold 21px Arial, sans-serif';
+  ctx.fillText('PLAY  •  LEARN  •  DIAGNOSE', WIDTH / 2, 548);
 
-  return canvas.toBuffer('image/jpeg', { quality: 0.92 });
+  return canvas.toBuffer('image/jpeg', { quality: 0.94, progressive: true });
 }
 
 function generateDoctorImage() {
