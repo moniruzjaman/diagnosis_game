@@ -281,9 +281,14 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
 
     const drawPlant = (x: number, y: number, sickNear: boolean, sickId: number, now: number) => {
       const px = x * TILE, py = y * TILE;
-      const c1 = sickNear ? '#c9a83a' : '#57b657';
-      const c2 = sickNear ? '#a98b2c' : '#3f9a3f';
-      const c3 = sickNear ? '#8a7020' : '#2f7d32';
+      const symptomPalette: Record<number, [string, string, string]> = {
+        2: ['#d7b943', '#a98b2c', '#6d7528'], 5: ['#9a754d', '#8a6244', '#6b4a32'],
+        7: ['#b7a85a', '#7d8a43', '#3f7138'], 12: ['#a58b4d', '#8c7540', '#6b5c35'],
+        15: ['#d7cf68', '#c2b957', '#9c9845'], 18: ['#b9a83f', '#8b8434', '#5b6d2c'],
+        21: ['#c6a64c', '#a17b35', '#7d632e'], 24: ['#b0a14a', '#88743a', '#5d5830'],
+      };
+      const palette = sickNear ? (symptomPalette[sickId] || ['#c9a83a', '#a98b2c', '#8a7020']) : ['#57b657', '#3f9a3f', '#2f7d32'];
+      const [c1, c2, c3] = palette;
       
       // Subtle sway animation for plants
       const swayOffset = Math.sin(now / 800 + x * 1.3 + y * 0.7) * 1.5;
@@ -298,12 +303,32 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       ctx.fillRect(px + 26 + swayOffset, py + 20, 5, 30);
       
       if (sickNear) {
-        // Pulsing symptom indicators
+        // Distinct schematic field cues: tip blight, spindle lesion, sheath lesions,
+        // uniform chlorosis, hopper presence, marginal scorch and deadheart.
         const pulse = 0.5 + 0.5 * Math.sin(now / 300 + sickId * 10);
-        ctx.fillStyle = `rgba(122, 69, 28, ${pulse})`;
-        ctx.fillRect(px + 20 + swayOffset, py + 10, 4, 3);
-        ctx.fillRect(px + 30 + swayOffset, py + 24, 5, 3);
-        ctx.fillRect(px + 14 + swayOffset, py + 34, 4, 3);
+        ctx.save();
+        ctx.globalAlpha = 0.65 + pulse * 0.3;
+        if (sickId === 2) { // BLB: tip/margin blight
+          ctx.fillStyle = '#8a5427'; ctx.fillRect(px + 17 + swayOffset, py + 5, 22, 5);
+          ctx.fillRect(px + 17 + swayOffset, py + 5, 4, 15);
+        } else if (sickId === 7) { // blast: spindle-shaped lesion
+          ctx.fillStyle = '#6b4b37'; ctx.beginPath(); ctx.ellipse(px + 28 + swayOffset, py + 15, 4, 10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#d7d0b2'; ctx.beginPath(); ctx.ellipse(px + 28 + swayOffset, py + 15, 2, 6, 0, 0, Math.PI * 2); ctx.fill();
+        } else if (sickId === 5 || sickId === 12) { // upper/lower sheath lesions
+          ctx.fillStyle = '#75432c'; ctx.fillRect(px + (sickId === 5 ? 15 : 7), py + (sickId === 5 ? 23 : 37), 27, 7);
+        } else if (sickId === 15) { // nitrogen deficiency: general chlorosis
+          ctx.fillStyle = '#e8d96a'; ctx.fillRect(px + 17 + swayOffset, py + 6, 22, 14);
+          ctx.fillRect(px + 12 + swayOffset, py + 18, 32, 14);
+        } else if (sickId === 18) { // BPH: insects clustered near plant base
+          ctx.fillStyle = '#30251c';
+          for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(px + 12 + i * 7, py + 39 + (i % 2) * 4, 2.2, 0, Math.PI * 2); ctx.fill(); }
+        } else if (sickId === 21) { // potassium: marginal scorch on older leaves
+          ctx.fillStyle = '#8a5427'; ctx.fillRect(px + 12 + swayOffset, py + 18, 4, 14); ctx.fillRect(px + 40 + swayOffset, py + 18, 4, 14);
+        } else if (sickId === 24) { // stem borer: dead central shoot
+          ctx.fillStyle = '#6f4a2d'; ctx.fillRect(px + 25 + swayOffset, py + 4, 7, 29);
+          ctx.fillStyle = '#c9b36b'; ctx.fillRect(px + 26 + swayOffset, py + 2, 5, 9);
+        }
+        ctx.restore();
       }
     };
 
