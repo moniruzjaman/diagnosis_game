@@ -1,5 +1,16 @@
-const CACHE_NAME = 'krishiai-game-shell-v1';
-const APP_SHELL = ['/', '/index.html', '/games', '/manifest.webmanifest', '/icons/app-icon.svg'];
+const CACHE_PREFIX = 'krishiai-game-shell-';
+const CACHE_NAME = `${CACHE_PREFIX}v2`;
+const APP_BASE = new URL('./', self.registration.scope);
+const APP_SHELL = [
+  '',
+  'index.html',
+  'games/',
+  'games/index.html',
+  'manifest.webmanifest',
+  'icons/app-icon.svg',
+  'icons/app-192.png',
+  'icons/app-512.png',
+].map((path) => new URL(path, APP_BASE).toString());
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -12,7 +23,11 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(
+        keys
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
+          .map((key) => caches.delete(key)),
+      ))
       .then(() => self.clients.claim()),
   );
 });
@@ -20,21 +35,30 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  const appPath = new URL(APP_BASE).pathname;
+
+  if (
+    request.method !== 'GET' ||
+    url.origin !== self.location.origin ||
+    !url.pathname.startsWith(appPath) ||
+    url.pathname.startsWith(`${appPath}api/`)
+  ) return;
 
   event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
     try {
       const response = await fetch(request);
       if (response && response.ok && response.type === 'basic') {
-        const cache = await caches.open(CACHE_NAME);
-        cache.put(request, response.clone());
+        await cache.put(request, response.clone());
       }
       return response;
     } catch {
       const cached = await caches.match(request);
       if (cached) return cached;
+
       if (request.mode === 'navigate') {
-        return (await caches.match('/index.html')) || Response.error();
+        const appIndex = new URL('index.html', APP_BASE).toString();
+        return (await caches.match(appIndex)) || Response.error();
       }
       return Response.error();
     }
