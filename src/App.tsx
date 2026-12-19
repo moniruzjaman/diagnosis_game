@@ -16,7 +16,7 @@ import { FieldWorld } from './field-world';
 import {
   type JourneyGameId, type JourneyStageDef, type JourneyState,
   JOURNEY_STAGES, JOURNEY_STAGE_MAP,
-  loadJourney, recordStage, completedCount, totalXP, nextStage, isRiceDoctor,
+  loadJourney, recordStage, completedCount, totalXP, nextStage, isRiceDoctor, journeyLevel,
 } from './journey';
 import {
   type UserProfile, type LearnerRole, type ExperienceLevel,
@@ -136,6 +136,83 @@ const CABI_TERMS = {
   think: "পরিবেশ, আবহাওয়া ও ঝুঁকি পর্যালোচনা (Risk & Context Evaluation)",
   act: "সমন্বিত বালাই ব্যবস্থাপনা ও সিদ্ধান্ত (IPM & Decision Making)"
 };
+
+// --- Diagnosis session persistence (this browser only; never a credential) ---
+const DIAGNOSIS_SESSION_KEY = 'krishi-diagnosis-session-v1';
+const DIAGNOSIS_SESSION_VERSION = 1;
+const DIAGNOSIS_PHASES: Phase[] = ['intro', 'observe', 'review', 'diagnose', 'measure', 'think', 'act', 'summary'];
+
+const DIAGNOSIS_PHASE_LABELS: Record<Phase, { bn: string; en: string }> = {
+  intro: { bn: 'পরিচিতি', en: 'Intro' },
+  observe: { bn: 'মাঠ পর্যবেক্ষণ', en: 'Field observation' },
+  review: { bn: 'প্রমাণ পর্যালোচনা', en: 'Evidence review' },
+  diagnose: { bn: 'কারণ নির্ণয়', en: 'Cause diagnosis' },
+  measure: { bn: 'ক্ষতি পরিমাপ', en: 'Damage assessment' },
+  think: { bn: 'ঝুঁকি বিশ্লেষণ', en: 'Risk analysis' },
+  act: { bn: 'ব্যবস্থাপনা সিদ্ধান্ত', en: 'Management decision' },
+  summary: { bn: 'ফলাফল সারসংক্ষেপ', en: 'Summary' },
+};
+
+const sanitizeDiagnosisSession = (raw: unknown): GameState | null => {
+  if (!raw || typeof raw !== 'object') return null;
+  const parsed = raw as { v?: unknown; state?: unknown };
+  if (parsed.v !== DIAGNOSIS_SESSION_VERSION || !parsed.state || typeof parsed.state !== 'object') return null;
+  const state = parsed.state as Record<string, unknown>;
+  const phase = state.phase;
+  // intro/summary are never restored: a finished or fresh game starts clean.
+  if (typeof phase !== 'string' || phase === 'intro' || phase === 'summary' || !DIAGNOSIS_PHASES.includes(phase as Phase)) return null;
+  const difficulty: Difficulty = state.difficulty === 'medium' || state.difficulty === 'hard' ? state.difficulty : 'easy';
+  const score = Number(state.score);
+  const hintsUsed = Number(state.hintsUsed);
+  const findings = Array.isArray(state.findings)
+    ? state.findings.filter((item): item is string => typeof item === 'string' && item.length > 0 && item.length <= 200).slice(0, 64)
+    : [];
+  const unlockedAchievements = Array.isArray(state.unlockedAchievements)
+    ? state.unlockedAchievements.filter((item): item is string => typeof item === 'string' && ACHIEVEMENTS.some((a) => a.id === item)).slice(0, ACHIEVEMENTS.length)
+    : [];
+  return {
+    phase: phase as Phase,
+    score: Number.isFinite(score) ? Math.min(100000, Math.max(0, Math.round(score))) : 0,
+    findings,
+    unlockedAchievements,
+    difficulty,
+    hintsUsed: Number.isFinite(hintsUsed) ? Math.min(999, Math.max(0, Math.round(hintsUsed))) : 0,
+  };
+};
+
+function loadDiagnosisSession(): GameState | null {
+  try {
+    const raw = localStorage.getItem(DIAGNOSIS_SESSION_KEY);
+    if (!raw) return null;
+    return sanitizeDiagnosisSession(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+function saveDiagnosisSession(state: GameState): void {
+  try {
+    if (state.phase === 'intro' || state.phase === 'summary') {
+      localStorage.removeItem(DIAGNOSIS_SESSION_KEY);
+      return;
+    }
+    localStorage.setItem(
+      DIAGNOSIS_SESSION_KEY,
+      JSON.stringify({ v: DIAGNOSIS_SESSION_VERSION, state, updatedAt: new Date().toISOString() }),
+    );
+  } catch {
+    /* private mode — the session simply won't persist */
+  }
+}
+
+/** Utility — clears the stored diagnosis session without touching journey progress. */
+function resetDiagnosisSession(): void {
+  try {
+    localStorage.removeItem(DIAGNOSIS_SESSION_KEY);
+  } catch {
+    /* ignore */
+  }
+}
 
 const ENCYCLOPEDIA_DATA = [
   {
@@ -1126,7 +1203,7 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
               <p className="text-sm font-semibold text-yellow-200">{copy.learningPathSubtitle}</p>
             </div>
           </div>
-          <div className="rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-black text-yellow-300">{copy.progress}: {copy.progressCount(doneCount, JOURNEY_STAGES.length)} • {totalXP(journey)} XP</div>
+          <div className="rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-black text-yellow-300">{journeyLevel(journey).label} • {copy.progressCount(doneCount, JOURNEY_STAGES.length)} • {totalXP(journey)} XP</div>
         </div>
 
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-green-950/80">
@@ -1203,9 +1280,10 @@ const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyG
   );
 };
 
-const GameHub = ({ onLaunch, journey, profile, copy }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy }) => {
+const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession, onRestartSession }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy; language: AppLanguage; diagnosisSession: GameState | null; onRestartSession: () => void }) => {
   const doneCount = completedCount(journey);
   const next = nextStage(journey);
+  const level = journeyLevel(journey);
 
   return (
     <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-5xl space-y-5 py-2">
@@ -1232,8 +1310,44 @@ const GameHub = ({ onLaunch, journey, profile, copy }: { onLaunch: (game: Exclud
           </div>
           <div className="mt-6 h-2.5 overflow-hidden rounded-full bg-green-950/80"><div className="h-full rounded-full bg-gradient-to-r from-yellow-400 to-amber-300 transition-all duration-700" style={{ width: `${(doneCount / JOURNEY_STAGES.length) * 100}%` }} /></div>
           <p className="mt-4 text-sm leading-6 text-white/65">{copy.xpStored(totalXP(journey))}</p>
+          <p className="mt-1 text-xs font-bold text-yellow-300/90">{level.label} — {level.description}</p>
         </div>
       </div>
+
+      {diagnosisSession && (
+        <div className="flex flex-col gap-4 rounded-3xl border border-emerald-400/40 bg-emerald-500/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="shrink-0 rounded-2xl bg-emerald-400/20 p-3 text-emerald-300"><Microscope className="h-6 w-6" /></div>
+            <div className="min-w-0">
+              <p className="text-xs font-black uppercase tracking-[0.14em] text-emerald-300">
+                {language === 'bn' ? 'চলমান সিমুলেশন সেশন' : 'Ongoing simulation session'}
+              </p>
+              <p className="mt-1 text-sm font-black text-white">
+                {copy.diagnosis} — {DIAGNOSIS_PHASE_LABELS[diagnosisSession.phase][language === 'bn' ? 'bn' : 'en']}
+              </p>
+              <p className="mt-0.5 text-xs leading-5 text-white/65">
+                {language === 'bn' ? 'স্কোর' : 'Score'} {diagnosisSession.score} · {DIFFICULTY_SETTINGS[diagnosisSession.difficulty].label} · {diagnosisSession.findings.length} {language === 'bn' ? 'টি প্রমাণ' : 'evidence items'} · {language === 'bn' ? 'হিন্ট' : 'Hints'} {diagnosisSession.hintsUsed}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onRestartSession}
+              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-black text-white/80 transition hover:bg-white/10"
+            >
+              {language === 'bn' ? 'নতুন করে শুরু' : 'Start over'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onLaunch('diagnosis')}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-400 px-4 py-2.5 text-xs font-black text-green-950 transition hover:bg-yellow-300"
+            >
+              {language === 'bn' ? 'চালিয়ে যান' : 'Continue'} <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
 
       <JourneyCard journey={journey} onLaunch={onLaunch} copy={copy} />
 
@@ -1285,7 +1399,8 @@ export default function App() {
     }
   }, [profile, profilePrompted, showSplash]);
 
-  const [gameState, setGameState] = useState<GameState>({
+  // Restore a validated in-progress diagnosis session (or start fresh).
+  const [gameState, setGameState] = useState<GameState>(() => loadDiagnosisSession() ?? {
     phase: 'intro',
     score: 0,
     findings: [],
@@ -1303,6 +1418,9 @@ export default function App() {
   const journeyRef = useRef<JourneyState>(journey);
 
   useEffect(() => { journeyRef.current = journey; }, [journey]);
+
+  // Mirror the diagnosis session to localStorage; intro/summary clear it.
+  useEffect(() => { saveDiagnosisSession(gameState); }, [gameState]);
 
   /** Record only an explicitly passed learning stage; progress is local, not a credential. */
   const completeStage = useCallback((id: JourneyGameId, score: number, passed: boolean) => {
@@ -1532,12 +1650,16 @@ export default function App() {
 
   const resetGame = () => {
     playSound('click', soundEnabled);
+    resetDiagnosisSession();
     setGameState({ phase: 'intro', score: 0, findings: [], unlockedAchievements: [], difficulty: 'easy', hintsUsed: 0 });
   };
 
   const setDifficulty = (difficulty: Difficulty) => {
     setGameState(prev => ({ ...prev, difficulty }));
   };
+
+  // A live or restored in-progress session, surfaced as a "Continue" card on the hub.
+  const diagnosisSession: GameState | null = gameState.phase === 'intro' || gameState.phase === 'summary' ? null : gameState;
 
   return (
     <div className="min-h-screen bg-green-950 text-white font-sans selection:bg-yellow-300 selection:text-green-950">
@@ -1718,9 +1840,12 @@ export default function App() {
             <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2 text-[11px] sm:justify-center sm:gap-4 sm:px-5 sm:text-xs">
               {['observe', 'diagnose', 'measure', 'think', 'act'].map((phase, i) => {
                 const phases = ['observe', 'diagnose', 'measure', 'think', 'act'];
-                const currentIndex = phases.indexOf(gameState.phase);
+                // 'review' belongs to the observation step and 'summary' to the last step —
+                // mapping them keeps the indicator from resetting to index -1.
+                const indicatorPhase = gameState.phase === 'review' ? 'observe' : gameState.phase === 'summary' ? 'act' : gameState.phase;
+                const currentIndex = phases.indexOf(indicatorPhase);
                 const isPast = i < currentIndex;
-                const isCurrent = phase === gameState.phase;
+                const isCurrent = indicatorPhase === phase;
                 return (
                   <div key={phase} className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap ${isCurrent ? 'font-bold text-yellow-300' : isPast ? 'text-emerald-300' : 'text-white/40'}`}>
                     <span className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${isCurrent ? 'border-yellow-300 bg-yellow-300/15' : isPast ? 'border-emerald-300 bg-emerald-300/15' : 'border-white/20'}`}>
@@ -1737,23 +1862,31 @@ export default function App() {
       </header>
 
       <main id="main-content" className="mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9">
-        <AnimatePresence mode="wait">
-          {activeGame === 'hub' && <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} />}
-          {activeGame === 'farmer' && <SmartFarmerGame3Tab key="farmer-game" />}
-          {activeGame === 'anything' && <GameAnythingTab key="game-anything" />}
-          {activeGame === 'diagnosis' && (
+        {/* Keep every game mounted and toggle visibility with CSS: in-game session state
+            survives tab switches — the iframe games keep their live DOM for reload resume,
+            and the React diagnosis keeps its phase UI. */}
+        <div className={activeGame === 'farmer' ? '' : 'hidden'}>
+          <SmartFarmerGame3Tab key="farmer-game" />
+        </div>
+        <div className={activeGame === 'anything' ? '' : 'hidden'}>
+          <GameAnythingTab key="game-anything" />
+        </div>
+        <div className={activeGame === 'hub' ? '' : 'hidden'}>
+          <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} />
+        </div>
+        <div className={activeGame === 'diagnosis' ? '' : 'hidden'}>
             <>
+              {gameState.phase !== 'intro' && <DiagnosisProgressDrawer state={gameState} />}
               {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} experience={profile?.experience ?? DEFAULT_PROFILE.experience} />}
-              {gameState.phase === 'observe' && <PhaseObserve key="observe" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(ids) => { ids.forEach(id => addFinding('FIELD_EVIDENCE:' + id)); addScore(20); updatePhase('review'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'review' && <PhaseEvidenceReview key="review" findings={gameState.findings} readAloud={readAloudEnabled} onContinue={() => updatePhase('diagnose')} />}
-              {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} findings={gameState.findings} />}
-              {gameState.phase === 'measure' && <PhaseMeasure key="measure" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'think' && <PhaseThink key="think" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'act' && <PhaseAct key="act" readAloud={readAloudEnabled} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary', gameState.score + Math.round(20 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'observe' && <PhaseObserve key="observe" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(ids) => { ids.forEach(id => addFinding('FIELD_EVIDENCE:' + id)); addScore(20); updatePhase('review'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'review' && <PhaseEvidenceReview key="review" findings={gameState.findings} readAloud={readAloudEnabled && activeGame === 'diagnosis'} onContinue={() => updatePhase('diagnose')} />}
+              {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} findings={gameState.findings} />}
+              {gameState.phase === 'measure' && <PhaseMeasure key="measure" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'think' && <PhaseThink key="think" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'act' && <PhaseAct key="act" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary', gameState.score + Math.round(20 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} onShare={() => shareGameResult(gameState)} />}
             </>
-          )}
-        </AnimatePresence>
+        </div>
       </main>
 
       <Encyclopedia isOpen={isEncyclopediaOpen} onClose={() => setIsEncyclopediaOpen(false)} />
@@ -1905,6 +2038,91 @@ const FIELD_CASES: Record<number, { id: string; title: string; category: string;
   18: { id: 'bph', title: 'গাছের গোড়ায় রসচোষা পোকা ও হলদে গুচ্ছ', category: 'পোকামাকড়', cue: 'গোড়ার কাছে পাতার খোলের ভেতর বাদামী গাছফড়িং খুঁজুন; বেশি আক্রমণে hopperburn হতে পারে।', note: 'শুধু হলদে গুচ্ছ নয়—জীবন্ত পোকা ও তাদের ঘনত্ব পর্যবেক্ষণ করুন।' },
   21: { id: 'potassium', title: 'পুরোনো পাতার কিনারায় হলুদ/শুকনো পোড়া ভাব', category: 'পুষ্টিঘাটতি', cue: 'বিশেষত পুরোনো পাতার কিনারা থেকে হলদে/বাদামি পোড়া ভাব দেখা যেতে পারে।', note: 'BLB ও অন্য পাতার দাগের সঙ্গে গুলিয়ে যেতে পারে; পাতার দাগের ধরন, জমির ইতিহাস ও মাটি পরীক্ষা মিলিয়ে দেখুন।' },
   24: { id: 'stem', title: 'মাঝের কুশি শুকিয়ে যাওয়া বা শীষ সাদা হওয়া', category: 'পোকামাকড়', cue: 'কাণ্ডে ছিদ্র/কুঁড়ো বা মলসহ deadheart; শীষ আসার পর whitehead দেখা যেতে পারে।', note: 'BLB-এর kresek-ও মাঝের কুশি শুকাতে পারে; কাণ্ড, গোড়া ও শিকড় পরীক্ষা করুন।' },
+};
+
+const DIAGNOSIS_STEP_KEYS: Phase[] = ['observe', 'diagnose', 'measure', 'think', 'act'];
+
+/** Collapsible session progress drawer: stats, CABI step checkmarks and collected evidence. */
+const DiagnosisProgressDrawer = ({ state }: { state: GameState }) => {
+  const [open, setOpen] = useState(false);
+  const isBn = loadLanguage() === 'bn';
+  const lang = isBn ? 'bn' : 'en';
+  const indicatorPhase = state.phase === 'review' ? 'observe' : state.phase === 'summary' ? 'act' : state.phase;
+  const currentIndex = DIAGNOSIS_STEP_KEYS.indexOf(indicatorPhase as 'observe' | 'diagnose' | 'measure' | 'think' | 'act');
+  const evidence = state.findings.filter((item) => item.startsWith('FIELD_EVIDENCE:'));
+  const evidenceTitles = evidence
+    .map((item) => FIELD_CASES[Number(item.split(':')[1])]?.title)
+    .filter((title): title is string => !!title);
+
+  const stat = (label: string, value: string) => (
+    <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2">
+      <div className="text-[10px] font-black uppercase tracking-wide text-emerald-700">{label}</div>
+      <div className="text-sm font-black text-emerald-950">{value}</div>
+    </div>
+  );
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-white/85 px-4 py-2.5 text-left shadow-sm transition hover:border-emerald-300"
+      >
+        <span className="flex items-center gap-2 text-sm font-black text-emerald-900">
+          <Activity className="h-4 w-4 text-emerald-600" />
+          {isBn ? 'সেশন অগ্রগতি' : 'Session progress'}
+        </span>
+        <span className="flex items-center gap-2 text-xs font-bold text-emerald-700">
+          <span>{isBn ? `স্কোর ${state.score}` : `Score ${state.score}`}</span>
+          <span aria-hidden>·</span>
+          <span>{DIAGNOSIS_PHASE_LABELS[state.phase][lang]}</span>
+          <ChevronRight className={`h-4 w-4 transition-transform ${open ? 'rotate-90' : ''}`} />
+        </span>
+      </button>
+      {open && (
+        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-2xl border border-emerald-100 bg-white/90 p-4 shadow-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {stat(isBn ? 'স্কোর' : 'Score', String(state.score))}
+            {stat(isBn ? 'কষ্টের মাত্রা' : 'Difficulty', DIFFICULTY_SETTINGS[state.difficulty].label)}
+            {stat(isBn ? 'সংগৃহীত প্রমাণ' : 'Evidence', String(evidence.length))}
+            {stat(isBn ? 'হিন্ট ব্যবহার' : 'Hints used', String(state.hintsUsed))}
+          </div>
+          <div className="mt-3">
+            <div className="text-xs font-black uppercase tracking-wide text-emerald-700">{isBn ? 'CABI ধাপসমূহ' : 'CABI steps'}</div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {DIAGNOSIS_STEP_KEYS.map((step, i) => {
+                const done = i < currentIndex;
+                const current = indicatorPhase === step;
+                const label = DIAGNOSIS_PHASE_LABELS[step][lang];
+                return (
+                  <span
+                    key={step}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${current ? 'border-yellow-400 bg-yellow-400/20 text-emerald-950' : done ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-slate-50 text-slate-400'}`}
+                  >
+                    {done ? <CheckCircle className="h-3.5 w-3.5" /> : <span className={`h-2 w-2 rounded-full ${current ? 'bg-yellow-500' : 'bg-slate-300'}`} />}
+                    {label}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+          {evidenceTitles.length > 0 && (
+            <div className="mt-3">
+              <div className="text-xs font-black uppercase tracking-wide text-emerald-700">{isBn ? 'সংগৃহীত আলামত' : 'Collected evidence'}</div>
+              <ul className="mt-1.5 space-y-1">
+                {evidenceTitles.map((title, i) => (
+                  <li key={`${title}-${i}`} className="flex items-start gap-2 text-sm text-slate-700">
+                    <CheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" /> {title}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </motion.div>
+      )}
+    </div>
+  );
 };
 
 function PhaseObserve({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (ids: number[]) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {

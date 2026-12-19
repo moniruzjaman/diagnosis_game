@@ -151,6 +151,44 @@ export function isRiceDoctor(state: JourneyState): boolean {
   return completedCount(state) === STAGE_IDS.length;
 }
 
+export type JourneyLevelId = 'field_scout' | 'agronomist' | 'rice_doctor';
+
+export interface JourneyLevel {
+  id: JourneyLevelId;
+  label: string;
+  description: string;
+}
+
+/**
+ * Derived (never stored in krishi-journey-v1) learner level label.
+ * মাঠ গোয়েন্দা (Field Scout) → কৃষি বিশেষজ্ঞ (Agronomist) → ধানের ডাক্তার (Rice Doctor),
+ * computed from completed stages and accumulated XP so the label always
+ * agrees with the saved journey state.
+ */
+export function journeyLevel(state: JourneyState): JourneyLevel {
+  const done = completedCount(state);
+  const xp = totalXP(state);
+  if (done >= STAGE_IDS.length) {
+    return {
+      id: 'rice_doctor',
+      label: 'ধানের ডাক্তার (Rice Doctor)',
+      description: 'তিনটি অনুশীলন ধাপই সম্পন্ন — পূর্ণ ধানের ডাক্তার।',
+    };
+  }
+  if (done >= 2 || xp >= 200) {
+    return {
+      id: 'agronomist',
+      label: 'কৃষি বিশেষজ্ঞ (Agronomist)',
+      description: 'দুই ধাপ সম্পন্ন বা ২০০ XP অতিক্রম — মাঠে স্বচ্ছন্দ অনুশীলনকারী।',
+    };
+  }
+  return {
+    id: 'field_scout',
+    label: 'মাঠ গোয়েন্দা (Field Scout)',
+    description: 'শেখার যাত্রা শুরু হয়েছে — মাঠ পর্যবেক্ষণ অনুশীলন চলছে।',
+  };
+}
+
 /** Utility for tests/debugging — clears all journey progress. */
 export function resetJourney(): void {
   try {
