@@ -151,6 +151,27 @@ export function isRiceDoctor(state: JourneyState): boolean {
   return completedCount(state) === STAGE_IDS.length;
 }
 
+export type JourneyRankId = 'field-scout' | 'agronomist' | 'rice-doctor';
+
+export interface JourneyRank {
+  id: JourneyRankId;
+  label: string;
+  hint: string;
+}
+
+/**
+ * Lightweight cosmetic rank derived from stage progress and XP. This is a
+ * motivational label only — not a credential and never a completion gate.
+ * Derived from completedCount()/totalXP(); the stored schema is unchanged.
+ */
+export function journeyRank(state: JourneyState): JourneyRank {
+  const done = completedCount(state);
+  const xp = totalXP(state);
+  if (done >= STAGE_IDS.length) return { id: 'rice-doctor', label: 'ধানের ডাক্তার (Rice Doctor)', hint: 'তিনটি অনুশীলন ধাপই সম্পন্ন।' };
+  if (done >= 2 || xp >= 150) return { id: 'agronomist', label: 'কৃষিবিদ (Agronomist)', hint: 'চমৎকার অগ্রগতি — শেষ ধাপটি বাকি।' };
+  return { id: 'field-scout', label: 'মাঠ গোয়েন্দা (Field Scout)', hint: 'যাত্রা শুরু হয়েছে — সব ধাপ খোলা আছে।' };
+}
+
 /** Utility for tests/debugging — clears all journey progress. */
 export function resetJourney(): void {
   try {
