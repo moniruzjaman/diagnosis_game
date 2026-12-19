@@ -423,6 +423,13 @@
 
         <!-- ══════════════ 5-STEP PROCESS ══════════════ -->
         <section id="screen-process" class="hidden screen">
+            <div id="sf3-resume-banner" class="hidden glass rounded-xl px-4 py-3 flex items-center gap-3 flex-wrap text-sm">
+                <span class="font-bold text-green-900">💾 <span id="sf3-resume-detail"></span></span>
+                <span class="ml-auto flex gap-2">
+                    <button id="sf3-resume-continue" class="bg-green-700 text-white px-3 py-1.5 rounded-lg font-bold text-xs hover:bg-green-800">চালিয়ে যান</button>
+                    <button id="sf3-resume-restart" class="border border-green-700 text-green-800 px-3 py-1.5 rounded-lg font-bold text-xs hover:bg-green-50">নতুন করে শুরু</button>
+                </span>
+            </div>
 
             <!-- Scenario Header Bar -->
             <div id="scenario-header" class="glass rounded-xl px-5 py-3 flex items-center gap-3 flex-wrap">
@@ -2340,6 +2347,102 @@ const scenarios = [
 // ═══════════════════════════════════════════════════════
 //  GAME ENGINE
 // ═══════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════
+//  SESSION PERSISTENCE (this browser only, key: sf3_active_session_v1)
+//  Saves the in-progress scenario so a reload can resume exactly where
+//  the player stopped. Cleared by showResult() and reset().
+// ═══════════════════════════════════════════════════════
+const SF3_SESSION_KEY = 'sf3_active_session_v1';
+const sf3Session = {
+    save() {
+        try {
+            const proc = document.getElementById('screen-process');
+            if (!game.currentScenario || !proc || proc.classList.contains('hidden')) return;
+            localStorage.setItem(SF3_SESSION_KEY, JSON.stringify({
+                v: 1,
+                activeScreen: 'process',
+                currentScenarioId: game.currentScenario.id,
+                currentStep: game.currentStep,
+                score: game.score,
+                xp: game.xp,
+                fieldHealth: game.fieldHealth,
+                hintUsed: game.hintUsed,
+                decisionLog: game.decisionLog,
+                scoutedPoints: game.scoutedPoints,
+                scoutFindings: game.scoutFindings,
+                correctAnswers: game.correctAnswers,
+                updatedAt: new Date().toISOString()
+            }));
+        } catch (e) { /* private mode — session won't persist */ }
+    },
+    clear() {
+        try { localStorage.removeItem(SF3_SESSION_KEY); } catch (e) { /* ignore */ }
+    },
+    load() {
+        try {
+            const raw = localStorage.getItem(SF3_SESSION_KEY);
+            if (!raw) return null;
+            const d = JSON.parse(raw);
+            if (!d || d.v !== 1 || d.activeScreen !== 'process') { this.clear(); return null; }
+            const scenario = scenarios.find(s => s.id === d.currentScenarioId);
+            const stepOk = Number.isInteger(d.currentStep) && d.currentStep >= 0 && d.currentStep < game.totalSteps;
+            if (!scenario || !stepOk) { this.clear(); return null; }
+            const num = (x, min, max, fallback) => {
+                const n = Math.round(Number(x));
+                return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+            };
+            return {
+                scenario: scenario,
+                currentStep: num(d.currentStep, 0, game.totalSteps - 1, 0),
+                score: num(d.score, 0, 100000, 0),
+                xp: num(d.xp, 0, 100000, 0),
+                fieldHealth: num(d.fieldHealth, 0, 100, 85),
+                hintUsed: !!d.hintUsed,
+                decisionLog: Array.isArray(d.decisionLog)
+                    ? d.decisionLog.filter(x => x && typeof x.text === 'string' && typeof x.correct === 'boolean').slice(0, 40)
+                    : [],
+                scoutedPoints: num(d.scoutedPoints, 0, 5, 0),
+                scoutFindings: Array.isArray(d.scoutFindings)
+                    ? d.scoutFindings.filter(x => typeof x === 'string').slice(0, 8)
+                    : [],
+                correctAnswers: num(d.correctAnswers, 0, 99, 0)
+            };
+        } catch (e) { return null; }
+    },
+    restore() {
+        const saved = this.load();
+        if (!saved) return;
+        game.currentScenario = saved.scenario;
+        game.currentStep = saved.currentStep;
+        game.score = saved.score;
+        game.xp = saved.xp;
+        game.fieldHealth = saved.fieldHealth;
+        game.hintUsed = saved.hintUsed;
+        game.decisionLog = saved.decisionLog;
+        game.scoutedPoints = saved.scoutedPoints;
+        game.scoutFindings = saved.scoutFindings;
+        game.correctAnswers = saved.correctAnswers;
+        document.getElementById('screen-intro').classList.add('hidden');
+        const ps = document.getElementById('screen-process');
+        ps.classList.remove('hidden');
+        ps.style.cssText = 'display:flex;flex-direction:column;gap:1rem;';
+        game.renderStep();
+        game.updateStats();
+        // Continue / restart banner on the restored process screen
+        const banner = document.getElementById('sf3-resume-banner');
+        const detail = document.getElementById('sf3-resume-detail');
+        if (detail) detail.textContent = game.currentScenario.title + ' · ধাপ ' + toBengaliNum(game.currentStep + 1) + '/' + toBengaliNum(game.totalSteps);
+        if (banner) {
+            banner.classList.remove('hidden');
+            const cont = document.getElementById('sf3-resume-continue');
+            const restart = document.getElementById('sf3-resume-restart');
+            if (cont) cont.onclick = () => banner.classList.add('hidden');
+            if (restart) restart.onclick = () => { banner.classList.add('hidden'); game.reset(); };
+        }
+    }
+};
+
 const game = {
     currentScenario: null,
     currentStep: 0,
@@ -2409,6 +2512,7 @@ const game = {
         document.getElementById('weather-impact').textContent = s.weatherNote;
 
         this.renderStep();
+        sf3Session.save();
     },
 
     renderStep() {
@@ -2460,6 +2564,7 @@ const game = {
         }
 
         this.hintUsed = false;
+        sf3Session.save();
     },
 
     scoutPoint(index) {
@@ -2495,6 +2600,7 @@ const game = {
             this.xp += 10;
             this.updateStats();
         }
+        sf3Session.save();
     },
 
     nextStep() {
@@ -2534,6 +2640,7 @@ const game = {
             this.updateStats();
             this.hintUsed = true;
         }
+        sf3Session.save();
     },
 
     showTimerWarning() {
@@ -2575,6 +2682,7 @@ const game = {
     async showResult() {
         Timer.clear();
         WeatherEngine.stop();
+        sf3Session.clear();
         const r = this.currentScenario.result;
         const finalScore = this.score + r.score;
         this.score = finalScore;
@@ -2641,7 +2749,12 @@ const game = {
         this.score = 0;
         this.xp = 0;
         this.fieldHealth = 85;
+        this.hintUsed = false;
         this.decisionLog = [];
+        this.scoutedPoints = 0;
+        this.scoutFindings = [];
+        this.correctAnswers = 0;
+        sf3Session.clear();
         this.updateStats();
         Timer.clear();
         const resultEl = document.getElementById('screen-result');
@@ -2684,6 +2797,7 @@ function selectDiag(el, type, message) {
             if (d !== el) { d.classList.remove('disabled'); d.style.pointerEvents = 'auto'; }
         });
     }
+    sf3Session.save();
 }
 
 function selectTreatment(el, type) {
@@ -2711,6 +2825,7 @@ function selectTreatment(el, type) {
     </div>`;
     if (isGood) { game.score += 30; game.xp += 15; game.updateStats(); }
     game.decisionLog.push({ correct: isGood, text: 'চিকিৎসা নির্বাচন: ' + type });
+    sf3Session.save();
 }
 
 function selectLCC(el, val, status) {
@@ -2792,6 +2907,7 @@ function shareWhatsApp() { window.open('https://wa.me/?text=' + encodeURICompone
 //  INIT
 // ═══════════════════════════════════════════════════════
 StatsEngine.init();
+sf3Session.restore();
 </script>
 </body>
 </html>
