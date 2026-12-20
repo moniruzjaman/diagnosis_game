@@ -966,29 +966,6 @@ const RatingModal = ({
               <h3 className="text-3xl font-black text-white italic mb-4">ধন্যবাদ!</h3>
               <p className="text-white/80 text-lg mb-8">আপনার মূল্যবান মতামতের জন্য কৃতজ্ঞ। আমরা আপনার অভিজ্ঞতা আরও উন্নত করতে কাজ করছি।</p>
 
-              <div className="bg-green-800 rounded-2xl p-6 mb-6">
-                <h4 className="text-xl font-black text-yellow-400 mb-4 flex items-center justify-center gap-2">
-                  <Sparkles className="w-5 h-5" />
-                  নতুন গেম আসছে!
-                </h4>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {GAME_RECOMMENDATIONS.map((game) => (
-                    <div 
-                      key={game.id}
-                      className="bg-green-900 p-4 rounded-xl border border-green-700 hover:border-yellow-500/50 transition-colors text-left"
-                    >
-                      <div className="flex items-center gap-3">
-                        <game.icon className="w-8 h-8 text-yellow-400" />
-                        <div>
-                          <div className="font-bold text-white text-sm">{game.title}</div>
-                          <div className="text-white/60 text-xs">{game.desc}</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
               <button
                 onClick={onClose}
                 className="bg-yellow-500 text-green-950 px-8 py-4 rounded-2xl font-black text-lg hover:bg-yellow-400 transition-colors"
