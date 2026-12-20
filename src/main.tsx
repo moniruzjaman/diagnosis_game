@@ -1,4 +1,5 @@
 import { StrictMode } from 'react';
+import { LazyMotion } from 'motion/react';
 import { createRoot } from 'react-dom/client';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import App from './App';
@@ -19,11 +20,15 @@ if (window.location.protocol === 'https:' && 'serviceWorker' in navigator) {
   });
 }
 
+const loadMotionFeatures = () => import('./motion-features').then((module) => module.default);
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <GuideShell>
-      <App />
-    </GuideShell>
+    <LazyMotion features={loadMotionFeatures}>
+      <GuideShell>
+        <App />
+      </GuideShell>
+    </LazyMotion>
     <SpeedInsights />
   </StrictMode>,
 );
