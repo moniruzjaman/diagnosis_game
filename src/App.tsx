@@ -5,7 +5,7 @@ import {
   Map, Search, ThermometerSun, Wind, Droplets, 
   AlertTriangle, ShieldCheck, Leaf, Bug, Sprout, 
   ChevronRight, RotateCcw, Activity, FlaskConical, Target,
-  Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb,
+  Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb, Flame,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
   GraduationCap, ArrowRight, UserRound, Languages
