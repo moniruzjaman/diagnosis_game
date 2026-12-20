@@ -13,6 +13,7 @@
     "test:game": "node scripts/check-game-anything.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.49.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vitejs/plugin-react": "^5.0.4",
     "lucide-react": "^0.546.0",
