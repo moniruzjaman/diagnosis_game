@@ -16,11 +16,11 @@ interface ArcadeProps {
   onUnlockAchievement: (id: string) => void;
 }
 
-const GAMES: { id: ArcadeGameId; title: string; desc: string; emoji: string; icon: React.ElementType; minutes: string }[] = [
-  { id: 'quiz', title: 'ক্রপ কুইকফায়ার', desc: '৬০ সেকেন্ডে রোগ, পোকা ও IPM জ্ঞান যাচাই।', emoji: '🌾⚡', icon: Zap, minutes: '১ মিনিট' },
-  { id: 'match', title: 'লক্ষণ-কারণ মিলান', desc: 'লক্ষণ ও সম্ভাব্য কারণ জোড়া দিন।', emoji: '🧠🍂', icon: Brain, minutes: '২ মিনিট' },
-  { id: 'hunt', title: 'মাঠ অনুসন্ধান', desc: 'মাঠের জালে কৃষির গুরুত্বপূর্ণ শব্দ খুঁজুন।', emoji: '🔍🌱', icon: Search, minutes: '২ মিনিট' },
-  { id: 'sort', title: 'আইপিএম সর্টার', desc: 'সঠিক বালাই ব্যবস্থাপনা পদ্ধতি বাছাই করুন।', emoji: '🛡️🚜', icon: ShieldCheck, minutes: '১.৫ মিনিট' },
+const GAMES: { id: ArcadeGameId; title: string; desc: string; emoji: string; icon: React.ElementType; minutes: string; stage: string }[] = [
+  { id: 'hunt', title: 'মাঠ অনুসন্ধান', desc: 'প্রথমে মাঠের সূত্র, আলামত ও গুরুত্বপূর্ণ কৃষি বিষয় খুঁজে দেখুন।', emoji: '🔍🌱', icon: Search, minutes: '২ মিনিট', stage: '১ · পর্যবেক্ষণ' },
+  { id: 'match', title: 'লক্ষণ-কারণ মিলান', desc: 'দেখা আলামতকে সম্ভাব্য রোগ, পোকা বা কারণের সঙ্গে মেলান।', emoji: '🧠🍂', icon: Brain, minutes: '২ মিনিট', stage: '২ · বিশ্লেষণ' },
+  { id: 'quiz', title: 'ক্রপ কুইকফায়ার', desc: 'পর্যবেক্ষণ ও নির্ণয়ের জ্ঞান দ্রুত যাচাই করুন।', emoji: '🌾⚡', icon: Zap, minutes: '১ মিনিট', stage: '৩ · জ্ঞান যাচাই' },
+  { id: 'sort', title: 'আইপিএম সর্টার', desc: 'সবশেষে নিরাপদ ও সমন্বিত বালাই ব্যবস্থাপনার সিদ্ধান্ত নিন।', emoji: '🛡️🚜', icon: ShieldCheck, minutes: '১.৫ মিনিট', stage: '৪ · ব্যবস্থা' },
 ];
 
 export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }: ArcadeProps) {
@@ -57,7 +57,7 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
           <span className="rounded-xl bg-yellow-400/15 p-2 text-yellow-300"><Gamepad2 className="h-5 w-5" /></span>
           <div>
             <h2 id="mini-games-title" className="text-lg font-black text-white sm:text-xl">দ্রুত অনুশীলন · ৪টি মিনি-গেম</h2>
-            <p className="text-xs text-white/55">হোম থেকেই সরাসরি খেলুন — কোনো আলাদা আর্কেড পেজ নয়।</p>
+            <p className="text-xs leading-5 text-white/55">একটি ছোট শেখার যাত্রা: মাঠে খুঁজুন → আলামত বুঝুন → জ্ঞান যাচাই করুন → IPM সিদ্ধান্ত নিন।</p>
           </div>
         </div>
         <div className="flex items-center gap-3 text-xs font-bold text-white/65">
@@ -82,6 +82,7 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
             >
               <div className="flex w-full items-center justify-between">
                 <span className="text-3xl" aria-hidden="true">{game.emoji}</span>
+                <span className="rounded-full border border-yellow-300/20 bg-yellow-300/10 px-2 py-1 text-[10px] font-black text-yellow-200">{game.stage}</span>
                 <ChevronRight className="h-5 w-5 text-yellow-400/60 transition group-hover:translate-x-1 group-hover:text-yellow-300" />
               </div>
               <h3 className="mt-2 flex items-center gap-2 text-sm font-black text-white"><game.icon className="h-4 w-4 shrink-0 text-yellow-300" />{game.title}</h3>
