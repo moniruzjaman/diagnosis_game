@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { RotateCcw, ShieldCheck, Trophy } from 'lucide-react';
 import { SORT_ITEMS } from '../arcade/data';
 import type { SortBin } from '../arcade/data';
