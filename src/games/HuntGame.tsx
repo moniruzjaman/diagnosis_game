@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { motion } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { Lightbulb, RotateCcw, Search, Trophy } from 'lucide-react';
 import { HUNT_HINTS, HUNT_WORDS } from '../arcade/data';
 import type { ArcadeGameId } from '../arcade/store';
