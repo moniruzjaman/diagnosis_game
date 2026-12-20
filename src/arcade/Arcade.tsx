@@ -1,156 +1,109 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Brain, ChevronRight, Flame, Gamepad2, Medal, Search, ShieldCheck, Trophy, Zap } from 'lucide-react';
-import QuizGame from '../games/QuizGame';
-import MatchGame from '../games/MatchGame';
-import HuntGame from '../games/HuntGame';
-import SortGame from '../games/SortGame';
 import { ARCADE_ACHIEVEMENTS, useArcade, type ArcadeGameId } from './store';
 
-// --- Mini Games Arcade hub: game picker, streak & best-score dashboard ---
-
-type ArcadeView = 'home' | ArcadeGameId;
+// Load each mini-game only when it is selected. The Home tab stays lightweight.
+const QuizGame = lazy(() => import('../games/QuizGame'));
+const MatchGame = lazy(() => import('../games/MatchGame'));
+const HuntGame = lazy(() => import('../games/HuntGame'));
+const SortGame = lazy(() => import('../games/SortGame'));
 
 interface ArcadeProps {
   soundEnabled: boolean;
   playSound: (name: 'click' | 'success' | 'error' | 'complete' | 'think', enabled: boolean) => void;
-  onUnlockAchievement: (id: string) => void; // reuse App-level achievement toast (no-op for unknown ids)
+  onUnlockAchievement: (id: string) => void;
 }
 
 const GAMES: { id: ArcadeGameId; title: string; desc: string; emoji: string; icon: React.ElementType; minutes: string }[] = [
-  { id: 'quiz', title: 'ক্রপ কুইকফায়ার', desc: '৬০ সেকেন্ডের দ্রুত জ্ঞান-স্প্রিন্ট — রোগ, পোকা ও IPM প্রশ্নে।', emoji: '🌾⚡', icon: Zap, minutes: '১ মিনিট' },
-  { id: 'match', title: 'লক্ষণ-কারণ মিলান', desc: 'কার্ড মেমোরি গেমে রোগের লক্ষণকে তার কারণের সাথে জোড়া দিন।', emoji: '🧠🍂', icon: Brain, minutes: '২ মিনিট' },
-  { id: 'hunt', title: 'মাঠ অনুসন্ধান', desc: 'শব্দ-খোঁজা শব্দমালায় BLB, IPM, ETL-এর মতো গোপন শব্দ স্কাউট করুন।', emoji: '🔍🌱', icon: Search, minutes: '২ মিনিট' },
-  { id: 'sort', title: 'আইপিএম সর্টার', desc: 'দমন পদ্ধতিগুলো সাংস্কৃতিক/জৈবিক/রাসায়নিক খাতায় ভাগ করুন।', emoji: '🛡️🚜', icon: ShieldCheck, minutes: '১.৫ মিনিট' },
+  { id: 'quiz', title: 'ক্রপ কুইকফায়ার', desc: '৬০ সেকেন্ডে রোগ, পোকা ও IPM জ্ঞান যাচাই।', emoji: '🌾⚡', icon: Zap, minutes: '১ মিনিট' },
+  { id: 'match', title: 'লক্ষণ-কারণ মিলান', desc: 'লক্ষণ ও সম্ভাব্য কারণ জোড়া দিন।', emoji: '🧠🍂', icon: Brain, minutes: '২ মিনিট' },
+  { id: 'hunt', title: 'মাঠ অনুসন্ধান', desc: 'মাঠের জালে কৃষির গুরুত্বপূর্ণ শব্দ খুঁজুন।', emoji: '🔍🌱', icon: Search, minutes: '২ মিনিট' },
+  { id: 'sort', title: 'আইপিএম সর্টার', desc: 'সঠিক বালাই ব্যবস্থাপনা পদ্ধতি বাছাই করুন।', emoji: '🛡️🚜', icon: ShieldCheck, minutes: '১.৫ মিনিট' },
 ];
 
 export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }: ArcadeProps) {
-  const [view, setView] = useState<ArcadeView>('home');
+  const [view, setView] = useState<'home' | ArcadeGameId>('home');
   const { state, recordGameResult } = useArcade();
 
   const handleFinish = (game: ArcadeGameId, score: number): string[] => {
     const unlocked = recordGameResult(game, score);
-    // Surface arcade achievements through the existing App toast system
-    unlocked.forEach((id) => onUnlockAchievement(id));
+    unlocked.forEach(onUnlockAchievement);
     return unlocked;
   };
+  const goHome = () => { playSound('click', soundEnabled); setView('home'); };
 
-  const goHome = () => {
-    playSound('click', soundEnabled);
-    setView('home');
-  };
+  if (view !== 'home') {
+    const title = GAMES.find((game) => game.id === view)?.title ?? 'মিনি-গেম';
+    const common = { soundEnabled, playSound, bestScore: state.bestScores[view] ?? 0, onFinish: handleFinish };
+    return (
+      <Shell onBack={goHome} title={title}>
+        <Suspense fallback={<div className="mx-auto max-w-xl px-4 py-12 text-center text-yellow-200" role="status">গেম প্রস্তুত হচ্ছে…</div>}>
+          {view === 'quiz' && <QuizGame {...common} />}
+          {view === 'match' && <MatchGame {...common} />}
+          {view === 'hunt' && <HuntGame {...common} />}
+          {view === 'sort' && <SortGame {...common} />}
+        </Suspense>
+      </Shell>
+    );
+  }
 
-  if (view === 'quiz')
-    return <Shell onBack={goHome} title="ক্রপ কুইকফায়ার"><QuizGame soundEnabled={soundEnabled} playSound={playSound} bestScore={state.bestScores.quiz ?? 0} onFinish={handleFinish} /></Shell>;
-  if (view === 'match')
-    return <Shell onBack={goHome} title="লক্ষণ-কারণ মিলান"><MatchGame soundEnabled={soundEnabled} playSound={playSound} bestScore={state.bestScores.match ?? 0} onFinish={handleFinish} /></Shell>;
-  if (view === 'hunt')
-    return <Shell onBack={goHome} title="মাঠ অনুসন্ধান"><HuntGame soundEnabled={soundEnabled} playSound={playSound} bestScore={state.bestScores.hunt ?? 0} onFinish={handleFinish} /></Shell>;
-  if (view === 'sort')
-    return <Shell onBack={goHome} title="আইপিএম সর্টার"><SortGame soundEnabled={soundEnabled} playSound={playSound} bestScore={state.bestScores.sort ?? 0} onFinish={handleFinish} /></Shell>;
-
+  const playedCount = state.playedGames.length;
   return (
-    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="max-w-5xl mx-auto px-4 py-8">
-      {/* Hero */}
-      <div className="text-center mb-8">
-        <div className="inline-flex items-center gap-3 bg-yellow-500/15 border border-yellow-500/40 rounded-2xl px-6 py-3 mb-3">
-          <Gamepad2 className="w-8 h-8 text-yellow-400" />
-          <h2 className="text-2xl sm:text-3xl font-black text-yellow-400">মিনি-গেম আর্কেড</h2>
+    <section aria-labelledby="mini-games-title" className="rounded-3xl border border-yellow-400/25 bg-green-950/55 p-4 shadow-lg sm:p-5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <span className="rounded-xl bg-yellow-400/15 p-2 text-yellow-300"><Gamepad2 className="h-5 w-5" /></span>
+          <div>
+            <h2 id="mini-games-title" className="text-lg font-black text-white sm:text-xl">দ্রুত অনুশীলন · ৪টি মিনি-গেম</h2>
+            <p className="text-xs text-white/55">হোম থেকেই সরাসরি খেলুন — কোনো আলাদা আর্কেড পেজ নয়।</p>
+          </div>
         </div>
-        <p className="text-white/70 max-w-xl mx-auto text-sm sm:text-base">
-          ছোট কিন্তু শিক্ষণীয় খেলা — প্রতিদিন খেলুন, streak ধরে রাখুন এবং কৃষি জ্ঞানে দক্ষ হয়ে উঠুন!
-        </p>
-      </div>
-
-      {/* Engagement dashboard */}
-      <div className="grid grid-cols-3 gap-3 max-w-2xl mx-auto mb-8">
-        <div className="bg-green-900/60 border border-orange-500/40 rounded-2xl p-4 text-center">
-          <Flame className={`w-7 h-7 mx-auto mb-1 ${state.streak > 0 ? 'text-orange-400' : 'text-white/30'}`} />
-          <div className="text-2xl font-black text-white">{state.streak}</div>
-          <div className="text-[11px] text-white/60 font-bold uppercase tracking-wide">দিনের Streak</div>
-        </div>
-        <div className="bg-green-900/60 border border-yellow-500/40 rounded-2xl p-4 text-center">
-          <Trophy className="w-7 h-7 mx-auto mb-1 text-yellow-400" />
-          <div className="text-2xl font-black text-white">{Object.values(state.bestScores).reduce((a, b) => a + (b ?? 0), 0)}</div>
-          <div className="text-[11px] text-white/60 font-bold uppercase tracking-wide">মোট সেরা স্কোর</div>
-        </div>
-        <div className="bg-green-900/60 border border-purple-500/40 rounded-2xl p-4 text-center">
-          <Medal className="w-7 h-7 mx-auto mb-1 text-purple-400" />
-          <div className="text-2xl font-black text-white">{state.unlocked.length}/{ARCADE_ACHIEVEMENTS.length}</div>
-          <div className="text-[11px] text-white/60 font-bold uppercase tracking-wide">আর্কেড অর্জন</div>
+        <div className="flex items-center gap-3 text-xs font-bold text-white/65">
+          <span className="inline-flex items-center gap-1"><Flame className="h-4 w-4 text-orange-400" /> {state.streak} দিন</span>
+          <span className="inline-flex items-center gap-1"><Trophy className="h-4 w-4 text-yellow-400" /> {playedCount}/4</span>
+          <span className="inline-flex items-center gap-1"><Medal className="h-4 w-4 text-purple-300" /> {state.unlocked.length}/{ARCADE_ACHIEVEMENTS.length}</span>
         </div>
       </div>
 
-      {/* Game cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-3xl mx-auto">
-        {GAMES.map((g, idx) => {
-          const played = state.playedGames.includes(g.id);
-          const best = state.bestScores[g.id];
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {GAMES.map((game) => {
+          const played = state.playedGames.includes(game.id);
+          const best = state.bestScores[game.id];
           return (
             <motion.button
-              key={g.id}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: idx * 0.08 }}
-              onClick={() => { playSound('click', soundEnabled); setView(g.id); }}
-              className="text-left bg-gradient-to-br from-green-800/80 to-green-900/80 border border-yellow-500/25 hover:border-yellow-400/70 rounded-3xl p-5 group transition-all hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(250,204,21,0.15)]"
+              key={game.id}
+              type="button"
+              whileTap={{ scale: 0.98 }}
+              onClick={() => { playSound('click', soundEnabled); setView(game.id); }}
+              className="group flex min-h-36 flex-col rounded-2xl border border-yellow-400/20 bg-gradient-to-br from-green-800/90 to-green-900/90 p-4 text-left transition hover:-translate-y-0.5 hover:border-yellow-300/70 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+              aria-label={`খেলুন: ${game.title}`}
             >
-              <div className="flex items-start justify-between">
-                <div className="text-4xl">{g.emoji}</div>
-                <ChevronRight className="w-6 h-6 text-yellow-500/50 group-hover:text-yellow-400 group-hover:translate-x-1 transition-all" />
+              <div className="flex w-full items-center justify-between">
+                <span className="text-3xl" aria-hidden="true">{game.emoji}</span>
+                <ChevronRight className="h-5 w-5 text-yellow-400/60 transition group-hover:translate-x-1 group-hover:text-yellow-300" />
               </div>
-              <h3 className="font-black text-lg text-white mt-3 flex items-center gap-2">
-                <g.icon className="w-5 h-5 text-yellow-400" /> {g.title}
-              </h3>
-              <p className="text-white/60 text-sm mt-1 leading-snug">{g.desc}</p>
-              <div className="flex items-center gap-3 mt-3 text-xs font-bold">
-                <span className="bg-black/25 text-white/70 rounded-full px-2.5 py-1">⏱ {g.minutes}</span>
-                {played && best !== undefined && (
-                  <span className="text-yellow-400 flex items-center gap-1"><Trophy className="w-3.5 h-3.5" /> সেরা: {best}</span>
-                )}
-                {!played && <span className="text-emerald-400/80">✖ এখনো খেলেননি</span>}
+              <h3 className="mt-2 flex items-center gap-2 text-sm font-black text-white"><game.icon className="h-4 w-4 shrink-0 text-yellow-300" />{game.title}</h3>
+              <p className="mt-1 flex-1 text-xs leading-5 text-white/60">{game.desc}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                <span className="rounded-full bg-black/25 px-2 py-1 text-white/65">⏱ {game.minutes}</span>
+                {played && <span className="text-yellow-300">সেরা: {best ?? 0}</span>}
+                {!played && <span className="text-emerald-300/80">নতুন · খেলুন</span>}
               </div>
             </motion.button>
           );
         })}
       </div>
-
-      {/* Achievements strip */}
-      <div className="max-w-3xl mx-auto mt-10">
-        <h4 className="font-black text-yellow-400 mb-3 flex items-center gap-2"><Medal className="w-5 h-5" /> আর্কেড অর্জনসমূহ</h4>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          {ARCADE_ACHIEVEMENTS.map((a) => {
-            const got = state.unlocked.includes(a.id);
-            return (
-              <div
-                key={a.id}
-                title={a.description}
-                className={`rounded-xl border p-3 text-xs font-bold transition-colors ${
-                  got ? 'bg-yellow-500/15 border-yellow-500/50 text-yellow-300' : 'bg-green-950/50 border-white/10 text-white/40'
-                }`}
-              >
-                <div className="text-lg mb-1">{got ? '🏅' : '🔒'}</div>
-                {a.title}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </motion.div>
+    </section>
   );
 }
 
 function Shell({ onBack, title, children }: { onBack: () => void; title: string; children: React.ReactNode }) {
   return (
     <AnimatePresence>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="max-w-5xl mx-auto">
-        <div className="flex items-center gap-3 px-4 pt-6">
-          <button
-            onClick={onBack}
-            className="px-4 py-2 rounded-xl bg-green-800 border border-yellow-500/30 text-yellow-400 font-bold text-sm hover:bg-green-700 active:scale-95 transition-all"
-          >
-            ← আর্কেডে ফিরুন
-          </button>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mx-auto max-w-5xl">
+        <div className="flex items-center gap-3 px-1 pt-2">
+          <button type="button" onClick={onBack} className="rounded-xl border border-yellow-500/30 bg-green-800 px-4 py-2 text-sm font-bold text-yellow-300 transition hover:bg-green-700">← হোমে ফিরুন</button>
           <span className="font-black text-white/80">{title}</span>
         </div>
         {children}
