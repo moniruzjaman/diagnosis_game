@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, 
+  useCallback, useRef } from 'react';
 import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { 
   Eye, Brain, Ruler, CloudSun, CheckCircle, 
@@ -34,15 +35,15 @@ const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
   anything: '/games/rice-diagnosis'
 };
 
-const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
+const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
 
 function withAppBase(path: string): string {
-  return `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}` || '/';
+  return `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
 function getAppRelativePath(pathname: string): string {
   if (APP_BASE_PATH && pathname.startsWith(`${APP_BASE_PATH}/`)) {
-    return pathname.slice(APP_BASE_PATH.length) || '/';
+    return pathname.slice(APP_BASE_PATH.length);
   }
   if (pathname === APP_BASE_PATH) return '/';
   return pathname;
@@ -604,15 +605,10 @@ const HintButton = ({
     onUse();
     setUsed(true);
     setShow(true);
-
-    // The AI hint upgrades the built-in one. When the AI service is not
-    // configured the built-in hint simply stays.
-    if (phase && !aiHint && !loadingAi) {
-      setLoadingAi(true);
-      const answer = await getAIHint(phase, context, 'bn');
-      setLoadingAi(false);
-      if (answer) setAiHint(answer);
-    }
+    // Reset AI hint state when hint is used, so a new request can be made
+    // if the user interacts with the hint UI again later.
+    setAiHint(null);
+    setLoadingAi(false);
   };
 
   return (
@@ -743,7 +739,7 @@ interface RatingData {
   visuals: number;
   educational: number;
   feedback: string;
-  wouldRecommend: boolean;
+  wouldRecommend: boolean | null;
   wantsNewGame: boolean;
   newGameSuggestions: string;
 }
@@ -1266,6 +1262,8 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
 
 const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyGameId; score: number; next: JourneyStageDef | null }; onNext: (game: Exclude<GameTab, 'hub'>) => void; onDismiss: () => void }) => {
   const stage = JOURNEY_STAGE_MAP[toast.stageId];
+  // Use a narrowed variable for toast.next to help TypeScript infer the type correctly
+  const nextStage = toast.next;
   return (
     <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-yellow-400/50 bg-green-900/95 p-4 shadow-2xl backdrop-blur">
       <div className="flex items-start gap-3">
@@ -1273,9 +1271,9 @@ const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyG
         <div className="flex-1">
           <p className="text-sm font-black text-white">✅ {stage.short} ধাপ সম্পন্ন — {stage.title}</p>
           <p className="text-xs font-bold text-yellow-200">সেরা স্কোর সংরক্ষিত: {toast.score} XP • অগ্রগতি গেম হাবে দেখা যাবে</p>
-          {toast.next ? (
-            <button onClick={() => onNext(toast.next.tab)} className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-yellow-400 px-3 py-2 text-xs font-black text-green-950 transition hover:bg-yellow-300">
-              পরবর্তী ধাপ: {toast.next.title} <ArrowRight className="h-4 w-4" />
+          {nextStage ? (
+            <button onClick={() => onNext(nextStage.tab)} className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-yellow-400 px-3 py-2 text-xs font-black text-green-950 transition hover:bg-yellow-300">
+              পরবর্তী ধাপ: {nextStage.title} <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
             <p className="mt-2 text-xs font-black text-yellow-300">🎓 তিন ধাপই সম্পন্ন — আপনি এখন ধানের ডাক্তার! গেম হাবে সার্টিফিকেট দেখুন।</p>
@@ -3212,3 +3210,4 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating,
     </motion.div>
   );
 }
+

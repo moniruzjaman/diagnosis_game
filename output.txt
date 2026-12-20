@@ -1,0 +1,22 @@
+
+<--- Last few GCs --->
+
+[8416:0000018D8673E000]   755929 ms: Scavenge (interleaved) 1935.7 (1977.3) -> 1905.9 (1977.8) MB, pooled: 0 MB, 1807.43 / 0.00 ms  (average mu = 0.315, current mu = 0.291) allocation failure; 
+[8416:0000018D8673E000]   860956 ms: Mark-Compact (reduce) 1960.0 (2001.7) -> 1885.6 (1909.3) MB, pooled: 0 MB, 74065.21 / 0.00 ms  (+ 15284.9 ms in 802 steps since start of marking, biggest step 697.5 ms, walltime since start of marking 104984 ms) (avera
+FATAL ERROR: Ineffective mark-compacts near heap limit Allocation failed - JavaScript heap out of memory
+----- Native stack trace -----
+
+ 1: 00007FF6DCD83D9F node::OnFatalError+1343
+ 2: 00007FF6DB9CDCB7 v8::Function::NewInstance+423
+ 3: 00007FF6DB7CE4F7 uv_udp_get_send_queue_count+54423
+ 4: 00007FF6DB7D2204 uv_udp_get_send_queue_count+70052
+ 5: 00007FF6DB7E116C v8::internal::StrongRootAllocatorBase::deallocate_impl+16604
+ 6: 00007FF6DB7E09AB v8::internal::StrongRootAllocatorBase::deallocate_impl+14619
+ 7: 00007FF6DD0B24AD node::AsyncResource::CallbackScope::CallbackScope+2184429
+ 8: 00007FF6DB7CBFC0 uv_udp_get_send_queue_count+44896
+ 9: 00007FF6DB7E681A X509_STORE_set_cleanup+5098
+10: 00007FF6DB7F2CB6 uv_timer_set_repeat+20694
+11: 00007FF6DB3C3907 v8::CodeEvent::GetFunctionName+131959
+12: 00007FF6DCF6353A node::AsyncResource::CallbackScope::CallbackScope+812410
+13: 00007FF6DCEB6DAC node::AsyncResource::CallbackScope::CallbackScope+105964
+14: 0000018D9F1F2376 

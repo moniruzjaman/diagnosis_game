@@ -14,6 +14,7 @@
     "test:pwa": "node scripts/check-pwa.mjs"
   },
   "dependencies": {
+    "@supabase/server": "^1.10.0",
     "@tailwindcss/vite": "^4.1.14",
     "@vercel/speed-insights": "^2.1.1",
     "@vitejs/plugin-react": "^5.0.4",
