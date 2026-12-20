@@ -1,6 +1,7 @@
 import React, { useState, useEffect, 
   useCallback, useRef } from 'react';
-import { motion, AnimatePresence, type Variants } from 'motion/react';
+import { AnimatePresence, type Variants } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { 
   Eye, Brain, Ruler, CloudSun, CheckCircle, 
   Map, Search, ThermometerSun, Wind, Droplets, 
