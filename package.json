@@ -5,15 +5,17 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build",
+    "build": "vite build && node scripts/decode-og-assets.mjs && node scripts/build-route-meta.mjs && node scripts/build-pwa-assets.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "test:ai": "tsx scripts/ai-endpoint-check.ts",
-    "test:game": "node scripts/check-game-anything.mjs"
+    "test:game": "node scripts/check-game-anything.mjs",
+    "test:pwa": "node scripts/check-pwa.mjs"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.14",
+    "@vercel/speed-insights": "^2.1.1",
     "@vitejs/plugin-react": "^5.0.4",
     "lucide-react": "^0.546.0",
     "motion": "^12.23.24",
@@ -28,6 +30,7 @@
     "@types/react-dom": "^19.3.0",
     "@vercel/node": "^3.0.0",
     "autoprefixer": "^10.4.21",
+    "canvas": "^3.2.5",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",

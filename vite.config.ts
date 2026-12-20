@@ -18,6 +18,7 @@ export default defineConfig(() => {
     },
     server: {
       hmr: true,
+      allowedHosts: true as const,
       proxy: {
         // The Vite dev server serves the app on port 3000 while `vercel dev`
         // serves the serverless functions on port 3001. Pointing this at 3000
