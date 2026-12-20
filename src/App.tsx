@@ -6,10 +6,11 @@ import {
   AlertTriangle, ShieldCheck, Leaf, Bug, Sprout, 
   ChevronRight, RotateCcw, Activity, FlaskConical, Target,
   Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb,
-  Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
+  Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat, Flame,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2
 } from 'lucide-react';
 import { getAIHint } from './ai-service';
+import Arcade from './arcade/Arcade';
 
 // --- Sound Constants ---
 const SOUND_URLS = {
@@ -29,7 +30,7 @@ const playSound = (soundName: keyof typeof SOUND_URLS, enabled: boolean) => {
 };
 
 // --- Game Tab Type ---
-type GameTab = 'diagnosis' | 'farmer' | 'anything';
+type GameTab = 'diagnosis' | 'arcade' | 'farmer' | 'anything';
 
 // --- Types & Interfaces ---
 type Phase = 'intro' | 'observe' | 'diagnose' | 'measure' | 'think' | 'act' | 'summary';
@@ -91,7 +92,14 @@ const ACHIEVEMENTS: Achievement[] = [
   { id: 'risk_analyst', title: 'ঝুঁকি বিশ্লেষক (Risk Analyst)', description: 'পরিবেশ ও আবহাওয়ার ঝুঁকি সঠিকভাবে বুঝতে পেরেছেন।', icon: CloudSun, color: 'text-sky-500' },
   { id: 'ipm_strategist', title: 'আইপিএম বিশেষজ্ঞ (IPM Strategist)', description: 'সঠিক ও টেকসই বালাই ব্যবস্থাপনা গ্রহণ করেছেন।', icon: ShieldCheck, color: 'text-emerald-500' },
   { id: 'smart_farmer', title: 'স্মার্ট কৃষিবিদ (Smart Farmer)', description: '১০০/১০০ স্কোর নিয়ে সিমুলেশন সম্পন্ন করেছেন।', icon: Trophy, color: 'text-yellow-500' },
-  { id: 'quick_learner', title: 'দ্রুত শিক্ষার্থী (Quick Learner)', description: 'সফলভাবে সিমুলেশনটি সম্পন্ন করেছেন।', icon: Zap, color: 'text-orange-500' }
+  { id: 'quick_learner', title: 'দ্রুত শিক্ষার্থী (Quick Learner)', description: 'সফলভাবে সিমুলেশনটি সম্পন্ন করেছেন।', icon: Zap, color: 'text-orange-500' },
+  // --- Arcade achievements (unlocked via localStorage-backed arcade store) ---
+  { id: 'first_game', title: 'খেলার সূচনা (First Harvest)', description: 'আর্কেডের প্রথম মিনি-গেমটি খেলেছেন।', icon: Gamepad2, color: 'text-green-400' },
+  { id: 'perfect_quiz', title: 'জ্ঞানী কৃষক (Quiz Master)', description: 'ক্রপ কুইকফায়ারে ১০/১০ সঠিক উত্তর দিয়েছেন।', icon: Trophy, color: 'text-yellow-400' },
+  { id: 'match_expert', title: 'তীক্ষ্ণ চোখ (Match Wizard)', description: 'লক্ষণ-কারণ মিলানে নিখুঁত দক্ষতা দেখিয়েছেন।', icon: Brain, color: 'text-purple-400' },
+  { id: 'all_games', title: 'আর্কেড চ্যাম্পিয়ন (Arcade Champion)', description: 'চারটি মিনি-গেমেই অন্তত একবার খেলেছেন।', icon: Medal, color: 'text-amber-400' },
+  { id: 'streak_3', title: 'ধারাবাহিক পর্যবেক্ষক (3-Day Streak)', description: 'টানা ৩ দিন আর্কেডে খেলেছেন।', icon: Flame, color: 'text-orange-400' },
+  { id: 'streak_7', title: 'অমলিন সাধক (7-Day Streak)', description: 'টানা ৭ দিন আর্কেডে খেলেছেন — সত্যিকারের নিয়মিত পর্যবেক্ষক!', icon: Star, color: 'text-pink-400' }
 ];
 
 // --- CABI Terminology Constants ---
@@ -1063,6 +1071,17 @@ export default function App() {
               <span>ধানের ডাক্তার সিমুলেশন</span>
             </button>
             <button
+              onClick={() => { playSound('click', soundEnabled); setActiveGame('arcade'); }}
+              className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 whitespace-nowrap min-w-fit
+                ${activeGame === 'arcade' 
+                  ? 'bg-yellow-500 text-green-950 shadow-[0_4px_20px_rgba(250,204,21,0.4)] scale-105' 
+                  : 'bg-green-700/50 text-white/70 hover:bg-green-700 hover:text-white border border-white/10'}
+              `}
+            >
+              <Gamepad2 className="w-5 h-5" />
+              <span>মিনি-গেম আর্কেড</span>
+            </button>
+            <button
               onClick={() => { playSound('click', soundEnabled); setActiveGame('farmer'); }}
               className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 whitespace-nowrap min-w-fit
                 ${activeGame === 'farmer' 
@@ -1119,6 +1138,7 @@ export default function App() {
       <main className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
         <AnimatePresence mode="wait">
           {activeGame === 'farmer' && <SmartFarmerGame3Tab key="farmer-game" />}
+          {activeGame === 'arcade' && <Arcade key="arcade" soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={unlockAchievement} />}
           {activeGame === 'anything' && <GameAnythingTab key="game-anything" />}
           {activeGame === 'diagnosis' && (
             <>
