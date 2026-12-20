@@ -745,14 +745,6 @@ interface RatingData {
   newGameSuggestions: string;
 }
 
-const GAME_RECOMMENDATIONS = [
-  { id: 'pest_wars', title: 'পোকা যুদ্ধ (Pest Wars)', desc: 'ক্ষতিকর ও উপকারী পোকা চিহ্নিতকরণ গেম', icon: Bug },
-  { id: 'fertilizer_quest', title: 'সার অভিযান (Fertilizer Quest)', desc: 'সুষম সার প্রয়োগের কৌশল শিক্ষা', icon: FlaskConical },
-  { id: 'weather_master', title: 'আবহাওয়া বিশেষজ্ঞ (Weather Master)', desc: 'আবহাওয়া ভিত্তিক কৃষি সিদ্ধান্ত', icon: CloudSun },
-  { id: 'harvest_hero', title: 'ফসল বীর (Harvest Hero)', desc: 'ফসল কাটা ও সংরক্ষণ গেম', icon: Wheat },
-  { id: 'seed_saga', title: 'বীজ সাগর (Seed Saga)', desc: 'উন্নত জাতের বীজ নির্বাচন', icon: Sprout },
-];
-
 const RatingModal = ({ 
   isOpen, 
   onClose, 
@@ -3170,45 +3162,6 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating,
           </button>
         </div>
 
-        {/* Recommendations Section */}
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="mt-16 bg-gradient-to-br from-green-800 to-green-900 rounded-[3rem] p-8 md:p-12 shadow-2xl border border-yellow-500/20"
-        >
-          <div className="flex items-center gap-3 mb-8">
-            <div className="bg-yellow-500 text-green-950 p-3 rounded-2xl">
-              <Sparkles className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-2xl font-black text-white italic">আরও গেম আসছে!</h3>
-              <p className="text-yellow-400 text-sm">এই গেমগুলোও চেষ্টা করতে পারেন</p>
-            </div>
-          </div>
-          
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {GAME_RECOMMENDATIONS.map((game, idx) => (
-              <motion.div
-                key={game.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.1 }}
-                className="bg-green-950/50 backdrop-blur-sm p-5 rounded-2xl border border-green-700 hover:border-yellow-500/50 transition-all group hover:-translate-y-1"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="bg-yellow-500/20 text-yellow-400 p-3 rounded-xl group-hover:bg-yellow-500 group-hover:text-green-950 transition-colors">
-                    <game.icon className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-white mb-1">{game.title}</h4>
-                    <p className="text-white/60 text-sm">{game.desc}</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
       </div>
     </motion.div>
   );
