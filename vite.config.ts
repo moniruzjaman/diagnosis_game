@@ -34,6 +34,17 @@ export default defineConfig(() => {
       outDir: 'dist',
       sourcemap: false,
       minify: 'esbuild' as const,
+      // Keep large vendor libraries in independently cacheable chunks.
+      // Motion's feature payload is additionally deferred via LazyMotion.
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (id.includes('/node_modules/react/') || id.includes('/node_modules/react-dom/') || id.includes('/node_modules/scheduler/')) return 'vendor-react';
+            if (id.includes('/node_modules/motion/') || id.includes('/node_modules/motion-dom/') || id.includes('/node_modules/motion-utils/')) return 'vendor-motion';
+            if (id.includes('/node_modules/lucide-react/')) return 'vendor-icons';
+          },
+        },
+      },
     },
   };
 });
