@@ -1,0 +1,501 @@
+{
+  "schemaVersion": 1,
+  "title": "Rice disease and pest scientific evidence register",
+  "purpose": "Source-linked field cues and visual interpretation notes for an educational simulation. This is not a validated diagnostic model and does not replace expert confirmation.",
+  "reviewPolicy": "Educational release does not require independent expert sign-off. Every case must remain transparently labelled source-linked, not expert-validated or certified. Bangladesh institutional sources are prioritized; international institutional sources may supplement specific technical details. Field diagnosis still requires whole-plant inspection and local context.",
+  "visualizationPolicy": "All in-game diagrams are original schematic illustrations, not photographs, microscopy, histopathology, or exact-scale representations. Visual sequences communicate characteristic signs and plant-part locations, not fixed disease timelines or inevitable progression.",
+  "cases": [
+    {
+      "id": "blb",
+      "commonName": "Bacterial leaf blight",
+      "scientificName": "Xanthomonas oryzae pv. oryzae",
+      "category": "bacterial disease",
+      "primaryFieldCues": [
+        "Water-soaked to yellow/orange stripes beginning at leaf tips or margins; margins may be wavy.",
+        "Lesions may extend toward the leaf base and become yellow-white or necrotic.",
+        "Milky bacterial ooze may be visible on young lesions in humid early-morning conditions; seedling wilt (kresek) is a distinct presentation."
+      ],
+      "differential": [
+        "Do not diagnose from yellow or brown colour alone.",
+        "Kresek can resemble stem-borer deadheart; inspect the central shoot, stem and roots, and seek expert confirmation when uncertain."
+      ],
+      "visualAnnotations": [
+        "Highlight the leaf tip and margin as the initial observation zone.",
+        "Show a water-soaked/yellow stripe with a wavy advancing margin; later dry necrosis follows the stripe.",
+        "Show bacterial ooze only as an optional close-up cue, not as a guaranteed sign."
+      ],
+      "progressionCaveat": "The stages are a symptom teaching sequence. They do not represent a fixed incubation period or a guaranteed sequence in every cultivar or field.",
+      "sourceRefs": [
+        "bamis-rice-disease",
+        "brri-annual-2023-24",
+        "tnau-blb"
+      ],
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
+      "bangla": {
+        "cues": [
+          "পাতার ডগা বা কিনারা থেকে জলভেজা হলুদ/কমলা রেখা শুরু হতে পারে; কিনারা ঢেউখেলানো হতে পারে।",
+          "দাগ পাতার গোড়ার দিকে লম্বা হতে পারে এবং পরে হলুদ-সাদা বা শুকনো মৃত অংশে পরিণত হয়।",
+          "কচি ক্ষতে ভোরে দুধের মতো ব্যাকটেরিয়ার রস দেখা যেতে পারে; এটি সব ক্ষেত্রে থাকে না।"
+        ],
+        "differential": [
+          "শুধু হলুদ বা বাদামি রং দেখে রোগ নিশ্চিত করবেন না।",
+          "Kresek ও কাণ্ড ছিদ্রকারী পোকার deadheart দেখতে কাছাকাছি হতে পারে; মাঝের কুশি, কাণ্ড ও গোড়া পরীক্ষা করুন।"
+        ],
+        "visual": [
+          "প্রথমে পাতার ডগা ও কিনারার অংশ হাইলাইট করুন।",
+          "ঢেউখেলানো অগ্রভাগসহ জলভেজা হলুদ রেখা দেখান; পরের দৃশ্যে শুকনো পোড়া অংশ দেখান।",
+          "ব্যাকটেরিয়ার রসকে ঐচ্ছিক বড়-দৃশ্য হিসেবে দেখান, নিশ্চিত লক্ষণ হিসেবে নয়।"
+        ],
+        "progressionCaveat": "লক্ষণ সব জাত, গাছের বয়স বা মাঠে একইভাবে দেখা যায় না; ধাপগুলো নির্দিষ্ট incubation period বোঝায় না।"
+      },
+      "expertReview": {
+        "status": "not-required-for-educational-release",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "bamis-rice-disease",
+          "brri-annual-2023-24"
+        ],
+        "scope": "BRRI Annual Report 2023–24 documents bacterial blight in Bangladesh including Rangpur survey context; DAE BAMIS separately lists bacterial blight under rice disease information. BRRI Rice Profile's পাতাপোড়া fact sheet is linked as a local leaflet but its title alone is not treated as proof of the pathogen identity.",
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
+      }
+    },
+    {
+      "id": "blast",
+      "commonName": "Rice blast",
+      "scientificName": "Magnaporthe oryzae (also reported as Pyricularia/Magnaporthe synonyms in older material)",
+      "category": "fungal disease",
+      "primaryFieldCues": [
+        "Leaf lesions commonly become elliptical or spindle/diamond-shaped, pointed at both ends, with a whitish-to-ashy centre and brown to reddish margin.",
+        "Blast may affect leaf, collar, node, neck and panicle; node/neck symptoms are different plant-part presentations from leaf blast.",
+        "Severe lesions may enlarge and coalesce; node infection can blacken/rot, while neck infection can cause panicle breakage or drying."
+      ],
+      "differential": [
+        "Brown spot lesions are more often round and brown with a yellow halo; shape and plant part matter, not colour alone.",
+        "Do not depict a leaf lesion as if it were a neck-blast lesion."
+      ],
+      "visualAnnotations": [
+        "Leaf view: spindle/diamond lesion with pointed ends, pale grey centre and darker border.",
+        "Separate inset: darkened node/neck and affected panicle base; label it node/neck blast, not leaf blast.",
+        "Do not imply all blast cases progress from leaf spots to neck infection."
+      ],
+      "progressionCaveat": "Leaf, node and neck blast can occur as separate presentations depending on crop stage and conditions; the four screens are alternative teaching views, not a mandatory disease timeline.",
+      "sourceRefs": [
+        "brri-blast-factsheet",
+        "irri-blast"
+      ],
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
+      "bangla": {
+        "cues": [
+          "পাতায় লম্বাটে চোখ/হীরক আকৃতির দাগ; দুই প্রান্ত সূচালো, কেন্দ্র ধূসর-ছাই এবং কিনারা বাদামি বা লালচে হতে পারে।",
+          "পাতা, কলার, গিঁট, শীষের গলা ও শীষ আক্রান্ত হতে পারে; গিঁট/শীষের লক্ষণ পাতার দাগ থেকে আলাদা।",
+          "দাগ বড় হয়ে মিলতে পারে; গিঁট কালচে-পচা হতে পারে, আর শীষের গলায় সংক্রমণে শীষ শুকাতে বা ভেঙে পড়তে পারে।"
+        ],
+        "differential": [
+          "Brown spot-এর দাগ তুলনামূলক গোল ও বাদামি হতে পারে; রঙের পাশাপাশি আকৃতি ও আক্রান্ত অংশ দেখুন।",
+          "পাতার ব্লাস্টকে শীষের গলার ব্লাস্টের মতো করে দেখাবেন না।"
+        ],
+        "visual": [
+          "পাতার দাগে দুই প্রান্ত সূচালো, মাঝখানে ধূসর কেন্দ্র ও গাঢ় কিনারা দেখান।",
+          "গিঁট/শীষের গলার কালচে ক্ষতি আলাদা inset-এ দেখান।",
+          "পাতার দাগ থেকে শীষের গলার সংক্রমণ অবধারিত—এমন ধারাবাহিকতা দেখাবেন না।"
+        ],
+        "progressionCaveat": "পাতা, গিঁট ও শীষের গলার ব্লাস্ট আলাদা উপস্থাপনা; এগুলো বাধ্যতামূলক ধারাবাহিক ধাপ নয়।"
+      },
+      "expertReview": {
+        "status": "not-required-for-educational-release",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "brri-blast-factsheet"
+        ],
+        "scope": "Use the BRRI blast fact sheet as the Bangladesh-first extension reference; BRRI's disease guidance page also lists blast and neck-blast advisories. The BRRI annual report provides Bangladesh disease-surveillance context, not a lesion-level diagnosis by itself.",
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
+      }
+    },
+    {
+      "id": "sheathrot",
+      "commonName": "Sheath rot",
+      "scientificName": "Sarocladium oryzae",
+      "category": "fungal disease",
+      "primaryFieldCues": [
+        "The uppermost leaf sheath enclosing the young panicle during booting is the characteristic affected site.",
+        "Lesions are oblong/irregular oval, with grey or light-brown centres and diffuse dark reddish-brown margins.",
+        "Severe or early infection may prevent full panicle emergence; the trapped portion can rot and florets/grains become discoloured or poorly filled. Whitish fungal growth may occur inside the sheath."
+      ],
+      "differential": [
+        "Inspect the flag-leaf/uppermost sheath around the boot; lower-sheath lesions near water level point more toward sheath blight.",
+        "Do not show upward spread from the waterline as the defining sheath-rot sequence."
+      ],
+      "visualAnnotations": [
+        "Mark the uppermost sheath enclosing the boot/panicle.",
+        "Show irregular target-like lesion with grey/light-brown centre and dark reddish-brown diffuse edge.",
+        "Final view may show partly exerted panicle and discoloured trapped florets; white growth is optional, not universal."
+      ],
+      "progressionCaveat": "Severity and panicle emergence vary. The simulation illustrates possible signs, not a guaranteed stage-by-stage outcome.",
+      "sourceRefs": [
+        "brri-sheathrot-factsheet",
+        "tnau-sheathrot"
+      ],
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
+      "bangla": {
+        "cues": [
+          "বুটিং পর্যায়ে কচি শীষকে ঘিরে থাকা ওপরের/পতাকাপাতার খোল আক্রান্ত হওয়া বৈশিষ্ট্যপূর্ণ।",
+          "দাগ অনিয়মিত ডিম্বাকার; কেন্দ্র ধূসর বা হালকা বাদামি, কিনারা গাঢ় লালচে-বাদামি হতে পারে।",
+          "গুরুতর সংক্রমণে শীষ পুরো বের না হয়ে আংশিক আটকে থাকতে পারে; আটকে থাকা অংশ পচে ও দানা বিবর্ণ/অপূর্ণ হতে পারে। খোলের ভেতরে সাদা ছত্রাকীয় বৃদ্ধি থাকতে পারে।"
+        ],
+        "differential": [
+          "বুটিং অবস্থায় ওপরের খোল পরীক্ষা করুন; পানির স্তরের কাছের নিচের খোলের দাগ খোলপোড়ার দিকে ইঙ্গিত করে।",
+          "পানির রেখা থেকে ওপরের দিকে বিস্তারকে খোলপচার বৈশিষ্ট্য হিসেবে দেখাবেন না।"
+        ],
+        "visual": [
+          "কচি শীষকে ঘিরে থাকা ওপরের খোল চিহ্নিত করুন।",
+          "ধূসর/হালকা বাদামি কেন্দ্র ও গাঢ় লালচে-বাদামি কিনারাসহ অনিয়মিত দাগ দেখান।",
+          "শেষ দৃশ্যে আংশিক বের হওয়া শীষ ও বিবর্ণ দানা দেখানো যেতে পারে; সাদা বৃদ্ধি ঐচ্ছিক, সর্বজনীন নয়।"
+        ],
+        "progressionCaveat": "রোগের তীব্রতা ও শীষ বের হওয়ার অবস্থা ভিন্ন হতে পারে; প্রতিটি গাছে একই ফল হবে না।"
+      },
+      "expertReview": {
+        "status": "not-required-for-educational-release",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "brri-sheathrot-factsheet"
+        ],
+        "scope": "BRRI Rice Profile publishes a dedicated খোলপচা রোগ fact sheet. Its case-specific symptom interpretation still requires a Bangladesh rice pathologist to verify the boot-sheath and panicle signs against the leaflet.",
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
+      }
+    },
+    {
+      "id": "sheath",
+      "commonName": "Sheath blight",
+      "scientificName": "Rhizoctonia solani",
+      "category": "fungal disease",
+      "primaryFieldCues": [
+        "Initial oval/ellipsoidal greenish-grey, often water-soaked lesions usually occur on lower leaf sheaths just above soil or water level.",
+        "Under favourable conditions lesions expand upward to higher sheaths and leaves and can spread to neighbouring tillers.",
+        "Older lesions may develop grey-white centres and brown margins; fungal hyphae and sclerotia can be supporting signs."
+      ],
+      "differential": [
+        "The initial lesion location is low on the plant; sheath rot characteristically affects the uppermost boot sheath.",
+        "Stem rot and stem-borer injury may resemble parts of the presentation; inspect lesion pattern and plant base."
+      ],
+      "visualAnnotations": [
+        "Draw the water/soil line and mark the first lesion just above it on a lower sheath.",
+        "Use an upward arrow to indicate possible spread to upper sheaths/leaves and a lateral arrow for neighbouring tillers.",
+        "Show grey-white centre and brown margin on mature lesions; avoid depicting a single compulsory path."
+      ],
+      "progressionCaveat": "Upward and lateral spread depends on canopy humidity, crop density and other conditions; do not encode a fixed speed or inevitable spread.",
+      "sourceRefs": [
+        "brri-sheathblight-factsheet",
+        "irri-sheathblight"
+      ],
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
+      "bangla": {
+        "cues": [
+          "প্রথমে মাটি বা পানির স্তরের সামান্য ওপরে নিচের খোলে ডিম্বাকার সবুজাভ-ধূসর, প্রায়ই জলভেজা দাগ দেখা যায়।",
+          "অনুকূল পরিবেশে দাগ ওপরের খোল ও পাতায় এবং পাশের কুশিতে ছড়াতে পারে।",
+          "পুরোনো দাগে ধূসর-সাদা কেন্দ্র ও বাদামি কিনারা হতে পারে; সাদা ছত্রাকীয় সূতা ও sclerotia সহায়ক চিহ্ন।"
+        ],
+        "differential": [
+          "রোগটি সাধারণত নিচের খোলে শুরু হয়; খোলপচা রোগে ওপরের বুট-খোল বেশি বৈশিষ্ট্যপূর্ণ।",
+          "কাণ্ডপচা ও কাণ্ড ছিদ্রকারী পোকার ক্ষতির সঙ্গে কিছু লক্ষণ মিলে যেতে পারে; দাগের ধরন ও গাছের গোড়া পরীক্ষা করুন।"
+        ],
+        "visual": [
+          "পানি/মাটির রেখা দেখিয়ে তার সামান্য ওপরে নিচের খোলের প্রথম দাগ চিহ্নিত করুন।",
+          "ওপরের খোল/পাতা ও পাশের কুশির দিকে সম্ভাব্য বিস্তার তীর দিয়ে দেখান।",
+          "পুরোনো দাগে ধূসর-সাদা কেন্দ্র ও বাদামি কিনারা দেখান; একটিমাত্র বাধ্যতামূলক পথ বোঝাবেন না।"
+        ],
+        "progressionCaveat": "ওপরের দিকে ও পাশের কুশিতে বিস্তার আর্দ্রতা, ঘনত্ব ও মাঠের অবস্থার ওপর নির্ভরশীল; নির্দিষ্ট গতি বোঝায় না।"
+      },
+      "expertReview": {
+        "status": "not-required-for-educational-release",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "brri-sheathblight-factsheet"
+        ],
+        "scope": "BRRI Rice Profile publishes a dedicated খোলপোড়া রোগ fact sheet. The BRRI leaflet text describes lower-plant/leaf-sheath lesions and possible spread; the simulation retains the lower-sheath start and does not borrow the upper boot-sheath pattern from sheath rot.",
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
+      }
+    },
+    {
+      "id": "bph",
+      "commonName": "Brown planthopper",
+      "scientificName": "Nilaparvata lugens",
+      "category": "insect pest",
+      "primaryFieldCues": [
+        "Nymphs and adults congregate on the lower plant, around the base above the waterline and within lower leaf sheaths.",
+        "Both stages suck sap; heavy feeding can cause yellowing/orange-browning, drying and lodging known as hopperburn.",
+        "Sooty mould/honeydew may accompany heavy infestations but plant colour alone is not diagnostic."
+      ],
+      "differential": [
+        "Confirm the insect at the plant base; do not label any yellow or scorched patch as BPH without inspecting the tillers.",
+        "Other planthoppers and sap-feeding pests can produce similar field symptoms; expert identification may be needed."
+      ],
+      "visualAnnotations": [
+        "Show brown nymphs/adults clustered at the plant base above the waterline.",
+        "Use a magnified inset for insect shape; schematic insects are not taxonomic identification plates.",
+        "Show hopperburn as a patch outcome only after heavy feeding, not as the first sign."
+      ],
+      "progressionCaveat": "Population build-up and hopperburn depend on insect density, natural enemies and crop conditions; no numerical threshold is implied by this animation.",
+      "sourceRefs": [
+        "brri-bph-factsheet",
+        "icar-nbair-bph"
+      ],
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
+      "bangla": {
+        "cues": [
+          "নিম্ফ ও পূর্ণাঙ্গ পোকা পানির রেখার ওপরে গাছের গোড়া ও নিচের পাতার খোলের ভেতর দলবদ্ধ থাকে।",
+          "দুই পর্যায়ের পোকাই রস শোষণ করে; বেশি আক্রমণে গাছ হলুদ/কমলা-বাদামি হয়ে শুকিয়ে hopperburn হতে পারে।",
+          "আঠালো মধুরস বা কালো ছাঁচ থাকতে পারে; শুধু গাছের রং দিয়ে BPH নিশ্চিত করা যায় না।"
+        ],
+        "differential": [
+          "গোড়ায় পোকা আছে কি না নিশ্চিত করুন; হলুদ বা পোড়া গাছ দেখেই BPH বলবেন না।",
+          "অন্য গাছফড়িং ও রসশোষক পোকাও কাছাকাছি ক্ষতি করতে পারে; প্রয়োজনে বিশেষজ্ঞের সাহায্য নিন।"
+        ],
+        "visual": [
+          "পানির রেখার ওপরে গোড়ায় বাদামি নিম্ফ ও পূর্ণাঙ্গ পোকা দলবদ্ধ দেখান।",
+          "পোকার বড়-দৃশ্যটি schematic হিসেবে চিহ্নিত করুন; এটি taxonomic identification plate নয়।",
+          "Hopperburn-কে ভারী আক্রমণের পরের ফল হিসেবে দেখান, প্রথম লক্ষণ হিসেবে নয়।"
+        ],
+        "progressionCaveat": "পোকার সংখ্যা, প্রাকৃতিক শত্রু ও মাঠের অবস্থার ওপর hopperburn নির্ভর করে; এই দৃশ্য কোনো অর্থনৈতিক threshold নয়।"
+      },
+      "expertReview": {
+        "status": "not-required-for-educational-release",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "brri-bph-factsheet"
+        ],
+        "scope": "BRRI Rice Profile publishes a dedicated বাদামি গাছফড়িং fact sheet. Use the Bangladesh leaflet as the primary local extension reference; ICAR-NBAIR is supplementary for insect identity and plant-base habit.",
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
+      }
+    },
+    {
+      "id": "stem",
+      "commonName": "Rice stem borer (illustrative yellow stem borer)",
+      "scientificName": "Stem-borer complex; Scirpophaga incertulas is one important rice stem-borer species",
+      "category": "insect pest",
+      "primaryFieldCues": [
+        "Larvae bore into stems and feed internally.",
+        "In vegetative growth, injury to the central shoot can produce a deadheart; in reproductive growth, damaged panicles may become empty and whitish (whitehead/white ear).",
+        "Entry/exit holes and frass may support inspection, but the insect or larval stage may be hidden inside the stem."
+      ],
+      "differential": [
+        "Deadheart can be confused with seedling wilt/kresek from bacterial leaf blight; inspect the stem and whole plant rather than using a single symptom.",
+        "Deadheart and whitehead correspond to different crop growth stages and should not be presented as simultaneous symptoms on one tiller."
+      ],
+      "visualAnnotations": [
+        "Cross-section inset: larva inside stem with feeding tunnel; label the cutaway as schematic.",
+        "Vegetative-stage view: central shoot dries (deadheart).",
+        "Reproductive-stage view: panicle becomes pale/empty (whitehead); label as a later crop-stage presentation, not inevitable progression from deadheart on the same tiller."
+      ],
+      "progressionCaveat": "Deadheart and whitehead are stage-specific injury presentations; they are not necessarily sequential symptoms on the same tiller.",
+      "sourceRefs": [
+        "brri-stemborer-factsheet",
+        "tnau-stemborer"
+      ],
+      "reviewStatus": "Bangladesh-first source-linked; educational simulation (not expert-certified)",
+      "bangla": {
+        "cues": [
+          "শূককীট কাণ্ডের ভেতরে ছিদ্র করে ঢুকে খাদ্য গ্রহণ করে।",
+          "কুশি/vegetative পর্যায়ে মাঝের কুশি শুকিয়ে deadheart হতে পারে; শীষ/প্রজনন পর্যায়ে শীষ সাদা ও অপূর্ণ হয়ে whitehead হতে পারে।",
+          "কাণ্ডের প্রবেশ/বের হওয়ার ছিদ্র ও পোকার মল/কুঁড়ো সহায়ক চিহ্ন; শূককীট কাণ্ডের ভেতরে লুকানো থাকতে পারে।"
+        ],
+        "differential": [
+          "Deadheart ও ব্যাকটেরিয়াজনিত পাতাপোড়ার kresek গুলিয়ে যেতে পারে; শুধু মাঝের পাতা নয়, কাণ্ড ও পুরো গাছ পরীক্ষা করুন।",
+          "Deadheart ও whitehead ভিন্ন ফসল-পর্যায়ের লক্ষণ; একই কুশিতে দুটিকে বাধ্যতামূলক ধারাবাহিক ধাপ হিসেবে দেখাবেন না।"
+        ],
+        "visual": [
+          "কাণ্ডের cutaway-তে ভেতরের শূককীট ও খাদ্যগ্রহণের পথ schematic হিসেবে দেখান।",
+          "Vegetative পর্যায়ে মাঝের কুশি শুকিয়ে deadheart হওয়ার দৃশ্য দেখান।",
+          "প্রজনন পর্যায়ে সাদা/অপূর্ণ শীষকে whitehead হিসেবে আলাদা crop-stage দৃশ্যে দেখান।"
+        ],
+        "progressionCaveat": "Deadheart ও whitehead ভিন্ন ফসল-পর্যায়ের ক্ষতি; একই কুশিতে একটির পর আরেকটি ঘটবেই এমন নয়।"
+      },
+      "expertReview": {
+        "status": "not-required-for-educational-release",
+        "reviewerName": null,
+        "designation": null,
+        "organization": null,
+        "reviewDate": null,
+        "reviewedScope": [],
+        "decision": null,
+        "notes": "No expert sign-off gate for educational release. Source-linked status is not expert certification."
+      },
+      "bangladeshEvidence": {
+        "sourceRefs": [
+          "brri-stemborer-factsheet"
+        ],
+        "scope": "BRRI Rice Profile publishes a dedicated হলুদ মাজরা পোকা fact sheet. The game scopes this as the rice stem-borer complex while illustrating yellow stem borer; expert review must confirm local species coverage and stage-specific deadheart/whitehead interpretation.",
+        "reviewNote": "Bangladesh institutional source linked; this educational simulation is source-linked and not expert-certified."
+      }
+    }
+  ],
+  "sources": [
+    {
+      "id": "brri-disease-catalog",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "রোগবালাই ব্যবস্থাপনা — BRRI disease diagnosis and management fact-sheet index",
+      "url": "https://riceprofile.brri.gov.bd/index.php/cultivation/disease"
+    },
+    {
+      "id": "brri-insect-catalog",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "পোকামাকড় ব্যবস্থাপনা — BRRI rice insect identification fact-sheet index",
+      "url": "https://riceprofile.brri.gov.bd/cultivation/insect"
+    },
+    {
+      "id": "brri-blb-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "পাতাপোড়া রোগ (BRRI Rice Disease Fact Sheet 2; use with BLB-specific BRRI/DAE context)",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_58447_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-blast-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "ব্লাস্ট রোগ — BRRI Rice Disease Fact Sheet 4",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_27256_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-sheathrot-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "খোলপচা রোগ — BRRI Rice Disease Fact Sheet 5",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_25105_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-sheathblight-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "খোলপোড়া রোগ — BRRI Rice Disease Fact Sheet 3",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/rogbalai_41805_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-bph-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "বাদামি গাছফড়িং — BRRI Rice Insect Fact Sheet 12",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/insect_70005_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-stemborer-factsheet",
+      "organization": "Bangladesh Rice Research Institute (BRRI), BRRI Rice Profile",
+      "title": "হলুদ মাজরা পোকা — BRRI Rice Insect Fact Sheet 3",
+      "url": "https://riceprofile.brri.gov.bd/media/documents/file/insect_71446_2021-11-09.pdf"
+    },
+    {
+      "id": "brri-annual-2023-24",
+      "organization": "Bangladesh Rice Research Institute",
+      "title": "BRRI Annual Report 2023–2024 — Plant Pathology Division disease survey",
+      "url": "https://objectstorage.ap-dcc-gazipur-1.oraclecloud15.com/n/axvjbnqprylg/b/V2Ministry/o/office-brri/2024/12/e0931e92e5934bf0ac81365c0ac723e9.pdf",
+      "citationLocation": "Plant Pathology Division, pp. 181–182; survey includes Rangpur T. Aman 2023 and Boro 2023–24. Historical surveillance context only."
+    },
+    {
+      "id": "bamis-rice-disease",
+      "organization": "Bangladesh Agro-Meteorological Information Service (BAMIS), Department of Agricultural Extension (DAE)",
+      "title": "Diseases Information — Rice",
+      "url": "https://www.bamis.gov.bd/en/diseases/1/all/76/"
+    },
+    {
+      "id": "dae-plant-protection",
+      "organization": "Department of Agricultural Extension (DAE), Bangladesh",
+      "title": "উদ্ভিদ সংরক্ষণ উইং — rice disease and pest management resources",
+      "url": "https://dae.gov.bd/pages/static-pages/6922e120933eb65569e2a633"
+    },
+    {
+      "id": "irri-blast",
+      "organization": "International Rice Research Institute (IRRI)",
+      "title": "Blast (leaf and collar)",
+      "url": "https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/blast-leaf-collar"
+    },
+    {
+      "id": "tnau-sheathrot",
+      "organization": "Tamil Nadu Agricultural University",
+      "title": "Sheath Rot (Sarocladium oryzae)",
+      "url": "https://www.agritech.tnau.ac.in/expert_system/paddy/cpdissrsb.html"
+    },
+    {
+      "id": "irri-sheathblight",
+      "organization": "International Rice Research Institute (IRRI)",
+      "title": "Sheath blight",
+      "url": "https://www.knowledgebank.irri.org/training/fact-sheets/pest-management/diseases/item/sheath-blight"
+    },
+    {
+      "id": "icar-nbair-bph",
+      "organization": "ICAR-National Bureau of Agricultural Insect Resources",
+      "title": "Rice Pest Details — Brown Plant Hopper",
+      "url": "https://databases.nbair.res.in/rice/pest_description.php?user_id=3"
+    },
+    {
+      "id": "tnau-stemborer",
+      "organization": "Tamil Nadu Agricultural University",
+      "title": "Stem borer",
+      "url": "https://agritech.tnau.ac.in/expert_system/paddy/cppests_SB.html"
+    },
+    {
+      "id": "philrice-stemborer",
+      "organization": "Philippine Rice Research Institute",
+      "title": "Field Guide: Harmful and useful organisms in Philippine rice fields",
+      "url": "https://www.philrice.gov.ph/wp-content/uploads/2023/02/Field-Guide_-Harmful-and-useful-organisms-in-Philippine-rice-fields-Insects-and-Non-insects.pdf"
+    },
+    {
+      "id": "tnau-blb",
+      "organization": "Tamil Nadu Agricultural University",
+      "title": "Bacterial leaf blight",
+      "url": "https://www.agritech.tnau.ac.in/expert_system/paddy/cpdisblb.html"
+    }
+  ],
+  "localContextSources": [
+    {
+      "sourceRef": "brri-annual-2023-24",
+      "scope": "BRRI Plant Pathology Division pp. 181–182 reports disease survey observations including Rangpur T. Aman 2023 and Boro 2023–24. Historical surveillance only; not current prevalence, forecast, or individual diagnosis."
+    },
+    {
+      "sourceRef": "bamis-rice-disease",
+      "scope": "DAE Bangladesh rice disease information, including blast, brown spot and bacterial blight; contextual crop/weather/advisory information, not current pesticide-label authority."
+    },
+    {
+      "sourceRef": "brri-disease-catalog",
+      "scope": "BRRI Rice Profile index of disease-specific Bangla fact sheets, including blast, sheath rot, sheath blight/খোলপোড়া and পাতাপোড়া."
+    },
+    {
+      "sourceRef": "brri-insect-catalog",
+      "scope": "BRRI Rice Profile index of Bangladesh rice insect fact sheets, including brown planthopper and yellow stem borer."
+    }
+  ],
+  "sourcePolicy": "Bangladesh-first: use BRRI and DAE/BAMIS as primary local extension and surveillance references wherever a relevant Bangladesh source exists. International institutional sources are supplementary for a technical detail not clearly stated in the accessible Bangladesh source. Sri Lanka Department of Agriculture references are not used in this evidence register."
+}
