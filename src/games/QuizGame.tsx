@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { CheckCircle, RotateCcw, Timer, Trophy, X } from 'lucide-react';
 import { QUIZ_QUESTIONS } from '../arcade/data';
 import type { ArcadeGameId } from '../arcade/store';
