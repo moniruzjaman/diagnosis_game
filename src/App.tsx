@@ -25,6 +25,7 @@ import {
 } from './profile';
 import { speakDevice, stopDeviceSpeech } from './speech';
 import { type AppCopy, type AppLanguage, getCopy, loadLanguage, saveLanguage } from './i18n';
+import Arcade from './arcade/Arcade';
 
 // --- Game Tab Type ---
 type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything';
@@ -1285,7 +1286,7 @@ const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyG
   );
 };
 
-const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession, onRestartSession }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy; language: AppLanguage; diagnosisSession: GameState | null; onRestartSession: () => void }) => {
+const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession, onRestartSession, soundEnabled, onUnlockAchievement }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy; language: AppLanguage; diagnosisSession: GameState | null; onRestartSession: () => void; soundEnabled: boolean; onUnlockAchievement: (id: string) => void }) => {
   const doneCount = completedCount(journey);
   const next = nextStage(journey);
   const level = journeyLevel(journey);
@@ -1355,6 +1356,8 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
       )}
 
       <JourneyCard journey={journey} onLaunch={onLaunch} copy={copy} />
+
+      <Arcade soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={onUnlockAchievement} />
 
       <div className="flex flex-col gap-3 rounded-2xl border border-green-300/20 bg-green-900/45 p-4 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between">
         <span><b className="text-yellow-200">{copy.simpleRule.split(':')[0]}:</b>{copy.simpleRule.split(':').slice(1).join(':')}</span>
@@ -1877,7 +1880,7 @@ export default function App() {
           <GameAnythingTab key="game-anything" />
         </div>
         <div className={activeGame === 'hub' ? '' : 'hidden'}>
-          <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} />
+          <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} />
         </div>
         <div className={activeGame === 'diagnosis' ? '' : 'hidden'}>
             <>
