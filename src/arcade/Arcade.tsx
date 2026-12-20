@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { Brain, ChevronRight, Flame, Gamepad2, Medal, Search, ShieldCheck, Trophy, Zap } from 'lucide-react';
 import { ARCADE_ACHIEVEMENTS, useArcade, type ArcadeGameId } from './store';
 

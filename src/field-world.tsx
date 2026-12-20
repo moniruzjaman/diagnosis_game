@@ -17,7 +17,8 @@
  * the same summary finding when every hotspot is collected.
  */
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { Search, X, Sprout, MousePointerClick } from 'lucide-react';
 import { playSound } from './sound';
 
