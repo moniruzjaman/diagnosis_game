@@ -17,6 +17,9 @@ export interface AppCopy {
   diagnosis: string;
   farmer: string;
   scout: string;
+  snake3d: string;
+  triangle3d: string;
+  patch3d: string;
   homeEyebrow: string;
   homeTitle: string;
   homeTitleNamed: (name: string) => string;
@@ -73,6 +76,9 @@ const BN: AppCopy = {
   diagnosis: 'ধানের ডাক্তার সিমুলেশন',
   farmer: 'স্মার্ট কৃষক ৩.০',
   scout: 'ধানের মাঠ গোয়েন্দা',
+  snake3d: 'ফিল্ড স্নেক ৩ডি',
+  triangle3d: 'রোগের ত্রিভুজ ৩ডি',
+  patch3d: 'ভাঙা অংশ মেলান ৩ডি',
   homeEyebrow: 'কৃষি শেখার পথ',
   homeTitle: 'আজকের কৃষি অনুশীলন কোথা থেকে শুরু করবেন?',
   homeTitleNamed: (name) => `${name}, আজ কী অনুশীলন করবেন?`,
@@ -129,6 +135,9 @@ const EN: AppCopy = {
   diagnosis: 'Rice Doctor simulation',
   farmer: 'Smart Farmer 3.0',
   scout: 'Rice Field Scout',
+  snake3d: 'Field Snake 3D',
+  triangle3d: 'Disease Triangle 3D',
+  patch3d: 'Broken Parts 3D',
   homeEyebrow: 'Agriculture learning path',
   homeTitle: 'Where would you like to practise today?',
   homeTitleNamed: (name) => `${name}, what would you like to practise today?`,

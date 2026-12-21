@@ -58,6 +58,30 @@ const ROUTES = [
     alt: 'ধানের মাঠ গোয়েন্দা — আলামত দেখে রোগ শনাক্তকরণ',
     url: `${SITE}/games/rice-diagnosis`,
   },
+  {
+    dir: 'games/field-snake-3d',
+    title: 'ফিল্ড স্নেক ৩ডি | KrishiAI গেম হাব',
+    description: 'ধানক্ষেতের গ্রিডে ৩ডি সাপ চালিয়ে সুষম দানা ও সেচ সংগ্রহ করুন, রোগাক্ত পাতা এড়িয়ে চলুন — খেলার সময় উপর-নিচের বার নিজে থেকেই লুকিয়ে যায়।',
+    image: `${SITE}/og/og-hub.jpg?${OG_VERSION}`,
+    alt: 'ফিল্ড স্নেক ৩ডি — ধানক্ষেতের গ্রিডে ৩ডি সাপ গেম',
+    url: `${SITE}/games/field-snake-3d`,
+  },
+  {
+    dir: 'games/disease-triangle',
+    title: 'রোগের ত্রিভুজ ৩ডি | KrishiAI গেম হাব',
+    description: 'হোস্ট, প্যাথোজেন ও পরিবেশের ৩ডি ত্রিভুজ ঘুরিয়ে দেখুন — কোন দিক ভাঙলে রোগ থামে তা দৃশ্যকল্পভিত্তিক অনুশীলনে শিখুন।',
+    image: `${SITE}/og/og-hub.jpg?${OG_VERSION}`,
+    alt: 'রোগের ত্রিভুজ ৩ডি — হোস্ট, প্যাথোজেন ও পরিবেশের অনুশীলন',
+    url: `${SITE}/games/disease-triangle`,
+  },
+  {
+    dir: 'games/broken-parts-3d',
+    title: 'ভাঙা অংশ মেলান ৩ডি | KrishiAI গেম হাব',
+    description: 'ভাসমান ভাঙা যন্ত্রাংশ মিলিয়ে ছায়া যন্ত্রে জোড়া লাগান — কৃষি যন্ত্রপাতি চেনার ৩ডি অনুশীলন।',
+    image: `${SITE}/og/og-hub.jpg?${OG_VERSION}`,
+    alt: 'ভাঙা অংশ মেলান ৩ডি — কৃষি যন্ত্রের অংশ শনাক্তকরণ',
+    url: `${SITE}/games/broken-parts-3d`,
+  },
 ];
 
 function replaceExact(html, find, repl, label) {
