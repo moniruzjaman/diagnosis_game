@@ -36,5 +36,11 @@
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
+  },
+  "allowScripts": {
+    "canvas@3.2.5": true,
+    "esbuild@0.14.47": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.27.4": true
   }
 }
