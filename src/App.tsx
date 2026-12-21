@@ -1904,7 +1904,7 @@ export default function App() {
             </div>
           </div>
 
-          <nav aria-label="গেম নেভিগেশন" className="scrollbar-hide -mx-1 flex min-w-0 items-center gap-1.5 overflow-x-auto px-1 pb-0.5 lg:order-2 lg:mx-0 lg:flex-1 lg:justify-center lg:gap-2 lg:overflow-visible">
+          <nav aria-label="গেম নেভিগেশন" className="relative -mx-1 flex min-w-0 flex-wrap items-center gap-1.5 px-1 pb-1 lg:order-2 lg:mx-0 lg:flex-1 lg:justify-center lg:gap-2">
             {([
               { id: 'hub' as const, label: copy.hub, icon: Gamepad2 },
               { id: 'diagnosis' as const, label: copy.diagnosis, icon: Microscope },
