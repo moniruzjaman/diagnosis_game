@@ -146,9 +146,14 @@ const ACHIEVEMENTS: Achievement[] = [
   { id: 'first_game', title: 'খেলার সূচনা (First Harvest)', description: 'আর্কেডের প্রথম মিনি-গেমটি খেলেছেন।', icon: Gamepad2, color: 'text-green-400' },
   { id: 'perfect_quiz', title: 'জ্ঞানী কৃষক (Quiz Master)', description: 'ক্রপ কুইকফায়ারে ১০/১০ সঠিক উত্তর দিয়েছেন।', icon: Trophy, color: 'text-yellow-400' },
   { id: 'match_expert', title: 'তীক্ষ্ণ চোখ (Match Wizard)', description: 'লক্ষণ-কারণ মিলানে নিখুঁত দক্ষতা দেখিয়েছেন।', icon: Brain, color: 'text-purple-400' },
-  { id: 'all_games', title: 'আর্কেড চ্যাম্পিয়ন (Arcade Champion)', description: 'চারটি মিনি-গেমেই অন্তত একবার খেলেছেন।', icon: Medal, color: 'text-amber-400' },
+  { id: 'all_games', title: 'দ্রুত অনুশীলন চ্যাম্পিয়ন (Quick Arcade Champion)', description: 'চারটি দ্রুত অনুশীলন মিনি-গেমেই অন্তত একবার খেলেছেন।', icon: Medal, color: 'text-amber-400' },
   { id: 'streak_3', title: 'ধারাবাহিক পর্যবেক্ষক (3-Day Streak)', description: 'টানা ৩ দিন আর্কেডে খেলেছেন।', icon: Flame, color: 'text-orange-400' },
-  { id: 'streak_7', title: 'অমলিন সাধক (7-Day Streak)', description: 'টানা ৭ দিন আর্কেডে খেলেছেন — সত্যিকারের নিয়মিত পর্যবেক্ষক!', icon: Star, color: 'text-pink-400' }
+  { id: 'streak_7', title: 'অমলিন সাধক (7-Day Streak)', description: 'টানা ৭ দিন আর্কেডে খেলেছেন — সত্যিকারের নিয়মিত পর্যবেক্ষক!', icon: Star, color: 'text-pink-400' },
+  { id: 'snake3d_gold', title: 'মাঠ সাপ মাস্টার (Field Snake Master)', description: 'ফিল্ড স্নেক ৩ডিতে ১০০+ পয়েন্ট সংগ্রহ করেছেন।', icon: Worm, color: 'text-green-500' },
+  { id: 'triangle_master', title: 'রোগ ত্রিভুজ বিশেষজ্ঞ (Triangle Expert)', description: 'রোগের ত্রিভুজ ৩ডিতে ১২০+ পয়েন্ট অর্জন করেছেন।', icon: Triangle, color: 'text-cyan-500' },
+  { id: 'patch_master', title: 'যন্ত্রাংশ শিকারি (Parts Hunter)', description: 'ভাঙা অংশ মেলান ৩ডিতে ১২০+ পয়েন্ট অর্জন করেছেন।', icon: Puzzle, color: 'text-orange-500' },
+  { id: 'all_3d', title: '৩ডি চ্যাম্পিয়ন (3D Champion)', description: 'তিনটি ৩ডি মিনি-গেমেই অন্তত একবার খেলেছেন।', icon: Box, color: 'text-sky-500' },
+  { id: 'all_arcade_games', title: 'পূর্ণাঙ্গ আর্কেড চ্যাম্পিয়ন (All-Games Champion)', description: 'সাতটি আর্কেড গেমেই অন্তত একবার খেলেছেন।', icon: Trophy, color: 'text-amber-500' }
 ];
 
 // --- CABI Terminology Constants ---
