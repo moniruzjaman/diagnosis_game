@@ -16,5 +16,6 @@
     },
     "noEmit": true,
     "ignoreDeprecations": "5.0"
-  }
+  },
+  "exclude": ["supabase/functions"]
 }
