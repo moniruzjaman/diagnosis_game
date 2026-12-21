@@ -1283,61 +1283,91 @@ const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyG
 };
 
 // --- 3D mini-games launcher section on the hub -------------------------------
-const GAMES_3D_META: { id: 'snake3d' | 'triangle3d' | 'patch3d'; icon: React.ElementType; emoji: string; bn: { title: string; desc: string; tag: string; minutes: string }; en: { title: string; desc: string; tag: string; minutes: string } }[] = [
+const GAMES_3D_META: { id: 'snake3d' | 'triangle3d' | 'patch3d'; icon: React.ElementType; emoji: string; journeyStage: JourneyGameId; bn: { title: string; desc: string; tag: string; minutes: string }; en: { title: string; desc: string; tag: string; minutes: string } }[] = [
   {
-    id: 'snake3d', icon: Worm, emoji: '🐍🌾',
+    id: 'snake3d', icon: Worm, emoji: '🐍🌾', journeyStage: 'scout',
     bn: { title: 'ফিল্ড স্নেক ৩ডি', desc: 'ধানক্ষেতের গ্রিডে ৩ডি সাপ চালিয়ে সুষম দানা ও সেচ সংগ্রহ করুন — রোগাক্ত পাতা এড়িয়ে চলুন।', tag: '৩ডি · মাঠ', minutes: '৩ মিনিট' },
     en: { title: 'Field Snake 3D', desc: 'Steer a 3D snake across the paddy grid — collect grain and irrigation while dodging diseased leaves.', tag: '3D · Field', minutes: '3 min' },
   },
   {
-    id: 'triangle3d', icon: Triangle, emoji: '🔺🌱',
+    id: 'triangle3d', icon: Triangle, emoji: '🔺🌱', journeyStage: 'doctor',
     bn: { title: 'রোগের ত্রিভুজ ৩ডি', desc: 'হোস্ট, প্যাথোজেন ও পরিবেশের ৩ডি ত্রিভুজ ঘুরিয়ে দেখুন — কোন দিক ভাঙলে রোগ থামে জানুন।', tag: '৩ডি · রোগতত্ত্ব', minutes: '২ মিনিট' },
     en: { title: 'Disease Triangle 3D', desc: 'Spin the 3D disease triangle and learn which side to break to stop disease.', tag: '3D · Pathology', minutes: '2 min' },
   },
   {
-    id: 'patch3d', icon: Puzzle, emoji: '🧩🔧',
+    id: 'patch3d', icon: Puzzle, emoji: '🧩🔧', journeyStage: 'farmer',
     bn: { title: 'ভাঙা অংশ মেলান ৩ডি', desc: 'ভাসমান ভাঙা যন্ত্রাংশ মিলিয়ে ছায়া যন্ত্রে জোড়া লাগান — যন্ত্র চেনার অনুশীলন।', tag: '৩ডি · যন্ত্র', minutes: '২.৫ মিনিট' },
     en: { title: 'Broken Parts 3D', desc: 'Match floating broken pieces to the ghosted implement — practise tool identification.', tag: '3D · Tools', minutes: '2.5 min' },
   },
 ];
 
-const Games3DSection = ({ onLaunch, language, soundEnabled }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; language: AppLanguage; soundEnabled: boolean }) => {
+const Games3DSection = ({ onLaunch, journey, language, soundEnabled }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; language: AppLanguage; soundEnabled: boolean }) => {
   const { state } = useArcade();
   const bn = language === 'bn';
+  const next = nextStage(journey);
+
+  // Step label shown on each game card so learners see which journey step it reinforces.
+  const stepLabel: Record<JourneyGameId, { bn: string; en: string }> = {
+    scout: { bn: 'ধাপ ১ · গোয়েন্দা', en: 'Step 1 · Scout' },
+    doctor: { bn: 'ধাপ ২ · নির্ণয়', en: 'Step 2 · Diagnose' },
+    farmer: { bn: 'ধাপ ৩ · ব্যবস্থাপনা', en: 'Step 3 · Manage' },
+  };
+
+  // Show the game matching the learner's next journey step first.
+  const ordered = [...GAMES_3D_META].sort((a, b) => {
+    const aIsNext = next?.id === a.journeyStage ? 0 : 1;
+    const bIsNext = next?.id === b.journeyStage ? 0 : 1;
+    return aIsNext - bIsNext;
+  });
+
   return (
     <section aria-labelledby="games3d-title" className="rounded-3xl border border-cyan-400/25 bg-green-950/55 p-4 shadow-lg sm:p-5">
       <div className="mb-4">
         <div className="flex items-center gap-2">
           <span className="rounded-xl bg-cyan-400/15 p-2 text-cyan-300"><Box className="h-5 w-5" /></span>
           <div>
-            <h2 id="games3d-title" className="text-lg font-black text-white sm:text-xl">{bn ? '৩ডি মিনি-গেম · নতুন' : '3D mini-games · New'}</h2>
-            <p className="text-xs leading-5 text-white/55">{bn ? 'খেলা চলাকালীন উপরের ও নিচের বার নিজে থেকেই লুকিয়ে পুরো পর্দা গেমের হাতে দেয় — খেলা শেষ হলে আবার ফিরে আসে।' : 'Top and bottom bars hide themselves during play to give the game the whole screen, and return when the round ends.'}</p>
+            <h2 id="games3d-title" className="text-lg font-black text-white sm:text-xl">{bn ? '৩ডি মিনি-গেম · শেখার পথের সঙ্গে' : '3D mini-games · With your learning path'}</h2>
+            <p className="text-xs leading-5 text-white/55">{bn ? 'প্রতি ৩ডি গেম একটি শেখার ধাপকে দৃঢ় করে। আপনার পরের ধাপের গেমটি আগে দেখানো হয়েছে।' : 'Each 3D game reinforces a learning step. The game for your next step is shown first.'}</p>
           </div>
         </div>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {GAMES_3D_META.map((game) => {
+        {ordered.map((game) => {
           const meta = bn ? game.bn : game.en;
           const best = state.bestScores[game.id];
           const played = state.playedGames.includes(game.id);
+          const isRecommended = next?.id === game.journeyStage;
+          const stage = stepLabel[game.journeyStage];
+          const stageText = bn ? stage.bn : stage.en;
           return (
             <motion.button key={game.id} type="button" whileTap={{ scale: 0.98 }}
               onClick={() => { playSound('click', soundEnabled); onLaunch(game.id); }}
-              className="group flex min-h-36 flex-col rounded-2xl border border-cyan-400/20 bg-gradient-to-br from-green-800/90 to-green-900/90 p-4 text-left transition hover:-translate-y-0.5 hover:border-cyan-300/70 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+              className={`group flex min-h-36 flex-col rounded-2xl border p-4 text-left transition ${isRecommended ? 'border-cyan-300/70 bg-gradient-to-br from-green-800/95 to-cyan-900/60 shadow-lg hover:-translate-y-1' : 'border-cyan-400/20 bg-gradient-to-br from-green-800/90 to-green-900/90 hover:border-cyan-300/70 hover:shadow-lg'} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300`}
               aria-label={`${bn ? 'খেলুন' : 'Play'}: ${meta.title}`}
             >
               <div className="flex w-full items-center justify-between">
                 <span className="text-3xl" aria-hidden="true">{game.emoji}</span>
-                <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2 py-1 text-[10px] font-black text-cyan-200">{meta.tag}</span>
+                {isRecommended && <span className="rounded-full border border-yellow-400 bg-yellow-400/15 px-2 py-0.5 text-[10px] font-black text-yellow-200">{bn ? 'পরের ধাপ' : 'Next step'}</span>}
                 <ChevronRight className="h-5 w-5 text-cyan-400/60 transition group-hover:translate-x-1 group-hover:text-cyan-300" />
               </div>
-              <h3 className="mt-2 flex items-center gap-2 text-sm font-black text-white"><game.icon className="h-4 w-4 shrink-0 text-cyan-300" />{meta.title}</h3>
+              <div className="mt-2 flex items-center gap-2">
+                <game.icon className="h-4 w-4 shrink-0 text-cyan-300" />
+                <h3 className="text-sm font-black text-white">{meta.title}</h3>
+              </div>
               <p className="mt-1 flex-1 text-xs leading-5 text-white/60">{meta.desc}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                <span className={`rounded-full px-2 py-1 text-xs font-bold ${isRecommended ? 'border-yellow-400/40 bg-yellow-400/15 text-yellow-200' : 'border-cyan-300/20 bg-cyan-300/10 text-cyan-200'}`}>
+                  {stageText} · {meta.tag}
+                </span>
                 <span className="rounded-full bg-black/25 px-2 py-1 text-white/65">⏱ {meta.minutes}</span>
                 {played && <span className="text-yellow-300">{bn ? 'সেরা' : 'Best'}: {best ?? 0}</span>}
                 {!played && <span className="text-emerald-300/80">{bn ? 'নতুন · খেলুন' : 'New · play'}</span>}
               </div>
+              {isRecommended && (
+                <p className="mt-2 text-[10px] font-bold text-yellow-200/90 leading-4">
+                  {bn ? `শেখার পথ: ${stage.bn}` : `Learning path: ${stage.en}`}
+                </p>
+              )}
             </motion.button>
           );
         })}
@@ -1419,7 +1449,7 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
 
       <Arcade soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={onUnlockAchievement} />
 
-      <Games3DSection onLaunch={onLaunch} language={language} soundEnabled={soundEnabled} />
+      <Games3DSection onLaunch={onLaunch} journey={journey} language={language} soundEnabled={soundEnabled} />
 
       <div className="flex flex-col gap-3 rounded-2xl border border-green-300/20 bg-green-900/45 p-4 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between">
         <span><b className="text-yellow-200">{copy.simpleRule.split(':')[0]}:</b>{copy.simpleRule.split(':').slice(1).join(':')}</span>
