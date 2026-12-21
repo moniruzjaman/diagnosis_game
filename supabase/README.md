@@ -19,19 +19,21 @@ Supported game IDs: `scout`, `doctor`, `farmer`, `quiz`, `match`, `hunt`, `sort`
 
 - RLS is enabled on every `dg_` table.
 - `anon` and `authenticated` receive no table privileges.
-- The server-side `service_role` key is the only writer and must never be exposed to browser code or committed to Git.
+- Browser clients have no direct table privileges. All writes go through the deployed `game-sync` Supabase Edge Function, which uses the project service-role key inside the Supabase runtime.
+- The Edge Function issues HMAC-signed pseudonymous session tokens. Subsequent writes must present a valid signature; a session UUID by itself is rejected.
+- The service-role key is never sent to the browser or committed to Git.
 - The app profile (name, role, division, experience and preferences) remains local-only; it is not copied into these tables.
 - Metadata must contain structured learning metrics only. Do not send names, contact details, exact locations, IP addresses, user-agent strings, device identifiers, free-text answers or secrets.
 - Session UUIDs are pseudonymous identifiers, not user accounts and not proof of professional competence.
 
 ## Deployment configuration
 
-Set these as Vercel server environment variables for the `diagnosis_game` project:
+The `diagnosis_game` Vercel project has these public build-time variables configured for production, preview and development:
 
-- `SUPABASE_URL=https://nmngzjrrysjzuxfcklrk.supabase.co`
-- `SUPABASE_SERVICE_ROLE_KEY=<server-only secret from Supabase API keys>`
+- `VITE_SUPABASE_URL=https://nmngzjrrysjzuxfcklrk.supabase.co`
+- `VITE_SUPABASE_PUBLISHABLE_KEY=<Supabase publishable key>`
 
-Do not use a `NEXT_PUBLIC_` prefix for the service-role key. The Supabase URL is public configuration; the service key is not.
+The Supabase Edge Function uses the project service-role key from its own server-side runtime environment. Do not add a service-role key to Vercel browser variables, use a `VITE_`/`NEXT_PUBLIC_` prefix for it, or commit it to Git.
 
 ## Migration
 
@@ -43,6 +45,6 @@ The same schema is mirrored in `supabase/schema.sql` for manual review. The migr
 
 ## Integration status
 
-The database tables and server-side helper functions are prepared. The current app still treats browser `localStorage` as the player-facing source of truth, so scores, achievements and journey progress are not yet synchronized to Supabase or across devices. The next implementation phase is to add rate-limited Vercel API handlers, create/restore a pseudonymous session, send completed game results and achievement unlocks, and merge remote data without overwriting local progress. No login should be required to play.
+The local-first guest sync client queues completed arcade results, achievement unlocks and journey progress in `localStorage`, then retries when connectivity returns. The `game-sync` Edge Function is deployed to the KrishiAI Supabase project. Guest sessions are pseudonymous and do not require login. Remote sync is best-effort: local game progress remains available if the network or database is unavailable. Remote data is currently stored per browser session; cross-device account linking and remote-state restoration are not implemented.
 
 A future authenticated account-linking flow can be added separately, with explicit consent and ownership-based RLS. Do not create player profiles or store PII just to enable guest analytics.
