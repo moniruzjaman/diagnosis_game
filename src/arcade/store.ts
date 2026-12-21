@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 
 const STORAGE_KEY = 'smartfarmer_arcade_v1';
 
-export type ArcadeGameId = 'quiz' | 'match' | 'hunt' | 'sort';
+export type ArcadeGameId = 'quiz' | 'match' | 'hunt' | 'sort' | 'snake3d' | 'triangle3d' | 'patch3d';
 
 export interface ArcadeAchievement {
   id: string;
@@ -19,6 +19,10 @@ export const ARCADE_ACHIEVEMENTS: ArcadeAchievement[] = [
   { id: 'all_games', title: 'আর্কেড চ্যাম্পিয়ন (Arcade Champion)', description: 'চারটি মিনি-গেমেই অন্তত একবার খেলেছেন।' },
   { id: 'streak_3', title: 'ধারাবাহিক পর্যবেক্ষক (3-Day Streak)', description: 'টানা ৩ দিন আর্কেডে খেলেছেন।' },
   { id: 'streak_7', title: 'অমলিন সাধক (7-Day Streak)', description: 'টানা ৭ দিন আর্কেডে খেলেছেন — সত্যিকারের নিয়মিত পর্যবেক্ষক!' },
+  { id: 'snake3d_gold', title: 'মাঠ সাপ মাস্টার (Field Snake Master)', description: 'ফিল্ড স্নেক ৩ডিতে ১০০+ পয়েন্ট সংগ্রহ করেছেন।' },
+  { id: 'triangle_master', title: 'রোগ ত্রিভুজ বিশেষজ্ঞ (Triangle Expert)', description: 'রোগের ত্রিভুজ ৩ডিতে ১২০+ পয়েন্ট অর্জন করেছেন।' },
+  { id: 'patch_master', title: 'যন্ত্রাংশ শিকারি (Parts Hunter)', description: 'ভাঙা অংশ মেলান ৩ডিতে ১২০+ পয়েন্ট অর্জন করেছেন।' },
+  { id: 'all_3d', title: '৩ডি চ্যাম্পিয়ন (3D Champion)', description: 'তিনটি ৩ডি মিনি-গেমেই অন্তত একবার খেলেছেন।' },
 ];
 
 export interface ArcadeState {
@@ -123,6 +127,11 @@ export function useArcade(): {
     tryUnlock('first_game');
     if (game === 'quiz' && score >= 10) tryUnlock('perfect_quiz');
     if (game === 'match' && score >= 6) tryUnlock('match_expert');
+    if (game === 'snake3d' && score >= 100) tryUnlock('snake3d_gold');
+    if (game === 'triangle3d' && score >= 120) tryUnlock('triangle_master');
+    if (game === 'patch3d' && score >= 120) tryUnlock('patch_master');
+    const games3d: ArcadeGameId[] = ['snake3d', 'triangle3d', 'patch3d'];
+    if (games3d.every((id) => playedGames.includes(id))) tryUnlock('all_3d');
     if (playedGames.length >= 4) tryUnlock('all_games');
     if (streak >= 3) tryUnlock('streak_3');
     if (streak >= 7) tryUnlock('streak_7');

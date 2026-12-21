@@ -1,5 +1,5 @@
 import React, { useState, useEffect, 
-  useCallback, useRef } from 'react';
+  useCallback, useRef, lazy, Suspense } from 'react';
 import { AnimatePresence, type Variants } from 'motion/react';
 import * as motion from 'motion/react-m';
 import { 
@@ -10,7 +10,7 @@ import {
   Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb, Flame,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
-  GraduationCap, ArrowRight, UserRound, Languages
+  GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box
 } from 'lucide-react';
 import { getAIHint } from './ai-service';
 import { playSound } from './sound';
@@ -27,14 +27,23 @@ import {
 import { speakDevice, stopDeviceSpeech } from './speech';
 import { type AppCopy, type AppLanguage, getCopy, loadLanguage, saveLanguage } from './i18n';
 import Arcade from './arcade/Arcade';
+import { useArcade } from './arcade/store';
+
+// 3D mini-games are heavy three.js chunks — load them only when visited.
+const FieldSnake3D = lazy(() => import('./games3d/FieldSnake3D'));
+const DiseaseTriangle3D = lazy(() => import('./games3d/DiseaseTriangle3D'));
+const BrokenParts3D = lazy(() => import('./games3d/BrokenParts3D'));
 
 // --- Game Tab Type ---
-type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything';
+type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything' | 'snake3d' | 'triangle3d' | 'patch3d';
 
 const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
   diagnosis: '/games/dhaner-daktar',
   farmer: '/games/smart-farmer',
-  anything: '/games/rice-diagnosis'
+  anything: '/games/rice-diagnosis',
+      snake3d: '/games/field-snake-3d',
+      triangle3d: '/games/disease-triangle',
+      patch3d: '/games/broken-parts-3d'
 };
 
 const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
@@ -56,6 +65,9 @@ function getGameFromPath(pathname: string): GameTab {
   if (pathname === '/games' || pathname === '/games/') return 'hub';
   if (pathname.startsWith(GAME_ROUTES.farmer)) return 'farmer';
   if (pathname.startsWith(GAME_ROUTES.anything)) return 'anything';
+  if (pathname.startsWith(GAME_ROUTES.snake3d)) return 'snake3d';
+  if (pathname.startsWith(GAME_ROUTES.triangle3d)) return 'triangle3d';
+  if (pathname.startsWith(GAME_ROUTES.patch3d)) return 'patch3d';
   if (pathname.startsWith(GAME_ROUTES.diagnosis)) return 'diagnosis';
   if (pathname === '/') return 'hub';
   return 'diagnosis';
@@ -982,6 +994,14 @@ const RatingModal = ({
   );
 };
 
+// --- 3D mini-game loading fallback ---
+const Loading3D = ({ label }: { label: string }) => (
+  <div className="flex min-h-[70vh] flex-col items-center justify-center gap-3 text-center" role="status">
+    <div className="h-10 w-10 animate-spin rounded-full border-4 border-yellow-400/30 border-t-yellow-400" aria-hidden />
+    <p className="text-sm font-black text-white/70">{label} · 3D গেম প্রস্তুত হচ্ছে…</p>
+  </div>
+);
+
 // --- Smart Farmer Game 3 Tab Component ---
 const GameAnythingTab = () => (
   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
@@ -1257,6 +1277,70 @@ const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyG
   );
 };
 
+// --- 3D mini-games launcher section on the hub -------------------------------
+const GAMES_3D_META: { id: 'snake3d' | 'triangle3d' | 'patch3d'; icon: React.ElementType; emoji: string; bn: { title: string; desc: string; tag: string; minutes: string }; en: { title: string; desc: string; tag: string; minutes: string } }[] = [
+  {
+    id: 'snake3d', icon: Worm, emoji: '🐍🌾',
+    bn: { title: 'ফিল্ড স্নেক ৩ডি', desc: 'ধানক্ষেতের গ্রিডে ৩ডি সাপ চালিয়ে সুষম দানা ও সেচ সংগ্রহ করুন — রোগাক্ত পাতা এড়িয়ে চলুন।', tag: '৩ডি · মাঠ', minutes: '৩ মিনিট' },
+    en: { title: 'Field Snake 3D', desc: 'Steer a 3D snake across the paddy grid — collect grain and irrigation while dodging diseased leaves.', tag: '3D · Field', minutes: '3 min' },
+  },
+  {
+    id: 'triangle3d', icon: Triangle, emoji: '🔺🌱',
+    bn: { title: 'রোগের ত্রিভুজ ৩ডি', desc: 'হোস্ট, প্যাথোজেন ও পরিবেশের ৩ডি ত্রিভুজ ঘুরিয়ে দেখুন — কোন দিক ভাঙলে রোগ থামে জানুন।', tag: '৩ডি · রোগতত্ত্ব', minutes: '২ মিনিট' },
+    en: { title: 'Disease Triangle 3D', desc: 'Spin the 3D disease triangle and learn which side to break to stop disease.', tag: '3D · Pathology', minutes: '2 min' },
+  },
+  {
+    id: 'patch3d', icon: Puzzle, emoji: '🧩🔧',
+    bn: { title: 'ভাঙা অংশ মেলান ৩ডি', desc: 'ভাসমান ভাঙা যন্ত্রাংশ মিলিয়ে ছায়া যন্ত্রে জোড়া লাগান — যন্ত্র চেনার অনুশীলন।', tag: '৩ডি · যন্ত্র', minutes: '২.৫ মিনিট' },
+    en: { title: 'Broken Parts 3D', desc: 'Match floating broken pieces to the ghosted implement — practise tool identification.', tag: '3D · Tools', minutes: '2.5 min' },
+  },
+];
+
+const Games3DSection = ({ onLaunch, language, soundEnabled }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; language: AppLanguage; soundEnabled: boolean }) => {
+  const { state } = useArcade();
+  const bn = language === 'bn';
+  return (
+    <section aria-labelledby="games3d-title" className="rounded-3xl border border-cyan-400/25 bg-green-950/55 p-4 shadow-lg sm:p-5">
+      <div className="mb-4">
+        <div className="flex items-center gap-2">
+          <span className="rounded-xl bg-cyan-400/15 p-2 text-cyan-300"><Box className="h-5 w-5" /></span>
+          <div>
+            <h2 id="games3d-title" className="text-lg font-black text-white sm:text-xl">{bn ? '৩ডি মিনি-গেম · নতুন' : '3D mini-games · New'}</h2>
+            <p className="text-xs leading-5 text-white/55">{bn ? 'খেলা চলাকালীন উপরের ও নিচের বার নিজে থেকেই লুকিয়ে পুরো পর্দা গেমের হাতে দেয় — খেলা শেষ হলে আবার ফিরে আসে।' : 'Top and bottom bars hide themselves during play to give the game the whole screen, and return when the round ends.'}</p>
+          </div>
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {GAMES_3D_META.map((game) => {
+          const meta = bn ? game.bn : game.en;
+          const best = state.bestScores[game.id];
+          const played = state.playedGames.includes(game.id);
+          return (
+            <motion.button key={game.id} type="button" whileTap={{ scale: 0.98 }}
+              onClick={() => { playSound('click', soundEnabled); onLaunch(game.id); }}
+              className="group flex min-h-36 flex-col rounded-2xl border border-cyan-400/20 bg-gradient-to-br from-green-800/90 to-green-900/90 p-4 text-left transition hover:-translate-y-0.5 hover:border-cyan-300/70 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+              aria-label={`${bn ? 'খেলুন' : 'Play'}: ${meta.title}`}
+            >
+              <div className="flex w-full items-center justify-between">
+                <span className="text-3xl" aria-hidden="true">{game.emoji}</span>
+                <span className="rounded-full border border-cyan-300/20 bg-cyan-300/10 px-2 py-1 text-[10px] font-black text-cyan-200">{meta.tag}</span>
+                <ChevronRight className="h-5 w-5 text-cyan-400/60 transition group-hover:translate-x-1 group-hover:text-cyan-300" />
+              </div>
+              <h3 className="mt-2 flex items-center gap-2 text-sm font-black text-white"><game.icon className="h-4 w-4 shrink-0 text-cyan-300" />{meta.title}</h3>
+              <p className="mt-1 flex-1 text-xs leading-5 text-white/60">{meta.desc}</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                <span className="rounded-full bg-black/25 px-2 py-1 text-white/65">⏱ {meta.minutes}</span>
+                {played && <span className="text-yellow-300">{bn ? 'সেরা' : 'Best'}: {best ?? 0}</span>}
+                {!played && <span className="text-emerald-300/80">{bn ? 'নতুন · খেলুন' : 'New · play'}</span>}
+              </div>
+            </motion.button>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
+
 const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession, onRestartSession, soundEnabled, onUnlockAchievement }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy; language: AppLanguage; diagnosisSession: GameState | null; onRestartSession: () => void; soundEnabled: boolean; onUnlockAchievement: (id: string) => void }) => {
   const doneCount = completedCount(journey);
   const next = nextStage(journey);
@@ -1330,6 +1414,8 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
 
       <Arcade soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={onUnlockAchievement} />
 
+      <Games3DSection onLaunch={onLaunch} language={language} soundEnabled={soundEnabled} />
+
       <div className="flex flex-col gap-3 rounded-2xl border border-green-300/20 bg-green-900/45 p-4 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between">
         <span><b className="text-yellow-200">{copy.simpleRule.split(':')[0]}:</b>{copy.simpleRule.split(':').slice(1).join(':')}</span>
         <span className="text-xs text-white/45">{copy.fieldNote}</span>
@@ -1347,10 +1433,19 @@ export default function App() {
   const [readAloudEnabled, setReadAloudEnabled] = useState(() => loadProfile()?.readAloud ?? true);
   const [language, setLanguage] = useState<AppLanguage>(() => loadLanguage());
   const copy = getCopy(language);
+  // Immersive mode for the 3D mini-games: while a round is running the app
+  // hides its own header/footer bars (and floating chrome) to leave the full
+  // viewport to the game; bars return on pause/result/menu screens.
+  const [immersive3D, setImmersive3D] = useState(false);
+  useEffect(() => {
+    document.body.classList.toggle('immersive-3d', immersive3D);
+    return () => document.body.classList.remove('immersive-3d');
+  }, [immersive3D]);
 
   const navigateToGame = useCallback((game: GameTab) => {
     const nextPath = withAppBase(game === 'hub' ? '/games' : GAME_ROUTES[game]);
     if (window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
+    setImmersive3D(false);
     setActiveGame(game);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -1366,7 +1461,10 @@ export default function App() {
       hub: 'কৃষি শেখার গেম হাব | KrishiAI',
       diagnosis: 'ধানের ডাক্তার সিমুলেশন | KrishiAI',
       farmer: 'স্মার্ট কৃষক ৩.০ | KrishiAI',
-      anything: 'ধানের মাঠ গোয়েন্দা | KrishiAI'
+      anything: 'ধানের মাঠ গোয়েন্দা | KrishiAI',
+    snake3d: 'ফিল্ড স্নেক ৩ডি | KrishiAI',
+      triangle3d: 'রোগের ত্রিভুজ ৩ডি | KrishiAI',
+      patch3d: 'ভাঙ্গা অংশ মেলান ৩ডি | KrishiAI'
     };
     document.title = titles[activeGame];
   }, [activeGame]);
@@ -1698,8 +1796,18 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Reader-first shell: compact, non-sticky navigation leaves the full viewport for learning. */}
-      <header className="relative z-20 border-b border-white/10 bg-green-950/95 shadow-lg">
+      {/* Reader-first shell: compact, non-sticky navigation leaves the full viewport for learning.
+          During a 3D mini-game round the header is strategically hidden (immersive mode) so the
+          game canvas owns the whole screen; it slides back on pause, result and menu screens. */}
+      <AnimatePresence initial={false}>
+        {!immersive3D && (
+          <motion.header
+            initial={{ y: -110, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -110, opacity: 0 }}
+            transition={{ duration: 0.28, ease: 'easeOut' }}
+            className="relative z-20 border-b border-white/10 bg-green-950/95 shadow-lg"
+          >
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2 sm:px-5 lg:flex-row lg:items-center lg:justify-between lg:gap-5 lg:py-3">
           <div className="flex min-w-0 items-center justify-between gap-3">
             <button
@@ -1792,6 +1900,9 @@ export default function App() {
               { id: 'diagnosis' as const, label: copy.diagnosis, icon: Microscope },
               { id: 'farmer' as const, label: copy.farmer, icon: Sprout },
               { id: 'anything' as const, label: copy.scout, icon: Eye },
+              { id: 'snake3d' as const, label: copy.snake3d, icon: Worm },
+              { id: 'triangle3d' as const, label: copy.triangle3d, icon: Triangle },
+              { id: 'patch3d' as const, label: copy.patch3d, icon: Puzzle },
             ]).map((item) => (
               <button
                 key={item.id}
@@ -1838,9 +1949,11 @@ export default function App() {
             </div>
           </div>
         )}
-      </header>
+          </motion.header>
+        )}
+      </AnimatePresence>
 
-      <main id="main-content" className="mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9">
+      <main id="main-content" className={immersive3D ? 'w-full' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
         {/* Keep every game mounted and toggle visibility with CSS: in-game session state
             survives tab switches — the iframe games keep their live DOM for reload resume,
             and the React diagnosis keeps its phase UI. */}
@@ -1849,6 +1962,21 @@ export default function App() {
         </div>
         <div className={activeGame === 'anything' ? '' : 'hidden'}>
           <GameAnythingTab key="game-anything" />
+        </div>
+        <div className={activeGame === 'snake3d' ? '' : 'hidden'}>
+          <Suspense fallback={<Loading3D label={copy.snake3d} />}>
+            <FieldSnake3D key="snake3d" language={language} soundEnabled={soundEnabled} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
+          </Suspense>
+        </div>
+        <div className={activeGame === 'triangle3d' ? '' : 'hidden'}>
+          <Suspense fallback={<Loading3D label={copy.triangle3d} />}>
+            <DiseaseTriangle3D key="triangle3d" language={language} soundEnabled={soundEnabled} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
+          </Suspense>
+        </div>
+        <div className={activeGame === 'patch3d' ? '' : 'hidden'}>
+          <Suspense fallback={<Loading3D label={copy.patch3d} />}>
+            <BrokenParts3D key="patch3d" language={language} soundEnabled={soundEnabled} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
+          </Suspense>
         </div>
         <div className={activeGame === 'hub' ? '' : 'hidden'}>
           <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} />
@@ -1870,7 +1998,15 @@ export default function App() {
 
       <Encyclopedia isOpen={isEncyclopediaOpen} onClose={() => setIsEncyclopediaOpen(false)} />
 
-      <footer className="mt-5 border-t border-white/10 bg-green-950/80">
+      <AnimatePresence initial={false}>
+        {!immersive3D && (
+          <motion.footer
+            initial={{ y: 110, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 110, opacity: 0 }}
+            transition={{ duration: 0.28, ease: 'easeOut' }}
+            className="mt-5 border-t border-white/10 bg-green-950/80"
+          >
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1.5 px-4 py-3 text-center text-[11px] text-white/50 sm:flex-row sm:px-5 sm:text-left">
           <p>© KrishiAI Game Hub <span className="mx-1 text-white/25">•</span> কৃষি শেখা, খেলার ছলে</p>
           <p className="inline-flex items-center gap-1.5">
@@ -1878,7 +2014,9 @@ export default function App() {
             শিক্ষামূলক গেম ও সিমুলেশন
           </p>
         </div>
-      </footer>
+          </motion.footer>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

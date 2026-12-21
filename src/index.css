@@ -177,3 +177,11 @@
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(250, 204, 21, 0.5);
 }
+
+/* --- 3D mini-games immersive mode ------------------------------------------
+   While a 3D mini-game round is running the app adds body.immersive-3d and
+   removes its own header/footer bars; the remaining floating chrome (guide
+   and install buttons) hides itself so the game owns the whole viewport. */
+body.immersive-3d .floating-chrome {
+  display: none !important;
+}

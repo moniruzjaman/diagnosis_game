@@ -79,7 +79,7 @@ export function InstallButton() {
   if (installed || (!nativeInstallAvailable && !installPrompt)) return null;
 
   return (
-    <div className="fixed bottom-5 left-5 z-[150]">
+    <div className="floating-chrome fixed bottom-5 left-5 z-[150]">
       <button
         type="button"
         onClick={handleInstall}

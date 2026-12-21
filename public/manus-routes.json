@@ -1,9 +1,36 @@
 {
   "routes": [
-    { "path": "/", "title": "কৃষি শেখার গেম হাব" },
-    { "path": "/games", "title": "কৃষি শেখার গেম হাব" },
-    { "path": "/games/dhaner-daktar", "title": "ধানের ডাক্তার সিমুলেশন" },
-    { "path": "/games/smart-farmer", "title": "স্মার্ট কৃষক ৩.০" },
-    { "path": "/games/rice-diagnosis", "title": "ধানের মাঠ গোয়েন্দা" }
+    {
+      "path": "/",
+      "title": "কৃষি শেখার গেম হাব"
+    },
+    {
+      "path": "/games",
+      "title": "কৃষি শেখার গেম হাব"
+    },
+    {
+      "path": "/games/dhaner-daktar",
+      "title": "ধানের ডাক্তার সিমুলেশন"
+    },
+    {
+      "path": "/games/smart-farmer",
+      "title": "স্মার্ট কৃষক ৩.০"
+    },
+    {
+      "path": "/games/rice-diagnosis",
+      "title": "ধানের মাঠ গোয়েন্দা"
+    },
+    {
+      "path": "/games/field-snake-3d",
+      "title": "ফিল্ড স্নেক ৩ডি"
+    },
+    {
+      "path": "/games/disease-triangle",
+      "title": "রোগের ত্রিভুজ ৩ডি"
+    },
+    {
+      "path": "/games/broken-parts-3d",
+      "title": "ভাঙা অংশ মেলান ৩ডি"
+    }
   ]
 }

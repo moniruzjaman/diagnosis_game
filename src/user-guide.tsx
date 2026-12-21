@@ -239,7 +239,7 @@ export function GuideShell({ children }: { children: React.ReactNode }) {
       <button
         onClick={() => openGuide()}
         title="ব্যবহার নির্দেশিকা দেখুন"
-        className="fixed bottom-5 right-5 z-[150] flex items-center gap-2 rounded-full bg-yellow-500 px-5 py-3 font-black text-green-950 shadow-[0_8px_30px_rgba(250,204,21,0.45)] transition-transform hover:scale-105 active:scale-95 border-2 border-yellow-300"
+        className="floating-chrome fixed bottom-5 right-5 z-[150] flex items-center gap-2 rounded-full bg-yellow-500 px-5 py-3 font-black text-green-950 shadow-[0_8px_30px_rgba(250,204,21,0.45)] transition-transform hover:scale-105 active:scale-95 border-2 border-yellow-300"
       >
         <HelpCircle className="w-5 h-5" />
         <span>নির্দেশিকা</span>
