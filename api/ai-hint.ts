@@ -1,72 +1,81 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import ZAI from 'z-ai-web-dev-sdk';
+import {
+  AI_PHASES,
+  MAX_CONTEXT_CHARS,
+  applyCors,
+  capText,
+  chatCompletion,
+  checkRateLimit,
+  getAiConfig,
+  isKnownPhase,
+  readJsonBody,
+  resolveLanguage,
+  sendBadRequest,
+  sendNotConfigured,
+  sendRateLimited,
+  sendUpstreamError,
+} from './_ai';
+
+const PHASE_LABELS: Record<string, string> = {
+  observe: 'মাঠ পর্যবেক্ষণ ও লক্ষণ অনুসন্ধান (Scouting and Symptom Observation)',
+  diagnose: 'সমস্যা চিহ্নিতকরণ ও কারণ বিশ্লেষণ (Diagnosis and Cause Analysis)',
+  measure: 'ক্ষতির মাত্রা ও অর্থনৈতিক দ্বারপ্রান্ত (Damage Assessment and ETL)',
+  think: 'পরিবেশ, আবহাওয়া ও ঝুঁকি পর্যালোচনা (Risk and Context Evaluation)',
+  act: 'সমন্বিত বালাই ব্যবস্থাপনা ও সিদ্ধান্ত (IPM and Decision Making)',
+};
+
+const SYSTEM_PROMPT_BN = `আপনি একজন বাংলাদেশী কৃষি বিশেষজ্ঞ। আপনি ধান চাষের রোগ, পোকামাকড় এবং ব্যবস্থাপনা সম্পর্কে জানেন।
+আপনার কাজ হলো কৃষকদের সাহায্য করা তাদের জমির সমস্যা নির্ণয় ও সমাধান করতে।
+সংক্ষিপ্ত, কার্যকর এবং বাস্তবসম্মত পরামর্শ দিন। উত্তর বাংলায় দিন।`;
+
+const SYSTEM_PROMPT_EN = `You are an agricultural expert from Bangladesh. You know about rice cultivation diseases, pests, and management practices.
+Your job is to help farmers diagnose and solve their field problems.
+Provide concise, practical, and realistic advice. Answer in English.`;
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  // Enable CORS
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  applyCors(req, res);
 
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
+  if (req.method === 'OPTIONS') return res.status(204).end();
 
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+    return res.status(405).json({ success: false, error: 'METHOD_NOT_ALLOWED' });
   }
 
+  const body = readJsonBody(req);
+  if (!body) return sendBadRequest(res, 'bn', 'Request body must be valid JSON.');
+
+  const language = resolveLanguage(body.language);
+
+  if (!isKnownPhase(body.phase)) {
+    return sendBadRequest(res, language, `phase must be one of: ${AI_PHASES.join(', ')}`);
+  }
+  const phase = body.phase;
+  const context = capText(body.context, MAX_CONTEXT_CHARS);
+
+  const config = getAiConfig();
+  if (!config) return sendNotConfigured(res, language);
+
+  if (!checkRateLimit(req, res)) return sendRateLimited(res, language);
+
+  const phaseLabel = PHASE_LABELS[phase] || phase;
+  const userMessage =
+    language === 'en'
+      ? `Current step: ${phaseLabel}\nContext: ${context}\n\nWhat advice should the farmer get at this step? Give a short and practical hint.`
+      : `বর্তমান ধাপ: ${phaseLabel}\nপ্রসঙ্গ: ${context}\n\nএই ধাপে কৃষককে কী পরামর্শ দেবেন? সংক্ষিপ্ত এবং কার্যকর হিন্ট দিন।`;
+
   try {
-    const { phase, context, language = 'bn' } = req.body;
-
-    if (!phase) {
-      return res.status(400).json({ error: 'Phase is required' });
-    }
-
-    const zai = await ZAI.create();
-
-    const systemPrompt = language === 'bn' 
-      ? `আপনি একজন বাংলাদেশী কৃষি বিশেষজ্ঞ। আপনি ধান চাষের রোগ, পোকামাকড় এবং ব্যবস্থাপনা সম্পর্কে জানেন। 
-         আপনার কাজ হলো কৃষকদের সাহায্য করা তাদের জমির সমস্যা নির্ণয় ও সমাধান করতে।
-         সংক্ষিপ্ত, কার্যকর এবং বাস্তবসম্মত পরামর্শ দিন। উত্তর বাংলায় দিন।`
-      : `You are an agricultural expert from Bangladesh. You know about rice cultivation diseases, pests, and management practices.
-         Your job is to help farmers diagnose and solve their field problems.
-         Provide concise, practical, and realistic advice. Answer in English.`;
-
-    const phaseContext: Record<string, string> = {
-      observe: 'মাঠ পর্যবেক্ষণ ও লক্ষণ অনুসন্ধান (Scouting & Symptom Observation)',
-      diagnose: 'সমস্যা চিহ্নিতকরণ ও কারণ বিশ্লেষণ (Diagnosis & Cause Analysis)',
-      measure: 'ক্ষতির মাত্রা ও অর্থনৈতিক দ্বারপ্রান্ত (Damage Assessment & ETL)',
-      think: 'পরিবেশ, আবহাওয়া ও ঝুঁকি পর্যালোচনা (Risk & Context Evaluation)',
-      act: 'সমন্বিত বালাই ব্যবস্থাপনা ও সিদ্ধান্ত (IPM & Decision Making)'
-    };
-
-    const userMessage = context 
-      ? `বর্তমান ধাপ: ${phaseContext[phase] || phase}\nপ্রসঙ্গ: ${context}\n\nএই ধাপে কৃষককে কী পরামর্শ দেবেন? সংক্ষিপ্ত এবং কার্যকর হিন্ট দিন।`
-      : `বর্তমান ধাপ: ${phaseContext[phase] || phase}\n\nএই ধাপে কৃষককে কী পরামর্শ দেবেন? সংক্ষিপ্ত এবং কার্যকর হিন্ট দিন।`;
-
-    const completion = await zai.chat.completions.create({
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userMessage }
+    const hint = await chatCompletion(
+      config,
+      [
+        { role: 'system', content: language === 'bn' ? SYSTEM_PROMPT_BN : SYSTEM_PROMPT_EN },
+        { role: 'user', content: userMessage },
       ],
-      temperature: 0.7,
-      max_tokens: 200
-    });
+      200
+    );
 
-    const hint = completion.choices[0]?.message?.content || 'ক্ষমা করবেন, এই মুহূর্তে হিন্ট দেওয়া সম্ভব হচ্ছে না।';
-
-    return res.status(200).json({ 
-      success: true, 
-      hint,
-      phase 
-    });
-
-  } catch (error: unknown) {
-    console.error('AI Hint Error:', error);
-    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-    return res.status(500).json({ 
-      error: 'Failed to generate hint',
-      details: errorMessage 
-    });
+    return res.status(200).json({ success: true, hint, phase });
+  } catch (error) {
+    console.error('[ai-hint] request failed:', error instanceof Error ? error.name : 'unknown');
+    return sendUpstreamError(res, language);
   }
 }

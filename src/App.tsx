@@ -1,37 +1,64 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { motion, AnimatePresence, type Variants } from 'motion/react';
 import { 
   Eye, Brain, Ruler, CloudSun, CheckCircle, 
   Map, Search, ThermometerSun, Wind, Droplets, 
   AlertTriangle, ShieldCheck, Leaf, Bug, Sprout, 
   ChevronRight, RotateCcw, Activity, FlaskConical, Target,
-  Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb,
+  Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb, Flame,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
-  MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2
+  MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
+  GraduationCap, ArrowRight, UserRound, Languages
 } from 'lucide-react';
-
-// --- Sound Constants ---
-const SOUND_URLS = {
-  click: 'https://unpkg.com/@notion-render/client@1.2.0/dist/assets/click.mp3',
-  walk: 'https://www.soundjay.com/footsteps/footsteps-4.mp3',
-  success: 'https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3',
-  complete: 'https://www.soundjay.com/misc/sounds/magic-chime-01.mp3',
-  think: 'https://www.soundjay.com/misc/sounds/button-10.mp3',
-  error: 'https://www.soundjay.com/misc/sounds/fail-trombone-01.mp3'
-};
-
-const playSound = (soundName: keyof typeof SOUND_URLS, enabled: boolean) => {
-  if (!enabled) return;
-  const audio = new Audio(SOUND_URLS[soundName]);
-  audio.volume = 0.4;
-  audio.play().catch(() => {});
-};
+import { getAIHint } from './ai-service';
+import { playSound } from './sound';
+import { FieldWorld } from './field-world';
+import {
+  type JourneyGameId, type JourneyStageDef, type JourneyState,
+  JOURNEY_STAGES, JOURNEY_STAGE_MAP,
+  loadJourney, recordStage, completedCount, totalXP, nextStage, isRiceDoctor, journeyLevel,
+} from './journey';
+import {
+  type UserProfile, type LearnerRole, type ExperienceLevel,
+  DEFAULT_PROFILE, loadProfile, saveProfile,
+} from './profile';
+import { speakDevice, stopDeviceSpeech } from './speech';
+import { type AppCopy, type AppLanguage, getCopy, loadLanguage, saveLanguage } from './i18n';
 
 // --- Game Tab Type ---
-type GameTab = 'diagnosis' | 'farmer';
+type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything';
+
+const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
+  diagnosis: '/games/dhaner-daktar',
+  farmer: '/games/smart-farmer',
+  anything: '/games/rice-diagnosis'
+};
+
+const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function withAppBase(path: string): string {
+  return `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}` || '/';
+}
+
+function getAppRelativePath(pathname: string): string {
+  if (APP_BASE_PATH && pathname.startsWith(`${APP_BASE_PATH}/`)) {
+    return pathname.slice(APP_BASE_PATH.length) || '/';
+  }
+  if (pathname === APP_BASE_PATH) return '/';
+  return pathname;
+}
+
+function getGameFromPath(pathname: string): GameTab {
+  pathname = getAppRelativePath(pathname);
+  if (pathname === '/games' || pathname === '/games/') return 'hub';
+  if (pathname.startsWith(GAME_ROUTES.farmer)) return 'farmer';
+  if (pathname.startsWith(GAME_ROUTES.anything)) return 'anything';
+  if (pathname.startsWith(GAME_ROUTES.diagnosis)) return 'diagnosis';
+  return 'diagnosis';
+}
 
 // --- Types & Interfaces ---
-type Phase = 'intro' | 'observe' | 'diagnose' | 'measure' | 'think' | 'act' | 'summary';
+type Phase = 'intro' | 'observe' | 'review' | 'diagnose' | 'measure' | 'think' | 'act' | 'summary';
 type Difficulty = 'easy' | 'medium' | 'hard';
 
 interface DifficultySettings {
@@ -41,6 +68,14 @@ interface DifficultySettings {
   label: string;
   description: string;
 }
+
+const SKILL_AREAS = [
+  { label: 'মাঠ পর্যবেক্ষণ', achievement: 'perfect_scout' },
+  { label: 'রোগ নির্ণয়', achievement: 'sharp_eye' },
+  { label: 'ক্ষতি পরিমাপ', achievement: 'master_surveyor' },
+  { label: 'ঝুঁকি বিশ্লেষণ', achievement: 'risk_analyst' },
+  { label: 'IPM সিদ্ধান্ত', achievement: 'ipm_strategist' },
+] as const;
 
 const DIFFICULTY_SETTINGS: Record<Difficulty, DifficultySettings> = {
   easy: {
@@ -90,17 +125,101 @@ const ACHIEVEMENTS: Achievement[] = [
   { id: 'risk_analyst', title: 'ঝুঁকি বিশ্লেষক (Risk Analyst)', description: 'পরিবেশ ও আবহাওয়ার ঝুঁকি সঠিকভাবে বুঝতে পেরেছেন।', icon: CloudSun, color: 'text-sky-500' },
   { id: 'ipm_strategist', title: 'আইপিএম বিশেষজ্ঞ (IPM Strategist)', description: 'সঠিক ও টেকসই বালাই ব্যবস্থাপনা গ্রহণ করেছেন।', icon: ShieldCheck, color: 'text-emerald-500' },
   { id: 'smart_farmer', title: 'স্মার্ট কৃষিবিদ (Smart Farmer)', description: '১০০/১০০ স্কোর নিয়ে সিমুলেশন সম্পন্ন করেছেন।', icon: Trophy, color: 'text-yellow-500' },
-  { id: 'quick_learner', title: 'দ্রুত শিক্ষার্থী (Quick Learner)', description: 'সফলভাবে সিমুলেশনটি সম্পন্ন করেছেন।', icon: Zap, color: 'text-orange-500' }
+  { id: 'quick_learner', title: 'দ্রুত শিক্ষার্থী (Quick Learner)', description: 'সফলভাবে সিমুলেশনটি সম্পন্ন করেছেন।', icon: Zap, color: 'text-orange-500' },
+  // --- Arcade achievements (unlocked via localStorage-backed arcade store) ---
+  { id: 'first_game', title: 'খেলার সূচনা (First Harvest)', description: 'আর্কেডের প্রথম মিনি-গেমটি খেলেছেন।', icon: Gamepad2, color: 'text-green-400' },
+  { id: 'perfect_quiz', title: 'জ্ঞানী কৃষক (Quiz Master)', description: 'ক্রপ কুইকফায়ারে ১০/১০ সঠিক উত্তর দিয়েছেন।', icon: Trophy, color: 'text-yellow-400' },
+  { id: 'match_expert', title: 'তীক্ষ্ণ চোখ (Match Wizard)', description: 'লক্ষণ-কারণ মিলানে নিখুঁত দক্ষতা দেখিয়েছেন।', icon: Brain, color: 'text-purple-400' },
+  { id: 'all_games', title: 'আর্কেড চ্যাম্পিয়ন (Arcade Champion)', description: 'চারটি মিনি-গেমেই অন্তত একবার খেলেছেন।', icon: Medal, color: 'text-amber-400' },
+  { id: 'streak_3', title: 'ধারাবাহিক পর্যবেক্ষক (3-Day Streak)', description: 'টানা ৩ দিন আর্কেডে খেলেছেন।', icon: Flame, color: 'text-orange-400' },
+  { id: 'streak_7', title: 'অমলিন সাধক (7-Day Streak)', description: 'টানা ৭ দিন আর্কেডে খেলেছেন — সত্যিকারের নিয়মিত পর্যবেক্ষক!', icon: Star, color: 'text-pink-400' }
 ];
 
 // --- CABI Terminology Constants ---
 const CABI_TERMS = {
   observe: "মাঠ পর্যবেক্ষণ ও লক্ষণ অনুসন্ধান (Scouting & Symptom Observation)",
   diagnose: "সমস্যা চিহ্নিতকরণ ও কারণ বিশ্লেষণ (Diagnosis & Cause Analysis)",
-  measure: "ক্ষতির মাত্রা ও অর্থনৈতিক দ্বারপ্রান্ত (Damage Assessment & ETL)",
+  measure: "ক্ষতির মাত্রা ও রোগের বিস্তার (Disease Incidence Assessment)",
   think: "পরিবেশ, আবহাওয়া ও ঝুঁকি পর্যালোচনা (Risk & Context Evaluation)",
   act: "সমন্বিত বালাই ব্যবস্থাপনা ও সিদ্ধান্ত (IPM & Decision Making)"
 };
+
+// --- Diagnosis session persistence (this browser only; never a credential) ---
+const DIAGNOSIS_SESSION_KEY = 'krishi-diagnosis-session-v1';
+const DIAGNOSIS_SESSION_VERSION = 1;
+const DIAGNOSIS_PHASES: Phase[] = ['intro', 'observe', 'review', 'diagnose', 'measure', 'think', 'act', 'summary'];
+
+const DIAGNOSIS_PHASE_LABELS: Record<Phase, { bn: string; en: string }> = {
+  intro: { bn: 'পরিচিতি', en: 'Intro' },
+  observe: { bn: 'মাঠ পর্যবেক্ষণ', en: 'Field observation' },
+  review: { bn: 'প্রমাণ পর্যালোচনা', en: 'Evidence review' },
+  diagnose: { bn: 'কারণ নির্ণয়', en: 'Cause diagnosis' },
+  measure: { bn: 'ক্ষতি পরিমাপ', en: 'Damage assessment' },
+  think: { bn: 'ঝুঁকি বিশ্লেষণ', en: 'Risk analysis' },
+  act: { bn: 'ব্যবস্থাপনা সিদ্ধান্ত', en: 'Management decision' },
+  summary: { bn: 'ফলাফল সারসংক্ষেপ', en: 'Summary' },
+};
+
+const sanitizeDiagnosisSession = (raw: unknown): GameState | null => {
+  if (!raw || typeof raw !== 'object') return null;
+  const parsed = raw as { v?: unknown; state?: unknown };
+  if (parsed.v !== DIAGNOSIS_SESSION_VERSION || !parsed.state || typeof parsed.state !== 'object') return null;
+  const state = parsed.state as Record<string, unknown>;
+  const phase = state.phase;
+  // intro/summary are never restored: a finished or fresh game starts clean.
+  if (typeof phase !== 'string' || phase === 'intro' || phase === 'summary' || !DIAGNOSIS_PHASES.includes(phase as Phase)) return null;
+  const difficulty: Difficulty = state.difficulty === 'medium' || state.difficulty === 'hard' ? state.difficulty : 'easy';
+  const score = Number(state.score);
+  const hintsUsed = Number(state.hintsUsed);
+  const findings = Array.isArray(state.findings)
+    ? state.findings.filter((item): item is string => typeof item === 'string' && item.length > 0 && item.length <= 200).slice(0, 64)
+    : [];
+  const unlockedAchievements = Array.isArray(state.unlockedAchievements)
+    ? state.unlockedAchievements.filter((item): item is string => typeof item === 'string' && ACHIEVEMENTS.some((a) => a.id === item)).slice(0, ACHIEVEMENTS.length)
+    : [];
+  return {
+    phase: phase as Phase,
+    score: Number.isFinite(score) ? Math.min(100000, Math.max(0, Math.round(score))) : 0,
+    findings,
+    unlockedAchievements,
+    difficulty,
+    hintsUsed: Number.isFinite(hintsUsed) ? Math.min(999, Math.max(0, Math.round(hintsUsed))) : 0,
+  };
+};
+
+function loadDiagnosisSession(): GameState | null {
+  try {
+    const raw = localStorage.getItem(DIAGNOSIS_SESSION_KEY);
+    if (!raw) return null;
+    return sanitizeDiagnosisSession(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+function saveDiagnosisSession(state: GameState): void {
+  try {
+    if (state.phase === 'intro' || state.phase === 'summary') {
+      localStorage.removeItem(DIAGNOSIS_SESSION_KEY);
+      return;
+    }
+    localStorage.setItem(
+      DIAGNOSIS_SESSION_KEY,
+      JSON.stringify({ v: DIAGNOSIS_SESSION_VERSION, state, updatedAt: new Date().toISOString() }),
+    );
+  } catch {
+    /* private mode — the session simply won't persist */
+  }
+}
+
+/** Utility — clears the stored diagnosis session without touching journey progress. */
+function resetDiagnosisSession(): void {
+  try {
+    localStorage.removeItem(DIAGNOSIS_SESSION_KEY);
+  } catch {
+    /* ignore */
+  }
+}
 
 const ENCYCLOPEDIA_DATA = [
   {
@@ -351,7 +470,7 @@ const VisualAidTooltip = ({ text, children }: { text: string, children: React.Re
 
 // --- Components ---
 const FarmerAvatar = ({ className = "w-12 h-12", mood = "normal" }: { className?: string, mood?: "normal" | "happy" | "sad" | "thinking" | "walking" }) => {
-  const variants = {
+  const variants: Variants = {
     normal: { y: [0, -2, 0], transition: { repeat: Infinity, duration: 2, ease: "easeInOut" } },
     walking: { y: [0, -6, 0], rotate: [-5, 5, -5], transition: { repeat: Infinity, duration: 0.4, ease: "easeInOut" } },
     happy: { y: [0, -8, 0], transition: { repeat: Infinity, duration: 0.6, ease: "easeOut" } },
@@ -400,28 +519,82 @@ const FarmerAvatar = ({ className = "w-12 h-12", mood = "normal" }: { className?
   );
 };
 
-const AvatarDialog = ({ text, mood = "normal" }: { text: string, mood?: "normal" | "happy" | "sad" | "thinking" | "walking" }) => (
-  <div className="flex items-start max-w-2xl">
-    <FarmerAvatar className="w-16 h-16" mood={mood} />
-    <motion.div 
-      initial={{ opacity: 0, x: -10, scale: 0.95 }}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      transition={{ type: "spring", stiffness: 200, damping: 20 }}
-      className="bg-green-800 px-4 py-3 rounded-2xl rounded-tl-none shadow-sm border border-yellow-500/30 relative ml-3 mt-2"
-    >
-      <div className="absolute -left-2 top-0 w-4 h-4 bg-green-800 border-l border-t border-yellow-500/30 transform -skew-x-12" />
-      <p className="text-white font-medium relative z-10 leading-relaxed">{text}</p>
-    </motion.div>
-  </div>
-);
+const AvatarDialog = ({ text, mood = "normal", autoRead = false }: { text: string, mood?: "normal" | "happy" | "sad" | "thinking" | "walking", autoRead?: boolean }) => {
+  useEffect(() => {
+    if (!autoRead) return;
+    const timer = window.setTimeout(() => speakDevice(text), 300);
+    return () => {
+      window.clearTimeout(timer);
+      stopDeviceSpeech();
+    };
+  }, [autoRead, text]);
 
-const HintButton = ({ hint, onUse, score, soundEnabled, difficulty, hintsUsed }: { hint: string, onUse: () => void, score: number, soundEnabled: boolean, difficulty: Difficulty, hintsUsed: number }) => {
+  return (
+    <div className="flex items-start max-w-2xl">
+      <FarmerAvatar className="w-16 h-16" mood={mood} />
+      <motion.div
+        initial={{ opacity: 0, x: -10, scale: 0.95 }}
+        animate={{ opacity: 1, x: 0, scale: 1 }}
+        transition={{ type: "spring", stiffness: 200, damping: 20 }}
+        className="bg-green-800 px-4 py-3 rounded-2xl rounded-tl-none shadow-sm border border-yellow-500/30 relative ml-3 mt-2"
+      >
+        <div className="absolute -left-2 top-0 w-4 h-4 bg-green-800 border-l border-t border-yellow-500/30 transform -skew-x-12" />
+        <div className="relative z-10 flex items-start gap-3">
+          <p className="text-white font-medium leading-relaxed flex-1">{text}</p>
+          <button
+            type="button"
+            onClick={() => speakDevice(text)}
+            className="shrink-0 rounded-lg p-1.5 text-yellow-300 transition hover:bg-yellow-400/15 hover:text-yellow-200"
+            title="এই নির্দেশনা আবার শুনুন"
+            aria-label="এই নির্দেশনা আবার শুনুন"
+          >
+            <Volume2 className="h-4 w-4" />
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
+// Context handed to the AI endpoint when a player asks for a hint. The built-in
+// Bengali hint is always shown first, so an AI result only upgrades it.
+const AI_PHASE_CONTEXT: Record<string, string> = {
+  observe:
+    'কৃষক বাংলাদেশে ধানের জমিতে প্রাথমিক লক্ষণ খুঁজছেন। লক্ষণ ছড়িয়ে পড়ার আগেই তা শনাক্ত করতে হবে।',
+  diagnose: 'কৃষক জমির লক্ষণ দেখেছেন এবং এখন রোগ বা পোকা শনাক্ত করতে চাইছেন।',
+  measure:
+    'কৃষককে আক্রান্ত জমির হিসাব করতে হবে এবং দমনের খরচের সঙ্গে ফসলের ক্ষতির তুলনা করতে হবে।',
+  think: 'কৃষককে আবহাওয়া ও মাঠের ঝুঁকি বিবেচনা করে সিদ্ধান্ত নিতে হবে।',
+  act: 'কৃষককে ধানের ঝুঁকি মোকাবিলার জন্য সমন্বিত বালাই ব্যবস্থাপনা (IPM) পদ্ধতি বেছে নিতে হবে।',
+};
+
+const HintButton = ({
+  hint,
+  onUse,
+  score,
+  soundEnabled,
+  difficulty,
+  hintsUsed,
+  phase,
+  context,
+}: {
+  hint: string;
+  onUse: () => void;
+  score: number;
+  soundEnabled: boolean;
+  difficulty: Difficulty;
+  hintsUsed: number;
+  phase?: string;
+  context?: string;
+}) => {
   const [show, setShow] = useState(false);
   const [used, setUsed] = useState(false);
+  const [aiHint, setAiHint] = useState<string | null>(null);
+  const [loadingAi, setLoadingAi] = useState(false);
   const settings = DIFFICULTY_SETTINGS[difficulty];
   const isExhausted = hintsUsed >= settings.maxHints && !used;
 
-  const handleUse = () => {
+  const handleUse = async () => {
     if (used) {
       setShow(!show);
       playSound('click', soundEnabled);
@@ -431,6 +604,15 @@ const HintButton = ({ hint, onUse, score, soundEnabled, difficulty, hintsUsed }:
     onUse();
     setUsed(true);
     setShow(true);
+
+    // The AI hint upgrades the built-in one. When the AI service is not
+    // configured the built-in hint simply stays.
+    if (phase && !aiHint && !loadingAi) {
+      setLoadingAi(true);
+      const answer = await getAIHint(phase, context, 'bn');
+      setLoadingAi(false);
+      if (answer) setAiHint(answer);
+    }
   };
 
   return (
@@ -465,7 +647,7 @@ const HintButton = ({ hint, onUse, score, soundEnabled, difficulty, hintsUsed }:
             className="absolute bottom-full mb-3 right-0 w-64 p-4 bg-green-800 border-2 border-yellow-500/50 rounded-2xl shadow-xl z-50 text-yellow-100 text-sm font-medium leading-relaxed"
           >
             <div className="absolute -bottom-2 right-6 w-4 h-4 bg-green-800 border-r-2 border-b-2 border-yellow-500/50 transform rotate-45" />
-            {hint}
+            {loadingAi ? 'হিন্ট তৈরি হচ্ছে...' : (aiHint ?? hint)}
           </motion.div>
         )}
       </AnimatePresence>
@@ -833,6 +1015,14 @@ const RatingModal = ({
 };
 
 // --- Smart Farmer Game 3 Tab Component ---
+const GameAnythingTab = () => (
+  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+    className="w-full h-[calc(100vh-200px)] min-h-[650px] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-yellow-500/30">
+    <iframe src={withAppBase('/games/diagnosis/game/index.html')} data-game-frame="scout" className="w-full h-full border-0"
+      title="Game-Anything: ধানের রোগ নির্ণয়" allow="fullscreen" />
+  </motion.div>
+);
+
 const SmartFarmerGame3Tab = () => {
   return (
     <motion.div 
@@ -841,7 +1031,8 @@ const SmartFarmerGame3Tab = () => {
       className="w-full h-[calc(100vh-200px)] min-h-[600px] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-yellow-500/30"
     >
       <iframe 
-        src="/smart_farmer_game_v3.html"
+        src={withAppBase('/smart_farmer_game_v3.html')}
+        data-game-frame="farmer"
         className="w-full h-full border-0"
         title="স্মার্ট কৃষক ৩.০"
         allow="fullscreen"
@@ -850,10 +1041,373 @@ const SmartFarmerGame3Tab = () => {
   );
 };
 
+const PROFILE_ROLE_LABELS: Record<LearnerRole, string> = {
+  farmer: 'কৃষক / কৃষি উদ্যোক্তা',
+  student: 'শিক্ষার্থী',
+  trainer: 'প্রশিক্ষক / পরামর্শদাতা',
+  curious: 'কৃষি সম্পর্কে আগ্রহী',
+};
+
+const PROFILE_EXPERIENCE_LABELS: Record<ExperienceLevel, string> = {
+  new: 'একদম নতুন',
+  some: 'কিছুটা অভিজ্ঞ',
+  advanced: 'অভিজ্ঞ শিক্ষার্থী',
+};
+
+const PROFILE_DIVISIONS = ['ঢাকা', 'চট্টগ্রাম', 'রাজশাহী', 'খুলনা', 'বরিশাল', 'সিলেট', 'রংপুর', 'ময়মনসিংহ'];
+
+const ProfileDialog = ({
+  isOpen,
+  profile,
+  defaultReadAloud,
+  onSave,
+  onSkip,
+  copy,
+  language,
+}: {
+  isOpen: boolean;
+  profile: UserProfile | null;
+  defaultReadAloud: boolean;
+  onSave: (profile: UserProfile) => void;
+  onSkip: () => void;
+  copy: AppCopy;
+  language: AppLanguage;
+}) => {
+  const [form, setForm] = useState<UserProfile>({ ...DEFAULT_PROFILE, readAloud: defaultReadAloud });
+
+  useEffect(() => {
+    if (isOpen) setForm({ ...(profile ?? DEFAULT_PROFILE), readAloud: profile?.readAloud ?? defaultReadAloud });
+  }, [defaultReadAloud, isOpen, profile]);
+
+  if (!isOpen) return null;
+
+  const update = <K extends keyof UserProfile>(key: K, value: UserProfile[K]) => {
+    setForm((current) => ({ ...current, [key]: value }));
+  };
+
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const name = form.name.trim().slice(0, 40);
+    if (!name) return;
+    onSave({ ...form, name });
+  };
+
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="pointer-events-none fixed inset-x-0 top-16 z-[280] flex items-start justify-center px-3 pb-3 sm:inset-0 sm:items-center sm:p-4"
+        role="region"
+        aria-labelledby="profile-dialog-title"
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 18, scale: 0.96 }}
+          className="pointer-events-auto max-h-[calc(100dvh-5.5rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-yellow-400/40 bg-gradient-to-br from-green-900 to-green-950 shadow-2xl sm:max-h-[min(85dvh,48rem)] sm:rounded-[2rem]"
+        >
+          <div className="border-b border-yellow-400/20 bg-green-800/80 p-4 sm:p-6">
+            <div className="flex items-start gap-4">
+              <div className="rounded-2xl bg-yellow-400 p-3 text-green-950"><UserRound className="h-6 w-6" /></div>
+              <div>
+                <h2 id="profile-dialog-title" className="text-2xl font-black text-white">{copy.profileTitle}</h2>
+                <p className="mt-1 text-sm leading-6 text-green-100/75">{copy.profileDescription}</p>
+              </div>
+            </div>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-yellow-200">
+              <span className="rounded-full border border-yellow-400/25 bg-yellow-400/10 px-3 py-1">{copy.storedHere}</span>
+              <span className="rounded-full border border-green-300/20 bg-green-950/40 px-3 py-1">{copy.profileBadge}</span>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:space-y-5 sm:p-6">
+            <label className="block">
+              <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileName}</span>
+              <input
+                required
+                maxLength={40}
+                value={form.name}
+                onChange={(event) => update('name', event.target.value)}
+                placeholder={copy.profileNamePlaceholder}
+                className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-white outline-none transition placeholder:text-white/35 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20"
+              />
+            </label>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block">
+                <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileRole}</span>
+                <select value={form.role} onChange={(event) => update('role', event.target.value as LearnerRole)} className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400">
+                  {Object.keys(PROFILE_ROLE_LABELS).map((value) => <option key={value} value={value}>{copy.roleLabels[value as LearnerRole]}</option>)}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileDivision}</span>
+                <select value={form.division} onChange={(event) => update('division', event.target.value)} className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400">
+                  {copy.divisions.map((division) => <option key={division} value={division}>{language === 'bn' ? `${division} বিভাগ` : division}</option>)}
+                </select>
+              </label>
+            </div>
+
+            <label className="block">
+              <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileExperience}</span>
+              <select value={form.experience} onChange={(event) => update('experience', event.target.value as ExperienceLevel)} className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400">
+                {Object.keys(PROFILE_EXPERIENCE_LABELS).map((value) => <option key={value} value={value}>{copy.experienceLabels[value as ExperienceLevel]}</option>)}
+              </select>
+            </label>
+
+            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-yellow-400/20 bg-yellow-400/10 p-4">
+              <input type="checkbox" checked={form.readAloud} onChange={(event) => update('readAloud', event.target.checked)} className="mt-1 h-4 w-4 accent-yellow-400" />
+              <span className="flex-1">
+                <span className="flex items-center gap-2 font-black text-yellow-100"><Volume2 className="h-4 w-4" /> {copy.profileReadAloud}</span>
+                <span className="mt-1 block text-xs leading-5 text-yellow-100/70">{copy.profileReadAloudDescription}</span>
+              </span>
+            </label>
+
+            <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:justify-between">
+              <button type="button" onClick={onSkip} className="rounded-xl px-4 py-3 text-sm font-bold text-white/60 transition hover:bg-white/5 hover:text-white">{copy.notNow}</button>
+              <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-black text-green-950 transition hover:bg-yellow-300 active:scale-95"><CheckCircle className="h-5 w-5" /> {copy.saveAndStart}</button>
+            </div>
+          </form>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
+// --- Rice Doctor Journey (ধানের ডাক্তার যাত্রা) ---
+
+const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLaunch: (game: Exclude<GameTab, 'hub'>) => void; copy: AppCopy }) => {
+  const [copied, setCopied] = useState(false);
+  const doneCount = completedCount(journey);
+  const riceDoctor = isRiceDoctor(journey);
+  const next = nextStage(journey);
+
+  const stageIcon: Record<JourneyGameId, React.ReactNode> = {
+    scout: <Search className="h-6 w-6" />,
+    doctor: <Wheat className="h-6 w-6" />,
+    farmer: <Sprout className="h-6 w-6" />,
+  };
+
+  const shareUrl = `${window.location.origin}${withAppBase('/games')}`;
+
+  const copyLink = () => {
+    navigator.clipboard?.writeText(shareUrl).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    }).catch(() => {});
+  };
+
+  return (
+    <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="rounded-3xl border-2 border-yellow-400/40 bg-gradient-to-br from-green-900 via-green-900 to-emerald-950 p-6 shadow-xl">
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="rounded-2xl bg-yellow-400 p-3 text-green-950"><GraduationCap className="h-7 w-7" /></div>
+            <div>
+              <h2 className="text-2xl font-black text-white">{copy.learningPath}</h2>
+              <p className="text-sm font-semibold text-yellow-200">{copy.learningPathSubtitle}</p>
+            </div>
+          </div>
+          <div className="rounded-full border border-yellow-400/40 bg-yellow-400/10 px-4 py-2 text-sm font-black text-yellow-300">{journeyLevel(journey).label} • {copy.progressCount(doneCount, JOURNEY_STAGES.length)} • {totalXP(journey)} XP</div>
+        </div>
+
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-green-950/80">
+          <div className="h-full rounded-full bg-gradient-to-r from-yellow-400 to-amber-300 transition-all duration-700" style={{ width: `${(doneCount / JOURNEY_STAGES.length) * 100}%` }} />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {JOURNEY_STAGES.map((stage) => {
+            const prog = journey.stages[stage.id];
+            const isNext = next?.id === stage.id;
+            const localized = copy.stageCopy[stage.id];
+            return (
+              <div key={stage.id} className={`flex flex-col rounded-2xl border p-4 ${prog.done ? 'border-emerald-400/60 bg-emerald-500/10' : isNext ? 'border-yellow-400 bg-yellow-400/10' : 'border-white/10 bg-green-950/50'}`}>
+                <div className="flex items-center justify-between">
+                  <div className={`rounded-xl p-2.5 ${prog.done ? 'bg-emerald-400 text-green-950' : isNext ? 'bg-yellow-400 text-green-950' : 'bg-white/10 text-white/70'}`}>{stageIcon[stage.id]}</div>
+                  <span className="text-xs font-black text-white/50">{copy.steps} {localized.step}</span>
+                </div>
+                <h3 className="mt-3 text-lg font-black text-white">{localized.title}</h3>
+                <p className="text-xs font-bold text-yellow-200">{localized.skill} • {localized.short}</p>
+                <p className="mt-1 flex-1 text-xs leading-5 text-white/70">{localized.detail}</p>
+                <div className="mt-3 flex items-center justify-between gap-2">
+                  {prog.done
+                    ? <span className="inline-flex items-center gap-1 text-xs font-black text-emerald-300"><CheckCircle className="h-4 w-4" /> {copy.completedStage(prog.bestScore)}</span>
+                    : <span className="text-xs font-bold text-white/50">{isNext ? copy.nextStage : copy.anytime}</span>}
+                  <button onClick={() => onLaunch(stage.tab)} className={`rounded-lg px-3 py-2 text-xs font-black transition ${prog.done ? 'border border-emerald-300/40 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30' : 'bg-yellow-400 text-green-950 hover:bg-yellow-300'}`}>
+                    {prog.done ? copy.replay : copy.play}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {riceDoctor && (
+          <div className="rounded-2xl border-2 border-yellow-400/60 bg-yellow-400/10 p-5 text-center">
+            <div className="mx-auto w-fit rounded-full bg-yellow-400 p-3 text-green-950"><Trophy className="h-8 w-8" /></div>
+            <h3 className="mt-3 text-xl font-black text-yellow-300">🎓 অভিনন্দন! শেখার যাত্রা সম্পন্ন</h3>
+            <p className="mt-1 text-sm text-white/80">গোয়েন্দা, নির্ণয় ও ব্যবস্থাপনা — তিনটি অনুশীলন ধাপ সম্পন্ন। মোট অভিজ্ঞতা: {totalXP(journey)} XP। এটি শুধু এই ব্রাউজারে সংরক্ষিত শেখার অগ্রগতি; কোনো পেশাগত সনদ, অনুমোদন বা বাস্তব রোগ নির্ণয়ের যোগ্যতার প্রমাণ নয়। বাস্তব মাঠে CABI প্রোটোকল ও স্থানীয় DAE/BRRI পরামর্শ অনুসরণ করুন।</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-800 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-700"><Share2 className="h-4 w-4" /> Facebook-এ গর্ব করে শেয়ার করুন</a>
+              <button onClick={copyLink} className="rounded-xl border border-yellow-400/40 bg-yellow-400/10 px-4 py-3 text-sm font-bold text-yellow-200 transition hover:bg-yellow-400/20">{copied ? 'লিংক কপি হয়েছে ✓' : 'লিংক কপি করুন'}</button>
+            </div>
+          </div>
+        )}
+
+        {!riceDoctor && next && (
+          <p className="text-center text-xs text-white/60">{copy.recommendation(copy.stageCopy[next.id].title, copy.stageCopy[next.id].skill)}</p>
+        )}
+      </div>
+    </motion.section>
+  );
+};
+
+const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyGameId; score: number; next: JourneyStageDef | null }; onNext: (game: Exclude<GameTab, 'hub'>) => void; onDismiss: () => void }) => {
+  const stage = JOURNEY_STAGE_MAP[toast.stageId];
+  return (
+    <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-yellow-400/50 bg-green-900/95 p-4 shadow-2xl backdrop-blur">
+      <div className="flex items-start gap-3">
+        <div className="rounded-xl bg-emerald-400 p-2 text-green-950"><CheckCircle className="h-5 w-5" /></div>
+        <div className="flex-1">
+          <p className="text-sm font-black text-white">✅ {stage.short} ধাপ সম্পন্ন — {stage.title}</p>
+          <p className="text-xs font-bold text-yellow-200">সেরা স্কোর সংরক্ষিত: {toast.score} XP • অগ্রগতি গেম হাবে দেখা যাবে</p>
+          {toast.next ? (
+            <button onClick={() => onNext(toast.next.tab)} className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-yellow-400 px-3 py-2 text-xs font-black text-green-950 transition hover:bg-yellow-300">
+              পরবর্তী ধাপ: {toast.next.title} <ArrowRight className="h-4 w-4" />
+            </button>
+          ) : (
+            <p className="mt-2 text-xs font-black text-yellow-300">🎓 তিন ধাপই সম্পন্ন — আপনি এখন ধানের ডাক্তার! গেম হাবে সার্টিফিকেট দেখুন।</p>
+          )}
+        </div>
+        <button onClick={onDismiss} className="rounded-lg p-1 text-white/60 transition hover:text-white" aria-label="বন্ধ করুন"><X className="h-4 w-4" /></button>
+      </div>
+    </motion.div>
+  );
+};
+
+const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession, onRestartSession }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy; language: AppLanguage; diagnosisSession: GameState | null; onRestartSession: () => void }) => {
+  const doneCount = completedCount(journey);
+  const next = nextStage(journey);
+  const level = journeyLevel(journey);
+
+  return (
+    <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-5xl space-y-5 py-2">
+      <div className="grid gap-4 lg:grid-cols-[1.35fr_.65fr]">
+        <div className="rounded-[2rem] border border-yellow-400/35 bg-gradient-to-br from-green-800 via-green-900 to-emerald-950 p-6 shadow-xl sm:p-8">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-yellow-200"><GraduationCap className="h-4 w-4" /> {copy.homeEyebrow}</div>
+          <h1 className="max-w-2xl text-3xl font-black leading-tight text-white sm:text-4xl">{profile ? copy.homeTitleNamed(profile.name) : copy.homeTitle}</h1>
+          <p className="mt-3 max-w-2xl text-sm leading-7 text-green-100/80 sm:text-base">{copy.homeDescription}</p>
+          {next && (
+            <button onClick={() => onLaunch(next.tab)} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-black text-green-950 shadow-lg transition hover:bg-yellow-300 active:scale-95">
+              {doneCount === 0 ? copy.startFirst : copy.nextStep(copy.stageCopy[next.id].short)} <ArrowRight className="h-5 w-5" />
+            </button>
+          )}
+          {!next && <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-400/15 px-4 py-3 text-sm font-black text-emerald-200"><Trophy className="h-5 w-5" /> {copy.completedPath}</div>}
+        </div>
+
+        <div className="rounded-[2rem] border border-green-300/20 bg-green-900/70 p-6 shadow-xl sm:p-8">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-yellow-300">{copy.progress}</p>
+              <p className="mt-2 text-4xl font-black text-white">{doneCount}<span className="text-xl text-white/45"> / ৩ {copy.steps}</span></p>
+            </div>
+            <div className="rounded-2xl bg-yellow-400/15 p-3 text-yellow-300"><Target className="h-7 w-7" /></div>
+          </div>
+          <div className="mt-6 h-2.5 overflow-hidden rounded-full bg-green-950/80"><div className="h-full rounded-full bg-gradient-to-r from-yellow-400 to-amber-300 transition-all duration-700" style={{ width: `${(doneCount / JOURNEY_STAGES.length) * 100}%` }} /></div>
+          <p className="mt-4 text-sm leading-6 text-white/65">{copy.xpStored(totalXP(journey))}</p>
+          <p className="mt-1 text-xs font-bold text-yellow-300/90">{level.label} — {level.description}</p>
+        </div>
+      </div>
+
+      {diagnosisSession && (
+        <div className="flex flex-col gap-4 rounded-3xl border border-emerald-400/40 bg-emerald-500/10 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-3">
+            <div className="shrink-0 rounded-2xl bg-emerald-400/20 p-3 text-emerald-300"><Microscope className="h-6 w-6" /></div>
+            <div className="min-w-0">
+              <p className="text-xs font-black uppercase tracking-[0.14em] text-emerald-300">
+                {language === 'bn' ? 'চলমান সিমুলেশন সেশন' : 'Ongoing simulation session'}
+              </p>
+              <p className="mt-1 text-sm font-black text-white">
+                {copy.diagnosis} — {DIAGNOSIS_PHASE_LABELS[diagnosisSession.phase][language === 'bn' ? 'bn' : 'en']}
+              </p>
+              <p className="mt-0.5 text-xs leading-5 text-white/65">
+                {language === 'bn' ? 'স্কোর' : 'Score'} {diagnosisSession.score} · {DIFFICULTY_SETTINGS[diagnosisSession.difficulty].label} · {diagnosisSession.findings.length} {language === 'bn' ? 'টি প্রমাণ' : 'evidence items'} · {language === 'bn' ? 'হিন্ট' : 'Hints'} {diagnosisSession.hintsUsed}
+              </p>
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={onRestartSession}
+              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-black text-white/80 transition hover:bg-white/10"
+            >
+              {language === 'bn' ? 'নতুন করে শুরু' : 'Start over'}
+            </button>
+            <button
+              type="button"
+              onClick={() => onLaunch('diagnosis')}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-yellow-400 px-4 py-2.5 text-xs font-black text-green-950 transition hover:bg-yellow-300"
+            >
+              {language === 'bn' ? 'চালিয়ে যান' : 'Continue'} <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <JourneyCard journey={journey} onLaunch={onLaunch} copy={copy} />
+
+      <div className="flex flex-col gap-3 rounded-2xl border border-green-300/20 bg-green-900/45 p-4 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between">
+        <span><b className="text-yellow-200">{copy.simpleRule.split(':')[0]}:</b>{copy.simpleRule.split(':').slice(1).join(':')}</span>
+        <span className="text-xs text-white/45">{copy.fieldNote}</span>
+      </div>
+    </motion.section>
+  );
+};
+
 export default function App() {
-  const [showSplash, setShowSplash] = useState(true);
-  const [activeGame, setActiveGame] = useState<GameTab>('diagnosis');
-  const [gameState, setGameState] = useState<GameState>({
+  const [showSplash, setShowSplash] = useState(() => getAppRelativePath(window.location.pathname) === '/' || getAppRelativePath(window.location.pathname) === '/index.html');
+  const [activeGame, setActiveGame] = useState<GameTab>(() => getGameFromPath(window.location.pathname));
+  const [profile, setProfile] = useState<UserProfile | null>(() => loadProfile());
+  const [showProfileDialog, setShowProfileDialog] = useState(false);
+  const [profilePrompted, setProfilePrompted] = useState(false);
+  const [readAloudEnabled, setReadAloudEnabled] = useState(() => loadProfile()?.readAloud ?? true);
+  const [language, setLanguage] = useState<AppLanguage>(() => loadLanguage());
+  const copy = getCopy(language);
+
+  const navigateToGame = useCallback((game: GameTab) => {
+    const nextPath = withAppBase(game === 'hub' ? '/games' : GAME_ROUTES[game]);
+    if (window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
+    setActiveGame(game);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  useEffect(() => {
+    const syncRoute = () => setActiveGame(getGameFromPath(window.location.pathname));
+    window.addEventListener('popstate', syncRoute);
+    return () => window.removeEventListener('popstate', syncRoute);
+  }, []);
+
+  useEffect(() => {
+    const titles: Record<GameTab, string> = {
+      hub: 'কৃষি শেখার গেম হাব | KrishiAI',
+      diagnosis: 'ধানের ডাক্তার সিমুলেশন | KrishiAI',
+      farmer: 'স্মার্ট কৃষক ৩.০ | KrishiAI',
+      anything: 'ধানের মাঠ গোয়েন্দা | KrishiAI'
+    };
+    document.title = titles[activeGame];
+  }, [activeGame]);
+
+  useEffect(() => {
+    if (!showSplash && !profile && !profilePrompted) {
+      setProfilePrompted(true);
+      setShowProfileDialog(true);
+    }
+  }, [profile, profilePrompted, showSplash]);
+
+  // Restore a validated in-progress diagnosis session (or start fresh).
+  const [gameState, setGameState] = useState<GameState>(() => loadDiagnosisSession() ?? {
     phase: 'intro',
     score: 0,
     findings: [],
@@ -866,10 +1420,194 @@ export default function App() {
   const [isEncyclopediaOpen, setIsEncyclopediaOpen] = useState(false);
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [userRating, setUserRating] = useState<RatingData | null>(null);
+  const [journey, setJourney] = useState<JourneyState>(loadJourney);
+  const [journeyToast, setJourneyToast] = useState<{ stageId: JourneyGameId; score: number; next: JourneyStageDef | null } | null>(null);
+  const journeyRef = useRef<JourneyState>(journey);
+
+  useEffect(() => { journeyRef.current = journey; }, [journey]);
+
+  // Mirror the diagnosis session to localStorage; intro/summary clear it.
+  useEffect(() => { saveDiagnosisSession(gameState); }, [gameState]);
+
+  /** Record only an explicitly passed learning stage; progress is local, not a credential. */
+  const completeStage = useCallback((id: JourneyGameId, score: number, passed: boolean) => {
+    if (!passed) return;
+    const wasDone = journeyRef.current.stages[id]?.done ?? false;
+    const updated = recordStage(id, score, passed);
+    journeyRef.current = updated;
+    setJourney(updated);
+    if (!wasDone) setJourneyToast({ stageId: id, score: updated.stages[id].bestScore, next: nextStage(updated) });
+  }, []);
+
+  // Accept completion only from the exact same-origin iframe that owns that game.
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return;
+      const d = e.data as {
+        type?: unknown; version?: unknown; game?: unknown; score?: unknown;
+        passed?: unknown; correct?: unknown; correctAnswers?: unknown;
+      } | null;
+      if (!d || d.type !== 'krishi-journey' || d.version !== 1) return;
+      if (d.game !== 'scout' && d.game !== 'farmer') return;
+      const selector = d.game === 'scout'
+        ? 'iframe[data-game-frame="scout"]'
+        : 'iframe[data-game-frame="farmer"]';
+      const frame = document.querySelector<HTMLIFrameElement>(selector);
+      if (!frame || e.source !== frame.contentWindow || d.passed !== true) return;
+      if (d.game === 'scout' && d.correct !== true) return;
+      if (d.game === 'farmer' && (!Number.isInteger(d.correctAnswers) || Number(d.correctAnswers) < 1)) return;
+      if (typeof d.score !== 'number' || !Number.isInteger(d.score) || d.score < 0 || d.score > 1000) return;
+      completeStage(d.game, Math.min(100, d.score), true);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [completeStage]);
+
+  // The React diagnosis simulation records a completed summary as a passed practice stage.
+  useEffect(() => {
+    if (gameState.phase === 'summary') completeStage('doctor', Math.round((gameState.score / (100 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)) * 100), true);
+  }, [gameState.phase, gameState.score, completeStage]);
+
+  useEffect(() => {
+    if (!journeyToast) return;
+    const t = window.setTimeout(() => setJourneyToast(null), 15000);
+    return () => window.clearTimeout(t);
+  }, [journeyToast]);
+
+  useEffect(() => {
+    if (showSplash || showProfileDialog || !readAloudEnabled) return;
+    const text = activeGame === 'hub'
+      ? copy.homeDescription
+      : activeGame === 'farmer'
+        ? 'স্মার্ট কৃষক তিন পয়েন্ট শূন্য। পরিস্থিতি পড়ুন, সিদ্ধান্ত নিন এবং ফলাফল থেকে শিখুন।'
+        : activeGame === 'anything'
+          ? 'ধানের মাঠ গোয়েন্দা। লক্ষণ দেখুন, বর্ণনা পড়ুন ও শুনুন, তারপর সবচেয়ে সম্ভাব্য সমস্যা শনাক্ত করুন।'
+          : gameState.phase === 'intro'
+            ? 'ধানের ডাক্তার সিমুলেশন। পাঁচটি ধাপে পর্যবেক্ষণ, নির্ণয়, পরিমাপ, ঝুঁকি বিশ্লেষণ এবং আইপিএম সিদ্ধান্ত অনুশীলন করুন।'
+            : '';
+    if (!text) return;
+    const timer = window.setTimeout(() => speakDevice(text, language === 'bn' ? 'bn-BD' : 'en-US'), 450);
+    return () => {
+      window.clearTimeout(timer);
+      stopDeviceSpeech();
+    };
+  }, [activeGame, copy, gameState.phase, language, readAloudEnabled, showProfileDialog, showSplash]);
+
+  useEffect(() => () => stopDeviceSpeech(), []);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
   }, []);
+
+  const handleProfileSave = useCallback((nextProfile: UserProfile) => {
+    saveProfile(nextProfile);
+    setProfile(nextProfile);
+    setReadAloudEnabled(nextProfile.readAloud);
+    setShowProfileDialog(false);
+  }, []);
+
+  const shareGameResult = useCallback(async (state: GameState) => {
+    const title = 'ধানের ডাক্তার — খেলার ফলাফল';
+    const skills = [
+      ['মাঠ পর্যবেক্ষণ', 'perfect_scout'], ['রোগ নির্ণয়', 'sharp_eye'],
+      ['ক্ষতি পরিমাপ', 'master_surveyor'], ['ঝুঁকি বিশ্লেষণ', 'risk_analyst'],
+      ['IPM সিদ্ধান্ত', 'ipm_strategist'],
+    ] as const;
+    const demonstrated = skills.filter(([, id]) => state.unlockedAchievements.includes(id)).map(([label]) => label);
+    const skillText = demonstrated.length ? demonstrated.join(' • ') : 'আরও অনুশীলনের সুযোগ আছে';
+    const maxScore = 100 * DIFFICULTY_SETTINGS[state.difficulty].multiplier;
+    const text = `আমি KrishiAI-এর ধানের ডাক্তার সিমুলেশন সম্পন্ন করেছি। স্কোর: ${state.score}/${maxScore}। এই খেলায় দেখানো দক্ষতা: ${skillText}। আপনিও খেলুন: ${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
+    const url = `${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200; canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      const gradient = ctx.createLinearGradient(0, 0, 1200, 630);
+      gradient.addColorStop(0, '#052e22'); gradient.addColorStop(1, '#14532d');
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1200, 630);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(64, 64, 10, 500);
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('KRISHIAI • GAME RESULT', 108, 112);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.fillText('ধানের ডাক্তার', 108, 202);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('সিমুলেশন সম্পন্ন', 108, 250);
+      ctx.fillStyle = '#facc15'; ctx.font = 'bold 112px sans-serif'; ctx.fillText(String(state.score), 108, 405);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(`/ ${maxScore}`, 310, 405);
+      ctx.fillStyle = '#d1fae5'; ctx.font = '26px sans-serif'; ctx.fillText('স্কোর', 110, 450);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 27px sans-serif'; ctx.fillText('এই খেলায় প্রদর্শিত দক্ষতা', 600, 330);
+      ctx.font = '24px sans-serif';
+      skills.forEach(([label, id], index) => {
+        const y = 380 + index * 43;
+        const earned = state.unlockedAchievements.includes(id);
+        ctx.fillStyle = earned ? '#86efac' : '#94a3b8';
+        ctx.fillText(`${earned ? '✓' : '○'}  ${label}`, 600, y);
+      });
+      ctx.fillStyle = '#bbf7d0'; ctx.font = '22px sans-serif'; ctx.fillText('খেলুন • শিখুন • মাঠে যাচাই করুন', 108, 555);
+      ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif'; ctx.fillText('game.krishiai.live', 930, 585);
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Image export failed')), 'image/png'));
+      const file = new File([blob], 'krishiai-game-result.png', { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+        await navigator.share({ title, text, url, files: [file] });
+        return;
+      }
+      const imageUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = imageUrl; link.download = 'krishiai-game-result.png'; link.click();
+      window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1500);
+      if (navigator.share) await navigator.share({ title, text, url });
+      else {
+        await navigator.clipboard.writeText(text);
+        window.alert(language === 'bn' ? 'ফলাফলের ছবি ডাউনলোড হয়েছে এবং শেয়ার লেখা কপি হয়েছে।' : 'Result image downloaded and share text copied.');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      try { await navigator.clipboard.writeText(text); window.alert(language === 'bn' ? 'শেয়ার লেখা কপি হয়েছে।' : 'Share text copied.'); }
+      catch { window.prompt(language === 'bn' ? 'শেয়ার লেখা কপি করুন:' : 'Copy share text:', text); }
+    }
+  }, [language]);
+
+  const handleShare = useCallback(async () => {
+    const shareData = {
+      title: 'KrishiAI Game Hub',
+      text: 'ধানের রোগ-পোকা চিনুন, মাঠ পর্যবেক্ষণ ও সঠিক কৃষি সিদ্ধান্ত অনুশীলন করুন।',
+      url: `${window.location.origin}${withAppBase('/games')}`,
+    };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        return;
+      }
+      await navigator.clipboard.writeText(shareData.url);
+      window.alert(language === 'bn' ? 'লিংক কপি হয়েছে। এখন শেয়ার করতে পারবেন।' : 'Link copied. You can share it now.');
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      try {
+        await navigator.clipboard.writeText(shareData.url);
+        window.alert(language === 'bn' ? 'লিংক কপি হয়েছে।' : 'Link copied.');
+      } catch {
+        window.prompt(language === 'bn' ? 'এই লিংকটি কপি করুন:' : 'Copy this link:', shareData.url);
+      }
+    }
+  }, [language]);
+
+  const toggleReadAloud = useCallback(() => {
+    const nextValue = !readAloudEnabled;
+    setReadAloudEnabled(nextValue);
+    if (profile) {
+      const nextProfile = { ...profile, readAloud: nextValue };
+      saveProfile(nextProfile);
+      setProfile(nextProfile);
+    }
+    if (nextValue) {
+      speakDevice(
+        language === 'bn'
+          ? 'ডিভাইসের পড়ে শোনানোর সুবিধা চালু হয়েছে। এখন থেকে গুরুত্বপূর্ণ নির্দেশনা নিজে থেকেই শোনা যাবে।'
+          : 'Device read-aloud is now on. Important guidance will be spoken automatically.',
+        language === 'bn' ? 'bn-BD' : 'en-US',
+      );
+    } else {
+      stopDeviceSpeech();
+    }
+  }, [language, profile, readAloudEnabled]);
 
   const handleShowRating = useCallback((rating: RatingData) => {
     setUserRating(rating);
@@ -882,7 +1620,7 @@ export default function App() {
     if (achievement) {
       playSound('success', soundEnabled);
       setShowAchievement(achievement);
-      setGameState(prev => ({
+      setGameState(prev => prev.unlockedAchievements.includes(id) ? prev : ({
         ...prev,
         unlockedAchievements: [...prev.unlockedAchievements, id]
       }));
@@ -890,13 +1628,13 @@ export default function App() {
     }
   };
 
-  const updatePhase = (newPhase: Phase) => {
+  const updatePhase = (newPhase: Phase, scoreAfterCompletion = gameState.score) => {
     playSound('complete', soundEnabled);
     setGameState(prev => ({ ...prev, phase: newPhase }));
     
     if (newPhase === 'summary') {
       unlockAchievement('quick_learner');
-      if (gameState.score >= 100) {
+      if (scoreAfterCompletion >= 100 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier) {
         unlockAchievement('smart_farmer');
       }
     }
@@ -919,12 +1657,16 @@ export default function App() {
 
   const resetGame = () => {
     playSound('click', soundEnabled);
+    resetDiagnosisSession();
     setGameState({ phase: 'intro', score: 0, findings: [], unlockedAchievements: [], difficulty: 'easy', hintsUsed: 0 });
   };
 
   const setDifficulty = (difficulty: Difficulty) => {
     setGameState(prev => ({ ...prev, difficulty }));
   };
+
+  // A live or restored in-progress session, surfaced as a "Continue" card on the hub.
+  const diagnosisSession: GameState | null = gameState.phase === 'intro' || gameState.phase === 'summary' ? null : gameState;
 
   return (
     <div className="min-h-screen bg-green-950 text-white font-sans selection:bg-yellow-300 selection:text-green-950">
@@ -933,12 +1675,33 @@ export default function App() {
         {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
       </AnimatePresence>
 
+      {/* Journey completion toast */}
+      <AnimatePresence>
+        {journeyToast && (
+          <JourneyToast
+            toast={journeyToast}
+            onNext={(game) => { setJourneyToast(null); navigateToGame(game); }}
+            onDismiss={() => setJourneyToast(null)}
+          />
+        )}
+      </AnimatePresence>
+
       {/* Rating Modal */}
       <RatingModal 
         isOpen={showRatingModal} 
         onClose={() => setShowRatingModal(false)}
         score={gameState.score}
         onShowRating={handleShowRating}
+      />
+
+      <ProfileDialog
+        isOpen={showProfileDialog}
+        profile={profile}
+        defaultReadAloud={readAloudEnabled}
+        onSave={handleProfileSave}
+        onSkip={() => setShowProfileDialog(false)}
+        copy={copy}
+        language={language}
       />
 
       {/* Achievement Notification */}
@@ -963,127 +1726,184 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Main Header with Game Tabs */}
-      <header className="bg-gradient-to-r from-green-900 via-green-800 to-green-900 border-b-4 border-yellow-500/30 sticky top-0 z-50 shadow-xl">
-        <div className="max-w-6xl mx-auto px-4">
-          {/* Logo and Title Row */}
-          <div className="h-16 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="bg-yellow-500 text-green-950 p-2 rounded-xl shadow-lg">
-                <Wheat className="w-6 h-6" />
-              </div>
-              <div>
-                <span className="text-yellow-400 font-black text-xl italic">স্মার্ট কৃষক</span>
-                <span className="text-white/60 text-sm ml-2">কৃষি শিক্ষা প্ল্যাটফর্ম</span>
-              </div>
-            </div>
-            
-            <div className="flex items-center gap-3">
-              <button 
-                onClick={() => {
-                  playSound('click', soundEnabled);
-                  setIsEncyclopediaOpen(true);
-                }}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-green-700 text-yellow-400 hover:bg-green-600 transition-colors font-bold border border-yellow-500/30 shadow-lg"
-              >
-                <BookOpen className="w-5 h-5" />
-                <span className="hidden sm:inline">এনসাইক্লোপিডিয়া</span>
-              </button>
-              <button 
-                onClick={() => setSoundEnabled(!soundEnabled)}
-                className="p-2 rounded-xl bg-green-700 hover:bg-green-600 transition-colors text-yellow-400 border border-yellow-500/30 shadow-lg"
-                title={soundEnabled ? "শব্দ বন্ধ করুন" : "শব্দ চালু করুন"}
-              >
-                {soundEnabled ? <Volume2 className="w-5 h-5" /> : <VolumeX className="w-5 h-5" />}
-              </button>
-            </div>
-          </div>
-          
-          {/* Game Tabs */}
-          <div className="flex gap-2 pb-3 overflow-x-auto flex-nowrap scrollbar-hide">
+      {/* Reader-first shell: compact, non-sticky navigation leaves the full viewport for learning. */}
+      <header className="relative z-20 border-b border-white/10 bg-green-950/95 shadow-lg">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2 sm:px-5 lg:flex-row lg:items-center lg:justify-between lg:gap-5 lg:py-3">
+          <div className="flex min-w-0 items-center justify-between gap-3">
             <button
-              onClick={() => { playSound('click', soundEnabled); setActiveGame('diagnosis'); }}
-              className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 whitespace-nowrap min-w-fit
-                ${activeGame === 'diagnosis' 
-                  ? 'bg-yellow-500 text-green-950 shadow-[0_4px_20px_rgba(250,204,21,0.4)] scale-105' 
-                  : 'bg-green-700/50 text-white/70 hover:bg-green-700 hover:text-white border border-white/10'}
-              `}
+              type="button"
+              onClick={() => navigateToGame('hub')}
+              className="flex min-w-0 items-center gap-2.5 rounded-xl text-left outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-green-950"
+              aria-label="KrishiAI Game Hub"
             >
-              <Gamepad2 className="w-5 h-5" />
-              <span>ধানের ডাক্তার সিমুলেশন</span>
-            </button>
-            <button
-              onClick={() => { playSound('click', soundEnabled); setActiveGame('farmer'); }}
-              className={`flex items-center gap-3 px-5 py-3 rounded-xl font-bold text-sm transition-all transform active:scale-95 whitespace-nowrap min-w-fit
-                ${activeGame === 'farmer' 
-                  ? 'bg-yellow-500 text-green-950 shadow-[0_4px_20px_rgba(250,204,21,0.4)] scale-105' 
-                  : 'bg-green-700/50 text-white/70 hover:bg-green-700 hover:text-white border border-white/10'}
-              `}
-            >
-              <Sprout className="w-5 h-5" />
-              <span>স্মার্ট কৃষক ৩.০</span>
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400 text-green-950 shadow-md">
+                <Wheat className="h-5 w-5" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-base font-black leading-tight tracking-tight text-yellow-300 sm:text-lg">{copy.brandName}</span>
+                <span className="block truncate text-[11px] leading-tight text-white/55 sm:text-xs">{copy.brandDescriptor}</span>
+              </span>
             </button>
 
-            {/* Score Display in Header */}
+            <div className="flex shrink-0 items-center gap-1.5 lg:order-3 lg:gap-2">
+              <button
+                type="button"
+                onClick={() => { playSound('click', soundEnabled); setShowProfileDialog(true); }}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+                title={copy.profile}
+                aria-label={copy.profile}
+              >
+                <UserRound className="h-4 w-4" />
+                <span className="hidden max-w-24 truncate xl:inline">{profile?.name ?? copy.profile}</span>
+              </button>
+              <button
+                type="button"
+                onClick={handleShare}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-yellow-400/30 bg-yellow-400/10 text-yellow-200 transition hover:bg-yellow-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+                title={language === 'bn' ? 'গেমটি শেয়ার করুন' : 'Share this game'}
+                aria-label={language === 'bn' ? 'গেমটি শেয়ার করুন' : 'Share this game'}
+              >
+                <Share2 className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={toggleReadAloud}
+                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 ${readAloudEnabled ? 'border-yellow-400/40 bg-yellow-400/10 text-yellow-200' : 'border-white/10 bg-white/5 text-white/75 hover:bg-white/10'}`}
+                title={readAloudEnabled ? copy.readAloudOff : copy.readAloudOn}
+                aria-label={readAloudEnabled ? copy.readAloudOff : copy.readAloudOn}
+                aria-pressed={readAloudEnabled}
+              >
+                {readAloudEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                <span className="hidden xl:inline">{readAloudEnabled ? copy.readAloudOn : copy.readAloudOff}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextLanguage: AppLanguage = language === 'bn' ? 'en' : 'bn';
+                  playSound('click', soundEnabled);
+                  stopDeviceSpeech();
+                  setLanguage(nextLanguage);
+                  saveLanguage(nextLanguage);
+                }}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+                title={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'}
+                aria-label={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'}
+              >
+                <Languages className="h-4 w-4" />
+                <span className="hidden sm:inline">{copy.languageButton}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => { playSound('click', soundEnabled); setIsEncyclopediaOpen(true); }}
+                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+                title={copy.encyclopedia}
+                aria-label={copy.encyclopedia}
+              >
+                <BookOpen className="h-4 w-4" />
+                <span className="hidden sm:inline">{copy.encyclopedia}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setSoundEnabled(!soundEnabled)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/75 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+                title={soundEnabled ? "শব্দ বন্ধ করুন" : "শব্দ চালু করুন"}
+                aria-label={soundEnabled ? "শব্দ বন্ধ করুন" : "শব্দ চালু করুন"}
+              >
+                {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+              </button>
+            </div>
+          </div>
+
+          <nav aria-label="গেম নেভিগেশন" className="scrollbar-hide -mx-1 flex min-w-0 items-center gap-1.5 overflow-x-auto px-1 pb-0.5 lg:order-2 lg:mx-0 lg:flex-1 lg:justify-center lg:gap-2 lg:overflow-visible">
+            {([
+              { id: 'hub' as const, label: copy.hub, icon: Gamepad2 },
+              { id: 'diagnosis' as const, label: copy.diagnosis, icon: Microscope },
+              { id: 'farmer' as const, label: copy.farmer, icon: Sprout },
+              { id: 'anything' as const, label: copy.scout, icon: Eye },
+            ]).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => { playSound('click', soundEnabled); navigateToGame(item.id); }}
+                aria-current={activeGame === item.id ? 'page' : undefined}
+                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-1 focus-visible:ring-offset-green-950 ${activeGame === item.id ? 'border-yellow-300 bg-yellow-400 text-green-950 shadow-sm' : 'border-white/10 bg-white/[0.04] text-white/75 hover:border-white/20 hover:bg-white/10 hover:text-white'}`}
+              >
+                <item.icon className="h-4 w-4" />
+                <span>{item.label}</span>
+              </button>
+            ))}
             {activeGame === 'diagnosis' && gameState.phase !== 'intro' && (
-              <div className="flex items-center gap-2 ml-auto px-4 py-2 bg-yellow-500/20 border border-yellow-500/30 rounded-xl whitespace-nowrap">
-                <Trophy className="w-4 h-4 text-yellow-400" />
-                <span className="text-yellow-400 font-black text-sm">{gameState.score}</span>
-                <span className="text-yellow-400/60 text-xs">পয়েন্ট</span>
+              <div className="ml-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-yellow-400/20 bg-yellow-400/10 px-3 text-xs font-bold text-yellow-200 lg:ml-0">
+                <Trophy className="h-4 w-4" />
+                <span>{gameState.score}</span>
+                <span className="text-yellow-100/65">পয়েন্ট</span>
               </div>
             )}
-          </div>
+          </nav>
         </div>
-        
-        {/* Progress Indicator for Diagnosis Game */}
+
         {activeGame === 'diagnosis' && gameState.phase !== 'intro' && (
-          <div className="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center text-xs sm:text-sm overflow-x-auto border-t border-white/10">
-            {['observe', 'diagnose', 'measure', 'think', 'act'].map((p, i) => {
-              const phases = ['observe', 'diagnose', 'measure', 'think', 'act'];
-              const currentIndex = phases.indexOf(gameState.phase);
-              const isPast = i < currentIndex;
-              const isCurrent = p === gameState.phase;
-              
-              return (
-                <div key={p} className={`flex items-center gap-2 whitespace-nowrap ${isCurrent ? 'text-yellow-400 font-bold' : isPast ? 'text-yellow-500' : 'text-white/40'}`}>
-                  <div className={`w-6 h-6 rounded-full flex items-center justify-center border-2 ${isCurrent ? 'border-yellow-400 bg-yellow-500/20' : isPast ? 'border-yellow-500 bg-yellow-500 text-green-950' : 'border-white/30'}`}>
-                    {isPast ? <CheckCircle className="w-4 h-4" /> : i + 1}
+          <div className="border-t border-white/[0.07] bg-black/10">
+            <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2 text-[11px] sm:justify-center sm:gap-4 sm:px-5 sm:text-xs">
+              {['observe', 'diagnose', 'measure', 'think', 'act'].map((phase, i) => {
+                const phases = ['observe', 'diagnose', 'measure', 'think', 'act'];
+                // 'review' belongs to the observation step and 'summary' to the last step —
+                // mapping them keeps the indicator from resetting to index -1.
+                const indicatorPhase = gameState.phase === 'review' ? 'observe' : gameState.phase === 'summary' ? 'act' : gameState.phase;
+                const currentIndex = phases.indexOf(indicatorPhase);
+                const isPast = i < currentIndex;
+                const isCurrent = indicatorPhase === phase;
+                return (
+                  <div key={phase} className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap ${isCurrent ? 'font-bold text-yellow-300' : isPast ? 'text-emerald-300' : 'text-white/40'}`}>
+                    <span className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${isCurrent ? 'border-yellow-300 bg-yellow-300/15' : isPast ? 'border-emerald-300 bg-emerald-300/15' : 'border-white/20'}`}>
+                      {isPast ? <CheckCircle className="h-3 w-3" /> : i + 1}
+                    </span>
+                    <span className="capitalize">{phase}</span>
+                    {i < 4 && <span className={`ml-1 h-px w-3 sm:w-7 ${isPast ? 'bg-emerald-300/70' : 'bg-white/15'}`} />}
                   </div>
-                  <span className="hidden sm:inline capitalize">{p}</span>
-                  {i < 4 && <div className={`w-4 sm:w-8 h-0.5 ${isPast ? 'bg-yellow-500' : 'bg-white/20'}`} />}
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
       </header>
 
-      <main className="max-w-6xl mx-auto p-4 sm:p-6 lg:p-8">
-        <AnimatePresence mode="wait">
-          {activeGame === 'farmer' && <SmartFarmerGame3Tab key="farmer-game" />}
-          {activeGame === 'diagnosis' && (
+      <main id="main-content" className="mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9">
+        {/* Keep every game mounted and toggle visibility with CSS: in-game session state
+            survives tab switches — the iframe games keep their live DOM for reload resume,
+            and the React diagnosis keeps its phase UI. */}
+        <div className={activeGame === 'farmer' ? '' : 'hidden'}>
+          <SmartFarmerGame3Tab key="farmer-game" />
+        </div>
+        <div className={activeGame === 'anything' ? '' : 'hidden'}>
+          <GameAnythingTab key="game-anything" />
+        </div>
+        <div className={activeGame === 'hub' ? '' : 'hidden'}>
+          <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} />
+        </div>
+        <div className={activeGame === 'diagnosis' ? '' : 'hidden'}>
             <>
-              {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} />}
-              {gameState.phase === 'observe' && <PhaseObserve key="observe" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('diagnose'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'measure' && <PhaseMeasure key="measure" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'think' && <PhaseThink key="think" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'act' && <PhaseAct key="act" soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary'); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} />}
+              {gameState.phase !== 'intro' && <DiagnosisProgressDrawer state={gameState} />}
+              {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} experience={profile?.experience ?? DEFAULT_PROFILE.experience} />}
+              {gameState.phase === 'observe' && <PhaseObserve key="observe" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(ids) => { ids.forEach(id => addFinding('FIELD_EVIDENCE:' + id)); addScore(20); updatePhase('review'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'review' && <PhaseEvidenceReview key="review" findings={gameState.findings} readAloud={readAloudEnabled && activeGame === 'diagnosis'} onContinue={() => updatePhase('diagnose')} />}
+              {gameState.phase === 'diagnose' && <PhaseDiagnose key="diagnose" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('measure'); }} difficulty={gameState.difficulty} findings={gameState.findings} />}
+              {gameState.phase === 'measure' && <PhaseMeasure key="measure" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'think' && <PhaseThink key="think" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'act' && <PhaseAct key="act" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary', gameState.score + Math.round(20 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)); }} difficulty={gameState.difficulty} />}
+              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} onShare={() => shareGameResult(gameState)} />}
             </>
-          )}
-        </AnimatePresence>
+        </div>
       </main>
 
       <Encyclopedia isOpen={isEncyclopediaOpen} onClose={() => setIsEncyclopediaOpen(false)} />
-      
-      {/* Footer */}
-      <footer className="bg-green-900 border-t-2 border-yellow-500/30 py-4 mt-8">
-        <div className="max-w-6xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-2 text-xs text-white/60">
-          <p>© স্মার্ট কৃষি প্রকল্প v3.0 | IRRI & বাংলাদেশ কৃষি গবেষণা ইনস্টিটিউট</p>
-          <p className="flex items-center gap-2">
-            <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-            কৃষি শিক্ষা প্ল্যাটফর্ম
+
+      <footer className="mt-5 border-t border-white/10 bg-green-950/80">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1.5 px-4 py-3 text-center text-[11px] text-white/50 sm:flex-row sm:px-5 sm:text-left">
+          <p>© KrishiAI Game Hub <span className="mx-1 text-white/25">•</span> কৃষি শেখা, খেলার ছলে</p>
+          <p className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
+            শিক্ষামূলক গেম ও সিমুলেশন
           </p>
         </div>
       </footer>
@@ -1093,7 +1913,7 @@ export default function App() {
 
 // --- Phase Components ---
 
-function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () => void; difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void }) {
+function IntroScreen({ onStart, difficulty, onDifficultyChange, experience }: { onStart: () => void; difficulty: Difficulty; onDifficultyChange: (d: Difficulty) => void; experience: ExperienceLevel }) {
   return (
     <motion.div 
       initial={{ opacity: 0 }} 
@@ -1130,7 +1950,7 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
             ধানের ডাক্তার <span className="text-yellow-400 block md:inline drop-shadow-[0_0_30px_rgba(250,204,21,0.5)]">সিমুলেশন</span>
           </h1>
           <p className="text-white/90 text-xl md:text-2xl font-medium max-w-2xl mx-auto leading-relaxed">
-            আধুনিক প্রযুক্তির মাধ্যমে ধানের রোগ শনাক্তকরণ ও সঠিক ব্যবস্থাপনার এক রোমাঞ্চকর অভিজ্ঞতা।
+            CABI ৫-ধাপ প্রোটোকলে ধানের রোগ নির্ণয় — দেখা, বুঝা, মাপা, বিশ্লেষণ, ব্যবস্থা। আপনার হাত ধরে শিখবেন।
           </p>
         </motion.div>
 
@@ -1145,9 +1965,9 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
             <FarmerAvatar className="w-32 h-32 md:w-40 md:h-40 relative z-10" mood="normal" />
           </div>
           <div className="text-center md:text-left">
-            <h2 className="text-3xl font-black text-yellow-400 mb-3 italic">সালাম! আমি কৃষক রহিম।</h2>
+            <h2 className="text-3xl font-black text-yellow-400 mb-3 italic">সালাম! আমি কৃষক রহিম। 🌾</h2>
             <p className="text-white/90 text-xl leading-relaxed font-medium">
-              আমার ধানের জমিতে একটি <span className="text-red-400 font-bold">রহস্যময় সমস্যা</span> দেখা দিয়েছে। সঠিক কারণ নির্ণয় করে বিজ্ঞানভিত্তিক সমাধান দিতে আমার সাথে মাঠে চলুন।
+              আমার ৩ বিঘা জমিতে ধান লাগিয়েছি। গত সপ্তাহে ইউরিয়া দিয়েছিলাম, আজ সকালে দেখি কিছু গাছের পাতা হলুদ হয়ে যাচ্ছে। দোকানদার কড়া বিষ দিতে বলছে, কিন্তু আমি জানি ভুল ঔষধ দিলে ফসলও যাবে, টাকাও যাবে। আপনি কী পরামর্শ দেবেন? <span className="text-yellow-400 font-bold">CABI পদ্ধতিতে ধাপে ধাপে রোগ নির্ণয় করে সঠিক সিদ্ধান্ত নিন।</span>
             </p>
           </div>
         </motion.div>
@@ -1158,7 +1978,7 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
           transition={{ delay: 1.2 }}
           className="space-y-6"
         >
-          <h3 className="text-2xl font-black text-white italic">গেমের ধরন নির্বাচন করুন <span className="text-yellow-400">(Select Difficulty)</span>:</h3>
+          <h3 className="text-2xl font-black text-white italic">দক্ষতা স্তর বেছে নিন <span className="text-yellow-400">(Select Difficulty)</span>:</h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {(Object.keys(DIFFICULTY_SETTINGS) as Difficulty[]).map((d) => {
               const settings = DIFFICULTY_SETTINGS[d];
@@ -1186,12 +2006,26 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
           </div>
         </motion.div>
 
+        <section className="rounded-3xl border border-yellow-400/25 bg-green-950/75 p-5 sm:p-6 text-left">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <h3 className="text-xl font-black text-yellow-300">খেলার আগে: আপনার শুরুর দক্ষতা</h3>
+            <span className="rounded-full bg-yellow-400/15 px-3 py-1.5 text-sm font-black text-yellow-200">শুরুর স্কোর: ০ / {100 * DIFFICULTY_SETTINGS[difficulty].multiplier}</span>
+          </div>
+          <p className="text-sm text-white/70 mb-4">এটি আপনার স্ব-মূল্যায়িত শুরুর স্তর; খেলার ফলাফলে কোন দক্ষতা কাজে দেখাতে পেরেছেন তা আলাদাভাবে দেখানো হবে।</p>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+            {SKILL_AREAS.map((skill) => <div key={skill.achievement} className="rounded-2xl bg-white/5 p-3">
+              <div className="text-sm font-bold text-white">{skill.label}</div>
+              <div className="mt-2 text-xs font-black text-yellow-300">{experience === 'advanced' ? 'অভিজ্ঞ' : experience === 'some' ? 'মৌলিক অভিজ্ঞতা' : 'শেখার শুরু'}</div>
+            </div>)}
+          </div>
+        </section>
+
         <motion.button 
           initial={{ y: 50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 1.6 }}
           onClick={onStart}
-          className="group relative bg-red-600 hover:bg-red-500 text-white px-16 py-6 rounded-[2rem] font-black text-2xl shadow-[0_20px_40px_-10px_rgba(220,38,38,0.5)] transition-all active:scale-95 flex items-center gap-4 mx-auto overflow-hidden border-2 border-red-400"
+          className="group relative bg-emerald-600 hover:bg-emerald-700 text-white px-16 py-6 rounded-[2rem] font-black text-2xl shadow-[0_20px_40px_-10px_rgba(16,185,129,0.5)] transition-all active:scale-95 flex items-center gap-4 mx-auto overflow-hidden border-2 border-emerald-400"
         >
           <div className="absolute inset-0 bg-gradient-to-r from-transparent via-yellow-400/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
           সিমুলেশন শুরু করুন 
@@ -1202,352 +2036,195 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange }: { onStart: () 
   );
 }
 
-function PhaseObserve({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
+const FIELD_CASES: Record<number, { id: string; title: string; category: string; cue: string; note: string }> = {
+  2: { id: 'blb', title: 'পাতার ডগা/কিনারা থেকে ঢেউখেলানো পোড়া দাগ', category: 'ব্যাকটেরিয়াজনিত রোগ', cue: 'জলভেজা হলুদ রেখা, ঢেউখেলানো কিনারা; ভোরে কখনও ব্যাকটেরিয়ার রস দেখা যেতে পারে।', note: 'শুধু হলুদ রং দিয়ে BLB নিশ্চিত নয়; BLS, খরা ও অন্যান্য কারণের সঙ্গে তুলনা করুন।' },
+  5: { id: 'sheathrot', title: 'কচি শীষ ঘিরে ওপরের খোলে অনিয়মিত দাগ', category: 'ছত্রাকজনিত রোগ', cue: 'বুটিং পর্যায়ে ওপরের খোল আক্রান্ত; শীষ আংশিক আটকে যেতে পারে।', note: 'নিচের খোলে পানির কাছের দাগ হলে খোলপোড়া বেশি বিবেচ্য।' },
+  7: { id: 'blast', title: 'পাতায় চোখ/হীরক আকৃতির দাগ', category: 'ছত্রাকজনিত রোগ', cue: 'দুই প্রান্ত সূচালো, ধূসর কেন্দ্র ও বাদামি কিনারা থাকতে পারে।', note: 'পাতা, গিঁট ও শীষের গলার ব্লাস্ট আলাদা উপস্থাপনা; সবগুলো ধারাবাহিকভাবে হয় না।' },
+  12: { id: 'sheath', title: 'নিচের পাতার খোলে ডিম্বাকার ধূসর দাগ', category: 'ছত্রাকজনিত রোগ', cue: 'মাটি/পানির রেখার একটু ওপরে শুরু; অনুকূল পরিবেশে ওপরের দিকে ছড়াতে পারে।', note: 'ওপরের বুট-খোলের ক্ষত খোলপচার সঙ্গে তুলনা করুন।' },
+  15: { id: 'nitrogen', title: 'পুরোনো পাতায় সমানভাবে ফ্যাকাশে হলুদভাব', category: 'পুষ্টিঘাটতি', cue: 'পুরোনো পাতায় তুলনামূলক সমান হলদে ভাব ও গাছের বৃদ্ধি কম হতে পারে।', note: 'জলাবদ্ধতা, শিকড়ের সমস্যা ও রোগেও হলদে ভাব হয়; সার প্রয়োগের আগে জমির ইতিহাস/মাটি যাচাই করুন।' },
+  18: { id: 'bph', title: 'গাছের গোড়ায় রসচোষা পোকা ও হলদে গুচ্ছ', category: 'পোকামাকড়', cue: 'গোড়ার কাছে পাতার খোলের ভেতর বাদামী গাছফড়িং খুঁজুন; বেশি আক্রমণে hopperburn হতে পারে।', note: 'শুধু হলদে গুচ্ছ নয়—জীবন্ত পোকা ও তাদের ঘনত্ব পর্যবেক্ষণ করুন।' },
+  21: { id: 'potassium', title: 'পুরোনো পাতার কিনারায় হলুদ/শুকনো পোড়া ভাব', category: 'পুষ্টিঘাটতি', cue: 'বিশেষত পুরোনো পাতার কিনারা থেকে হলদে/বাদামি পোড়া ভাব দেখা যেতে পারে।', note: 'BLB ও অন্য পাতার দাগের সঙ্গে গুলিয়ে যেতে পারে; পাতার দাগের ধরন, জমির ইতিহাস ও মাটি পরীক্ষা মিলিয়ে দেখুন।' },
+  24: { id: 'stem', title: 'মাঝের কুশি শুকিয়ে যাওয়া বা শীষ সাদা হওয়া', category: 'পোকামাকড়', cue: 'কাণ্ডে ছিদ্র/কুঁড়ো বা মলসহ deadheart; শীষ আসার পর whitehead দেখা যেতে পারে।', note: 'BLB-এর kresek-ও মাঝের কুশি শুকাতে পারে; কাণ্ড, গোড়া ও শিকড় পরীক্ষা করুন।' },
+};
+
+const DIAGNOSIS_STEP_KEYS: Phase[] = ['observe', 'diagnose', 'measure', 'think', 'act'];
+
+/** Collapsible session progress drawer: stats, CABI step checkmarks and collected evidence. */
+const DiagnosisProgressDrawer = ({ state }: { state: GameState }) => {
+  const [open, setOpen] = useState(false);
+  const isBn = loadLanguage() === 'bn';
+  const lang = isBn ? 'bn' : 'en';
+  const indicatorPhase = state.phase === 'review' ? 'observe' : state.phase === 'summary' ? 'act' : state.phase;
+  const currentIndex = DIAGNOSIS_STEP_KEYS.indexOf(indicatorPhase as 'observe' | 'diagnose' | 'measure' | 'think' | 'act');
+  const evidence = state.findings.filter((item) => item.startsWith('FIELD_EVIDENCE:'));
+  const evidenceTitles = evidence
+    .map((item) => FIELD_CASES[Number(item.split(':')[1])]?.title)
+    .filter((title): title is string => !!title);
+
+  const stat = (label: string, value: string) => (
+    <div className="rounded-xl border border-emerald-100 bg-emerald-50/70 px-3 py-2">
+      <div className="text-[10px] font-black uppercase tracking-wide text-emerald-700">{label}</div>
+      <div className="text-sm font-black text-emerald-950">{value}</div>
+    </div>
+  );
+
+  return (
+    <div className="mx-auto max-w-5xl">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="flex w-full items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-white/85 px-4 py-2.5 text-left shadow-sm transition hover:border-emerald-300"
+      >
+        <span className="flex items-center gap-2 text-sm font-black text-emerald-900">
+          <Activity className="h-4 w-4 text-emerald-600" />
+          {isBn ? 'সেশন অগ্রগতি' : 'Session progress'}
+        </span>
+        <span className="flex items-center gap-2 text-xs font-bold text-emerald-700">
+          <span>{isBn ? `স্কোর ${state.score}` : `Score ${state.score}`}</span>
+          <span aria-hidden>·</span>
+          <span>{DIAGNOSIS_PHASE_LABELS[state.phase][lang]}</span>
+          <ChevronRight className={`h-4 w-4 transition-transform ${open ? 'rotate-90' : ''}`} />
+        </span>
+      </button>
+      {open && (
+        <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} className="mt-2 rounded-2xl border border-emerald-100 bg-white/90 p-4 shadow-sm">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {stat(isBn ? 'স্কোর' : 'Score', String(state.score))}
+            {stat(isBn ? 'কষ্টের মাত্রা' : 'Difficulty', DIFFICULTY_SETTINGS[state.difficulty].label)}
+            {stat(isBn ? 'সংগৃহীত প্রমাণ' : 'Evidence', String(evidence.length))}
+            {stat(isBn ? 'হিন্ট ব্যবহার' : 'Hints used', String(state.hintsUsed))}
+          </div>
+          <div className="mt-3">
+            <div className="text-xs font-black uppercase tracking-wide text-emerald-700">{isBn ? 'CABI ধাপসমূহ' : 'CABI steps'}</div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {DIAGNOSIS_STEP_KEYS.map((step, i) => {
+                const done = i < currentIndex;
+                const current = indicatorPhase === step;
+                const label = DIAGNOSIS_PHASE_LABELS[step][lang];
+                return (
+                  <span
+                    key={step}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${current ? 'border-yellow-400 bg-yellow-400/20 text-emerald-950' : done ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-slate-50 text-slate-400'}`}
+                  >
+                    {done ? <CheckCircle className="h-3.5 w-3.5" /> : <span className={`h-2 w-2 rounded-full ${current ? 'bg-yellow-500' : 'bg-slate-300'}`} />}
+                    {label}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+          {evidenceTitles.length > 0 && (
+            <div className="mt-3">
+              <div className="text-xs font-black uppercase tracking-wide text-emerald-700">{isBn ? 'সংগৃহীত আলামত' : 'Collected evidence'}</div>
+              <ul className="mt-1.5 space-y-1">
+                {evidenceTitles.map((title, i) => (
+                  <li key={`${title}-${i}`} className="flex items-start gap-2 text-sm text-slate-700">
+                    <CheckCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-500" /> {title}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </motion.div>
+      )}
+    </div>
+  );
+};
+
+function PhaseObserve({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (ids: number[]) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const getHotspots = (d: Difficulty) => {
-    if (d === 'easy') return [2, 12, 24];
-    if (d === 'medium') return [2, 7, 18, 24];
-    return [2, 7, 12, 18, 24];
+    if (d === 'easy') return [2, 7, 15];
+    if (d === 'medium') return [2, 7, 12, 15, 18];
+    return [2, 5, 7, 12, 15, 18, 21, 24];
   };
   const hotspots = getHotspots(difficulty);
   const [found, setFound] = useState<number[]>([]);
-  const [avatarPos, setAvatarPos] = useState<number | null>(null);
-  const [isWalking, setIsWalking] = useState(false);
-  const [justFound, setJustFound] = useState(false);
-
   useEffect(() => {
-    if (found.length === 5) {
-      onUnlockAchievement('perfect_scout');
-    }
-  }, [found.length]);
-
-  const handleClick = (index: number) => {
-    if (avatarPos === index || isWalking) return;
-    
-    setIsWalking(true);
-    playSound('walk', soundEnabled);
-    setAvatarPos(index);
-    setJustFound(false);
-
-    setTimeout(() => {
-      setIsWalking(false);
-      if (hotspots.includes(index) && !found.includes(index)) {
-        setFound(prev => [...prev, index]);
-        setJustFound(true);
-        playSound('success', soundEnabled);
-        setTimeout(() => setJustFound(false), 1500);
-      }
-    }, 600);
-  };
+    if (found.length === hotspots.length) onUnlockAchievement('perfect_scout');
+  }, [found.length, hotspots.length]);
 
   return (
     <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 1.1 }} className="space-y-6 max-w-5xl mx-auto">
       <div className="glass-panel p-6 rounded-3xl">
         <div className="flex justify-between items-start mb-4">
-          <h2 className="text-3xl font-black text-emerald-900 flex items-center gap-3 italic">
-            <Eye className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.observe}
-          </h2>
-          <HintButton 
-            hint="মাঠের কোণগুলোতে এবং মাঝখানে ভালো করে লক্ষ্য করুন। 'W' প্যাটার্নে হাঁটলে সবকটি লক্ষণ পাওয়া সহজ হয়।" 
-            onUse={onUseHint} 
-            score={score} 
-            soundEnabled={soundEnabled} 
-            difficulty={difficulty}
-            hintsUsed={hintsUsed}
-          />
+          <h2 className="text-2xl sm:text-3xl font-black text-emerald-900 flex items-center gap-3 italic"><Eye className="w-8 h-8 text-emerald-600" /> {CABI_TERMS.observe}</h2>
+          <HintButton hint="এটি একটি মিশ্র ধানের মাঠ। পাতার ডগা, পাতার মাঝ, পুরোনো পাতা, ওপর-নিচের খোল, গাছের গোড়া ও কাণ্ড—সব অংশ পরীক্ষা করুন। একই রকম হলদে ভাবের পেছনে ভিন্ন কারণ থাকতে পারে।" onUse={onUseHint} score={score} soundEnabled={soundEnabled} phase="observe" context={AI_PHASE_CONTEXT.observe} difficulty={difficulty} hintsUsed={hintsUsed} />
         </div>
-        <AvatarDialog text={`আসুন মাঠের গভীরে যাই। 'W' প্যাটার্নে হেঁটে ${hotspots.length}টি পয়েন্ট থেকে নমুনা সংগ্রহ করি। মাটির ঘ্রাণ আর ধানের পাতার অবস্থা আমাদের অনেক কিছু বলবে।`} mood="normal" />
+        <AvatarDialog autoRead={readAloud} text={`এটি মিশ্র সমস্যাযুক্ত ধানের মাঠ। সব লক্ষণ একই রোগের নয়। মাঠে 'W' প্যাটার্নে হাঁটুন; পাতার ডগা, মাঝ, পুরোনো পাতা, খোল, গোড়া ও কাণ্ড পরীক্ষা করুন। নমুনা সংগ্রহ করলে প্রতিটি আলামত আলাদাভাবে নথিভুক্ত হবে।`} mood="normal" />
       </div>
-
-      <div className="relative aspect-[16/9] md:aspect-[21/9] bg-emerald-800 rounded-[2rem] shadow-2xl overflow-hidden border-4 border-white/10">
-        <div className="absolute inset-0 opacity-40 bg-[url('https://images.unsplash.com/photo-1530507629858-e4977d30e9e0?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center" />
-        <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/80 via-transparent to-emerald-900/20" />
-        
-        <div className="absolute inset-0 p-4 sm:p-8 grid grid-cols-6 grid-rows-5 gap-2 sm:gap-4 z-10">
-          {Array.from({ length: 30 }).map((_, i) => {
-            const isHotspot = hotspots.includes(i);
-            const isFound = found.includes(i);
-            const currentMood = isWalking ? "walking" : (justFound && avatarPos === i ? "happy" : "normal");
-
-            return (
-              <button
-                key={i}
-                onClick={() => handleClick(i)}
-                className={`relative rounded-2xl flex items-center justify-center transition-all duration-500 group
-                  ${isFound ? 'bg-white/20 backdrop-blur-sm shadow-inner' : 'hover:bg-white/10'}
-                `}
-              >
-                {!isFound && (
-                  <div className="sway">
-                    <Sprout className={`w-8 h-8 sm:w-12 sm:h-12 ${isHotspot ? 'text-emerald-400/60' : 'text-emerald-600/30'}`} />
-                  </div>
-                )}
-                
-                {isFound && (
-                  <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} className="bg-emerald-500 p-2 rounded-full shadow-lg">
-                    <Search className="w-5 h-5 text-white" />
-                  </motion.div>
-                )}
-                
-                {avatarPos === i && (
-                  <motion.div
-                    layoutId="farmer-avatar"
-                    className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none"
-                    transition={{ type: "spring", stiffness: 150, damping: 20 }}
-                  >
-                    <FarmerAvatar className="w-16 h-16 sm:w-20 sm:h-20 drop-shadow-2xl" mood={currentMood} />
-                  </motion.div>
-                )}
-              </button>
-            );
-          })}
-        </div>
-        
-        <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-10" preserveAspectRatio="none">
-          <polyline points="5%,20% 25%,80% 50%,20% 75%,80% 95%,20%" fill="none" stroke="white" strokeWidth="8" strokeLinecap="round" strokeDasharray="20,20" />
-        </svg>
+      <div className="relative aspect-[3/4] sm:aspect-[16/9] md:aspect-[21/9] bg-emerald-800 rounded-[1.5rem] sm:rounded-[2rem] shadow-2xl overflow-hidden border-4 border-white/10">
+        <FieldWorld difficulty={difficulty} hotspots={hotspots} soundEnabled={soundEnabled} hintsUsed={hintsUsed}
+          onSymptomFound={(id) => setFound(prev => prev.includes(id) ? prev : [...prev, id])}
+          onFieldDiscovery={(title, text) => { if (readAloud) speakDevice(`${title}. ${text}`); }} />
       </div>
-
-      <div className="flex flex-col sm:flex-row justify-between items-center gap-4 glass-panel p-6 rounded-3xl">
-        <div className="flex items-center gap-4">
-          <div className="bg-emerald-100 p-3 rounded-2xl">
-            <Activity className="w-6 h-6 text-emerald-600" />
-          </div>
-          <div>
-            <div className="text-xs font-bold text-emerald-600 uppercase tracking-widest">নমুনা সংগ্রহ প্রগতি</div>
-            <div className="text-2xl font-black text-slate-800">{found.length} <span className="text-slate-400">/ {hotspots.length}</span></div>
-          </div>
-        </div>
-        
-        <button
-          disabled={found.length < hotspots.length}
-          onClick={() => onComplete("মাঠে 'W' প্যাটার্নে হেঁটে দেখা গেছে কিছু গাছের পাতা হলুদ হয়ে শুকিয়ে যাচ্ছে।")}
-          className={`group px-10 py-4 rounded-2xl font-black text-lg flex items-center gap-3 transition-all transform active:scale-95
-            ${found.length === hotspots.length 
-              ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-[0_10px_20px_-5px_rgba(5,150,105,0.4)]' 
-              : 'bg-slate-200 text-slate-400 cursor-not-allowed'}
-          `}
-        >
-          পরবর্তী ধাপ 
-          <ChevronRight className="w-6 h-6 group-hover:translate-x-1 transition-transform" />
-        </button>
+      <div className="glass-panel p-5 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div><div className="text-xs font-bold text-emerald-700">সংগৃহীত আলামত</div><div className="text-2xl font-black text-slate-800">{found.length} / {hotspots.length}</div><p className="text-xs text-slate-500">রোগ, পুষ্টিঘাটতি ও পোকার লক্ষণ আলাদা করে পর্যালোচনা হবে।</p></div>
+        <button disabled={found.length < hotspots.length} onClick={() => onComplete(found)} className={`px-8 py-4 rounded-2xl font-black text-lg ${found.length === hotspots.length ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-400 cursor-not-allowed'}`}>আলামত পর্যালোচনা <ChevronRight className="inline ml-2" /></button>
       </div>
     </motion.div>
   );
 }
 
-function PhaseDiagnose({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
-  const [step, setStep] = useState(0);
-  const [selectedCause, setSelectedCause] = useState<string | null>(null);
-  const [scanning, setScanning] = useState(false);
-  const [mistakeMade, setMistakeMade] = useState(false);
-
-  const getCauses = (d: Difficulty) => {
-    const base = [
-      { id: 'abiotic', label: 'অজীবজ (Abiotic)', desc: 'পুষ্টির অভাব বা খরা', icon: ThermometerSun, correct: false },
-      { id: 'biotic_pest', label: 'জীবজ - পোকা (Pest)', desc: 'পোকামাকড়ের আক্রমণ', icon: Bug, correct: false },
-      { id: 'biotic_disease', label: 'জীবজ - রোগ (Disease)', desc: 'ব্যাকটেরিয়া জনিত রোগ', icon: FlaskConical, correct: true },
-    ];
-    if (d === 'easy') return base;
-    if (d === 'medium') return [
-      ...base,
-      { id: 'fungal', label: 'ছত্রাক (Fungal)', desc: 'ছত্রাক জনিত আক্রমণ', icon: Sprout, correct: false },
-    ];
-    return [
-      ...base,
-      { id: 'fungal', label: 'ছত্রাক (Fungal)', desc: 'ছত্রাক জনিত আক্রমণ', icon: Sprout, correct: false },
-      { id: 'viral', label: 'ভাইরাস (Viral)', desc: 'ভাইরাস জনিত রোগ', icon: Activity, correct: false },
-    ];
-  };
-
-  const causes = getCauses(difficulty);
-
-  const handleScan = () => {
-    setScanning(true);
-    playSound('think', soundEnabled);
-    setTimeout(() => {
-      setScanning(false);
-      setStep(1);
-    }, 2000);
-  };
-
-  const handleSelect = (cause: typeof causes[0]) => {
-    setSelectedCause(cause.id);
-    if (cause.correct) {
-      playSound('success', soundEnabled);
-      if (!mistakeMade) onUnlockAchievement('sharp_eye');
-    } else {
-      playSound('error', soundEnabled);
-      setMistakeMade(true);
-    }
-  };
-
+function PhaseEvidenceReview({ findings, onContinue, readAloud }: { findings: string[]; onContinue: () => void; readAloud: boolean }) {
+  const ids = findings.filter(item => item.startsWith('FIELD_EVIDENCE:')).map(item => Number(item.split(':')[1]));
+  const evidence = ids.map(id => FIELD_CASES[id]).filter(Boolean);
+  const groups = ['ব্যাকটেরিয়াজনিত রোগ', 'ছত্রাকজনিত রোগ', 'পোকামাকড়', 'পুষ্টিঘাটতি'];
+  const summary = groups.map(group => ({ group, items: evidence.filter(item => item.category === group) })).filter(group => group.items.length);
+  const spoken = summary.map(group => group.group + ': ' + group.items.map(item => item.title + '. ' + item.cue).join('. ')).join('. ');
+  useEffect(() => { if (readAloud && spoken) speakDevice('মাঠের প্রমাণ পর্যালোচনা। ' + spoken); }, [readAloud, spoken]);
   return (
-    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 1.1 }} className="space-y-6 max-w-5xl mx-auto">
-      <div className="glass-panel p-6 rounded-3xl">
-        <div className="flex justify-between items-start mb-4">
-          <h2 className="text-3xl font-black text-emerald-900 flex items-center gap-3 italic">
-            <Brain className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.diagnose}
-          </h2>
-          <HintButton 
-            hint="পাতার কিনারা বরাবর ঢেউখেলানো হলুদ দাগ এবং শুকিয়ে যাওয়া অংশ ব্যাকটেরিয়া জনিত ধসা রোগের (BLB) প্রধান লক্ষণ।" 
-            onUse={onUseHint} 
-            score={score} 
-            soundEnabled={soundEnabled} 
-            difficulty={difficulty}
-            hintsUsed={hintsUsed}
-          />
-        </div>
-        <AvatarDialog text="নমুনাগুলো ল্যাবে নিয়ে এসেছি। চলুন মাইক্রোস্কোপের নিচে রেখে দেখি আসলে কী ঘটছে। লক্ষণগুলো খুব মন দিয়ে দেখুন।" mood="thinking" />
-      </div>
-
-      <div className="grid lg:grid-cols-2 gap-8">
-        <div className="relative bg-slate-950 rounded-[2.5rem] p-4 shadow-2xl border-8 border-slate-900 overflow-hidden aspect-square group">
-          <div className="absolute inset-0 opacity-80 bg-[url('https://images.unsplash.com/photo-1576086213369-97a306d36557?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center transition-transform duration-1000 group-hover:scale-110" />
-          <div className="absolute inset-0 bg-emerald-950/20 mix-blend-overlay" />
-          
-          <div className="scan-line" />
-          <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-emerald-400/10 blur-[100px] rounded-full pointer-events-none" />
-
-          <div className="relative h-full w-full rounded-[2rem] overflow-hidden flex flex-col items-center justify-center border-2 border-white/10 backdrop-blur-[1px]">
-            {step === 0 ? (
-              <div className="text-center space-y-6 z-10">
-                <motion.div 
-                  animate={{ scale: [1, 1.1, 1], opacity: [0.5, 1, 0.5] }}
-                  transition={{ repeat: Infinity, duration: 2 }}
-                  className="w-32 h-32 bg-emerald-500/20 rounded-full flex items-center justify-center mx-auto border-2 border-emerald-500/30"
-                >
-                  <Search className="w-16 h-16 text-emerald-400" />
-                </motion.div>
-                <div className="space-y-2">
-                  <p className="text-emerald-400 font-mono text-sm tracking-widest uppercase">System Ready</p>
-                  <button
-                    onClick={handleScan}
-                    disabled={scanning}
-                    className="bg-white text-slate-950 font-black px-10 py-5 rounded-2xl shadow-[0_10px_30px_rgba(255,255,255,0.3)] hover:scale-105 transition-transform disabled:opacity-50 active:scale-95"
-                  >
-                    {scanning ? 'বিশ্লেষণ চলছে...' : 'বিশ্লেষণ শুরু করুন'}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-                className="relative z-10 bg-slate-900/90 backdrop-blur-2xl p-8 rounded-3xl w-full h-full flex flex-col justify-center border border-white/20 shadow-inner"
-              >
-                <div className="absolute inset-0 pointer-events-none">
-                  <div className="absolute top-1/4 left-1/3 pointer-events-auto">
-                    <VisualAidTooltip text="V-আকৃতির হলুদ দাগ: এটি BLB রোগের প্রধান লক্ষণ।">
-                      <div className="w-6 h-6 bg-amber-400/30 border border-amber-400 rounded-full animate-pulse flex items-center justify-center">
-                        <div className="w-2 h-2 bg-amber-400 rounded-full" />
-                      </div>
-                    </VisualAidTooltip>
-                  </div>
-                  <div className="absolute bottom-1/3 right-1/4 pointer-events-auto">
-                    <VisualAidTooltip text="ব্যাকটেরিয়াল রস: সকালে পাতার ডগায় আঠালো বিন্দু দেখা যায়।">
-                      <div className="w-6 h-6 bg-blue-400/30 border border-blue-400 rounded-full animate-pulse flex items-center justify-center">
-                        <div className="w-2 h-2 bg-blue-400 rounded-full" />
-                      </div>
-                    </VisualAidTooltip>
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-between mb-8">
-                  <div className="flex items-center gap-3">
-                    <div className="w-2 h-10 bg-emerald-500 rounded-full shadow-[0_0_10px_#10b981]" />
-                    <h3 className="font-black text-2xl text-white italic tracking-tight">লক্ষণ বিশ্লেষণ রিপোর্ট</h3>
-                  </div>
-                  <div className="font-mono text-emerald-500 text-xs animate-pulse">LIVE FEED</div>
-                </div>
-                <div className="space-y-4">
-                  {[
-                    { t: "পাতার কিনারা বরাবর V-shape হলুদ দাগ", icon: <CheckCircle className="text-emerald-400" /> },
-                    { t: "দাগগুলো ক্রমশ নিচের দিকে ছড়াচ্ছে", icon: <CheckCircle className="text-emerald-400" /> },
-                    { t: "কোনো পোকা বা পোকার মল দেখা যাচ্ছে না", icon: <AlertTriangle className="text-amber-400" /> },
-                    { t: "সকালে পাতার ডগায় আঠালো ব্যাকটেরিয়াল রস", icon: <CheckCircle className="text-emerald-400" /> }
-                  ].map((item, i) => (
-                    <motion.div 
-                      key={i} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.2 }}
-                      className="flex items-center gap-4 bg-white/5 p-5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors"
-                    >
-                      <div className="bg-slate-800 p-2 rounded-lg">{item.icon}</div>
-                      <span className="text-slate-200 font-bold text-lg">{item.t}</span>
-                    </motion.div>
-                  ))}
-                </div>
-                <div className="mt-8 pt-6 border-t border-white/10 flex justify-between items-center">
-                  <div className="text-slate-500 font-mono text-[10px]">SCAN_ID: CABI_BLB_092</div>
-                  <div className="flex gap-1">
-                    <div className="w-1 h-1 bg-emerald-500 rounded-full animate-ping" />
-                    <div className="w-1 h-1 bg-emerald-500 rounded-full animate-ping delay-75" />
-                    <div className="w-1 h-1 bg-emerald-500 rounded-full animate-ping delay-150" />
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </div>
-        </div>
-
-        <div className={`space-y-6 flex flex-col justify-center transition-all duration-700 ${step === 0 ? 'opacity-30 blur-sm pointer-events-none' : 'opacity-100'}`}>
-          <div className="space-y-2">
-            <h3 className="font-black text-2xl text-slate-800 italic">আপনার চূড়ান্ত সিদ্ধান্ত কী?</h3>
-            <p className="text-slate-500 font-medium">CABI প্রোটোকল অনুযায়ী সঠিক কারণটি বেছে নিন।</p>
-          </div>
-          
-          <div className="space-y-4">
-            {causes.map(cause => (
-              <button
-                key={cause.id}
-                onClick={() => handleSelect(cause)}
-                className={`w-full text-left p-6 rounded-[1.5rem] border-4 transition-all flex items-center gap-6 group
-                  ${selectedCause === cause.id 
-                    ? 'border-emerald-500 bg-emerald-50 shadow-xl scale-[1.02]' 
-                    : 'border-slate-100 hover:border-emerald-200 bg-white shadow-sm'}
-                `}
-              >
-                <div className={`p-4 rounded-2xl transition-colors ${selectedCause === cause.id ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400 group-hover:bg-emerald-100 group-hover:text-emerald-600'}`}>
-                  <cause.icon className="w-8 h-8" />
-                </div>
-                <div>
-                  <div className="font-black text-xl text-slate-800">{cause.label}</div>
-                  <div className="text-slate-500 font-medium">{cause.desc}</div>
-                </div>
-              </button>
-            ))}
-          </div>
-
-          <AnimatePresence>
-            {selectedCause && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-4 overflow-hidden">
-                {causes.find(c => c.id === selectedCause)?.correct ? (
-                  <div className="bg-emerald-600 text-white p-6 rounded-2xl shadow-lg flex items-start gap-4">
-                    <ShieldCheck className="w-8 h-8 shrink-0" />
-                    <p className="font-bold text-lg leading-snug">সঠিক বিশ্লেষণ! এটি ব্যাকটেরিয়া জনিত রোগ (Bacterial Leaf Blight - BLB)। আপনি একজন দক্ষ প্ল্যান্ট ডক্টর!</p>
-                  </div>
-                ) : (
-                  <div className="bg-red-500 text-white p-6 rounded-2xl shadow-lg flex items-start gap-4">
-                    <AlertTriangle className="w-8 h-8 shrink-0" />
-                    <p className="font-bold text-lg leading-snug">ভুল বিশ্লেষণ। লক্ষণগুলো আবার ভালো করে দেখুন। এটি একটি সংক্রামক রোগ।</p>
-                  </div>
-                )}
-                
-                {causes.find(c => c.id === selectedCause)?.correct && (
-                  <button
-                    onClick={() => onComplete("লক্ষণ বিশ্লেষণ করে ব্যাকটেরিয়া জনিত রোগ (BLB) শনাক্ত করা হয়েছে।")}
-                    className="w-full bg-slate-900 text-white font-black py-5 rounded-2xl shadow-2xl hover:bg-black transition-colors flex justify-center items-center gap-3 text-xl"
-                  >
-                    পরবর্তী ধাপে যান <ChevronRight className="w-6 h-6" />
-                  </button>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
+    <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="max-w-5xl mx-auto space-y-5">
+      <div className="glass-panel rounded-3xl p-5 sm:p-7">
+        <h2 className="text-2xl sm:text-3xl font-black text-emerald-900">মাঠের প্রমাণ পর্যালোচনা</h2>
+        <p className="mt-2 text-sm text-slate-600">সংগৃহীত আলামতগুলো কারণের ধরন অনুযায়ী সাজানো হয়েছে। একই মাঠে একাধিক সমস্যা থাকতে পারে; এই তালিকা চূড়ান্ত রোগনির্ণয় নয়।</p>
+        <div className="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {groups.map(group => <div key={group} className="rounded-xl bg-emerald-50 p-3"><div className="text-xs text-emerald-800">{group}</div><div className="text-2xl font-black text-emerald-950">{evidence.filter(item => item.category === group).length}</div></div>)}
         </div>
       </div>
+      {summary.map(group => <section key={group.group} className="glass-panel rounded-2xl p-4"><h3 className="font-black text-emerald-900">{group.group}</h3><div className="mt-3 grid gap-3 sm:grid-cols-2">{group.items.map(item => <article key={item.id} className="rounded-xl border border-emerald-100 bg-white p-3"><div className="font-bold text-slate-900">{item.title}</div><p className="mt-1 text-sm text-slate-700">{item.cue}</p><p className="mt-2 text-xs text-amber-800">যাচাই করুন: {item.note}</p></article>)}</div></section>)}
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">সতর্কতা: লক্ষণের মিল মানেই নিশ্চিত রোগ নয়। পুষ্টি নির্ণয়ে মাটি/উদ্ভিদ পরীক্ষা এবং পোকা শনাক্তে গোড়া ও কাণ্ড সরাসরি পরীক্ষা প্রয়োজন হতে পারে। বাস্তব ব্যবস্থাপনার আগে স্থানীয় DAE/BRRI পরামর্শ নিন।</div>
+      <button onClick={onContinue} className="w-full rounded-2xl bg-emerald-700 px-6 py-4 font-black text-white">সব আলামত মিলিয়ে কারণ নির্বাচন করুন <ChevronRight className="inline ml-2" /></button>
     </motion.div>
   );
 }
 
-function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
+function PhaseDiagnose({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty, findings }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty; findings: string[] }) {
+  const evidenceIds = findings.filter(item => item.startsWith('FIELD_EVIDENCE:')).map(item => Number(item.split(':')[1]));
+  const expected = [...new Set(evidenceIds.map(id => FIELD_CASES[id]?.id).filter(Boolean))];
+  const options = [
+    { id:'blb', label:'ব্যাকটেরিয়াজনিত পাতাপোড়া (BLB)', why:'পাতার ডগা/কিনারা থেকে জলভেজা, ঢেউখেলানো পোড়া দাগ; ভোরে কখনও ব্যাকটেরিয়ার রস।' },
+    { id:'blast', label:'ধানের ব্লাস্ট', why:'দুই প্রান্ত সূচালো, ধূসর কেন্দ্র ও বাদামি কিনারাযুক্ত চোখ/হীরক আকৃতির দাগ।' },
+    { id:'sheathrot', label:'ধানের খোলপচা', why:'বুটিং পর্যায়ে কচি শীষকে ঘিরে থাকা ওপরের খোল আক্রান্ত হতে পারে।' },
+    { id:'sheath', label:'ধানের খোলপোড়া', why:'সাধারণত মাটি/পানির রেখার সামান্য ওপরে নিচের খোলে দাগ শুরু হয়।' },
+    { id:'bph', label:'বাদামী গাছফড়িং', why:'গোড়ার কাছে পাতার খোলের ভেতর জীবন্ত ফড়িং খুঁজুন; hopperburn একা যথেষ্ট নয়।' },
+    { id:'stem', label:'কাণ্ড ছিদ্রকারী পোকা', why:'কাণ্ডে ছিদ্র/কুঁড়ো, deadheart বা crop stage অনুযায়ী whitehead পরীক্ষা করুন।' },
+    { id:'nitrogen', label:'নাইট্রোজেন ঘাটতি', why:'পুরোনো পাতায় তুলনামূলক সমান হলদে ভাব ও দুর্বল বৃদ্ধি হতে পারে; অন্য কারণ বাদ দিন।' },
+    { id:'potassium', label:'পটাশিয়াম ঘাটতি', why:'পুরোনো পাতার কিনারায় হলুদ/শুকনো পোড়া ভাব হতে পারে; BLB-র সঙ্গে গুলিয়ে যেতে পারে।' },
+  ];
+  const [selected, setSelected] = useState<string[]>([]);
+  const [checked, setChecked] = useState(false);
+  const correct = expected.length > 0 && expected.length === selected.length && expected.every(id => selected.includes(id));
+  const toggle = (id: string) => { if (checked) return; setSelected(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]); };
+  const assess = () => { setChecked(true); if (correct) { playSound('success', soundEnabled); onUnlockAchievement('sharp_eye'); } else playSound('error', soundEnabled); };
+  const matched = options.filter(option => selected.includes(option.id));
+  useEffect(() => { if (readAloud && checked) speakDevice('আপনার নির্বাচিত কারণগুলো পর্যালোচনা করুন। ' + matched.map(item => item.label + '. ' + item.why).join('. ')); }, [readAloud, checked]);
+  return (
+    <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="space-y-5 max-w-5xl mx-auto">
+      <div className="glass-panel p-5 rounded-3xl"><div className="flex flex-wrap items-start justify-between gap-3"><h2 className="text-2xl sm:text-3xl font-black text-emerald-900"><Brain className="inline mr-2 text-emerald-600" /> একাধিক সম্ভাব্য কারণ নির্ণয়</h2><HintButton hint="প্রতিটি সংগৃহীত আলামতের জন্য তার নির্দিষ্ট অবস্থান, আকৃতি ও উদ্ভিদ অংশ মিলিয়ে দেখুন। একই মাঠে রোগ, পোকা ও পুষ্টিঘাটতি একসঙ্গে থাকতে পারে। শুধু হলুদ রং দেখে কারণ নির্বাচন করবেন না।" onUse={onUseHint} score={score} soundEnabled={soundEnabled} phase="diagnose" context={AI_PHASE_CONTEXT.diagnose} difficulty={difficulty} hintsUsed={hintsUsed} /></div><p className="mt-2 text-sm text-slate-600">মিশ্র মাঠে একাধিক সমস্যা থাকতে পারে। সংগৃহীত আলামতের ভিত্তিতে প্রযোজ্য সব কারণ নির্বাচন করুন; অনুমান করে অতিরিক্ত কারণ যোগ করবেন না।</p></div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {options.map(option => <button key={option.id} type="button" onClick={() => toggle(option.id)} disabled={checked} className={`rounded-2xl border-2 p-4 text-left ${selected.includes(option.id) ? 'border-emerald-600 bg-emerald-50' : 'border-slate-200 bg-white'} `}>
+          <span className="flex items-center gap-3"><span className={`flex h-6 w-6 items-center justify-center rounded border ${selected.includes(option.id) ? 'border-emerald-700 bg-emerald-700 text-white' : 'border-slate-400'}`}>{selected.includes(option.id) ? '✓' : ''}</span><b className="text-slate-900">{option.label}</b></span>
+          <span className="mt-2 block text-sm text-slate-600">{option.why}</span>
+        </button>)}
+      </div>
+      {checked && <div className={`rounded-2xl p-4 text-sm ${correct ? 'bg-emerald-50 text-emerald-900' : 'bg-amber-50 text-amber-900'}`}><b>{correct ? 'সঠিক: সব সংগৃহীত সমস্যার সঙ্গে মিলেছে' : 'এখনও সব আলামত মেলেনি'}</b><p className="mt-1">{correct ? 'প্রতিটি সংগৃহীত আলামতের সম্ভাব্য কারণ সঠিকভাবে চিহ্নিত করেছেন।' : 'পর্যালোচনায় ফিরে প্রতিটি আলামতের অবস্থান, আকৃতি ও মাঠের বিস্তার আবার মিলিয়ে দেখুন।'}</p></div>}
+      {!checked ? <button disabled={!selected.length} onClick={assess} className="w-full rounded-2xl bg-emerald-700 px-6 py-4 font-black text-white disabled:bg-slate-300">নির্বাচন যাচাই করুন</button> : correct ? <button onClick={() => onComplete('মিশ্র মাঠের সব সংগৃহীত আলামত পৃথকভাবে শ্রেণিবদ্ধ করা হয়েছে; এগুলো শিক্ষামূলক সম্ভাব্যতা, নিশ্চিত ল্যাব/বিশেষজ্ঞ নির্ণয় নয়।')} className="w-full rounded-2xl bg-emerald-700 px-6 py-4 font-black text-white">পরবর্তী ধাপ: ক্ষতির মাত্রা মাপুন <ChevronRight className="inline ml-2" /></button> : <button onClick={() => { setSelected([]); setChecked(false); }} className="w-full rounded-2xl bg-amber-600 px-6 py-4 font-black text-white">আবার চেষ্টা করুন</button>}
+    </motion.div>
+  );
+}
+
+function PhaseMeasure({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
   const [assessed, setAssessed] = useState(false);
   const [mistakeMade, setMistakeMade] = useState(false);
@@ -1558,6 +2235,9 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
     return { total: 16, infected: [1, 4, 7, 10, 13] };
   };
   const { total: totalHills, infected: infectedIndices } = getSettings(difficulty);
+  
+  const infectedPercent = Math.round((infectedIndices.length / totalHills) * 100);
+  const incidenceSummary = `${infectedIndices.length}/${totalHills} গুচ্ছের ${infectedPercent}% নমুনায় লক্ষণ পাওয়া গেছে`;
 
   const togglePlant = (index: number) => {
     if (assessed) return;
@@ -1583,6 +2263,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
   const isCorrect = selectedIndices.length === infectedIndices.length && 
                     selectedIndices.every(i => infectedIndices.includes(i));
 
+
   return (
     <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, scale: 1.1 }} className="space-y-6 max-w-5xl mx-auto">
       <div className="glass-panel p-6 rounded-3xl">
@@ -1591,17 +2272,27 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             <Ruler className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.measure}
           </h2>
           <HintButton 
-            hint="যেসব গাছের গোছায় (hill) অন্তত একটি পাতায় লক্ষণ দেখা যাচ্ছে, সেগুলোই আক্রান্ত হিসেবে গণ্য করুন।" 
+            hint="প্রতিটি নমুনা গুচ্ছে লক্ষণ আছে কি না যাচাই করুন। লক্ষণযুক্ত গুচ্ছের অনুপাতকে এই অনুশীলনে রোগের incidence হিসেবে দেখানো হচ্ছে; এটি রোগের severity বা স্প্রে-সীমা নয়." 
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
+            phase="measure"
+            context={AI_PHASE_CONTEXT.measure}
             difficulty={difficulty}
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text="রোগ তো বুঝলাম, কিন্তু ক্ষতির পরিমাণ কতটুকু? চলুন ১২টি গুচ্ছের মধ্যে কয়টি আক্রান্ত হয়েছে তা চিহ্নিত করি। হলুদ দাগযুক্ত গাছগুলো খুঁজে বের করুন।" mood="thinking" />
+        <AvatarDialog autoRead={readAloud} text={`রোগ শনাক্ত হলো — এখন নমুনা গুচ্ছে লক্ষণযুক্ত গাছের অনুপাত মাপুন। এটি রোগের incidence-এর অনুশীলন; severity বা অর্থনৈতিক দমন-সীমা নয়। প্রতিটি গুচ্ছ পরীক্ষা করুন।`} mood="thinking" />
       </div>
 
+      {/* Disease incidence practice — not an ETL or spray threshold */}
+      <div className="glass-panel p-4 rounded-2xl border border-white/10 bg-slate-50/50">
+        <div className="flex flex-col gap-2">
+          <div className="text-xs font-bold text-amber-700 uppercase tracking-widest">নমুনা পর্যবেক্ষণ · রোগের incidence</div>
+          <div className="text-lg font-black text-slate-800">{incidenceSummary}</div>
+          <p className="text-sm text-slate-600">এটি কেবল সিমুলেশনের নমুনা-হার। রোগের severity, অর্থনৈতিক ক্ষতিসীমা (ETL) বা স্প্রে করার নির্দেশ নয়। বাস্তব মাঠে প্রতিনিধিত্বশীল নমুনা, রোগের তীব্রতা, ফসলের পর্যায় এবং স্থানীয় BRRI/DAE পরামর্শ মিলিয়ে সিদ্ধান্ত নিন।</p>
+        </div>
+      </div>
       <div className="relative bg-emerald-900/90 rounded-[2.5rem] p-8 shadow-2xl border-4 border-white/10 overflow-hidden">
         <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1560493676-04071c5f467b?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center" />
         <div className="absolute inset-0 bg-grid-white opacity-10" />
@@ -1623,7 +2314,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             return (
               <VisualAidTooltip 
                 key={i}
-                text={isInfected ? "আক্রান্ত গাছ: পাতার কিনারা হলুদ হয়ে শুকিয়ে যাচ্ছে।" : "সুস্থ গাছ: পাতা সবুজ এবং সতেজ।"}
+                text={isInfected ? "লক্ষণযুক্ত গুচ্ছ: নমুনা incidence গণনায় অন্তর্ভুক্ত করুন।" : "এই নমুনায় দৃশ্যমান লক্ষণ নেই।"}
               >
                 <motion.button
                   whileHover={{ scale: 1.05, rotate: isSelected ? 0 : [0, -2, 2, 0] }}
@@ -1673,7 +2364,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
             <Target className="w-6 h-6 text-amber-600" />
           </div>
           <div>
-            <div className="text-xs font-bold text-amber-600 uppercase tracking-widest">আক্রান্ত গাছ চিহ্নিত</div>
+            <div className="text-xs font-bold text-amber-600 uppercase tracking-widest">আক্রান্ত গুচ্ছ চিহ্নিত</div>
             <div className="text-2xl font-black text-slate-800">{selectedIndices.length} <span className="text-slate-400">/ {infectedIndices.length}</span></div>
           </div>
         </div>
@@ -1696,10 +2387,10 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
               <div className="flex items-center gap-4">
                 <div className="text-right hidden sm:block">
                   <div className="text-emerald-600 font-black">চমৎকার!</div>
-                  <div className="text-slate-500 text-sm font-medium">ক্ষতির হার ৩৩% (ETL এর কাছাকাছি)</div>
+                  <div className="text-slate-500 text-sm font-medium">নমুনা incidence: {infectedPercent}%</div>
                 </div>
                 <button
-                  onClick={() => onComplete("ক্ষতির মাত্রা পরিমাপ: ১২টির মধ্যে ৪টি গুচ্ছ আক্রান্ত (৩৩%), যা ETL এর কাছাকাছি।")}
+                  onClick={() => onComplete("নমুনা পর্যবেক্ষণ: " + totalHills + "টির মধ্যে " + infectedIndices.length + "টি গুচ্ছে লক্ষণ পাওয়া গেছে (" + infectedPercent + "% incidence)। এটি রোগের severity বা ETL নয়। এখন ঝুঁকি বিশ্লেষণে যাক.")}
                   className="bg-emerald-600 text-white px-8 py-4 rounded-2xl font-black text-lg hover:bg-emerald-700 shadow-lg flex items-center gap-2"
                 >
                   পরবর্তী ধাপ <ChevronRight className="w-6 h-6" />
@@ -1709,7 +2400,7 @@ function PhaseMeasure({ onComplete, soundEnabled, score, hintsUsed, onUseHint, o
               <div className="flex items-center gap-4">
                 <div className="text-right hidden sm:block">
                   <div className="text-red-500 font-black">আবার চেষ্টা করুন</div>
-                  <div className="text-slate-500 text-sm font-medium">কিছু আক্রান্ত গাছ বাদ পড়েছে</div>
+                  <div className="text-slate-500 text-sm font-medium">কিছু আক্রান্ত গুচ্ছ বাদ পড়েছে</div>
                 </div>
                 <button
                   onClick={() => { setAssessed(false); setSelectedIndices([]); }}
@@ -1735,7 +2426,7 @@ interface WeatherScenario {
   impact: string;
   bgUrl: string;
   icon: React.ElementType;
-  riskOptions: { id: number; text: string; correct: boolean }[];
+  riskOptions: { id: number; text: string; correct: boolean; why: string }[];
 }
 
 const WEATHER_SCENARIOS: WeatherScenario[] = [
@@ -1743,57 +2434,57 @@ const WEATHER_SCENARIOS: WeatherScenario[] = [
     type: 'rainy',
     title: 'ভারী বৃষ্টি (Heavy Rain)',
     desc: 'আগামী ৩ দিন ঝড়ো হাওয়া ও ভারী বৃষ্টির সম্ভাবনা রয়েছে।',
-    impact: 'বৃষ্টির ঝাপটায় ব্যাকটেরিয়া দ্রুত এক গাছ থেকে অন্য গাছে ছড়িয়ে পড়ে।',
+    impact: 'বৃষ্টির ঝাপটায় ব্যাকটেরিয়া দ্রুত এক গাছ থেকে অন্য গাছে ছড়িয়ে পড়ে। তীব্র বৃষ্টি ও বাতাস পাতায় ক্ষত করে রোগ প্রবেশের পথ খোলে।',
     bgUrl: 'https://images.unsplash.com/photo-1514632595863-608f81441848?q=80&w=1000&auto=format&fit=crop',
     icon: Droplets,
     riskOptions: [
-      { id: 1, text: 'ঝুঁকি কম। বৃষ্টিতে ব্যাকটেরিয়া ধুয়ে যাবে।', correct: false },
-      { id: 2, text: 'মাঝারি ঝুঁকি। শুধু সার প্রয়োগ কমালেই হবে।', correct: false },
-      { id: 3, text: 'উচ্চ ঝুঁকি! বৃষ্টি ও বাতাস BLB রোগ দ্রুত মহামারী আকারে ছড়াতে পারে।', correct: true },
+      { id: 1, text: 'ঝুঁকি কম। বৃষ্টিতে ব্যাকটেরিয়া ধুয়ে যাবে।', correct: false, why: 'বৃষ্টি ব্যাকটেরিয়া ধোয়ায় না; বরং পানির ছাঁটা (splash dispersal) দিয়ে Xoo দ্রুত ছড়ায়। (Ref: IRRI BLB factsheet)' },
+      { id: 2, text: 'মাঝারি ঝুঁকি। শুধু সার প্রয়োগ কমালেই হবে।', correct: false, why: 'শুধু সার কমালে যথেষ্ট নয়; বৃষ্টি+বাতাস মিলে রোগ দ্রুত ছড়ায়। সমন্বিত ব্যবস্থা দরকার।' },
+      { id: 3, text: 'উচ্চ ঝুঁকি! বৃষ্টি ও বাতাস BLB রোগ দ্রুত মহামারী আকারে ছড়াতে পারে।', correct: true, why: 'সঠিক! বৃষ্টি ও বাতাস মিলে পাতা ক্ষত করে ও ব্যাকটেরিয়া ছড়িয়ে দেয় — এটি BLB মহামারীর প্রধান চালিকাশক্তি। (Ref: CABI Plantwise, IRRI)' },
     ]
   },
   {
     type: 'sunny',
-    title: 'তীব্র রোদ (Intense Sun)',
-    desc: 'টানা কয়েকদিন ধরে আকাশ পরিষ্কার এবং তাপমাত্রা অনেক বেশি।',
-    impact: 'তীব্র রোদে ব্যাকটেরিয়া কিছুটা দুর্বল হলেও আর্দ্রতা কম থাকলে রোগ ছড়ানো ধীর হয়।',
+    title: 'তীব্র রোদ (Intense Sun / Hot Dry)',
+    desc: 'টানা কয়েকদিন ধরে আকাশ পরিষ্কার, তাপমাত্রা ৩৫°C+ এবং আপেক্ষিক আর্দ্রতা কম।',
+    impact: 'তীব্র রোদ ও কম আর্দ্রতায় ব্যাকটেরিয়ার বংশবৃদ্ধি ও ছড়ানো ধীর হয়, কিন্তু তাপমাত্রা ৩০°C+ এ Xoo সক্রিয় থাকে।',
     bgUrl: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1000&auto=format&fit=crop',
     icon: ThermometerSun,
     riskOptions: [
-      { id: 1, text: 'উচ্চ ঝুঁকি। রোদ ব্যাকটেরিয়াকে শক্তিশালী করে।', correct: false },
-      { id: 2, text: 'মাঝারি ঝুঁকি। রোদ ও উচ্চ তাপমাত্রায় রোগ কিছুটা নিয়ন্ত্রণে থাকতে পারে।', correct: true },
-      { id: 3, text: 'ঝুঁকি নেই। রোদ সব ব্যাকটেরিয়া মেরে ফেলে।', correct: false },
+      { id: 1, text: 'উচ্চ ঝুঁকি। রোদ ব্যাকটেরিয়াকে শক্তিশালী করে।', correct: false, why: 'তীব্র রোদ ব্যাকটেরিয়াকে শক্তিশালী করে না; বরং শুষ্ক আবহাওয়া ছড়ানো কমায়।' },
+      { id: 2, text: 'মাঝারি ঝুঁকি। রোদ ও উচ্চ তাপমাত্রায় রোগ কিছুটা নিয়ন্ত্রণে থাকতে পারে।', correct: true, why: 'সঠিক! কম আর্দ্রতা (RH < 70%) ও তীব্র রোদে ছড়ানো ধীর হয়, কিন্তু তাপমাত্রা ৩০°C+ হলে ব্যাকটেরিয়া বাঁচে থাকে। নিরীক্ষণ চালিয়ে যান। (Ref: IRRI)' },
+      { id: 3, text: 'ঝুঁকি নেই। রোদ সব ব্যাকটেরিয়া মেরে ফেলে।', correct: false, why: 'রোদ সব ব্যাকটেরিয়া মেরে ফেলে না; Xoo পাতার ভেতরে বাঁচে থাকে এবং আর্দ্রতা বাড়লে আবার সক্রিয় হয়।' },
     ]
   },
   {
     type: 'windy',
-    title: 'ঝড়ো হাওয়া (Strong Wind)',
-    desc: 'বাতাসের গতিবেগ অনেক বেশি, ধানের গাছগুলো একে অপরের সাথে ঘষা খাচ্ছে।',
-    impact: 'বাতাসে গাছের পাতায় ক্ষত তৈরি হয়, যা দিয়ে ব্যাকটেরিয়া সহজেই ভেতরে প্রবেশ করে।',
+    title: 'ঝড়ো হাওয়া (Strong Wind / Storm)',
+    desc: 'বাতাসের গতিবেগ ২০+ কিমি/ঘণ্টা, ধানের গাছগুলো একে অপরের সাথে ঘষা খাচ্ছে।',
+    impact: 'বাতাসে গাছের পাতায় ক্ষত তৈরি হয়, যা দিয়ে ব্যাকটেরিয়া সহজেই ভেতরে প্রবেশ করে। বাতাস ছিয়ে নেওয়া বৃষ্টির ছাঁটাও দূর পর্যন্ত নিয়ে যায়।',
     bgUrl: 'https://images.unsplash.com/photo-1496450681664-3df85efbd29f?q=80&w=1000&auto=format&fit=crop',
     icon: Wind,
     riskOptions: [
-      { id: 1, text: 'ঝুঁকি কম। বাতাস ব্যাকটেরিয়াকে উড়িয়ে নিয়ে যাবে।', correct: false },
-      { id: 2, text: 'উচ্চ ঝুঁকি! বাতাসের ঘর্ষণে পাতায় ক্ষত তৈরি হয় এবং রোগ দ্রুত ছড়ায়।', correct: true },
-      { id: 3, text: 'মাঝারি ঝুঁকি। বাতাস শুধু ধুলোবালি ছড়ায়।', correct: false },
+      { id: 1, text: 'ঝুঁকি কম। বাতাস ব্যাকটেরিয়াকে উড়িয়ে নিয়ে যাবে।', correct: false, why: 'বাতাস ব্যাকটেরিয়াকে উড়িয়ে নিয়ে যায় না; বরং পাতা ক্ষত করে রোগ প্রবেশের পথ খোলে এবং ছিয়ে নেওয়া পানিতে ব্যাকটেরিয়া দূর ছড়ায়।' },
+      { id: 2, text: 'উচ্চ ঝুঁকি! বাতাসের ঘর্ষণে পাতায় ক্ষত তৈরি হয় এবং রোগ দ্রুত ছড়ায়।', correct: true, why: 'সঠিক! বাতাসের যান্ত্রিক ঘর্ষণে পাতার প্রাকৃতিক রন্ধ্র ও ক্ষত তৈরি হয়, যেখানէ Xoo প্রবেশ করে। উষ্ণকালীন ঝড় (Kalboishakhi) সময় এ ঝুঁকি সর্বোচ্চ। (Ref: CABI, IRRI)' },
+      { id: 3, text: 'মাঝারি ঝুঁকি। বাতাস শুধু ধুলোবালি ছড়ায়।', correct: false, why: 'বাতাস শুধু ধুলোবালি ছড়ায় না; এটি রোগজীবাণুর বহনকারী এবং পাতা ক্ষতির কারণ।' },
     ]
   },
   {
     type: 'foggy',
-    title: 'ঘন কুয়াশা (Dense Fog)',
-    desc: 'সকাল থেকে দুপুর পর্যন্ত ঘন কুয়াশা এবং পাতায় শিশির জমে আছে।',
-    impact: 'অতিরিক্ত আর্দ্রতা ও শিশিরবিন্দু ব্যাকটেরিয়ার বংশবৃদ্ধির জন্য আদর্শ পরিবেশ।',
+    title: 'ঘন কুয়াশা (Dense Fog / High Humidity)',
+    desc: 'সকাল থেকে দুপুর পর্যন্ত ঘন কুয়াশা এবং পাতায় শিশির জমে আছে (RH > 90%)।',
+    impact: 'অতিরিক্ত আর্দ্রতা ও শিশিরবিন্দু ব্যাকটেরিয়ার বংশবৃদ্ধির জন্য আদর্শ পরিবেশ। সERIAL আর্দ্রতা ১২+ ঘণ্টা থাকলে সংক্রমণ বড় হয়।',
     bgUrl: 'https://images.unsplash.com/photo-1485236715598-c8879a198911?q=80&w=1000&auto=format&fit=crop',
     icon: CloudSun,
     riskOptions: [
-      { id: 1, text: 'উচ্চ ঝুঁকি! কুয়াশা ও শিশির ব্যাকটেরিয়া ছড়ানোর জন্য খুবই অনুকূল।', correct: true },
-      { id: 2, text: 'ঝুঁকি নেই। কুয়াশা ব্যাকটেরিয়াকে ঢেকে রাখে।', correct: false },
-      { id: 3, text: 'মাঝারি ঝুঁকি। শুধু কুয়াশায় কিছু হয় না।', correct: false },
+      { id: 1, text: 'উচ্চ ঝুঁকি! কুয়াশা ও শিশির ব্যাকটেরিয়া ছড়ানোর জন্য খুবই অনুকূল।', correct: true, why: 'সঠিক! দীর্ঘ süre পাতা গিয়া থাকা (leaf wetness > 12 hrs) Xoo-র সংক্রমণ ও বংশবৃদ্ধির জন্য আদর্শ। শীতকাল/বর্ষার মধ্যকালে এ ঝুঁকি বড়। (Ref: IRRI, CABI)' },
+      { id: 2, text: 'ঝুঁকি নেই। কুয়াশা ব্যাকটেরিয়াকে ঢেকে রাখে।', correct: false, why: 'কুয়াশা ব্যাকটেরিয়াকে ঢেকে রাখে না; বরং আর্দ্রতা বাড়িয়ে সংক্রমণ বাড়ায়।' },
+      { id: 3, text: 'মাঝারি ঝুঁকি। শুধু কুয়াশায় কিছু হয় না।', correct: false, why: 'কুয়াশা অল্প সময় থাকলে ঝুঁকি কম, কিন্তু দীর্ঘ süre থাকলে_HIGH risk। এখানে সকাল-দুপুর পোরা কুয়াশা = HIGH risk।' },
     ]
   }
 ];
 
-function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
+function PhaseThink({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const [selectedRisk, setSelectedRisk] = useState<number | null>(null);
   const [mistakeMade, setMistakeMade] = useState(false);
   const [scenario] = useState<WeatherScenario>(() => {
@@ -1818,9 +2509,9 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
           initial={{ scale: 1.1 }}
           animate={{ scale: 1 }}
           className="absolute inset-0 opacity-40 bg-cover bg-center"
-          style={{ backgroundImage: `url(${scenario.bgUrl})` }}
+          style={{ backgroundImage: 'url("' + scenario.bgUrl + '")' }}
         />
-        <div className={`absolute inset-0 bg-gradient-to-b from-slate-900/40 via-slate-900/80 to-slate-950`} />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/40 via-slate-900/80 to-slate-950" />
         
         {scenario.type === 'rainy' && (
           <div className="absolute inset-0 bg-white/30 animate-lightning pointer-events-none z-10" />
@@ -1838,10 +2529,10 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
             key={i} 
             className="rain-drop" 
             style={{ 
-              left: `${Math.random() * 100}%`, 
-              animationDelay: `${Math.random() * 2}s`,
+              left: Math.random() * 100 + "%", 
+              animationDelay: Math.random() * 2 + "s",
               opacity: Math.random() * 0.5,
-              height: `${20 + Math.random() * 30}px`
+              height: (20 + Math.random() * 30) + "px"
             }} 
           />
         ))}
@@ -1851,9 +2542,9 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
             key={i} 
             className="fog-layer w-[200%] h-full top-0" 
             style={{ 
-              top: `${i * 15}%`,
-              animationDelay: `${i * 2}s`,
-              animationDuration: `${20 + i * 5}s`,
+              top: (i * 15) + "%",
+              animationDelay: (i * 2) + "s",
+              animationDuration: (20 + i * 5) + "s",
               opacity: 0.4 + Math.random() * 0.4
             }} 
           />
@@ -1874,16 +2565,19 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
             <scenario.icon className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.think}
           </h2>
           <HintButton 
-            hint="বৃষ্টি এবং দমকা হাওয়া ব্যাকটেরিয়া ছড়িয়ে দিতে সাহায্য করে। তাই আবহাওয়ার পূর্বাভাস গুরুত্ব সহকারে দেখুন।" 
+            hint="বৃষ্টি ও কুয়াশা আর্দ্রতা বাড়ায় — ব্যাকটেরিয়া অতিশ্রুৎহালভাবে ছড়ায়। বাতাস পাতায় ক্ষত করে রোগ প্রবেশের পথ খোলে। অতিরিক্ত ইউরিয়া গাছকে রোগের উপయোজ্য করে তোলে।" 
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
+            phase="think"
+            context={AI_PHASE_CONTEXT.think}
             difficulty={difficulty}
             hintsUsed={hintsUsed}
           />
         </div>
         <AvatarDialog 
-          text={`মাঠের আবহাওয়া এখন ${scenario.title.toLowerCase()}। গত সপ্তাহে আবার ইউরিয়াও দিয়েছিলাম। এই অবস্থায় রোগের ঝুঁকি কতটা বলে আপনার মনে হয়?`} 
+          text={"আবহাওয়া বুলেটিন: " + scenario.title + " — " + scenario.desc + " " + scenario.impact + " গত সপ্তাহে আমি অতিরিক্ত ইউরিয়া দিয়েছিলাম, যা গাছের কোষের দেয়াল নরম করে রোগজীবাণুর লালচ বাড়িয়েছে। এখন আপনার মতে এই অবস্থায় রোগের ব্লাস্ট বা মহামারীর ঝুঁকি কতটুকু? সঠিক বিশ্লেষণ করুন, একertas সিদ্ধান্তে ফসল বাঁচবে।"} 
+          autoRead={readAloud}
           mood={scenario.type === 'sunny' ? 'thinking' : 'sad'} 
         />
       </div>
@@ -1906,8 +2600,8 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
         >
           <div className="bg-amber-500 text-white p-4 rounded-2xl shadow-lg"><FlaskConical className="w-8 h-8" /></div>
           <div>
-            <h3 className="font-black text-xl text-amber-100 mb-2 italic">সাম্প্রতিক কাজ</h3>
-            <p className="text-amber-200 font-medium leading-relaxed">গত সপ্তাহে জমিতে অতিরিক্ত ইউরিয়া সার প্রয়োগ করা হয়েছে। এটি গাছকে নরম ও রোগপ্রবণ করে তোলে।</p>
+            <h3 className="font-black text-xl text-amber-100 mb-2 italic">সাম্প্রতিক শস্য কার্য</h3>
+            <p className="text-amber-200 font-medium leading-relaxed">গত সপ্তাহে জমিতে অতিরিক্ত ইউরিয়া সার প্রয়োগ করা হয়েছে। এটি গাছকে নরম ও রোগপ্রবণ করে তোলে — ব্যাকটেরিয়ার প্রিয় পরিবেশ তৈরি করেছে।</p>
           </div>
         </motion.div>
       </div>
@@ -1915,38 +2609,59 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
       <div className="glass-panel p-8 rounded-[2.5rem] shadow-2xl">
         <h3 className="font-black text-2xl text-slate-800 mb-6 italic">আপনার ঝুঁকি বিশ্লেষণ কী?</h3>
         <div className="grid gap-4">
-          {scenario.riskOptions.map((option) => (
+          {scenario.riskOptions.map((option) => {
+            const isSelected = selectedRisk === option.id;
+            const isCorrect = option.correct;
+            const btnBase = "w-full text-left p-6 rounded-2xl border-4 transition-all flex items-center gap-6 group active:scale-[0.98]";
+            const btnClass = isSelected
+              ? (isCorrect ? "border-emerald-500 bg-emerald-50 shadow-xl scale-[1.02]" : "border-red-500 bg-red-50 shadow-xl scale-[1.02]")
+              : "border-slate-100 hover:border-emerald-200 bg-white shadow-sm";
+            const iconClass = isSelected
+              ? (isCorrect ? "bg-emerald-500 text-white" : "bg-red-500 text-white")
+              : "bg-slate-100 text-slate-400 group-hover:bg-emerald-100 group-hover:text-emerald-600";
+            const textClass = isSelected
+              ? (isCorrect ? "text-emerald-900" : "text-red-900")
+              : "text-slate-700";
+            return (
             <button
               key={option.id}
               onClick={() => handleRiskSelect(option)}
-              className={`w-full text-left p-6 rounded-2xl border-4 transition-all flex items-center gap-6 group active:scale-[0.98]
-                ${selectedRisk === option.id 
-                  ? option.correct 
-                    ? 'border-emerald-500 bg-emerald-50 shadow-xl scale-[1.02]' 
-                    : 'border-red-500 bg-red-50 shadow-xl scale-[1.02]'
-                  : 'border-slate-100 hover:border-emerald-200 bg-white shadow-sm'}
-              `}
+              className={btnBase + " " + btnClass}
             >
-              <div className={`p-4 rounded-xl transition-colors ${selectedRisk === option.id ? (option.correct ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white') : 'bg-slate-100 text-slate-400 group-hover:bg-emerald-100 group-hover:text-emerald-600'}`}>
-                {option.correct ? <ShieldCheck className="w-8 h-8" /> : (selectedRisk === option.id ? <AlertTriangle className="w-8 h-8" /> : <Activity className="w-8 h-8" />)}
+              <div className={"p-4 rounded-xl transition-colors " + iconClass}>
+                {isCorrect ? <ShieldCheck className="w-8 h-8" /> : (isSelected ? <AlertTriangle className="w-8 h-8" /> : <Activity className="w-8 h-8" />)}
               </div>
-              <span className={`font-black text-xl ${selectedRisk === option.id ? (option.correct ? 'text-emerald-900' : 'text-red-900') : 'text-slate-700'}`}>
+              <span className={"font-black text-xl " + textClass}>
                 {option.text}
               </span>
             </button>
-          ))}
+            );
+          })}
         </div>
 
         <AnimatePresence>
-          {selectedRisk !== null && scenario.riskOptions.find(o => o.id === selectedRisk)?.correct && (
+          {selectedRisk !== null && (
             <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="mt-8 overflow-hidden">
-              <button
-                onClick={() => onComplete(`ঝুঁকি বিশ্লেষণ: ${scenario.title} ও অতিরিক্ত ইউরিয়ার কারণে ${scenario.type === 'sunny' ? 'মাঝারি' : 'উচ্চ'} ঝুঁকি বিদ্যমান।`)}
-                className="w-full bg-slate-900 text-white font-black py-6 px-10 rounded-2xl shadow-2xl hover:bg-black transition-all flex justify-center items-center gap-4 text-2xl group"
-              >
-                সিদ্ধান্ত গ্রহণ ধাপে যান 
-                <ChevronRight className="w-8 h-8 group-hover:translate-x-2 transition-transform" />
-              </button>
+              {scenario.riskOptions.find(o => o.id === selectedRisk)?.correct ? (
+                <>
+                  <div className="bg-emerald-600 text-white p-6 rounded-2xl shadow-lg flex items-start gap-4">
+                    <ShieldCheck className="w-8 h-8 shrink-0" />
+                    <p className="font-bold text-lg leading-snug">সঠিক বিশ্লেষণ! {scenario.riskOptions.find(o => o.id === selectedRisk)?.why}</p>
+                  </div>
+                  <button
+                    onClick={() => onComplete("ঝুঁকি বিশ্লেষণ: " + scenario.title + " ও অতিরিক্ত ইউরিয়ার কারণে " + (scenario.type === 'sunny' ? 'মাঝারি' : 'উচ্চ') + " ঝুঁকি বিদ্যমান। এখন IPM সিদ্ধান্তের পালা।")}
+                    className="w-full bg-slate-900 text-white font-black py-6 px-10 rounded-2xl shadow-2xl hover:bg-black transition-all flex justify-center items-center gap-4 text-2xl group"
+                  >
+                    সিদ্ধান্ত গ্রহণ ধাপে যান 
+                    <ChevronRight className="w-8 h-8 group-hover:translate-x-2 transition-transform" />
+                  </button>
+                </>
+              ) : (
+                <div className="bg-red-500 text-white p-6 rounded-2xl shadow-lg flex items-start gap-4">
+                  <AlertTriangle className="w-8 h-8 shrink-0" />
+                  <p className="font-bold text-lg leading-snug">{scenario.riskOptions.find(o => o.id === selectedRisk)?.why || 'ভুল বিশ্লেষণ। আবার চেষ্টা করুন।'}</p>
+                </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -1955,25 +2670,73 @@ function PhaseThink({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onU
   );
 }
 
-function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
+function PhaseAct({ onComplete, readAloud, soundEnabled, score, hintsUsed, onUseHint, onUnlockAchievement, difficulty }: { onComplete: (f: string) => void; readAloud: boolean; soundEnabled: boolean; score: number; hintsUsed: number; onUseHint: () => void; onUnlockAchievement: (id: string) => void; difficulty: Difficulty }) {
   const [selectedAction, setSelectedAction] = useState<number | null>(null);
   const [mistakeMade, setMistakeMade] = useState(false);
 
   const getActions = (d: Difficulty) => {
     const base = [
-      { id: 1, type: 'chemical', label: 'রাসায়নিক দমন (Chemical)', desc: 'দোকান থেকে কড়া কীটনাশক কিনে স্প্রে করা।', correct: false, feedback: 'ভুল সিদ্ধান্ত! এটি ব্যাকটেরিয়া জনিত রোগ, কীটনাশক (যা পোকা মারে) দিলে কোনো কাজ হবে না, বরং কৃষকের আর্থিক ক্ষতি হবে।', icon: FlaskConical },
-      { id: 2, type: 'cultural', label: 'সাংস্কৃতিক দমন (Cultural - IPM)', desc: 'ইউরিয়া সার প্রয়োগ বন্ধ করা, জমির পানি বের করে দেওয়া এবং পটাশ সার প্রয়োগ করা।', correct: true, feedback: 'সঠিক সিদ্ধান্ত! BLB রোগের ক্ষেত্রে ইউরিয়া বন্ধ করা এবং জমি শুকিয়ে ফেলা সবচেয়ে কার্যকরী প্রাথমিক পদক্ষেপ। পটাশ গাছের রোগ প্রতিরোধ ক্ষমতা বাড়ায়।', icon: ShieldCheck },
-      { id: 3, type: 'biological', label: 'জৈব দমন (Biological)', desc: 'জমিতে উপকারী পোকা (যেমন লেডিবার্ড বিটল) ছেড়ে দেওয়া।', correct: false, feedback: 'ভুল সিদ্ধান্ত। উপকারী পোকা ক্ষতিকর পোকা দমনে সাহায্য করে, কিন্তু এটি একটি ব্যাকটেরিয়া জনিত রোগ।', icon: Bug },
+      { 
+        id: 1, 
+        type: 'chemical', 
+        label: 'রাসায়নিক দমন (Chemical)', 
+        desc: 'দোকান থেকে কপার-ভিত্তিক ব্যাকটেরিসাইড বা অন্য রাসায়নিক কিনে স্প্রে করা।', 
+        correct: false, 
+        feedback: 'ভুল সিদ্ধান্ত! বাস্তবে BLB-র জন্য কোনো কার্যকর ব্যাকটেরিসাইড বাংলাদেশের অধিকাংশ দেশে নিবন্ধিত নেই। কপার যৌগ কেবল ছড়ানো কমাতে পারে, রোগ ভোগাতে পারে না। এটি খরচ বাড়ায়, মাটি-পানি দূষিত করে এবং উপকারী জীবনুকে মেরে ফেলে। (Ref: IRRI Rice KB, CABI Plantwise)', 
+        icon: FlaskConical 
+      },
+      { 
+        id: 2, 
+        type: 'cultural', 
+        label: 'সাংস্কৃতিক দমন (Cultural - IPM)', 
+        desc: 'ইউরিয়া সার প্রয়োগ বন্ধ করা, জমির পানি বের করে দেওয়া এবং পটাশ সার প্রয়োগ করা।', 
+        correct: true, 
+        feedback: 'সঠিক সিদ্ধান্ত! BLB রোগে ইউরিয়া বন্ধ করা, জমি শুকিয়ে ফেলা এবং পটাশ প্রয়োগ — এই তিনটি সাংস্কৃতিক ব্যবস্থা সবচেয়ে কার্যকরী এবং টেকসই। এটি IPM-এর ভিত্তি। জিনতুবিশেষ: BRRI dhan28, 29, 58 ইত্যাদি রোগ প্রতিরোধক জাতও ব্যবহার করুন।', 
+        icon: ShieldCheck 
+      },
+      { 
+        id: 3, 
+        type: 'biological', 
+        label: 'জৈব দমন (Biological)', 
+        desc: 'জমিতে উপকারী ব্যাকটেরিয়া (যেমন Pseudomonas fluorescens) বা ফাঙ্গাস ছেড়ে দেওয়া।', 
+        correct: false, 
+        feedback: 'জৈব নিয়ন্ত্রণ গবেষণা পর্যায়ে আশাজনক (Pseudomonas fluorescens), কিন্তু বাস্তবে তাত্ক্ষণিক রোগ রোধে সাংস্কৃতিক ব্যবস্থা প্রাধান্য পায়। প্রথমে পরিবেশ অনুকূল করুন।', 
+        icon: Bug 
+      },
     ];
     if (d === 'easy') return base;
     if (d === 'medium') return [
       ...base,
-      { id: 4, type: 'herbal', label: 'ভেষজ দমন (Herbal)', desc: 'নিম পাতার রস স্প্রে করা।', correct: false, feedback: 'নিম পাতা পোকা দমনে কাজ করে, কিন্তু BLB এর মতো ব্যাকটেরিয়া দমনে এটি যথেষ্ট নয়।', icon: Leaf },
+      { 
+        id: 4, 
+        type: 'herbal', 
+        label: 'ভেষজ দমন (Herbal/Plant Extract)', 
+        desc: 'নিম পাতার রস বা গোবর জ্বালানির পানি স্প্রে করা।', 
+        correct: false, 
+        feedback: 'দেশী পদ্ধতি সহায়ক হতে পারে, কিন্তু BLB-এর মতো ভাঙচুর রোগে কেবল এটিই যথেষ্ট নয়। বৈজ্ঞানিক ব্যবস্থার সাথে মিলিয়ে ব্যবহার করুন।', 
+        icon: Leaf 
+      },
     ];
     return [
       ...base,
-      { id: 4, type: 'herbal', label: 'ভেষজ দমন (Herbal)', desc: 'নিম পাতার রস স্প্রে করা।', correct: false, feedback: 'নিম পাতা পোকা দমনে কাজ করে, কিন্তু BLB এর মতো ব্যাকটেরিয়া দমনে এটি যথেষ্ট নয়।', icon: Leaf },
-      { id: 5, type: 'mechanical', label: 'যান্ত্রিক দমন (Mechanical)', desc: 'আক্রান্ত গাছগুলো হাত দিয়ে টেনে তুলে ফেলা।', correct: false, feedback: 'পুরো মাঠের আক্রান্ত গাছ তুলে ফেলা সম্ভব নয় এবং এটি রোগ ছড়াতে সাহায্য করতে পারে।', icon: Hand },
+      { 
+        id: 4, 
+        type: 'herbal', 
+        label: 'ভেষজ দমন (Herbal/Plant Extract)', 
+        desc: 'নিম পাতার রস বা গোবর জ্বালানির পানি স্প্রে করা।', 
+        correct: false, 
+        feedback: 'দেশী পদ্ধতি সহায়ক হতে পারে, কিন্তু BLB-এর মতো ভাঙচুর রোগে কেবল এটিই যথেষ্ট নয়। বৈজ্ঞানিক ব্যবস্থার সাথে মিলিয়ে ব্যবহার করুন।', 
+        icon: Leaf 
+      },
+      { 
+        id: 5, 
+        type: 'mechanical', 
+        label: 'যান্ত্রিক দমন (Mechanical)', 
+        desc: 'আক্রান্ত পাতাগুলো কেটে আনে জালিয়ে দেওয়া।', 
+        correct: false, 
+        feedback: 'আক্রান্ত পাতা সরিয়ে ফেলা পরিচ্ছন্নতা বজায় রাখতে সাহায্য করে, কিন্তু গুচ্ছের মূল gisa রোগজীবাণু থাকলে রোগ ফিরে আসবে। একক সমাধান নয়।', 
+        icon: Hand 
+      },
     ];
   };
 
@@ -1998,15 +2761,17 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
             <ShieldCheck className="w-10 h-10 text-emerald-600" /> {CABI_TERMS.act}
           </h2>
           <HintButton 
-            hint="সমন্বিত বালাই ব্যবস্থাপনায় (IPM) রাসায়নিকের আগে সাংস্কৃতিক ও জৈবিক দমনের ওপর গুরুত্ব দেওয়া হয়। ইউরিয়া সার ব্যাকটেরিয়ার বৃদ্ধি বাড়ায়।" 
+            hint="IPM-এ রাসায়নিক সবশেষে। আগে সাংস্কৃতিক: ইউরিয়া বন্ধ, জমি শুকানো, পটাশ দিন। ব্যাকটেরিয়া শুষ্ক ও পটাশ-সমৃদ্ধ মাটিতে বাঁচে না। কপার যৌগ কেবল ছড়ানো কমাতে পারে, ভোগাতে পারে না। (Ref: IRRI/CABI)" 
             onUse={onUseHint} 
             score={score} 
             soundEnabled={soundEnabled} 
+            phase="act"
+            context={AI_PHASE_CONTEXT.act}
             difficulty={difficulty}
             hintsUsed={hintsUsed}
           />
         </div>
-        <AvatarDialog text="সব তো বুঝলাম। এখন আমার কী করা উচিত? দোকানদার তো কড়া বিষ দিতে বলছে। আপনি সঠিক পরামর্শ দিন যাতে আমার ফসল বাঁচে।" mood="thinking" />
+        <AvatarDialog autoRead={readAloud} text="আপনার বিশ্লেষণে রোগ: BLB (ব্যাকটেরিয়া)। সিমুলেশনের নমুনা গুচ্ছের ৩৩%-এ লক্ষণ আছে—এটি incidence, ETL বা স্প্রে-সীমা নয়। ঝুঁকি: উচ্চ (বৃষ্টি + অতিরিক্ত ইউরিয়া)। এখন দোকানদার কপার-ভিত্তিক ব্যাকটেরিসাইড দিতে চাইছে। আমার পক্ষে প্রমাণভিত্তিক ও নিরাপদ সিদ্ধান্ত নিন।" mood="thinking" />
       </div>
 
       <div className="grid lg:grid-cols-5 gap-8">
@@ -2021,7 +2786,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
               transition={{ delay: 0.2 }} 
               className="bg-red-500/90 text-white text-center py-3 rounded-t-2xl font-black text-xs border-b-2 border-white/20 shadow-lg"
             >
-              রাসায়নিক (Chemical)
+              রাসায়নিক (Chemical) — সর্বশেষ উপায়
             </motion.div>
             <motion.div 
               initial={{ x: -50, opacity: 0 }} 
@@ -2029,7 +2794,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
               transition={{ delay: 0.3 }} 
               className="bg-orange-500/90 text-white text-center py-4 font-black text-xs border-b-2 border-white/20 mx-3 shadow-lg"
             >
-              জৈব (Biological)
+              জৈব (Biological) — সহায়ক
             </motion.div>
             <motion.div 
               initial={{ x: -50, opacity: 0 }} 
@@ -2037,7 +2802,7 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
               transition={{ delay: 0.4 }} 
               className="bg-amber-500/90 text-white text-center py-6 font-black text-xs border-b-2 border-white/20 mx-6 shadow-lg"
             >
-              যান্ত্রিক (Mechanical)
+              যান্ত্রিক (Mechanical) — পরিচ্ছন্নতা
             </motion.div>
             <motion.div 
               initial={{ x: -50, opacity: 0 }} 
@@ -2045,28 +2810,36 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
               transition={{ delay: 0.5 }} 
               className="bg-emerald-500 text-white text-center py-12 rounded-b-2xl font-black text-xl mx-9 shadow-[0_0_40px_rgba(16,185,129,0.5)] border-2 border-emerald-400/50"
             >
-              সাংস্কৃতিক (Cultural)
+              সাংস্কৃতিক (Cultural) — ভিত্তি
             </motion.div>
           </div>
           
-          <div className="text-center text-[10px] text-slate-500 mt-6 font-black uppercase tracking-[0.3em] z-10">IPM পিরামিড (ভিত্তি থেকে শুরু)</div>
+          <div className="text-center text-[10px] text-slate-500 mt-6 font-black uppercase tracking-[0.3em] z-10">IPM পিরামিড (ভিত্তি থেকে শুরু করুন)</div>
         </div>
 
         <div className="lg:col-span-3 space-y-4">
-          <h3 className="font-black text-2xl text-slate-800 italic mb-4">আপনার চূড়ান্ত পরামর্শ:</h3>
-          {actions.map((action) => (
+          <h3 className="font-black text-2xl text-slate-800 italic mb-4">আপনার চূড়ান্ত পরামর্শ কী? (IPM প্রিন্সিপল মনে রাখুন)</h3>
+          {actions.map((action) => {
+            const isSelected = selectedAction === action.id;
+            const isCorrect = action.correct;
+            const btnClass = isSelected
+              ? isCorrect
+                ? 'border-emerald-500 bg-emerald-50 shadow-xl scale-[1.02]'
+                : 'border-red-500 bg-red-50 shadow-xl scale-[1.02]'
+              : 'border-slate-100 bg-white hover:border-emerald-200 shadow-sm';
+            const baseClass = 'w-full text-left p-6 rounded-[2rem] border-4 transition-all flex items-center gap-6 group relative overflow-hidden';
+            const fullClass = baseClass + ' ' + btnClass;
+            const iconClass = selectedAction === action.id
+              ? (action.correct ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white')
+              : 'bg-slate-100 text-slate-400 group-hover:bg-emerald-100 group-hover:text-emerald-600';
+            const iconFullClass = 'p-4 rounded-2xl transition-colors ' + iconClass;
+            return (
             <button
               key={action.id}
               onClick={() => handleActionSelect(action)}
-              className={`w-full text-left p-6 rounded-[2rem] border-4 transition-all flex items-center gap-6 group relative overflow-hidden
-                ${selectedAction === action.id 
-                  ? action.correct 
-                    ? 'border-emerald-500 bg-emerald-50 shadow-xl scale-[1.02]' 
-                    : 'border-red-500 bg-red-50 shadow-xl scale-[1.02]'
-                  : 'border-slate-100 bg-white hover:border-emerald-200 shadow-sm'}
-              `}
+              className={fullClass}
             >
-              <div className={`p-4 rounded-2xl transition-colors ${selectedAction === action.id ? (action.correct ? 'bg-emerald-500 text-white' : 'bg-red-500 text-white') : 'bg-slate-100 text-slate-400 group-hover:bg-emerald-100 group-hover:text-emerald-600'}`}>
+              <div className={iconFullClass}>
                 <action.icon className="w-8 h-8" />
               </div>
               <div className="flex-1">
@@ -2082,37 +2855,43 @@ function PhaseAct({ onComplete, soundEnabled, score, hintsUsed, onUseHint, onUnl
                 </div>
               )}
             </button>
-          ))}
+            );
+          })}
 
           <AnimatePresence>
-            {selectedAction && (
-              <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="pt-4 space-y-4">
-                <div className={`p-6 rounded-[1.5rem] shadow-lg flex items-start gap-4 border-l-8 ${actions.find(a => a.id === selectedAction)?.correct ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-red-500 text-white border-red-300'}`}>
-                  {actions.find(a => a.id === selectedAction)?.correct ? <ShieldCheck className="w-8 h-8 shrink-0" /> : <AlertTriangle className="w-8 h-8 shrink-0" />}
-                  <p className="font-bold text-lg leading-snug">{actions.find(a => a.id === selectedAction)?.feedback}</p>
-                </div>
-                
-                {actions.find(a => a.id === selectedAction)?.correct && (
-                  <button
-                    onClick={() => onComplete("ব্যবস্থাপনা: ইউরিয়া বন্ধ, জমি শুকানো এবং পটাশ প্রয়োগের সিদ্ধান্ত গৃহীত।")}
-                    className="w-full bg-slate-900 text-white font-black py-6 px-10 rounded-2xl shadow-2xl hover:bg-black transition-all flex justify-center items-center gap-4 text-2xl group"
-                  >
-                    সিমুলেশন রিপোর্ট দেখুন 
-                    <Activity className="w-8 h-8 group-hover:rotate-12 transition-transform" />
-                  </button>
-                )}
-              </motion.div>
-            )}
+            {selectedAction && (() => {
+              const selected = actions.find(a => a.id === selectedAction);
+              const isCorrect = selected?.correct ?? false;
+              const feedbackClass = isCorrect ? 'bg-emerald-600 text-white border-emerald-400' : 'bg-red-500 text-white border-red-300';
+              const feedbackFullClass = 'p-6 rounded-[1.5rem] shadow-lg flex items-start gap-4 border-l-8 ' + feedbackClass;
+              return (
+                <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="pt-4 space-y-4">
+                  <div className={feedbackFullClass}>
+                    {isCorrect ? <ShieldCheck className="w-8 h-8 shrink-0" /> : <AlertTriangle className="w-8 h-8 shrink-0" />}
+                    <p className="font-bold text-lg leading-snug">{selected?.feedback}</p>
+                  </div>
+                  
+                  {isCorrect && (
+                    <button
+                      onClick={() => onComplete("ব্যবস্থাপনা সিদ্ধান্ত: ইউরিয়া বন্ধ, জমি শুকানো এবং পটাশ প্রয়োগ — সাংস্কৃতিক IPM পদ্ধতিতে টেকসই সমাধান গৃহীত। প্রতিরোধক জাতও সুপারিশ করা হয়।")}
+                      className="w-full bg-slate-900 text-white font-black py-6 px-10 rounded-2xl shadow-2xl hover:bg-black transition-all flex justify-center items-center gap-4 text-2xl group"
+                    >
+                      সিমুলেশন রিপোর্ট দেখুন 
+                      <Activity className="w-8 h-8 group-hover:rotate-12 transition-transform" />
+                    </button>
+                  )}
+                </motion.div>
+              );
+            })()}
           </AnimatePresence>
         </div>
       </div>
     </motion.div>
   );
 }
-
-function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating }: { state: GameState, onRestart: () => void; soundEnabled: boolean; onRateGame: () => void; userRating: RatingData | null }) {
+function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating, onShare }: { state: GameState, onRestart: () => void; soundEnabled: boolean; onRateGame: () => void; userRating: RatingData | null; onShare: () => void }) {
   const [displayScore, setDisplayScore] = useState(0);
-  const showConfetti = state.score >= 80;
+  const showConfetti = state.score >= 80 * DIFFICULTY_SETTINGS[state.difficulty].multiplier;
 
   useEffect(() => {
     playSound('complete', soundEnabled);
@@ -2141,9 +2920,15 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
           {/* Confetti Effect for High Scores (score >= 80) */}
           {showConfetti && (
             <>
-              {Array.from({ length: 40 }).map((_, i) => (
+              {Array.from({ length: 40 }).map((_, i) => {
+                const confettiKey = 'confetti-' + i;
+                const sizeClass = i % 4 === 0 ? 'w-3 h-3 rounded-full' : i % 4 === 1 ? 'w-2 h-6 rounded-sm' : i % 4 === 2 ? 'w-4 h-2 rounded-sm' : 'w-2 h-2 rounded-full';
+                const colorClass = ['bg-emerald-400', 'bg-amber-400', 'bg-yellow-400', 'bg-lime-400', 'bg-green-300', 'bg-red-400', 'bg-blue-400'][i % 7];
+                const confettiClass = 'absolute top-0 ' + sizeClass + ' ' + colorClass;
+                const leftStyle = { left: (Math.random() * 100) + '%' };
+                return (
                 <motion.div
-                  key={`confetti-${i}`}
+                  key={confettiKey}
                   initial={{ y: -20, opacity: 1 }}
                   animate={{
                     y: [0, 600],
@@ -2156,13 +2941,18 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
                     repeat: Infinity,
                     delay: Math.random() * 3
                   }}
-                  className={`absolute top-0 ${i % 4 === 0 ? 'w-3 h-3 rounded-full' : i % 4 === 1 ? 'w-2 h-6 rounded-sm' : i % 4 === 2 ? 'w-4 h-2 rounded-sm' : 'w-2 h-2 rounded-full'} ${['bg-emerald-400', 'bg-amber-400', 'bg-yellow-400', 'bg-lime-400', 'bg-green-300', 'bg-red-400', 'bg-blue-400'][i % 7]}`}
-                  style={{ left: `${Math.random() * 100}%` }}
+                  className={confettiClass}
+                  style={leftStyle}
                 />
-              ))}
+                );
+              })}
             </>
           )}
-          {Array.from({ length: 20 }).map((_, i) => (
+          {Array.from({ length: 20 }).map((_, i) => {
+            const colorClass = i % 2 === 0 ? 'bg-emerald-400' : 'bg-amber-400';
+            const confettiClass = 'absolute top-0 w-3 h-3 rounded-sm ' + colorClass;
+            const leftStyle = { left: (Math.random() * 100) + '%' };
+            return (
             <motion.div
               key={i}
               initial={{ y: -20, opacity: 0 }}
@@ -2177,10 +2967,11 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
                 repeat: Infinity, 
                 delay: Math.random() * 2 
               }}
-              className={`absolute top-0 w-3 h-3 rounded-sm ${i % 2 === 0 ? 'bg-emerald-400' : 'bg-amber-400'}`}
-              style={{ left: `${Math.random() * 100}%` }}
+              className={confettiClass}
+              style={leftStyle}
             />
-          ))}
+            );
+          })}
         </div>
 
         <div className="relative z-10 flex flex-col items-center">
@@ -2206,10 +2997,32 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
             </div>
             <div className="text-sm text-emerald-600 font-black uppercase tracking-[0.2em] mb-2 opacity-60">আপনার দক্ষতা স্কোর</div>
             <div className="text-8xl font-black text-emerald-700 tabular-nums leading-none">
-              {displayScore}<span className="text-3xl text-emerald-400">/100</span>
+              {displayScore}<span className="text-3xl text-emerald-400">/{100 * DIFFICULTY_SETTINGS[state.difficulty].multiplier}</span>
             </div>
           </motion.div>
         </div>
+
+        <div className="flex justify-center -mt-8 mb-12">
+          <button onClick={onShare} className="inline-flex items-center justify-center gap-3 rounded-2xl bg-emerald-700 px-7 py-4 text-lg font-black text-white shadow-lg transition hover:bg-emerald-800 active:scale-95">
+            <Share2 className="h-5 w-5" /> স্কোর ও দক্ষতার কার্ড শেয়ার করুন
+          </button>
+        </div>
+        <section className="mb-14 rounded-3xl border-2 border-emerald-100 bg-emerald-50 p-6 md:p-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <h3 className="text-2xl font-black text-slate-900">খেলার পরে: দক্ষতার প্রমাণ</h3>
+            <span className="rounded-full bg-emerald-700 px-3 py-1 text-xs font-bold text-white">এই খেলায় পর্যবেক্ষিত</span>
+          </div>
+          <p className="text-sm text-slate-600 mb-5">গেমের কাজ ও অর্জনের ভিত্তিতে দেখানো হয়েছে; এটি পেশাগত সনদ বা বাস্তব মাঠের দক্ষতার নিশ্চয়তা নয়।</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {SKILL_AREAS.map((skill) => {
+              const earned = state.unlockedAchievements.includes(skill.achievement);
+              return <div key={skill.achievement} className={`rounded-2xl border p-4 ${earned ? 'border-emerald-300 bg-white' : 'border-slate-200 bg-slate-100'}`}>
+                <div className="font-bold text-slate-800">{skill.label}</div>
+                <div className={`mt-2 text-sm font-black ${earned ? 'text-emerald-700' : 'text-slate-500'}`}>{earned ? '✓ দেখিয়েছেন' : 'আরও অনুশীলন প্রয়োজন'}</div>
+              </div>;
+            })}
+          </div>
+        </section>
 
         <div className="space-y-10">
           <div className="flex items-center gap-4 border-b-4 border-slate-100 pb-4">
@@ -2265,28 +3078,31 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {ACHIEVEMENTS.map((achievement, idx) => {
               const isUnlocked = state.unlockedAchievements.includes(achievement.id);
+              const cardClass = isUnlocked
+                ? 'p-8 rounded-[2.5rem] border-4 transition-all flex flex-col items-center text-center gap-6 relative group bg-white border-emerald-100 shadow-xl hover:shadow-2xl hover:-translate-y-2'
+                : 'p-8 rounded-[2.5rem] border-4 transition-all flex flex-col items-center text-center gap-6 relative group bg-slate-50 border-slate-100 opacity-40 grayscale';
+              const iconClass = isUnlocked
+                ? 'p-6 rounded-[1.5rem] transition-all duration-500 bg-emerald-50 ' + achievement.color + ' group-hover:scale-110'
+                : 'p-6 rounded-[1.5rem] transition-all duration-500 bg-slate-200 text-slate-400';
+              const titleClass = isUnlocked ? 'font-black text-xl mb-2 text-slate-800' : 'font-black text-xl mb-2 text-slate-400';
               return (
                 <motion.div 
                   key={achievement.id}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: idx * 0.05 }}
-                  className={`p-8 rounded-[2.5rem] border-4 transition-all flex flex-col items-center text-center gap-6 relative group
-                    ${isUnlocked 
-                      ? 'bg-white border-emerald-100 shadow-xl hover:shadow-2xl hover:-translate-y-2' 
-                      : 'bg-slate-50 border-slate-100 opacity-40 grayscale'}
-                  `}
+                  className={cardClass}
                 >
                   {isUnlocked && (
                     <div className="absolute top-4 right-4 text-emerald-500">
                       <CheckCircle className="w-6 h-6" />
                     </div>
                   )}
-                  <div className={`p-6 rounded-[1.5rem] transition-all duration-500 ${isUnlocked ? 'bg-emerald-50 ' + achievement.color + ' group-hover:scale-110' : 'bg-slate-200 text-slate-400'}`}>
+                  <div className={iconClass}>
                     <achievement.icon className="w-12 h-12" />
                   </div>
                   <div>
-                    <div className={`font-black text-xl mb-2 ${isUnlocked ? 'text-slate-800' : 'text-slate-400'}`}>{achievement.title}</div>
+                    <div className={titleClass}>{achievement.title}</div>
                     <div className="text-slate-500 font-medium leading-relaxed">{achievement.description}</div>
                   </div>
                 </motion.div>
@@ -2334,12 +3150,12 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating 
               className="bg-green-50 border-2 border-green-200 rounded-[2rem] p-6 inline-flex items-center gap-4"
             >
               <div className="flex gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star 
-                    key={star}
-                    className={`w-6 h-6 ${star <= userRating.overall ? 'fill-yellow-400 text-yellow-400' : 'text-gray-300'}`}
-                  />
-                ))}
+                {[1, 2, 3, 4, 5].map((star) => {
+                  const starClass = star <= userRating.overall ? 'w-6 h-6 fill-yellow-400 text-yellow-400' : 'w-6 h-6 text-gray-300';
+                  return (
+                    <Star key={star} className={starClass} />
+                  );
+                })}
               </div>
               <span className="text-green-800 font-bold">আপনার রেটিং: {userRating.overall}/5</span>
             </motion.div>

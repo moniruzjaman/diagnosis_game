@@ -3,6 +3,6 @@
   "version": "1.0.0",
   "dependencies": {
     "@vercel/node": "^3.0.0",
-    "z-ai-web-dev-sdk": "latest"
+    "typescript": "~5.8.2"
   }
 }

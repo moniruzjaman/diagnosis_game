@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "owner": "diagnosis_game",
+  "scope": "rice disease and pest simulation CI",
+  "cases": [
+    {
+      "id": "source-public-drift",
+      "fault": "Modify only public/games/diagnosis/game/index.html",
+      "expectedFailure": "Vite public game copy must stay identical",
+      "repair": "Sync public copy from games/diagnosis/game/index.html."
+    },
+    {
+      "id": "missing-case",
+      "fault": "Remove one case ID from const cases",
+      "expectedFailure": "six expected rice disease/pest cases",
+      "repair": "Restore the case or deliberately revise the approved golden set and progression together."
+    },
+    {
+      "id": "missing-progression",
+      "fault": "Remove one progression mapping",
+      "expectedFailure": "every case must have its own progression",
+      "repair": "Restore a dedicated four-stage progression for the case."
+    },
+    {
+      "id": "incomplete-stage",
+      "fault": "Remove a stage detail or voice string",
+      "expectedFailure": "must have detail",
+      "repair": "Restore non-empty Bangla detail and voice copy."
+    },
+    {
+      "id": "sheath-rot-confusion",
+      "fault": "Move sheath rot's first symptom to the lower sheath",
+      "expectedFailure": "first stage must preserve its golden diagnostic cue",
+      "repair": "Restore upper boot-sheath onset for sheath rot."
+    },
+    {
+      "id": "sheath-blight-confusion",
+      "fault": "Move sheath blight's first symptom to the upper sheath",
+      "expectedFailure": "first stage must preserve its golden diagnostic cue",
+      "repair": "Restore lower-sheath onset for sheath blight."
+    },
+    {
+      "id": "invalid-inline-js",
+      "fault": "Introduce a syntax error in the game inline script",
+      "expectedFailure": "JavaScript syntax compilation",
+      "repair": "Fix inline script syntax and rerun npm run test:game."
+    },
+    {
+      "id": "timer-leak",
+      "fault": "Remove clearInterval(simTimer)",
+      "expectedFailure": "simulation interval must be cleared",
+      "repair": "Clear the interval on stop, restart, and step navigation."
+    },
+    {
+      "id": "timer-overrun",
+      "fault": "Remove final-stage stop guard",
+      "expectedFailure": "simulation must stop at its final stage",
+      "repair": "Stop progression at the final configured stage."
+    }
+  ]
+}

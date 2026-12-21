@@ -423,6 +423,13 @@
 
         <!-- ══════════════ 5-STEP PROCESS ══════════════ -->
         <section id="screen-process" class="hidden screen">
+            <div id="sf3-resume-banner" class="hidden glass rounded-xl px-4 py-3 flex items-center gap-3 flex-wrap text-sm">
+                <span class="font-bold text-green-900">💾 <span id="sf3-resume-detail"></span></span>
+                <span class="ml-auto flex gap-2">
+                    <button id="sf3-resume-continue" class="bg-green-700 text-white px-3 py-1.5 rounded-lg font-bold text-xs hover:bg-green-800">চালিয়ে যান</button>
+                    <button id="sf3-resume-restart" class="border border-green-700 text-green-800 px-3 py-1.5 rounded-lg font-bold text-xs hover:bg-green-50">নতুন করে শুরু</button>
+                </span>
+            </div>
 
             <!-- Scenario Header Bar -->
             <div id="scenario-header" class="glass rounded-xl px-5 py-3 flex items-center gap-3 flex-wrap">
@@ -1332,6 +1339,18 @@ function darken(hex, amt) { return lighten(hex, -amt); }
 // ═══════════════════════════════════════════════════════
 //  STATS ENGINE — persistent storage
 // ═══════════════════════════════════════════════════════
+// Use the platform storage API when available; otherwise keep scores on this device.
+const statsStorage = window.storage || {
+    async get(key) {
+        try {
+            const value = window.localStorage.getItem(key);
+            return value === null ? null : { value };
+        } catch (e) { return null; }
+    },
+    async set(key, value) {
+        try { window.localStorage.setItem(key, String(value)); } catch (e) {}
+    }
+};
 const StatsEngine = {
     async init() {
         try {
@@ -1343,35 +1362,35 @@ const StatsEngine = {
     },
     async incrementVisitors() {
         let count = 1;
-        try { const r = await window.storage.get('sf3_visitors', true); count = (parseInt(r?.value)||0)+1; } catch(e) {}
-        try { await window.storage.set('sf3_visitors', String(count), true); } catch(e) {}
+        try { const r = await statsStorage.get('sf3_visitors', true); count = (parseInt(r?.value)||0)+1; } catch(e) {}
+        try { await statsStorage.set('sf3_visitors', String(count), true); } catch(e) {}
         this.animateCount('visitor-count', count);
         this.animateCount('intro-visitors', count);
         this.animateCount('footer-visitors', count);
     },
     async loadStats() {
         try {
-            const gR = await window.storage.get('sf3_total_games', true);
-            const hR = await window.storage.get('sf3_high_score', true);
+            const gR = await statsStorage.get('sf3_total_games', true);
+            const hR = await statsStorage.get('sf3_high_score', true);
             this.updateDisplays(null, parseInt(gR?.value)||0, parseInt(hR?.value)||0);
         } catch(e) {}
     },
     async recordGame(score, decisions) {
         let total = 0, high = 0;
-        try { const r = await window.storage.get('sf3_total_games', true); total=(parseInt(r?.value)||0)+1; } catch(e){total=1;}
-        try { await window.storage.set('sf3_total_games', String(total), true); } catch(e){}
-        try { const r = await window.storage.get('sf3_high_score', true); high=parseInt(r?.value)||0; } catch(e){}
-        if (score > high) { high = score; try { await window.storage.set('sf3_high_score', String(score), true); } catch(e){} }
+        try { const r = await statsStorage.get('sf3_total_games', true); total=(parseInt(r?.value)||0)+1; } catch(e){total=1;}
+        try { await statsStorage.set('sf3_total_games', String(total), true); } catch(e){}
+        try { const r = await statsStorage.get('sf3_high_score', true); high=parseInt(r?.value)||0; } catch(e){}
+        if (score > high) { high = score; try { await statsStorage.set('sf3_high_score', String(score), true); } catch(e){} }
 
         // Leaderboard
         try {
             let board = [];
-            const r = await window.storage.get('sf3_leaderboard', true);
+            const r = await statsStorage.get('sf3_leaderboard', true);
             if (r) board = JSON.parse(r.value);
             board.push({ score, date: new Date().toLocaleDateString('bn-BD') });
             board.sort((a,b) => b.score - a.score);
             board = board.slice(0,5);
-            await window.storage.set('sf3_leaderboard', JSON.stringify(board), true);
+            await statsStorage.set('sf3_leaderboard', JSON.stringify(board), true);
             this.renderLeaderboard(board);
         } catch(e){}
 
@@ -1661,36 +1680,19 @@ const scenarios = [
                         </div>
 
                         <div class="space-y-3" id="treatment-options">
-                            <!-- Option A: Chemical -->
+                            <!-- Option A: Chemical, only after diagnosis and label verification -->
                             <div class="border-2 border-blue-300 bg-blue-50 rounded-xl p-4 cursor-pointer hover:shadow-md transition" onclick="selectTreatment(this,'chemical')">
                                 <div class="flex items-start gap-3">
                                     <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white flex-shrink-0">
                                         <i class="fa-solid fa-spray-can-sparkles"></i>
                                     </div>
                                     <div class="flex-1">
-                                        <div class="flex justify-between items-center">
-                                            <h4 class="font-bold text-blue-800">ট্রাইসাইক্লাজল স্প্রে ✓ সেরা</h4>
-                                            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded-full font-bold">৯৫% কার্যকর</span>
+                                        <div class="flex justify-between items-center gap-2">
+                                            <h4 class="font-bold text-blue-800">নিবন্ধিত ছত্রাকনাশক — শর্তসাপেক্ষে</h4>
+                                            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full font-bold">লেবেল যাচাই জরুরি</span>
                                         </div>
-                                        <p class="text-sm text-gray-600 mt-1">০.১% দ্রবণ (Tricyclazole) — ১৫ লিটার পানিতে ৫ গ্রাম</p>
-                                        <div class="grid grid-cols-3 gap-2 mt-2">
-                                            <div class="text-center bg-white rounded-lg p-1.5 border">
-                                                <p class="text-xs text-gray-500">খরচ</p>
-                                                <p class="text-sm font-bold text-blue-600">৳৬০০</p>
-                                            </div>
-                                            <div class="text-center bg-white rounded-lg p-1.5 border">
-                                                <p class="text-xs text-gray-500">কার্যকর হয়</p>
-                                                <p class="text-sm font-bold text-green-600">৩-৫ দিন</p>
-                                            </div>
-                                            <div class="text-center bg-white rounded-lg p-1.5 border">
-                                                <p class="text-xs text-gray-500">পরিবেশ ঝুঁকি</p>
-                                                <p class="text-sm font-bold text-amber-600 risk-mid">মাঝারি</p>
-                                            </div>
-                                        </div>
-                                        <div class="mt-2">
-                                            <p class="text-xs text-gray-500 mb-1">পরিবেশ ঝুঁকি মাত্রা:</p>
-                                            <div class="cost-bar"><div class="cost-fill risk-bar-mid" style="width:55%"></div></div>
-                                        </div>
+                                        <p class="text-sm text-gray-700 mt-2">রোগ নিশ্চিতকরণ ও DAE-এর পরামর্শের পরই বিবেচনা করুন। পণ্যের নিবন্ধন, FRAC গ্রুপ, মাত্রা, প্রয়োগকাল ও অপেক্ষাকাল বাংলাদেশের অনুমোদিত লেবেল অনুযায়ী যাচাই করুন।</p>
+                                        <p class="text-xs text-amber-700 font-semibold mt-2">এই সিমুলেশন কোনো নির্দিষ্ট পণ্য বা স্প্রে-মাত্রা নির্ধারণ করছে না।</p>
                                     </div>
                                 </div>
                             </div>
@@ -1759,7 +1761,7 @@ const scenarios = [
                             <ol class="space-y-2.5 text-green-700 text-sm">
                                 <li class="flex items-start gap-2">
                                     <span class="font-bold bg-green-200 text-green-800 px-2 py-0.5 rounded text-xs mt-0.5">১</span>
-                                    <span>সকাল ৭-৯টার মধ্যে <strong>ট্রাইসাইক্লাজল ০.১%</strong> স্প্রে করুন (১৫ লিটার পানিতে ৫ গ্রাম)</span>
+                                    <span>রোগ নিশ্চিত হলে DAE-অনুমোদিত নিবন্ধিত ছত্রাকনাশক বাছাই করুন; মাত্রা ও অপেক্ষাকাল অনুমোদিত লেবেল অনুযায়ী মেনে চলুন</span>
                                 </li>
                                 <li class="flex items-start gap-2">
                                     <span class="font-bold bg-green-200 text-green-800 px-2 py-0.5 rounded text-xs mt-0.5">২</span>
@@ -1994,14 +1996,14 @@ const scenarios = [
                             </div>
                         </div>
 
-                        <!-- Chemical (secondary) -->
-                        <div class="border-2 border-blue-200 bg-blue-50 rounded-xl p-4 cursor-pointer hover:shadow-md transition" onclick="selectTreatment(this,'chemical2')">
+                        <!-- Chemical use requires verified local guidance -->
+                        <div class="border-2 border-amber-300 bg-amber-50 rounded-xl p-4 cursor-pointer hover:shadow-md transition" onclick="selectTreatment(this,'chemical2')">
                             <div class="flex gap-3">
-                                <div class="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white flex-shrink-0">💊</div>
+                                <div class="w-10 h-10 bg-amber-600 rounded-lg flex items-center justify-center text-white flex-shrink-0">⚠️</div>
                                 <div class="flex-1">
-                                    <h4 class="font-bold text-blue-800">কার্বোফুরান দানা সার</h4>
-                                    <p class="text-xs text-gray-600 mt-1">ETL অতিক্রম করলে (১০%+) ব্যবহার করুন — এখন প্রয়োজন নেই</p>
-                                    <p class="text-amber-600 font-bold text-xs mt-1">খরচ: ৳৯০০ | পরিবেশ ঝুঁকি বেশি</p>
+                                    <h4 class="font-bold text-amber-800">বালাইনাশক: কেবল যাচাইয়ের পর</h4>
+                                    <p class="text-xs text-gray-700 mt-1">ETL, সঠিক পোকা শনাক্তকরণ এবং DAE-এর পরামর্শ যাচাই ছাড়া প্রয়োগ নয়।</p>
+                                    <p class="text-amber-700 font-bold text-xs mt-1">শুধু বাংলাদেশে নিবন্ধিত পণ্য ও অনুমোদিত লেবেল অনুসরণ করুন।</p>
                                 </div>
                             </div>
                         </div>
@@ -2345,6 +2347,102 @@ const scenarios = [
 // ═══════════════════════════════════════════════════════
 //  GAME ENGINE
 // ═══════════════════════════════════════════════════════
+
+// ═══════════════════════════════════════════════════════
+//  SESSION PERSISTENCE (this browser only, key: sf3_active_session_v1)
+//  Saves the in-progress scenario so a reload can resume exactly where
+//  the player stopped. Cleared by showResult() and reset().
+// ═══════════════════════════════════════════════════════
+const SF3_SESSION_KEY = 'sf3_active_session_v1';
+const sf3Session = {
+    save() {
+        try {
+            const proc = document.getElementById('screen-process');
+            if (!game.currentScenario || !proc || proc.classList.contains('hidden')) return;
+            localStorage.setItem(SF3_SESSION_KEY, JSON.stringify({
+                v: 1,
+                activeScreen: 'process',
+                currentScenarioId: game.currentScenario.id,
+                currentStep: game.currentStep,
+                score: game.score,
+                xp: game.xp,
+                fieldHealth: game.fieldHealth,
+                hintUsed: game.hintUsed,
+                decisionLog: game.decisionLog,
+                scoutedPoints: game.scoutedPoints,
+                scoutFindings: game.scoutFindings,
+                correctAnswers: game.correctAnswers,
+                updatedAt: new Date().toISOString()
+            }));
+        } catch (e) { /* private mode — session won't persist */ }
+    },
+    clear() {
+        try { localStorage.removeItem(SF3_SESSION_KEY); } catch (e) { /* ignore */ }
+    },
+    load() {
+        try {
+            const raw = localStorage.getItem(SF3_SESSION_KEY);
+            if (!raw) return null;
+            const d = JSON.parse(raw);
+            if (!d || d.v !== 1 || d.activeScreen !== 'process') { this.clear(); return null; }
+            const scenario = scenarios.find(s => s.id === d.currentScenarioId);
+            const stepOk = Number.isInteger(d.currentStep) && d.currentStep >= 0 && d.currentStep < game.totalSteps;
+            if (!scenario || !stepOk) { this.clear(); return null; }
+            const num = (x, min, max, fallback) => {
+                const n = Math.round(Number(x));
+                return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+            };
+            return {
+                scenario: scenario,
+                currentStep: num(d.currentStep, 0, game.totalSteps - 1, 0),
+                score: num(d.score, 0, 100000, 0),
+                xp: num(d.xp, 0, 100000, 0),
+                fieldHealth: num(d.fieldHealth, 0, 100, 85),
+                hintUsed: !!d.hintUsed,
+                decisionLog: Array.isArray(d.decisionLog)
+                    ? d.decisionLog.filter(x => x && typeof x.text === 'string' && typeof x.correct === 'boolean').slice(0, 40)
+                    : [],
+                scoutedPoints: num(d.scoutedPoints, 0, 5, 0),
+                scoutFindings: Array.isArray(d.scoutFindings)
+                    ? d.scoutFindings.filter(x => typeof x === 'string').slice(0, 8)
+                    : [],
+                correctAnswers: num(d.correctAnswers, 0, 99, 0)
+            };
+        } catch (e) { return null; }
+    },
+    restore() {
+        const saved = this.load();
+        if (!saved) return;
+        game.currentScenario = saved.scenario;
+        game.currentStep = saved.currentStep;
+        game.score = saved.score;
+        game.xp = saved.xp;
+        game.fieldHealth = saved.fieldHealth;
+        game.hintUsed = saved.hintUsed;
+        game.decisionLog = saved.decisionLog;
+        game.scoutedPoints = saved.scoutedPoints;
+        game.scoutFindings = saved.scoutFindings;
+        game.correctAnswers = saved.correctAnswers;
+        document.getElementById('screen-intro').classList.add('hidden');
+        const ps = document.getElementById('screen-process');
+        ps.classList.remove('hidden');
+        ps.style.cssText = 'display:flex;flex-direction:column;gap:1rem;';
+        game.renderStep();
+        game.updateStats();
+        // Continue / restart banner on the restored process screen
+        const banner = document.getElementById('sf3-resume-banner');
+        const detail = document.getElementById('sf3-resume-detail');
+        if (detail) detail.textContent = game.currentScenario.title + ' · ধাপ ' + toBengaliNum(game.currentStep + 1) + '/' + toBengaliNum(game.totalSteps);
+        if (banner) {
+            banner.classList.remove('hidden');
+            const cont = document.getElementById('sf3-resume-continue');
+            const restart = document.getElementById('sf3-resume-restart');
+            if (cont) cont.onclick = () => banner.classList.add('hidden');
+            if (restart) restart.onclick = () => { banner.classList.add('hidden'); game.reset(); };
+        }
+    }
+};
+
 const game = {
     currentScenario: null,
     currentStep: 0,
@@ -2414,6 +2512,7 @@ const game = {
         document.getElementById('weather-impact').textContent = s.weatherNote;
 
         this.renderStep();
+        sf3Session.save();
     },
 
     renderStep() {
@@ -2465,6 +2564,7 @@ const game = {
         }
 
         this.hintUsed = false;
+        sf3Session.save();
     },
 
     scoutPoint(index) {
@@ -2500,6 +2600,7 @@ const game = {
             this.xp += 10;
             this.updateStats();
         }
+        sf3Session.save();
     },
 
     nextStep() {
@@ -2539,6 +2640,7 @@ const game = {
             this.updateStats();
             this.hintUsed = true;
         }
+        sf3Session.save();
     },
 
     showTimerWarning() {
@@ -2580,6 +2682,7 @@ const game = {
     async showResult() {
         Timer.clear();
         WeatherEngine.stop();
+        sf3Session.clear();
         const r = this.currentScenario.result;
         const finalScore = this.score + r.score;
         this.score = finalScore;
@@ -2606,6 +2709,10 @@ const game = {
 
         this.updateStats();
         await StatsEngine.recordGame(finalScore, this.decisionLog);
+        const passed = this.correctAnswers >= 1;
+        if (passed && window.parent !== window) {
+            try { window.parent.postMessage({ type: "krishi-journey", version: 1, game: "farmer", score: finalScore, passed: true, correctAnswers: this.correctAnswers }, window.location.origin); } catch (e) {}
+        }
         this.launchConfetti();
     },
 
@@ -2642,7 +2749,12 @@ const game = {
         this.score = 0;
         this.xp = 0;
         this.fieldHealth = 85;
+        this.hintUsed = false;
         this.decisionLog = [];
+        this.scoutedPoints = 0;
+        this.scoutFindings = [];
+        this.correctAnswers = 0;
+        sf3Session.clear();
         this.updateStats();
         Timer.clear();
         const resultEl = document.getElementById('screen-result');
@@ -2685,6 +2797,7 @@ function selectDiag(el, type, message) {
             if (d !== el) { d.classList.remove('disabled'); d.style.pointerEvents = 'auto'; }
         });
     }
+    sf3Session.save();
 }
 
 function selectTreatment(el, type) {
@@ -2712,6 +2825,7 @@ function selectTreatment(el, type) {
     </div>`;
     if (isGood) { game.score += 30; game.xp += 15; game.updateStats(); }
     game.decisionLog.push({ correct: isGood, text: 'চিকিৎসা নির্বাচন: ' + type });
+    sf3Session.save();
 }
 
 function selectLCC(el, val, status) {
@@ -2730,7 +2844,7 @@ function selectLCC(el, val, status) {
 }
 
 function changeBlastCount(delta) {
-    window.blastCount = Math.max(0, Math.min(100, (window.blastCount || 28) + delta));
+    window.blastCount = Math.max(0, Math.min(100, (window.blastCount ?? 28) + delta));
     const el = document.getElementById('blast-count');
     if (el) { el.textContent = toBengaliNum(window.blastCount); el.classList.add('count-pop'); setTimeout(() => el.classList.remove('count-pop'), 400); }
     updateBlastThreshold();
@@ -2739,7 +2853,7 @@ function changeBlastCount(delta) {
 function updateBlastThreshold() {
     const el = document.getElementById('blast-threshold');
     if (!el) return;
-    const count = window.blastCount || 28;
+    const count = window.blastCount ?? 28;
     const threshold = 20;
     const loss = Math.round(count * 0.4 * 850 * 0.04);
     const lossEl = document.getElementById('loss-calc');
@@ -2754,7 +2868,7 @@ function updateBlastThreshold() {
 }
 
 function changeBorerCount(delta) {
-    window.borer_count = Math.max(0, Math.min(50, (window.borer_count || 8) + delta));
+    window.borer_count = Math.max(0, Math.min(50, (window.borer_count ?? 8) + delta));
     const el = document.getElementById('borer-count-display');
     if (el) { el.textContent = toBengaliNum(window.borer_count); el.classList.add('count-pop'); setTimeout(() => el.classList.remove('count-pop'), 400); }
     updateBorerThreshold();
@@ -2763,10 +2877,10 @@ function changeBorerCount(delta) {
 function updateBorerThreshold() {
     const el = document.getElementById('borer-threshold');
     if (!el) return;
-    const count = window.borer_count || 8;
+    const count = window.borer_count ?? 8;
     if (count >= 10) {
         el.className = 'bg-red-50 border border-red-200 rounded-xl p-3 text-center';
-        el.innerHTML = `<p class="font-bold text-red-700">⚠️ ETL অতিক্রান্ত! কীটনাশক প্রয়োজন।</p><p class="text-sm text-red-600 mt-1">${count}% Dead Heart — কার্বোফুরান দানা সার ব্যবহার করুন</p>`;
+        el.innerHTML = `<p class="font-bold text-red-700">⚠️ ETL অতিক্রান্ত — মাঠ পুনরায় জরিপ করুন।</p><p class="text-sm text-red-600 mt-1">${count}% Dead Heart — IPM জোরদার করুন; বালাইনাশক প্রয়োগের আগে DAE পরামর্শ ও নিবন্ধিত লেবেল যাচাই করুন</p>`;
     } else {
         el.className = 'bg-green-50 border border-green-200 rounded-xl p-3 text-center';
         el.innerHTML = `<p class="font-bold text-green-700">✅ ${count}% — ETL এর নিচে, নিরাপদ</p><p class="text-sm text-green-600 mt-1">প্রাকৃতিক শত্রু ও ফেরোমন ফাঁদ যথেষ্ট</p>`;
@@ -2793,6 +2907,7 @@ function shareWhatsApp() { window.open('https://wa.me/?text=' + encodeURICompone
 //  INIT
 // ═══════════════════════════════════════════════════════
 StatsEngine.init();
+sf3Session.restore();
 </script>
 </body>
 </html>
