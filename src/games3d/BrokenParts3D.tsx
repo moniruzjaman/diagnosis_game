@@ -11,7 +11,7 @@
  * sickle blade, knapsack pump handle, drum-seeder wheel, rake head.
  * During active rounds the parent App hides its header/footer (immersive).
  */
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { ArrowLeft, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import * as THREE from 'three';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-m';
@@ -20,6 +20,7 @@ import { playSound } from '../sound';
 import { useArcade } from '../arcade/store';
 import { addFieldLights, createGameRenderer, disposeTree, newDragState, toBn } from './three-utils';
 import type { AppLanguage } from '../i18n';
+import { speakDevice } from '../speech';
 
 const ROUND_SECONDS = 20;
 const FLOAT_RADIUS = 3.7;
@@ -126,6 +127,8 @@ type Phase = 'menu' | 'playing' | 'over';
 interface Props {
   language: AppLanguage;
   soundEnabled: boolean;
+  readAloud: boolean;
+  onBack: () => void;
   onImmersive: (playing: boolean) => void;
   onUnlockAchievement: (id: string) => void;
 }
@@ -146,7 +149,7 @@ interface Engine {
 
 interface FlyTween { obj: THREE.Object3D; from: THREE.Vector3; to: THREE.Vector3; rotFrom: number; rotTo: number; t: number; dur: number }
 
-export default function BrokenParts3D({ language, soundEnabled, onImmersive, onUnlockAchievement }: Props) {
+export default function BrokenParts3D({ language, soundEnabled, readAloud, onBack, onImmersive, onUnlockAchievement }: Props) {
   const bn = language === 'bn';
   const t = (b: string, e: string): string => (bn ? b : e);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -171,6 +174,18 @@ export default function BrokenParts3D({ language, soundEnabled, onImmersive, onU
   soundRef.current = soundEnabled;
 
   useEffect(() => { onImmersive(phase === 'playing'); }, [phase, onImmersive]);
+
+  useEffect(() => {
+    if (!readAloud) return;
+    if (phase === 'playing' && !round.feedback) {
+      const currentTool = TOOLS[round.index];
+      speakDevice(bn ? `${currentTool.nameBn}. ${currentTool.funcBn}` : `${currentTool.nameEn}. ${currentTool.funcEn}`, bn ? 'bn-BD' : 'en-US');
+    } else if (phase === 'playing' && round.feedback) {
+      speakDevice(round.feedback.text, bn ? 'bn-BD' : 'en-US');
+    } else if (phase === 'over') {
+      speakDevice(t('যন্ত্রাংশ নিয়মিত পরীক্ষা করুন। ত্রুটিপূর্ণ অংশ দ্রুত মেরামত বা বদলালে কাজের নিরাপত্তা ও স্প্রের মান বজায় থাকে।', 'Inspect farm equipment regularly. Repairing or replacing faulty parts protects operator safety and application quality.'), bn ? 'bn-BD' : 'en-US');
+    }
+  }, [readAloud, phase, round.index, round.feedback, bn]);
 
   // --- three.js scene --------------------------------------------------------------
   useEffect(() => {
@@ -495,10 +510,11 @@ export default function BrokenParts3D({ language, soundEnabled, onImmersive, onU
 
   return (
     <div className="relative mx-auto h-[100dvh] w-full overflow-hidden bg-[#1c1917]" role="application" aria-label={t('ভাঙা অংশ মেলান ৩ডি', 'Broken Parts Match 3D')}>
+      <button type="button" onClick={onBack} aria-label={t('সব গেমে ফিরে যান', 'Back to all games')} title={t('সব গেমে ফিরে যান', 'Back to all games')} className="absolute left-3 top-3 z-40 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-yellow-300/30 bg-green-950/90 text-yellow-200 shadow-xl backdrop-blur transition hover:bg-green-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"><ArrowLeft className="h-5 w-5" /></button>
       <canvas ref={canvasRef} className="absolute inset-0 h-full w-full touch-none" />
 
       {/* HUD */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 pl-14 pr-3 py-2.5 sm:pl-16 sm:pr-5">
         <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-yellow-400/25 bg-stone-950/80 px-3.5 py-2 shadow-lg backdrop-blur">
           <Puzzle className="h-4 w-4 text-yellow-300" />
           <span className="text-xs font-black text-white/80">{toBn(round.index + 1, bn)}/{toBn(TOOLS.length, bn)}</span>
