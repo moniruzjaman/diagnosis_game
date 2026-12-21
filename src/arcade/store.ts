@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { queueAchievement, queueGameResult } from '../game-sync';
 
 // --- Arcade engagement store: daily streaks, best scores & arcade achievements (localStorage) ---
 
@@ -146,6 +147,9 @@ export function useArcade(): {
     if (ALL_ARCADE_GAME_IDS.every((id) => playedGames.includes(id))) tryUnlock('all_arcade_games');
     if (streak >= 3) tryUnlock('streak_3');
     if (streak >= 7) tryUnlock('streak_7');
+
+    queueGameResult(game, score);
+    newlyUnlocked.forEach(queueAchievement);
 
     setState(() => ({
       bestScores,

@@ -13,11 +13,12 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, ty
 import * as THREE from 'three';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-m';
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Pause, Play, RotateCcw, Trophy } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Pause, Play, RotateCcw, Trophy } from 'lucide-react';
 import { playSound } from '../sound';
 import { useArcade, type ArcadeGameId } from '../arcade/store';
 import { addFieldLights, createGameRenderer, disposeTree, newDragState, dragUpdate, toBn } from './three-utils';
 import type { AppLanguage } from '../i18n';
+import { speakDevice } from '../speech';
 
 // --- geometry ---------------------------------------------------------------
 const GRID = 13;                 // playable cells per side (odd → centred)
@@ -33,13 +34,15 @@ interface Item { kind: ItemKind; cell: Vec; group: THREE.Group; bornAt: number }
 interface Props {
   language: AppLanguage;
   soundEnabled: boolean;
+  readAloud: boolean;
+  onBack: () => void;
   onImmersive: (playing: boolean) => void;
   onUnlockAchievement: (id: string) => void;
 }
 
 const keyOf = (v: Vec) => `${v.x},${v.z}`;
 
-export default function FieldSnake3D({ language, soundEnabled, onImmersive, onUnlockAchievement }: Props) {
+export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack, onImmersive, onUnlockAchievement }: Props) {
   const bn = language === 'bn';
   const t = (bnText: string, enText: string): string => (bn ? bnText : enText);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -52,7 +55,9 @@ export default function FieldSnake3D({ language, soundEnabled, onImmersive, onUn
   const setPhaseBoth = (p: Phase) => { phaseRef.current = p; setPhase(p); };
   const restartGameRef = useRef<(() => void) | null>(null);
   const soundRef = useRef(soundEnabled);
+  const readAloudRef = useRef(readAloud);
   soundRef.current = soundEnabled;
+  readAloudRef.current = readAloud;
 
   useEffect(() => { onImmersive(phase === 'playing'); }, [phase, onImmersive]);
 
@@ -75,6 +80,7 @@ export default function FieldSnake3D({ language, soundEnabled, onImmersive, onUn
 
   const showToast = (msg: string) => {
     setToast(msg);
+    if (readAloudRef.current) speakDevice(msg, bn ? 'bn-BD' : 'en-US');
     if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(null), 1600);
   };
@@ -324,6 +330,7 @@ export default function FieldSnake3D({ language, soundEnabled, onImmersive, onUn
 
     const gameOver = () => {
       playSound('error', soundRef.current);
+      if (readAloudRef.current) speakDevice(t('খেলা শেষ। শিক্ষা: রোগাক্রান্ত পাতা ও ফসলের অবশিষ্টাংশ নিয়মিত পর্যবেক্ষণ করে সরিয়ে ফেলুন।', 'Game over. Lesson: scout regularly and remove diseased leaves and infected crop residue.'), bn ? 'bn-BD' : 'en-US');
       if (!recordedRef.current) {
         recordedRef.current = true;
         const unlocked = recordGameResult('snake3d' as ArcadeGameId, scoreRef.current);
@@ -424,6 +431,7 @@ export default function FieldSnake3D({ language, soundEnabled, onImmersive, onUn
   };
   const startGame = () => {
     playSound('click', soundEnabled);
+    if (readAloud) speakDevice(t('নিয়ন্ত্রণ: তীর চিহ্ন, ডব্লিউ এ এস ডি, সোয়াইপ অথবা দিক নির্দেশক বোতাম ব্যবহার করুন। সুষম দানা ও সেচ সংগ্রহ করুন। রোগাক্রান্ত পাতা এড়িয়ে চলুন।', 'Controls: use arrow keys, W A S D, swipe, or the direction pad. Collect healthy grain and irrigation drops. Avoid diseased leaves.'), bn ? 'bn-BD' : 'en-US');
     restartGameRef.current?.();
     setPhaseBoth('playing');
   };
@@ -467,7 +475,7 @@ export default function FieldSnake3D({ language, soundEnabled, onImmersive, onUn
   // ------------------------------------------------------------------ overlays
   const best = arcade.bestScores['snake3d'] ?? 0;
   const hudNode: ReactNode = (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 px-3 py-2.5 sm:px-5">
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 pl-14 pr-3 py-2.5 sm:pl-16 sm:pr-5">
       <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-yellow-400/25 bg-green-950/80 px-3.5 py-2 shadow-lg backdrop-blur">
         <span className="text-xs font-black text-yellow-300">{t('স্কোর', 'Score')}</span>
         <span className="text-lg font-black leading-none text-white">{toBn(score, bn)}</span>
@@ -488,6 +496,7 @@ export default function FieldSnake3D({ language, soundEnabled, onImmersive, onUn
 
   return (
     <div className="relative mx-auto h-[100dvh] w-full max-w-full overflow-hidden bg-[#0b3524]" role="application" aria-label={t('ফিল্ড স্নেক ৩ডি', 'Field Snake 3D')}>
+      <button type="button" onClick={onBack} aria-label={t('সব গেমে ফিরে যান', 'Back to all games')} title={t('সব গেমে ফিরে যান', 'Back to all games')} className="absolute left-3 top-3 z-40 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-yellow-300/30 bg-green-950/90 text-yellow-200 shadow-xl backdrop-blur transition hover:bg-green-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"><ArrowLeft className="h-5 w-5" /></button>
       <canvas
         ref={canvasRef}
         className="absolute inset-0 h-full w-full touch-none"
