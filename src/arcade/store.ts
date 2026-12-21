@@ -6,6 +6,11 @@ const STORAGE_KEY = 'smartfarmer_arcade_v1';
 
 export type ArcadeGameId = 'quiz' | 'match' | 'hunt' | 'sort' | 'snake3d' | 'triangle3d' | 'patch3d';
 
+export const QUICK_GAME_IDS = ['quiz', 'match', 'hunt', 'sort'] as const;
+export const ALL_ARCADE_GAME_IDS: ArcadeGameId[] = [
+  ...QUICK_GAME_IDS, 'snake3d', 'triangle3d', 'patch3d',
+];
+
 export interface ArcadeAchievement {
   id: string;
   title: string;
@@ -16,7 +21,8 @@ export const ARCADE_ACHIEVEMENTS: ArcadeAchievement[] = [
   { id: 'first_game', title: 'খেলার সূচনা (First Harvest)', description: 'আর্কেডের প্রথম মিনি-গেমটি খেলেছেন।' },
   { id: 'perfect_quiz', title: 'জ্ঞানী কৃষক (Quiz Master)', description: 'ক্রপ কুইকফায়ারে ১০/১০ সঠিক উত্তর দিয়েছেন।' },
   { id: 'match_expert', title: 'তীক্ষ্ণ চোখ (Match Wizard)', description: 'লক্ষণ-কারণ মিলানে ৬ জোড়া কম সম্বরণে মেলাতে পেরেছেন।' },
-  { id: 'all_games', title: 'আর্কেড চ্যাম্পিয়ন (Arcade Champion)', description: 'চারটি মিনি-গেমেই অন্তত একবার খেলেছেন।' },
+  { id: 'all_games', title: 'দ্রুত অনুশীলন চ্যাম্পিয়ন (Quick Arcade Champion)', description: 'চারটি দ্রুত অনুশীলন মিনি-গেমেই অন্তত একবার খেলেছেন।' },
+  { id: 'all_arcade_games', title: 'পূর্ণাঙ্গ আর্কেড চ্যাম্পিয়ন (All-Games Champion)', description: 'সাতটি আর্কেড গেমেই অন্তত একবার খেলেছেন।' },
   { id: 'streak_3', title: 'ধারাবাহিক পর্যবেক্ষক (3-Day Streak)', description: 'টানা ৩ দিন আর্কেডে খেলেছেন।' },
   { id: 'streak_7', title: 'অমলিন সাধক (7-Day Streak)', description: 'টানা ৭ দিন আর্কেডে খেলেছেন — সত্যিকারের নিয়মিত পর্যবেক্ষক!' },
   { id: 'snake3d_gold', title: 'মাঠ সাপ মাস্টার (Field Snake Master)', description: 'ফিল্ড স্নেক ৩ডিতে ১০০+ পয়েন্ট সংগ্রহ করেছেন।' },
@@ -41,7 +47,9 @@ const DEFAULT_STATE: ArcadeState = {
   lastPlayedDay: null,
 };
 
-const todayKey = () => new Date().toISOString().slice(0, 10);
+// Use the device's local calendar day so Bangladesh players do not get UTC-midnight streak errors.
+const localDayKey = (date = new Date()) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 const load = (): ArcadeState => {
   try {
@@ -99,11 +107,13 @@ export function useArcade(): {
     const newlyUnlocked: string[] = [];
 
     // Streak logic
-    const today = todayKey();
+    const today = localDayKey();
     let streak = prev.streak;
     let lastPlayedDay = prev.lastPlayedDay;
     if (lastPlayedDay !== today) {
-      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const yesterdayDate = new Date();
+      yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+      const yesterday = localDayKey(yesterdayDate);
       streak = lastPlayedDay === yesterday ? streak + 1 : 1;
       lastPlayedDay = today;
     } else if (streak === 0) {
@@ -132,7 +142,8 @@ export function useArcade(): {
     if (game === 'patch3d' && score >= 120) tryUnlock('patch_master');
     const games3d: ArcadeGameId[] = ['snake3d', 'triangle3d', 'patch3d'];
     if (games3d.every((id) => playedGames.includes(id))) tryUnlock('all_3d');
-    if (playedGames.length >= 4) tryUnlock('all_games');
+    if (QUICK_GAME_IDS.every((id) => playedGames.includes(id))) tryUnlock('all_games');
+    if (ALL_ARCADE_GAME_IDS.every((id) => playedGames.includes(id))) tryUnlock('all_arcade_games');
     if (streak >= 3) tryUnlock('streak_3');
     if (streak >= 7) tryUnlock('streak_7');
 
