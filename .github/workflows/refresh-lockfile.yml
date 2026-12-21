@@ -23,7 +23,7 @@ jobs:
       - name: Pin npm version
         run: npm install --global npm@11.19.0
       - name: Refresh lockfile and audit
-        run: npm install && npm audit
+        run: npm install && npm audit fix && npm audit
       - name: Validate application
         run: npm run lint && npm run build && npm run test:game && npm run test:pwa && npm run test:ai
       - name: Commit updated lockfile
