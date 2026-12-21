@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-m';
 import { Brain, ChevronRight, Flame, Gamepad2, Medal, Search, ShieldCheck, Trophy, Zap } from 'lucide-react';
-import { ARCADE_ACHIEVEMENTS, useArcade, type ArcadeGameId } from './store';
+import { ARCADE_ACHIEVEMENTS, QUICK_GAME_IDS, useArcade, type ArcadeGameId } from './store';
 
 // Load each mini-game only when it is selected. The Home tab stays lightweight.
 const QuizGame = lazy(() => import('../games/QuizGame'));
@@ -49,7 +49,7 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
     );
   }
 
-  const playedCount = state.playedGames.length;
+  const playedCount = QUICK_GAME_IDS.filter((id) => state.playedGames.includes(id)).length;
   return (
     <section aria-labelledby="mini-games-title" className="rounded-3xl border border-yellow-400/25 bg-green-950/55 p-4 shadow-lg sm:p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
