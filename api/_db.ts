@@ -1,21 +1,13 @@
-// Database helpers for the diagnosis game.
-//
-// Uses Supabase (free tier, PostgreSQL) as the data store. All writes happen
-// server-side with the Supabase service role key, which is never exposed to
-// the browser. No personal identifiable information, IP addresses, or device
-// fingerprints are stored -- only anonymous session and phase interaction data
-// used solely to improve the service.
-//
-// Required environment variables (Vercel Project Settings -> Environment
-// Variables, never committed):
-//
-//   NEXT_PUBLIC_SUPABASE_URL   https://<project>.supabase.co
-//   SUPABASE_SERVICE_ROLE_KEY  service role secret (server-side only)
-//
-// Run supabase/schema.sql in the Supabase SQL editor before using these
-// helpers.
+// Server-only persistence helpers for the KrishiAI Diagnosis Game Hub.
+// All database writes use SUPABASE_SERVICE_ROLE_KEY on Vercel server functions;
+// never import this module from browser code. No profile/PII is persisted.
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+
+export type DbGameId =
+  | 'scout' | 'doctor' | 'farmer'
+  | 'quiz' | 'match' | 'hunt' | 'sort'
+  | 'snake3d' | 'triangle3d' | 'patch3d';
 
 export interface DbSession {
   id: string;
@@ -25,22 +17,38 @@ export interface DbSession {
   game_version: string;
 }
 
-export interface DbPhaseEvent {
-  id: number;
-  session_id: string;
-  phase: 'observe' | 'diagnose' | 'measure' | 'think' | 'act';
-  event_type: 'hint_request' | 'answer_submit' | 'error' | 'phase_complete';
-  created_at: string;
-  metadata: Record<string, unknown>;
+export interface GameResultInput {
+  client_result_id: string;
+  game_id: DbGameId;
+  score: number;
+  max_score?: number;
+  completed?: boolean;
+  passed?: boolean | null;
+  duration_seconds?: number;
+  skill_summary?: unknown[];
+  metadata?: Record<string, unknown>;
 }
 
-const MAX_METADATA_BYTES = 1024;
+export interface JourneyProgressInput {
+  stage_id: 'scout' | 'doctor' | 'farmer';
+  done: boolean;
+  best_score: number;
+  plays: number;
+  last_at?: string | null;
+}
+
+const MAX_METADATA_BYTES = 2048;
+const SENSITIVE_KEY = /(name|email|phone|address|ip|user.?agent|device|fingerprint|latitude|longitude|password|token|location|free.?text)/i;
+const GAME_IDS: DbGameId[] = [
+  'scout', 'doctor', 'farmer', 'quiz', 'match', 'hunt', 'sort',
+  'snake3d', 'triangle3d', 'patch3d',
+];
 
 let client: SupabaseClient | null = null;
 
 function getClient(): SupabaseClient | null {
   if (client) return client;
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const url = process.env.SUPABASE_URL?.trim() || process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !key) return null;
   client = createClient(url, key, {
@@ -49,86 +57,143 @@ function getClient(): SupabaseClient | null {
   return client;
 }
 
-/** Returns true when the database is configured and reachable for writes. */
 export function isConfigured(): boolean {
   return getClient() !== null;
 }
 
-/**
- * Creates an anonymous play session. Returns the session id, or null when the
- * database is not configured or the insert fails.
- */
-export async function createSession(
-  language: 'bn' | 'en',
-  gameVersion = '1.0.0'
-): Promise<string | null> {
+function isUuid(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+}
+
+function sanitizeMetadata(metadata?: Record<string, unknown>): Record<string, unknown> {
+  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) return {};
+  const cleaned: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(metadata)) {
+    if (SENSITIVE_KEY.test(key)) continue;
+    const safeKey = key.replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 48);
+    if (!safeKey) continue;
+    if (typeof value === 'string') cleaned[safeKey] = value.slice(0, 120);
+    else if (typeof value === 'number' && Number.isFinite(value)) cleaned[safeKey] = value;
+    else if (typeof value === 'boolean' || value === null) cleaned[safeKey] = value;
+    else if (Array.isArray(value)) cleaned[safeKey] = value.slice(0, 20).map(v =>
+      typeof v === 'string' ? v.slice(0, 80) : typeof v === 'number' || typeof v === 'boolean' ? v : null
+    );
+  }
+  const raw = JSON.stringify(cleaned);
+  return raw.length <= MAX_METADATA_BYTES ? cleaned : { truncated: true };
+}
+
+/** Creates a pseudonymous session. The returned UUID is not an account identity. */
+export async function createSession(language: 'bn' | 'en', gameVersion = '1.0.0'): Promise<string | null> {
   const supabase = getClient();
   if (!supabase) return null;
-
   try {
     const { data, error } = await supabase
-      .from('sessions')
-      .insert([{ language, game_version: gameVersion }])
+      .from('dg_sessions')
+      .insert([{ language, game_version: gameVersion.slice(0, 40) }])
       .select('id')
       .single();
-
-    if (error || !data) return null;
-    return (data as DbSession).id;
+    return !error && data ? (data as Pick<DbSession, 'id'>).id : null;
   } catch {
     return null;
   }
 }
 
-/**
- * Logs an anonymous phase interaction event. Returns true on success, false
- * when the database is not configured or the insert fails.
- */
-export async function logPhaseEvent(
-  sessionId: string,
-  phase: DbPhaseEvent['phase'],
-  eventType: DbPhaseEvent['event_type'],
-  metadata?: Record<string, unknown>
-): Promise<boolean> {
-  const supabase = getClient();
-  if (!supabase) return false;
-
-  const safeMetadata = sanitizeMetadata(metadata);
-
-  try {
-    const { error } = await supabase.from('phase_events').insert([
-      {
-        session_id: sessionId,
-        phase,
-        event_type: eventType,
-        metadata: safeMetadata,
-      },
-    ]);
-
-    return !error;
-  } catch {
-    return false;
-  }
-}
-
-/** Touch a session's last_activity_at timestamp. Best effort; failures ignored. */
 export async function touchSession(sessionId: string): Promise<void> {
   const supabase = getClient();
-  if (!supabase) return;
-
+  if (!supabase || !isUuid(sessionId)) return;
   try {
-    await supabase
-      .from('sessions')
-      .update({ last_activity_at: new Date().toISOString() })
-      .eq('id', sessionId);
-  } catch {
-    // Ignore: touch is best effort only.
-  }
+    await supabase.from('dg_sessions')
+      .update({ last_activity_at: new Date().toISOString() }).eq('id', sessionId);
+  } catch { /* best effort */ }
 }
 
-/**
- * Aggregate stats about phase completion, used only to improve the service.
- * Returns null when the database is not configured or the query fails.
- */
+export async function logPhaseEvent(
+  sessionId: string,
+  phase: string,
+  eventType: string,
+  metadata?: Record<string, unknown>,
+  gameId?: DbGameId
+): Promise<boolean> {
+  const supabase = getClient();
+  if (!supabase || !isUuid(sessionId) || !/^[a-z0-9_]{1,48}$/.test(eventType)) return false;
+  try {
+    const { error } = await supabase.from('dg_game_events').insert([{
+      session_id: sessionId,
+      game_id: gameId ?? null,
+      phase: /^[a-z0-9_]{1,40}$/.test(phase) ? phase : null,
+      event_type: eventType,
+      metadata: sanitizeMetadata(metadata),
+    }]);
+    return !error;
+  } catch { return false; }
+}
+
+export async function recordGameResult(sessionId: string, result: GameResultInput): Promise<boolean> {
+  const supabase = getClient();
+  if (!supabase || !isUuid(sessionId) || !isUuid(result.client_result_id) || !GAME_IDS.includes(result.game_id)) return false;
+  try {
+    const { error } = await supabase.from('dg_game_results').upsert([{
+      session_id: sessionId,
+      client_result_id: result.client_result_id,
+      game_id: result.game_id,
+      score: Math.max(0, Math.round(Number(result.score) || 0)),
+      max_score: result.max_score == null ? null : Math.max(1, Math.round(result.max_score)),
+      completed: result.completed !== false,
+      passed: result.passed ?? null,
+      duration_seconds: result.duration_seconds == null ? null : Math.max(0, Math.min(86400, Math.round(result.duration_seconds))),
+      skill_summary: Array.isArray(result.skill_summary) ? result.skill_summary.slice(0, 20) : [],
+      metadata: sanitizeMetadata(result.metadata),
+    }], { onConflict: 'session_id,client_result_id' });
+    return !error;
+  } catch { return false; }
+}
+
+export async function recordAchievementUnlock(
+  sessionId: string, achievementId: string, gameId?: DbGameId
+): Promise<boolean> {
+  const supabase = getClient();
+  if (!supabase || !isUuid(sessionId) || !/^[a-z0-9_]{1,64}$/.test(achievementId)) return false;
+  try {
+    const { error } = await supabase.from('dg_achievement_unlocks').upsert([{
+      session_id: sessionId, achievement_id: achievementId, game_id: gameId ?? null,
+    }], { onConflict: 'session_id,achievement_id', ignoreDuplicates: true });
+    return !error;
+  } catch { return false; }
+}
+
+export async function saveJourneyProgress(
+  sessionId: string, progress: JourneyProgressInput
+): Promise<boolean> {
+  const supabase = getClient();
+  if (!supabase || !isUuid(sessionId)) return false;
+  try {
+    const { error } = await supabase.from('dg_journey_progress').upsert([{
+      session_id: sessionId,
+      stage_id: progress.stage_id,
+      done: !!progress.done,
+      best_score: Math.max(0, Math.min(100, Math.round(progress.best_score))),
+      plays: Math.max(0, Math.round(progress.plays)),
+      last_at: progress.last_at ?? null,
+      updated_at: new Date().toISOString(),
+    }], { onConflict: 'session_id,stage_id' });
+    return !error;
+  } catch { return false; }
+}
+
+export async function recordGameRating(
+  sessionId: string, rating: number, category: 'overall' | 'usability' | 'learning_value' | 'performance' = 'overall'
+): Promise<boolean> {
+  const supabase = getClient();
+  if (!supabase || !isUuid(sessionId) || !Number.isInteger(rating) || rating < 1 || rating > 5) return false;
+  try {
+    const { error } = await supabase.from('dg_game_ratings').upsert([{
+      session_id: sessionId, rating, category,
+    }], { onConflict: 'session_id,category' });
+    return !error;
+  } catch { return false; }
+}
+
 export interface PhaseStats {
   phase: string;
   total_events: number;
@@ -140,16 +205,11 @@ export interface PhaseStats {
 export async function getPhaseStats(): Promise<PhaseStats[] | null> {
   const supabase = getClient();
   if (!supabase) return null;
-
   try {
-    const { data, error } = await supabase
-      .from('phase_events')
-      .select('phase, event_type')
-      .order('created_at', { ascending: false })
-      .limit(50000);
-
+    const { data, error } = await supabase.from('dg_game_events')
+      .select('phase, event_type').not('phase', 'is', null)
+      .order('created_at', { ascending: false }).limit(50000);
     if (error || !data) return null;
-
     const stats = new Map<string, PhaseStats>();
     for (const row of data) {
       const phase = row.phase as string;
@@ -164,30 +224,5 @@ export async function getPhaseStats(): Promise<PhaseStats[] | null> {
       else if (row.event_type === 'error') entry.errors += 1;
     }
     return Array.from(stats.values());
-  } catch {
-    return null;
-  }
-}
-
-/** Caps metadata size and strips anything that could identify a person. */
-function sanitizeMetadata(
-  metadata?: Record<string, unknown>
-): Record<string, unknown> {
-  if (!metadata || typeof metadata !== 'object') return {};
-  const cleaned: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(metadata)) {
-    const safeKey = String(key).replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 64);
-    let safeValue = value;
-    if (typeof safeValue === 'string') {
-      safeValue = safeValue.slice(0, 200);
-    } else if (safeValue && typeof safeValue === 'object') {
-      safeValue = JSON.stringify(safeValue).slice(0, 200);
-    }
-    cleaned[safeKey] = safeValue;
-  }
-  const raw = JSON.stringify(cleaned);
-  if (raw.length > MAX_METADATA_BYTES) {
-    return { truncated: raw.slice(0, MAX_METADATA_BYTES) };
-  }
-  return cleaned;
+  } catch { return null; }
 }
