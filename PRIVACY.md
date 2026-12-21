@@ -6,48 +6,39 @@ is used.
 
 ## What we collect
 
-We collect only anonymous data needed to improve the service:
+The site uses Google Analytics 4 to send page-view events to Google. These
+events include the page URL and title, along with standard browser, device,
+and usage information processed by Google under its privacy terms. The game
+does not add profile fields to these analytics events.
 
-- A randomly generated session ID (cannot identify you)
-- The language you play in (Bengali or English)
-- The game phase you are on (observe, diagnose, measure, think, act)
-- The type of interaction (hint request, answer submit, error, phase complete)
-- Timestamps of when interactions happen
+If you choose to save a learning profile, its name, role, division, experience
+level, and audio preference are stored in this browser's local storage to
+personalize the game. Game progress and scores are also stored locally. The
+profile and progress are not uploaded by these features.
 
-## What we do NOT collect
+The repository includes Supabase database helpers, but the game and API
+handlers do not currently call them. No session or phase interaction data is
+written to Supabase, even when its environment variables are configured.
 
-We never collect or store:
+## What we do not ask for
 
-- Your name, email, phone number, or address
-- Your IP address
-- Your device information or browser fingerprint
-- Your location
-- Any personal health or farm information
+The game does not require an account or ask for contact details such as an
+email address, phone number, or postal address. Do not enter sensitive personal,
+health, or farm information into free-text prompts.
 
-## Why we collect data
+## How data is used and stored
 
-The anonymous data above helps us:
-
-- Identify which game phases players find difficult
-- Improve hints and guidance
-- Fix errors and make the game more reliable
-
-This data is used solely to provide you a better service. It is not sold,
-shared with third parties, or used to build profiles about you.
-
-## Data storage
-
-Data is stored in a Supabase PostgreSQL database (free tier). Writes happen
-server-side only; the browser never reads or writes the database directly.
-Row Level Security ensures only the server can write this data.
+Google Analytics page-view data is sent to Google for site usage analytics and
+is handled under Google's privacy terms. Profile details, game progress, and
+scores remain in this browser's local storage; clearing this site's browser
+data removes them. The application does not currently store gameplay sessions
+or phase events in Supabase.
 
 ## Your choices
 
-The game works fully offline without any database. Database tracking is
-optional and only active when `NEXT_PUBLIC_SUPABASE_URL` and
-`SUPABASE_SERVICE_ROLE_KEY` are configured on the server. If you do not want
-any data collected, simply do not configure these variables -- every phase
-ships with built-in Bengali hints and the game runs without them.
+You can avoid saving a profile, clear the site's local storage through your
+browser settings, or use browser controls that block Google Analytics. The
+game remains playable without a profile or Supabase database.
 
 ## Contact
 
