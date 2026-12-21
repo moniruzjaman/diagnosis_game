@@ -807,7 +807,7 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
   const joyPointer = useRef<number | null>(null);
   const onJoyDown = (e: React.PointerEvent<HTMLDivElement>) => {
     joyPointer.current = e.pointerId;
-    (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    e.currentTarget.setPointerCapture?.(e.pointerId);
     onJoyMove(e);
   };
   const onJoyMove = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -917,30 +917,34 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       </div>
 
       {/* Touch controls live in a dedicated dock below the field, never over the crop view. */}
-      {touchMode && (
-        <div className="relative z-20 flex shrink-0 items-center justify-between gap-3 border-t border-white/15 bg-emerald-950 px-3 py-2.5">
-          <div ref={joyBaseRef}
-            onPointerDown={onJoyDown} onPointerMove={onJoyMove} onPointerUp={onJoyUp} onPointerCancel={onJoyUp}
-            role="application"
-            aria-label="গেম কন্ট্রোলার - দিক পরিবর্তনের জন্য টেনুন"
-            tabIndex={0}
-            className="relative h-[4.5rem] w-[4.5rem] shrink-0 touch-none rounded-full border-2 border-white/25 bg-emerald-900/90 focus:outline-none focus:ring-2 focus:ring-yellow-400">
-            <div ref={knobRef} className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white/40 bg-emerald-400/90" aria-hidden="true" />
-          </div>
-          <p className="min-w-0 flex-1 text-center text-[10px] font-semibold leading-4 text-emerald-100/75">
-            টানুন: মাঠে হাঁটুন<br />কাছে গিয়ে পরীক্ষা করুন
-          </p>
-          <button onClick={interact}
-            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); interact(); }}}
-            role="button"
-            aria-label="নমুনা সংগ্রহ করুন - পরীক্ষা বোতাম"
-            tabIndex={0}
-            className="flex h-14 w-14 shrink-0 touch-none flex-col items-center justify-center gap-0.5 rounded-full border-2 border-t-white/30 border-l-white/30 border-b-black/50 border-r-black/50 bg-yellow-400 text-green-950 shadow-lg transition active:scale-95 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2 focus:ring-offset-emerald-950">
-            <Search className="h-5 w-5" aria-hidden="true" />
-            <span className="text-[10px] font-black leading-none">পরীক্ষা</span>
-          </button>
+      <div className="relative z-20 flex shrink-0 items-center justify-between gap-3 border-t border-white/15 bg-emerald-950 px-3 py-2.5">
+        <div ref={joyBaseRef}
+          onPointerDown={onJoyDown} onPointerMove={onJoyMove} onPointerUp={onJoyUp}
+          onPointerCancel={onJoyUp} onLostPointerCapture={onJoyUp}
+          role="group"
+          aria-label="গেম কন্ট্রোলার - দিক পরিবর্তনের জন্য টেনুন"
+          tabIndex={0}
+          className="relative h-20 w-20 shrink-0 touch-none rounded-full border-[3px] border-yellow-300/80 bg-emerald-900 shadow-xl ring-4 ring-yellow-300/20 focus:outline-none focus:ring-4 focus:ring-yellow-300/60">
+          <span className="pointer-events-none absolute inset-x-0 top-1 text-center text-[9px] font-black text-yellow-100/80" aria-hidden="true">▲</span>
+          <span className="pointer-events-none absolute inset-y-0 left-1 flex items-center text-[9px] font-black text-yellow-100/80" aria-hidden="true">◀</span>
+          <span className="pointer-events-none absolute inset-y-0 right-1 flex items-center text-[9px] font-black text-yellow-100/80" aria-hidden="true">▶</span>
+          <span className="pointer-events-none absolute inset-x-0 bottom-1 text-center text-[9px] font-black text-yellow-100/80" aria-hidden="true">▼</span>
+          <div ref={knobRef} className="absolute left-1/2 top-1/2 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-yellow-300 shadow-lg" aria-hidden="true" />
         </div>
-      )}
+        <p className="min-w-0 flex-1 text-center text-[10px] font-semibold leading-4 text-emerald-100/90 sm:text-xs">
+          টানুন: মাঠে হাঁটুন<br />
+          {touchMode ? 'কাছে গিয়ে পরীক্ষা করুন' : 'WASD / তীর কী: হাঁটা • E: পরীক্ষা'}
+        </p>
+        <button onClick={interact}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); interact(); }}}
+          role="button"
+          aria-label="নমুনা সংগ্রহ করুন - পরীক্ষা বোতাম"
+          tabIndex={0}
+          className="flex h-14 w-14 shrink-0 touch-none flex-col items-center justify-center gap-0.5 rounded-full border-2 border-t-white/30 border-l-white/30 border-b-black/50 border-r-black/50 bg-yellow-400 text-green-950 shadow-lg transition active:scale-95 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:ring-offset-2 focus:ring-offset-emerald-950">
+          <Search className="h-5 w-5" aria-hidden="true" />
+          <span className="text-[10px] font-black leading-none">পরীক্ষা</span>
+        </button>
+      </div>
     </div>
   );
 }
