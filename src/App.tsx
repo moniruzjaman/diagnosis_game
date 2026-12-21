@@ -1914,10 +1914,14 @@ export default function App() {
                 type="button"
                 onClick={() => { playSound('click', soundEnabled); navigateToGame(item.id); }}
                 aria-current={activeGame === item.id ? 'page' : undefined}
-                className={`inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-bold transition sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-1 focus-visible:ring-offset-green-950 ${activeGame === item.id ? 'border-yellow-300 bg-yellow-400 text-green-950 shadow-sm' : 'border-white/10 bg-white/[0.04] text-white/75 hover:border-white/20 hover:bg-white/10 hover:text-white'}`}
+                aria-label={item.label}
+                title={item.label}
+                className={`group relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-green-950 ${activeGame === item.id ? 'border-yellow-300 bg-yellow-400 text-green-950 shadow-md shadow-yellow-950/20' : 'border-white/10 bg-white/[0.035] text-white/70 hover:-translate-y-0.5 hover:border-yellow-300/50 hover:bg-white/10 hover:text-yellow-200'}`}
               >
-                <item.icon className="h-4 w-4" />
-                <span>{item.label}</span>
+                <item.icon className="h-[18px] w-[18px] transition-transform duration-200 group-hover:scale-110" />
+                <span className="pointer-events-none absolute left-1/2 top-[calc(100%+9px)] z-50 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-lg border border-yellow-300/20 bg-green-950 px-2.5 py-1.5 text-[11px] font-bold text-yellow-100 opacity-0 shadow-xl transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+                  {item.label}
+                </span>
               </button>
             ))}
             {activeGame === 'diagnosis' && gameState.phase !== 'intro' && (
@@ -1970,17 +1974,17 @@ export default function App() {
         </div>
         <div className={activeGame === 'snake3d' ? '' : 'hidden'}>
           <Suspense fallback={<Loading3D label={copy.snake3d} />}>
-            <FieldSnake3D key="snake3d" language={language} soundEnabled={soundEnabled} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
+            <FieldSnake3D key="snake3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
           </Suspense>
         </div>
         <div className={activeGame === 'triangle3d' ? '' : 'hidden'}>
           <Suspense fallback={<Loading3D label={copy.triangle3d} />}>
-            <DiseaseTriangle3D key="triangle3d" language={language} soundEnabled={soundEnabled} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
+            <DiseaseTriangle3D key="triangle3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
           </Suspense>
         </div>
         <div className={activeGame === 'patch3d' ? '' : 'hidden'}>
           <Suspense fallback={<Loading3D label={copy.patch3d} />}>
-            <BrokenParts3D key="patch3d" language={language} soundEnabled={soundEnabled} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
+            <BrokenParts3D key="patch3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
           </Suspense>
         </div>
         <div className={activeGame === 'hub' ? '' : 'hidden'}>
