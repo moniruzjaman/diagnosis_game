@@ -1,7 +1,11 @@
 // Local-first, privacy-minimised sync bridge. Guest play never waits for the network.
 const SESSION_KEY = 'krishi-game-sync-session-v1';
+const SESSION_TOKEN_KEY = 'krishi-game-sync-token-v1';
 const QUEUE_KEY = 'krishi-game-sync-queue-v1';
 const MAX_QUEUE = 120;
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
+const FUNCTION_URL = SUPABASE_URL ? `${SUPABASE_URL.replace(/\\/$/, '')}/functions/v1/game-sync` : null;
 
 type QueueAction = 'game_result' | 'achievement' | 'journey' | 'event' | 'rating';
 interface QueueItem { id: string; action: QueueAction; payload: Record<string, unknown>; createdAt: number }
@@ -36,9 +40,10 @@ let flushing: Promise<void> | null = null;
 
 async function post(body: Record<string, unknown>): Promise<{ ok: boolean; data?: Record<string, unknown> }> {
   try {
-    const response = await fetch('/api/game-sync', {
+    if (!FUNCTION_URL || !SUPABASE_KEY) return { ok: false };
+    const response = await fetch(FUNCTION_URL, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
       body: JSON.stringify(body),
     });
     const data = await response.json().catch(() => ({}));
@@ -46,15 +51,18 @@ async function post(body: Record<string, unknown>): Promise<{ ok: boolean; data?
   } catch { return { ok: false }; }
 }
 
-async function getSessionId(): Promise<string | null> {
+async function getSessionToken(): Promise<string | null> {
   try {
-    const cached = localStorage.getItem(SESSION_KEY);
-    if (cached && /^[0-9a-f-]{36}$/i.test(cached)) return cached;
+    const cachedToken = localStorage.getItem(SESSION_TOKEN_KEY);
+    const cachedId = localStorage.getItem(SESSION_KEY);
+    if (cachedToken && cachedId && /^[0-9a-f-]{36}$/i.test(cachedId)) return cachedToken;
     const result = await post({ action: 'create_session', language: document.documentElement.lang === 'en' ? 'en' : 'bn', gameVersion: '1.0.0' });
     const sessionId = result.data?.sessionId;
-    if (!result.ok || typeof sessionId !== 'string') return null;
+    const sessionToken = result.data?.sessionToken;
+    if (!result.ok || typeof sessionId !== 'string' || typeof sessionToken !== 'string') return null;
     localStorage.setItem(SESSION_KEY, sessionId);
-    return sessionId;
+    localStorage.setItem(SESSION_TOKEN_KEY, sessionToken);
+    return sessionToken;
   } catch { return null; }
 }
 
@@ -90,12 +98,12 @@ export function queueGameRating(rating: number, category = 'overall'): void {
 export async function flushGameSync(): Promise<void> {
   if (flushing || typeof navigator === 'undefined' || !navigator.onLine) return;
   flushing = (async () => {
-    const sessionId = await getSessionId();
-    if (!sessionId) return;
+    const sessionToken = await getSessionToken();
+    if (!sessionToken) return;
     let queue = readQueue();
     while (queue.length && navigator.onLine) {
       const item = queue[0];
-      const result = await post({ action: item.action, sessionId, ...item.payload });
+      const result = await post({ action: item.action, sessionToken, ...item.payload });
       if (!result.ok) break;
       queue = queue.filter((entry) => entry.id !== item.id);
       writeQueue(queue);
