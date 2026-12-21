@@ -28,6 +28,7 @@ import { speakDevice, stopDeviceSpeech } from './speech';
 import { type AppCopy, type AppLanguage, getCopy, loadLanguage, saveLanguage } from './i18n';
 import Arcade from './arcade/Arcade';
 import { useArcade } from './arcade/store';
+import { initializeGameSync, queueAchievement, queueJourneyProgress } from './game-sync';
 
 // 3D mini-games are heavy three.js chunks — load them only when visited.
 const FieldSnake3D = lazy(() => import('./games3d/FieldSnake3D'));
@@ -1442,6 +1443,8 @@ export default function App() {
   // hides its own header/footer bars (and floating chrome) to leave the full
   // viewport to the game; bars return on pause/result/menu screens.
   const [immersive3D, setImmersive3D] = useState(false);
+  useEffect(() => initializeGameSync(), []);
+
   useEffect(() => {
     document.body.classList.toggle('immersive-3d', immersive3D);
     return () => document.body.classList.remove('immersive-3d');
@@ -1511,6 +1514,7 @@ export default function App() {
     const updated = recordStage(id, score, passed);
     journeyRef.current = updated;
     setJourney(updated);
+    queueJourneyProgress({ stage_id: id, done: updated.stages[id].done, best_score: updated.stages[id].bestScore, plays: updated.stages[id].plays, last_at: updated.stages[id].lastAt });
     if (!wasDone) setJourneyToast({ stageId: id, score: updated.stages[id].bestScore, next: nextStage(updated) });
   }, []);
 
@@ -1690,6 +1694,7 @@ export default function App() {
 
   const unlockAchievement = (id: string) => {
     if (gameState.unlockedAchievements.includes(id)) return;
+    queueAchievement(id);
     
     const achievement = ACHIEVEMENTS.find(a => a.id === id);
     if (achievement) {
