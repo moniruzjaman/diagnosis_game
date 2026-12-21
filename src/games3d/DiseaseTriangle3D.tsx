@@ -11,11 +11,11 @@
  * Drag rotates the triangle in 3D; taps raycast against the nodes.
  * During active rounds the parent App hides its header/footer (immersive).
  */
-import { ArrowLeft, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import * as THREE from 'three';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-m';
-import { RotateCcw, Trophy, Triangle as TriangleIcon } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Trophy, Triangle as TriangleIcon } from 'lucide-react';
 import { playSound } from '../sound';
 import { useArcade } from '../arcade/store';
 import { addFieldLights, createGameRenderer, disposeTree, makeTextSprite, newDragState, toBn } from './three-utils';
