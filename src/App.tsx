@@ -6,7 +6,7 @@ import {
   Eye, Brain, Ruler, CloudSun, CheckCircle, 
   Map, Search, ThermometerSun, Wind, Droplets, 
   AlertTriangle, ShieldCheck, Leaf, Bug, Sprout, 
-  ChevronRight, RotateCcw, Activity, FlaskConical, Target,
+  ArrowLeft, ChevronRight, RotateCcw, Activity, FlaskConical, Target,
   Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb, Flame,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
@@ -1820,6 +1820,17 @@ export default function App() {
           >
         <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2 sm:px-5 lg:flex-row lg:items-center lg:justify-between lg:gap-5 lg:py-3">
           <div className="flex min-w-0 items-center justify-between gap-3">
+            {activeGame !== 'hub' && (
+              <button
+                type="button"
+                onClick={() => navigateToGame('hub')}
+                className="group relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-yellow-300/25 bg-white/[0.04] text-yellow-200 transition hover:-translate-x-0.5 hover:border-yellow-300/60 hover:bg-yellow-300/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+                aria-label={language === 'bn' ? 'সব গেমে ফিরে যান' : 'Back to all games'}
+                title={language === 'bn' ? 'সব গেমে ফিরে যান' : 'Back to all games'}
+              >
+                <ArrowLeft className="h-5 w-5" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => navigateToGame('hub')}
