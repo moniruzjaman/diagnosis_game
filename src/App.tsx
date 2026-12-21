@@ -57,6 +57,7 @@ function getGameFromPath(pathname: string): GameTab {
   if (pathname.startsWith(GAME_ROUTES.farmer)) return 'farmer';
   if (pathname.startsWith(GAME_ROUTES.anything)) return 'anything';
   if (pathname.startsWith(GAME_ROUTES.diagnosis)) return 'diagnosis';
+  if (pathname === '/') return 'hub';
   return 'diagnosis';
 }
 
