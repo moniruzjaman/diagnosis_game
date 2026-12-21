@@ -5,7 +5,7 @@ const QUEUE_KEY = 'krishi-game-sync-queue-v1';
 const MAX_QUEUE = 120;
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
-const FUNCTION_URL = SUPABASE_URL ? `${SUPABASE_URL.replace(/\\/$/, '')}/functions/v1/game-sync` : null;
+const FUNCTION_URL = SUPABASE_URL ? `${SUPABASE_URL.replace(/\/$/, '')}/functions/v1/game-sync` : null;
 
 type QueueAction = 'game_result' | 'achievement' | 'journey' | 'event' | 'rating';
 interface QueueItem { id: string; action: QueueAction; payload: Record<string, unknown>; createdAt: number }
