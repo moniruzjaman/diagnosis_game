@@ -11,11 +11,11 @@
  * sickle blade, knapsack pump handle, drum-seeder wheel, rake head.
  * During active rounds the parent App hides its header/footer (immersive).
  */
-import { ArrowLeft, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import * as THREE from 'three';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-m';
-import { Puzzle, RotateCcw, Trophy } from 'lucide-react';
+import { ArrowLeft, Puzzle, RotateCcw, Trophy } from 'lucide-react';
 import { playSound } from '../sound';
 import { useArcade } from '../arcade/store';
 import { addFieldLights, createGameRenderer, disposeTree, newDragState, toBn } from './three-utils';
