@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { Brain, RotateCcw, Trophy } from 'lucide-react';
 import { MATCH_PAIRS } from '../arcade/data';
 import type { ArcadeGameId } from '../arcade/store';

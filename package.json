@@ -29,12 +29,27 @@
     "@types/node": "^22.14.0",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vercel/node": "^3.0.0",
+    "@vercel/node": "^42.0.2",
     "autoprefixer": "^10.4.21",
     "canvas": "^3.2.5",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.21.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
+  },
+  "allowScripts": {
+    "canvas@3.2.5": true,
+    "esbuild@0.14.47": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.27.4": true,
+    "esbuild@0.27.0": true,
+    "esbuild@0.27.2": true
+  },
+  "overrides": {
+    "@fastify/busboy": "^3.2.7",
+    "ajv": "^8.20.0",
+    "path-to-regexp": "^6.3.0",
+    "tar": "^8.1.12",
+    "undici": "^6.29.2"
   }
 }

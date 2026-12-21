@@ -1,5 +1,7 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { motion, AnimatePresence, type Variants } from 'motion/react';
+import React, { useState, useEffect, 
+  useCallback, useRef } from 'react';
+import { AnimatePresence, type Variants } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { 
   Eye, Brain, Ruler, CloudSun, CheckCircle, 
   Map, Search, ThermometerSun, Wind, Droplets, 
@@ -24,6 +26,7 @@ import {
 } from './profile';
 import { speakDevice, stopDeviceSpeech } from './speech';
 import { type AppCopy, type AppLanguage, getCopy, loadLanguage, saveLanguage } from './i18n';
+import Arcade from './arcade/Arcade';
 
 // --- Game Tab Type ---
 type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything';
@@ -34,15 +37,15 @@ const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
   anything: '/games/rice-diagnosis'
 };
 
-const APP_BASE_PATH = import.meta.env.BASE_URL.replace(/\/$/, '');
+const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
 
 function withAppBase(path: string): string {
-  return `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}` || '/';
+  return `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
 function getAppRelativePath(pathname: string): string {
   if (APP_BASE_PATH && pathname.startsWith(`${APP_BASE_PATH}/`)) {
-    return pathname.slice(APP_BASE_PATH.length) || '/';
+    return pathname.slice(APP_BASE_PATH.length);
   }
   if (pathname === APP_BASE_PATH) return '/';
   return pathname;
@@ -605,15 +608,10 @@ const HintButton = ({
     onUse();
     setUsed(true);
     setShow(true);
-
-    // The AI hint upgrades the built-in one. When the AI service is not
-    // configured the built-in hint simply stays.
-    if (phase && !aiHint && !loadingAi) {
-      setLoadingAi(true);
-      const answer = await getAIHint(phase, context, 'bn');
-      setLoadingAi(false);
-      if (answer) setAiHint(answer);
-    }
+    // Reset AI hint state when hint is used, so a new request can be made
+    // if the user interacts with the hint UI again later.
+    setAiHint(null);
+    setLoadingAi(false);
   };
 
   return (
@@ -744,18 +742,10 @@ interface RatingData {
   visuals: number;
   educational: number;
   feedback: string;
-  wouldRecommend: boolean;
+  wouldRecommend: boolean | null;
   wantsNewGame: boolean;
   newGameSuggestions: string;
 }
-
-const GAME_RECOMMENDATIONS = [
-  { id: 'pest_wars', title: 'পোকা যুদ্ধ (Pest Wars)', desc: 'ক্ষতিকর ও উপকারী পোকা চিহ্নিতকরণ গেম', icon: Bug },
-  { id: 'fertilizer_quest', title: 'সার অভিযান (Fertilizer Quest)', desc: 'সুষম সার প্রয়োগের কৌশল শিক্ষা', icon: FlaskConical },
-  { id: 'weather_master', title: 'আবহাওয়া বিশেষজ্ঞ (Weather Master)', desc: 'আবহাওয়া ভিত্তিক কৃষি সিদ্ধান্ত', icon: CloudSun },
-  { id: 'harvest_hero', title: 'ফসল বীর (Harvest Hero)', desc: 'ফসল কাটা ও সংরক্ষণ গেম', icon: Wheat },
-  { id: 'seed_saga', title: 'বীজ সাগর (Seed Saga)', desc: 'উন্নত জাতের বীজ নির্বাচন', icon: Sprout },
-];
 
 const RatingModal = ({ 
   isOpen, 
@@ -977,29 +967,6 @@ const RatingModal = ({
               
               <h3 className="text-3xl font-black text-white italic mb-4">ধন্যবাদ!</h3>
               <p className="text-white/80 text-lg mb-8">আপনার মূল্যবান মতামতের জন্য কৃতজ্ঞ। আমরা আপনার অভিজ্ঞতা আরও উন্নত করতে কাজ করছি।</p>
-
-              <div className="bg-green-800 rounded-2xl p-6 mb-6">
-                <h4 className="text-xl font-black text-yellow-400 mb-4 flex items-center justify-center gap-2">
-                  <Sparkles className="w-5 h-5" />
-                  নতুন গেম আসছে!
-                </h4>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {GAME_RECOMMENDATIONS.map((game) => (
-                    <div 
-                      key={game.id}
-                      className="bg-green-900 p-4 rounded-xl border border-green-700 hover:border-yellow-500/50 transition-colors text-left"
-                    >
-                      <div className="flex items-center gap-3">
-                        <game.icon className="w-8 h-8 text-yellow-400" />
-                        <div>
-                          <div className="font-bold text-white text-sm">{game.title}</div>
-                          <div className="text-white/60 text-xs">{game.desc}</div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
 
               <button
                 onClick={onClose}
@@ -1267,6 +1234,8 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
 
 const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyGameId; score: number; next: JourneyStageDef | null }; onNext: (game: Exclude<GameTab, 'hub'>) => void; onDismiss: () => void }) => {
   const stage = JOURNEY_STAGE_MAP[toast.stageId];
+  // Use a narrowed variable for toast.next to help TypeScript infer the type correctly
+  const nextStage = toast.next;
   return (
     <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 30 }} className="fixed bottom-4 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 rounded-2xl border border-yellow-400/50 bg-green-900/95 p-4 shadow-2xl backdrop-blur">
       <div className="flex items-start gap-3">
@@ -1274,9 +1243,9 @@ const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyG
         <div className="flex-1">
           <p className="text-sm font-black text-white">✅ {stage.short} ধাপ সম্পন্ন — {stage.title}</p>
           <p className="text-xs font-bold text-yellow-200">সেরা স্কোর সংরক্ষিত: {toast.score} XP • অগ্রগতি গেম হাবে দেখা যাবে</p>
-          {toast.next ? (
-            <button onClick={() => onNext(toast.next.tab)} className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-yellow-400 px-3 py-2 text-xs font-black text-green-950 transition hover:bg-yellow-300">
-              পরবর্তী ধাপ: {toast.next.title} <ArrowRight className="h-4 w-4" />
+          {nextStage ? (
+            <button onClick={() => onNext(nextStage.tab)} className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-yellow-400 px-3 py-2 text-xs font-black text-green-950 transition hover:bg-yellow-300">
+              পরবর্তী ধাপ: {nextStage.title} <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
             <p className="mt-2 text-xs font-black text-yellow-300">🎓 তিন ধাপই সম্পন্ন — আপনি এখন ধানের ডাক্তার! গেম হাবে সার্টিফিকেট দেখুন।</p>
@@ -1288,7 +1257,7 @@ const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyG
   );
 };
 
-const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession, onRestartSession }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy; language: AppLanguage; diagnosisSession: GameState | null; onRestartSession: () => void }) => {
+const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession, onRestartSession, soundEnabled, onUnlockAchievement }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy; language: AppLanguage; diagnosisSession: GameState | null; onRestartSession: () => void; soundEnabled: boolean; onUnlockAchievement: (id: string) => void }) => {
   const doneCount = completedCount(journey);
   const next = nextStage(journey);
   const level = journeyLevel(journey);
@@ -1358,6 +1327,8 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
       )}
 
       <JourneyCard journey={journey} onLaunch={onLaunch} copy={copy} />
+
+      <Arcade soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={onUnlockAchievement} />
 
       <div className="flex flex-col gap-3 rounded-2xl border border-green-300/20 bg-green-900/45 p-4 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between">
         <span><b className="text-yellow-200">{copy.simpleRule.split(':')[0]}:</b>{copy.simpleRule.split(':').slice(1).join(':')}</span>
@@ -1880,7 +1851,7 @@ export default function App() {
           <GameAnythingTab key="game-anything" />
         </div>
         <div className={activeGame === 'hub' ? '' : 'hidden'}>
-          <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} />
+          <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} />
         </div>
         <div className={activeGame === 'diagnosis' ? '' : 'hidden'}>
             <>
@@ -3170,46 +3141,8 @@ function SummaryScreen({ state, onRestart, soundEnabled, onRateGame, userRating,
           </button>
         </div>
 
-        {/* Recommendations Section */}
-        <motion.div 
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="mt-16 bg-gradient-to-br from-green-800 to-green-900 rounded-[3rem] p-8 md:p-12 shadow-2xl border border-yellow-500/20"
-        >
-          <div className="flex items-center gap-3 mb-8">
-            <div className="bg-yellow-500 text-green-950 p-3 rounded-2xl">
-              <Sparkles className="w-6 h-6" />
-            </div>
-            <div>
-              <h3 className="text-2xl font-black text-white italic">আরও গেম আসছে!</h3>
-              <p className="text-yellow-400 text-sm">এই গেমগুলোও চেষ্টা করতে পারেন</p>
-            </div>
-          </div>
-          
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {GAME_RECOMMENDATIONS.map((game, idx) => (
-              <motion.div
-                key={game.id}
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: idx * 0.1 }}
-                className="bg-green-950/50 backdrop-blur-sm p-5 rounded-2xl border border-green-700 hover:border-yellow-500/50 transition-all group hover:-translate-y-1"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="bg-yellow-500/20 text-yellow-400 p-3 rounded-xl group-hover:bg-yellow-500 group-hover:text-green-950 transition-colors">
-                    <game.icon className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 className="font-bold text-white mb-1">{game.title}</h4>
-                    <p className="text-white/60 text-sm">{game.desc}</p>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </motion.div>
       </div>
     </motion.div>
   );
 }
+

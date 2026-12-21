@@ -176,4 +176,17 @@ assert.ok(!app.includes('ETL-এর কাছে'), 'BLB scenario must not imply
 assert.ok(fieldWorld.includes("title: 'ফড়িং (Odonata)'"), 'dragonfly correctly named');
 assert.ok(!/ঝিঁঝিঁ পোকা \/ ড্র্যাগনফ্লাই|৫০-১০০টি|৩০-১০০টি|২০০০\+ পোকা|BLB ব্যাকটেরিয়ার বিকল্প পোষক/.test(fieldWorld), 'unsupported field facts removed');
 
-console.log('Passed: Bangla learning UI, six case mappings, four complete stages per case, sheath disease distinction, source/public parity, JS syntax, and simulation timer/end-state checks.');
+// Home mini-game integration: all four must be reachable from the main Home path.
+const arcade = readFileSync(new URL('../src/arcade/Arcade.tsx', import.meta.url), 'utf8');
+assert.ok(app.includes("import Arcade from './arcade/Arcade'"), 'Home must import the mini-game launcher');
+assert.ok(app.includes('<Arcade soundEnabled={soundEnabled}'), 'Home must render the mini-game launcher');
+for (const game of ['QuizGame', 'MatchGame', 'HuntGame', 'SortGame']) {
+  assert.ok(arcade.includes(`lazy(() => import('../games/${game}'))`), game + ' must be loaded on demand');
+  assert.ok(arcade.includes(`<${game} {...common} />`), game + ' must be playable from the launcher');
+}
+assert.ok(arcade.includes('<Suspense'), 'on-demand games must expose a loading state');
+assert.ok(arcade.includes("setView(game.id)"), 'each Home game card must launch its selected game');
+assert.ok(arcade.includes('setView(\'home\')'), 'each mini-game must have a return-to-Home path');
+assert.ok(!app.includes('আরও গেম আসছে!'), 'remove obsolete future-game recommendations now that mini-games are available');
+
+console.log('Passed: Home four-game integration, lazy loading, Bangla learning UI, six case mappings, four complete stages per case, sheath disease distinction, source/public parity, JS syntax, and simulation timer/end-state checks.');

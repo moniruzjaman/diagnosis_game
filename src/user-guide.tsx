@@ -9,7 +9,8 @@
  * untouched.
  */
 import React, { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { InstallButton } from './install-button';
 import {
   ChevronRight, GraduationCap, HelpCircle, Lightbulb, MousePointerClick,

@@ -17,7 +17,8 @@
  * the same summary finding when every hotspot is collected.
  */
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as motion from 'motion/react-m';
 import { Search, X, Sprout, MousePointerClick } from 'lucide-react';
 import { playSound } from './sound';
 
@@ -487,44 +488,58 @@ export function FieldWorld({ difficulty, hotspots, soundEnabled, hintsUsed, onSy
       last = now;
       const { w, h, dpr } = viewRef.current;
 
-      // --- update player with smooth acceleration ---
+      // --- deliberate field walking: analog input, firm stopping and axis-safe collision ---
       const k = keysRef.current;
       let vx = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
       let vy = (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0) - (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0);
-      vx += joyRef.current.x; 
+      vx += joyRef.current.x;
       vy += joyRef.current.y;
       const len = Math.hypot(vx, vy);
       const p = playerRef.current;
-      
-      // A field scout should move at a farmer's walking pace, not a game-runner pace.
-      // Lower top speed and gentler acceleration keep movement deliberate on both
-      // keyboard and touch joystick controls.
-      const ACCEL = 8;
-      const DECEL = 6;
-      const MAX_SPEED = 2.4;
-      
-      if (len > 0.15) {
-        const targetVx = (vx / len) * MAX_SPEED;
-        const targetVy = (vy / len) * MAX_SPEED;
-        p.velocityX += (targetVx - p.velocityX) * ACCEL * dt;
-        p.velocityY += (targetVy - p.velocityY) * ACCEL * dt;
-        if (vx !== 0) p.dir = vx > 0 ? 1 : -1;
-        p.walkPhase += dt * 6.2;
-        const snd = propsRef.current.soundEnabled;
-        if (snd && now - lastWalkRef.current > 520) { lastWalkRef.current = now; playSound('walk', true); }
+
+      // Keep the farmer at a steady walking pace. Joystick tilt now controls
+      // speed proportionally instead of turning every touch into a full-speed run.
+      const MAX_SPEED = 1.65; // tiles per second
+      const ACCEL = 10;
+      const BRAKE = 14;
+      const DEAD_ZONE = 0.12;
+      const hasInput = len > DEAD_ZONE;
+      if (hasInput) {
+        const strength = Math.min(1, (Math.min(1, len) - DEAD_ZONE) / (1 - DEAD_ZONE));
+        const targetVx = (vx / len) * MAX_SPEED * strength;
+        const targetVy = (vy / len) * MAX_SPEED * strength;
+        p.velocityX += (targetVx - p.velocityX) * Math.min(1, ACCEL * dt);
+        p.velocityY += (targetVy - p.velocityY) * Math.min(1, ACCEL * dt);
+        if (Math.abs(vx) > 0.08) p.dir = vx > 0 ? 1 : -1;
       } else {
-        p.velocityX *= Math.max(0, 1 - DECEL * dt);
-        p.velocityY *= Math.max(0, 1 - DECEL * dt);
-        p.walkPhase = 0;
+        // Brake quickly and remove tiny residual drift when the control is released.
+        p.velocityX *= Math.max(0, 1 - BRAKE * dt);
+        p.velocityY *= Math.max(0, 1 - BRAKE * dt);
+        if (Math.abs(p.velocityX) < 0.025) p.velocityX = 0;
+        if (Math.abs(p.velocityY) < 0.025) p.velocityY = 0;
       }
-      
+
       const nx = p.x + p.velocityX * dt;
       const ny = p.y + p.velocityY * dt;
       if (!blocked(nx, p.y)) p.x = nx;
+      else p.velocityX = 0;
       if (!blocked(p.x, ny)) p.y = ny;
-      
+      else p.velocityY = 0;
+
       p.x = Math.max(0.4, Math.min(MAP_W - 0.4, p.x));
       p.y = Math.max(0.4, Math.min(MAP_H - 0.4, p.y));
+
+      const actualSpeed = Math.hypot(p.velocityX, p.velocityY);
+      if (actualSpeed > 0.08) {
+        p.walkPhase += dt * (4.2 + Math.min(1, actualSpeed / MAX_SPEED) * 1.2);
+        const snd = propsRef.current.soundEnabled;
+        if (snd && now - lastWalkRef.current > 620) {
+          lastWalkRef.current = now;
+          playSound('walk', true);
+        }
+      } else {
+        p.walkPhase = 0;
+      }
 
       // --- camera with slight lag for cinematic feel ---
       const mapPxW = MAP_W * TILE, mapPxH = MAP_H * TILE;
