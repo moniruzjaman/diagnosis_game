@@ -11,7 +11,8 @@
     "lint": "tsc --noEmit",
     "test:ai": "tsx scripts/ai-endpoint-check.ts",
     "test:game": "node scripts/check-game-anything.mjs",
-    "test:pwa": "node scripts/check-pwa.mjs"
+    "test:pwa": "node scripts/check-pwa.mjs",
+    "test:controls": "node scripts/check-field-controls.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.0",

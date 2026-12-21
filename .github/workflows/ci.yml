@@ -39,6 +39,9 @@ jobs:
       - name: PWA manifest, icons and offline checks
         run: npm run test:pwa
 
+      - name: Field simulator joystick regression check
+        run: npm run test:controls
+
       - name: GitHub Pages base-path build and PWA validation
         run: npm run build && npm run test:pwa
         env:
@@ -62,8 +65,5 @@ jobs:
       - name: AI endpoint checks
         run: npm run test:ai
 
-      # Report only for now: 6 high / 1 moderate advisories are still open in
-      # production dependencies and are tracked for a follow-up cleanup.
-      - name: Audit (report only)
-        continue-on-error: true
-        run: npm audit --omit=dev
+      - name: Dependency security audit
+        run: npm audit
