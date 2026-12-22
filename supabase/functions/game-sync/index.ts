@@ -10,14 +10,20 @@ const supabase = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSessio
 const rateBuckets = new Map<string, { start: number; count: number }>();
 
 const corsHeaders = (origin: string | null) => {
+  // The game hub is served from GitHub Pages (krishiai.live is no longer in
+  // DNS). Ratings, results and achievements are silently dropped by the
+  // browser unless the serving origin is allow-listed here, so keep the
+  // GitHub Pages host alongside the legacy hosts.
   const allowed = origin && (() => {
     try {
       const host = new URL(origin).hostname;
-      return host === "game.krishiai.live" || host.endsWith(".krishiai.live") || host.endsWith(".vercel.app") || host === "localhost";
+      return host === "moniruzjaman.github.io"
+        || host === "game.krishiai.live" || host.endsWith(".krishiai.live")
+        || host.endsWith(".vercel.app") || host === "localhost";
     } catch { return false; }
   })();
   return {
-    "Access-Control-Allow-Origin": allowed ? origin! : "https://game.krishiai.live",
+    "Access-Control-Allow-Origin": allowed ? origin! : "https://moniruzjaman.github.io",
     "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
