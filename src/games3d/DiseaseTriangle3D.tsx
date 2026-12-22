@@ -15,7 +15,7 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 import * as THREE from 'three';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-m';
-import { ArrowLeft, RotateCcw, Trophy, Triangle as TriangleIcon } from 'lucide-react';
+import { ArrowLeft, RotateCcw, Share2, Star, Trophy, Triangle as TriangleIcon } from 'lucide-react';
 import { playSound } from '../sound';
 import { useArcade } from '../arcade/store';
 import { addFieldLights, createGameRenderer, disposeTree, makeTextSprite, newDragState, toBn } from './three-utils';
@@ -110,6 +110,10 @@ interface Props {
   onBack: () => void;
   onImmersive: (playing: boolean) => void;
   onUnlockAchievement: (id: string) => void;
+  /** Share the finished run: result card + this game's deep link. */
+  onShareResult?: (score: number) => void;
+  /** Open the shared rating modal with this game's score. */
+  onRateGame?: (score: number) => void;
 }
 
 interface RoundState {
@@ -123,7 +127,7 @@ interface TriangleEngine {
   reset: () => void;
 }
 
-export default function DiseaseTriangle3D({ language, soundEnabled, readAloud, onBack, onImmersive, onUnlockAchievement }: Props) {
+export default function DiseaseTriangle3D({ language, soundEnabled, readAloud, onBack, onImmersive, onUnlockAchievement, onShareResult, onRateGame }: Props) {
   const bn = language === 'bn';
   const t = (b: string, e: string): string => (bn ? b : e);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -644,6 +648,22 @@ export default function DiseaseTriangle3D({ language, soundEnabled, readAloud, o
                   >
                     <RotateCcw className="h-5 w-5" /> {t('আবার খেলুন', 'Play again')}
                   </button>
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onShareResult?.(score)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-300/40 bg-emerald-500/15 px-4 py-3 text-sm font-black text-emerald-100 transition hover:bg-emerald-500/25 active:scale-95"
+                    >
+                      <Share2 className="h-4 w-4" /> {t('ফল শেয়ার করুন', 'Share result')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onRateGame?.(score)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-yellow-400/40 bg-yellow-400/10 px-4 py-3 text-sm font-black text-yellow-200 transition hover:bg-yellow-400/20 active:scale-95"
+                    >
+                      <Star className="h-4 w-4" /> {t('রেট দিন', 'Rate this game')}
+                    </button>
+                  </div>
                 </>
               )}
             </div>

@@ -12,6 +12,11 @@ import path from 'node:path';
 
 const assetsDir = path.resolve(process.cwd(), 'og-assets');
 const outDir = path.resolve(process.cwd(), 'dist', 'og');
+// Versioned output names (og-hub.jpg.b64 -> og-hub-v5.jpg) keep the served
+// URL query-string free — some social crawlers (notably WhatsApp) refuse to
+// fetch og:image URLs that carry a query string, and a fresh filename also
+// defeats any previously cached broken preview.
+const OG_VERSION = 'v5';
 
 fs.mkdirSync(outDir, { recursive: true });
 
@@ -29,7 +34,7 @@ for (const file of files) {
     console.error(`decode-og-assets: ${file} did not decode to a valid JPEG — aborting.`);
     process.exit(1);
   }
-  const outName = file.replace(/\.b64$/, '');
+  const outName = file.replace(/\.b64$/, '').replace(/\.jpg$/, `-${OG_VERSION}.jpg`);
   fs.writeFileSync(path.join(outDir, outName), bin);
   total += bin.length;
   console.log(`decode-og-assets: dist/og/${outName} (${(bin.length / 1024).toFixed(0)} KB)`);
