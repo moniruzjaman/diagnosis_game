@@ -10,7 +10,11 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const SITE = 'https://game.krishiai.live';
+// The site is served from GitHub Pages (the krishiai.live domain is no longer
+// in DNS), so every absolute og:image / og:url / canonical URL must point at
+// the github.io origin — social crawlers cannot fetch relative image URLs.
+// OG_SITE_URL lets a future custom domain override this without a code change.
+const SITE = process.env.OG_SITE_URL || 'https://moniruzjaman.github.io/diagnosis_game';
 // Bump when the OG artwork changes so WhatsApp/Facebook/Telegram re-fetch
 // the image instead of serving their cached copy of a previously broken one.
 // The version lives IN THE FILENAME (not a ?query) because some social
@@ -126,5 +130,6 @@ function buildRoute(cfg) {
   console.log(`build-route-meta: wrote ${path.relative(process.cwd(), outPath)} (${cfg.title})`);
 }
 
+const ROUTE_COUNT = [HUB, ...ROUTES].length;
 for (const cfg of [HUB, ...ROUTES]) buildRoute(cfg);
-console.log('build-route-meta: done — 4 route entries generated.');
+console.log(`build-route-meta: done — ${ROUTE_COUNT} route entries generated.`);
