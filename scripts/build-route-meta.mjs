@@ -13,7 +13,7 @@ import path from 'node:path';
 const SITE = 'https://game.krishiai.live';
 // Bump when the OG artwork changes so WhatsApp/Facebook/Telegram re-fetch
 // the image instead of serving their cached copy of a previously broken one.
-const OG_VERSION = 'v=3';
+const OG_VERSION = 'v=4';
 const dist = path.resolve(process.cwd(), 'dist');
 const indexHtmlPath = path.join(dist, 'index.html');
 
@@ -62,24 +62,24 @@ const ROUTES = [
     dir: 'games/field-snake-3d',
     title: 'ফিল্ড স্নেক ৩ডি | KrishiAI গেম হাব',
     description: 'ধানক্ষেতের গ্রিডে ৩ডি সাপ চালিয়ে সুষম দানা ও সেচ সংগ্রহ করুন, রোগাক্ত পাতা এড়িয়ে চলুন — খেলার সময় উপর-নিচের বার নিজে থেকেই লুকিয়ে যায়।',
-    image: `${SITE}/og/og-hub.jpg?${OG_VERSION}`,
-    alt: 'ফিল্ড স্নেক ৩ডি — ধানক্ষেতের গ্রিডে ৩ডি সাপ গেম',
+    image: `${SITE}/og/og-field-snake-3d.jpg?${OG_VERSION}`,
+    alt: 'ফিল্ড স্নেক ৩ডি — ধানক্ষেতের গ্রিডে সুষম দানা (+১০) ও সেচের ফোঁটা (+৫) সংগ্রহ, রোগাক্ত পাতা এড়ানো; স্বাস্থ্যকর উপাদান বনাম রোগের উৎস চেনার অনুশীলন।',
     url: `${SITE}/games/field-snake-3d`,
   },
   {
     dir: 'games/disease-triangle',
     title: 'রোগের ত্রিভুজ ৩ডি | KrishiAI গেম হাব',
     description: 'হোস্ট, প্যাথোজেন ও পরিবেশের ৩ডি ত্রিভুজ ঘুরিয়ে দেখুন — কোন দিক ভাঙলে রোগ থামে তা দৃশ্যকল্পভিত্তিক অনুশীলনে শিখুন।',
-    image: `${SITE}/og/og-hub.jpg?${OG_VERSION}`,
-    alt: 'রোগের ত্রিভুজ ৩ডি — হোস্ট, প্যাথোজেন ও পরিবেশের অনুশীলন',
+    image: `${SITE}/og/og-disease-triangle.jpg?${OG_VERSION}`,
+    alt: 'রোগের ত্রিভুজ ৩ডি — হোস্ট, প্যাথোজেন ও পরিবেশের ত্রিভুজ; এক দিক ভাঙলেই রোগ থামে, ৮টি বাস্তব দৃশ্যকল্পে IPM সিদ্ধান্তের অনুশীলন।',
     url: `${SITE}/games/disease-triangle`,
   },
   {
     dir: 'games/broken-parts-3d',
     title: 'ভাঙা অংশ মেলান ৩ডি | KrishiAI গেম হাব',
     description: 'ভাসমান ভাঙা যন্ত্রাংশ মিলিয়ে ছায়া যন্ত্রে জোড়া লাগান — কৃষি যন্ত্রপাতি চেনার ৩ডি অনুশীলন।',
-    image: `${SITE}/og/og-hub.jpg?${OG_VERSION}`,
-    alt: 'ভাঙা অংশ মেলান ৩ডি — কৃষি যন্ত্রের অংশ শনাক্তকরণ',
+    image: `${SITE}/og/og-broken-parts-3d.jpg?${OG_VERSION}`,
+    alt: 'ভাঙা অংশ মেলান ৩ডি — নজল, চাকা, কাস্তে ও হাতলের মতো যন্ত্রাংশ ছায়ার আকৃতির সঙ্গে মিলিয়ে ৬টি সাধারণ কৃষি যন্ত্র চেনার অনুশীলন।',
     url: `${SITE}/games/broken-parts-3d`,
   },
 ];
