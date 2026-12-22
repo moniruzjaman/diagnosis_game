@@ -12,11 +12,11 @@ import path from 'node:path';
 
 const assetsDir = path.resolve(process.cwd(), 'og-assets');
 const outDir = path.resolve(process.cwd(), 'dist', 'og');
-// Versioned output names (og-hub.jpg.b64 -> og-hub-v5.jpg) keep the served
+// Versioned output names (og-hub.jpg.b64 -> og-hub-v6.jpg) keep the served
 // URL query-string free — some social crawlers (notably WhatsApp) refuse to
 // fetch og:image URLs that carry a query string, and a fresh filename also
 // defeats any previously cached broken preview.
-const OG_VERSION = 'v5';
+const OG_VERSION = 'v6';
 
 fs.mkdirSync(outDir, { recursive: true });
 

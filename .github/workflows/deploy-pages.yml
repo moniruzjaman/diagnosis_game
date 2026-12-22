@@ -41,6 +41,13 @@ jobs:
         run: npm run build
         env:
           GITHUB_PAGES: "true"
+          # The game-sync client reads these at build time. Without them the
+          # Pages build ships with sync disabled and ratings/results are never
+          # queued. Both values are publish-by-design client constants (the
+          # same values ship inside every public JS bundle), so passing them
+          # as workflow env is safe; the service-role key stays server-side.
+          VITE_SUPABASE_URL: "https://nmngzjrrysjzuxfcklrk.supabase.co"
+          VITE_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_xdUeR6nUkQYI9hHC3VASPg_rszNYV56"
 
       - name: Validate PWA output
         run: npm run test:pwa

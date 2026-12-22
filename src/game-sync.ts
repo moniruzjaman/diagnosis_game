@@ -1,6 +1,7 @@
 // Local-first, privacy-minimised sync bridge. Guest play never waits for the network.
 const SESSION_KEY = 'krishi-game-sync-session-v1';
 const SESSION_TOKEN_KEY = 'krishi-game-sync-token-v1';
+const SESSION_FAIL_KEY = 'krishi-game-sync-session-fail-at-v1';
 const QUEUE_KEY = 'krishi-game-sync-queue-v1';
 const MAX_QUEUE = 120;
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
@@ -56,10 +57,20 @@ async function getSessionToken(): Promise<string | null> {
     const cachedToken = localStorage.getItem(SESSION_TOKEN_KEY);
     const cachedId = localStorage.getItem(SESSION_KEY);
     if (cachedToken && cachedId && /^[0-9a-f-]{36}$/i.test(cachedId)) return cachedToken;
+    // When session creation fails (offline, or the origin is not yet
+    // allow-listed by the edge function's CORS) the server still inserts a
+    // session row on every retry attempt. Back off for a minute so one
+    // round of gameplay cannot spam orphan sessions.
+    const failedAt = Number(localStorage.getItem(SESSION_FAIL_KEY) || 0);
+    if (Date.now() - failedAt < 60_000) return null;
     const result = await post({ action: 'create_session', language: document.documentElement.lang === 'en' ? 'en' : 'bn', gameVersion: '1.0.0' });
     const sessionId = result.data?.sessionId;
     const sessionToken = result.data?.sessionToken;
-    if (!result.ok || typeof sessionId !== 'string' || typeof sessionToken !== 'string') return null;
+    if (!result.ok || typeof sessionId !== 'string' || typeof sessionToken !== 'string') {
+      localStorage.setItem(SESSION_FAIL_KEY, String(Date.now()));
+      return null;
+    }
+    localStorage.removeItem(SESSION_FAIL_KEY);
     localStorage.setItem(SESSION_KEY, sessionId);
     localStorage.setItem(SESSION_TOKEN_KEY, sessionToken);
     return sessionToken;

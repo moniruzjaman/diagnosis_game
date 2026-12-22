@@ -19,7 +19,7 @@ const SITE = process.env.OG_SITE_URL || 'https://moniruzjaman.github.io/diagnosi
 // the image instead of serving their cached copy of a previously broken one.
 // The version lives IN THE FILENAME (not a ?query) because some social
 // crawlers — notably WhatsApp — refuse og:image URLs with query strings.
-const OG_VERSION = 'v5';
+const OG_VERSION = 'v6';
 const dist = path.resolve(process.cwd(), 'dist');
 const indexHtmlPath = path.join(dist, 'index.html');
 

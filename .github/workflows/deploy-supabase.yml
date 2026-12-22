@@ -1,0 +1,67 @@
+name: Deploy Supabase game-sync function
+
+# CORS for the ratings/results sync lives inside the Supabase edge function,
+# so a CORS fix that is only committed is not a fix — the function must be
+# redeployed to take effect (this exact gap silently broke ratings from the
+# GitHub Pages origin). Pushing a change under supabase/functions/** on main
+# deploys the function automatically.
+#
+# One-time setup by the repo owner:
+#   Settings -> Secrets and variables -> Actions -> New repository secret
+#     Name: SUPABASE_ACCESS_TOKEN   (Supabase Dashboard -> Account -> Access tokens)
+# The project ref is fixed below; update it if the Supabase project changes.
+# When the secret is absent the job exits successfully with a notice instead
+# of failing CI.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      HAS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
+      SUPABASE_PROJECT_REF: nmngzjrrysjzuxfcklrk
+    steps:
+      - name: Skip when no access token is configured
+        if: env.HAS_TOKEN != 'true'
+        run: |
+          echo "::notice::SUPABASE_ACCESS_TOKEN secret is not set — skipping the game-sync function deploy."
+          echo "Ratings/results CORS changes will NOT be live until the function is deployed."
+          echo "Add the secret (Supabase Dashboard -> Account -> Access tokens) and re-run this workflow."
+
+      - name: Checkout
+        if: env.HAS_TOKEN == 'true'
+        uses: actions/checkout@v4
+
+      - name: Set up Supabase CLI
+        if: env.HAS_TOKEN == 'true'
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Link project and deploy game-sync
+        if: env.HAS_TOKEN == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase link --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions deploy game-sync --project-ref "$SUPABASE_PROJECT_REF"
+
+      - name: Verify the live function answers
+        if: env.HAS_TOKEN == 'true'
+        run: |
+          sleep 5
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" -X POST \
+            "https://$SUPABASE_PROJECT_REF.supabase.co/functions/v1/game-sync" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "game-sync answered with HTTP $STATUS (400 expected for an empty body = function is live)"
+          test "$STATUS" != "503" || exit 1
