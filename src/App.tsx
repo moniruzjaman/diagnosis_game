@@ -28,7 +28,7 @@ import { speakDevice, stopDeviceSpeech } from './speech';
 import { type AppCopy, type AppLanguage, getCopy, loadLanguage, saveLanguage } from './i18n';
 import Arcade from './arcade/Arcade';
 import { useArcade } from './arcade/store';
-import { initializeGameSync, queueAchievement, queueJourneyProgress } from './game-sync';
+import { initializeGameSync, queueAchievement, queueJourneyProgress, queueGameRating } from './game-sync';
 
 // 3D mini-games are heavy three.js chunks — load them only when visited.
 const FieldSnake3D = lazy(() => import('./games3d/FieldSnake3D'));
@@ -72,6 +72,57 @@ function getGameFromPath(pathname: string): GameTab {
   if (pathname.startsWith(GAME_ROUTES.diagnosis)) return 'diagnosis';
   if (pathname === '/') return 'hub';
   return 'diagnosis';
+}
+
+// Per-game share copy: the header share button always shares the game the
+// player is currently in, so every shared deep link gets its own social
+// preview (per-route OG tags built by scripts/build-route-meta.mjs).
+const GAME_SHARE_INFO: Record<GameTab, { title: [string, string]; text: [string, string]; path: string }> = {
+  hub: {
+    title: ['KrishiAI গেম হাব', 'KrishiAI Game Hub'],
+    text: ['ধানের রোগ-পোকা চিনুন, মাঠ পর্যবেক্ষণ ও সঠিক কৃষি সিদ্ধান্ত অনুশীলন করুন।', 'Learn to spot rice problems, scout the field and practise sound agronomic decisions.'],
+    path: '/games',
+  },
+  diagnosis: {
+    title: ['ধানের ডাক্তার সিমুলেশন | KrishiAI', 'Rice Doctor Simulation | KrishiAI'],
+    text: ['CABI ৫-ধাপ প্রোটোকলে ধানের রোগ নির্ণয়ের পূর্ণ যাত্রা — মাঠ পর্যবেক্ষণ থেকে IPM সিদ্ধান্ত পর্যন্ত।', 'Practise the full CABI 5-step rice diagnosis journey — from field scouting to an IPM decision.'],
+    path: GAME_ROUTES.diagnosis,
+  },
+  farmer: {
+    title: ['স্মার্ট কৃষক ৩.০ | KrishiAI', 'Smart Farmer 3.0 | KrishiAI'],
+    text: ['কৃষি ব্যবস্থাপনার বাস্তব পরিস্থিতিতে সিদ্ধান্ত নিন এবং ফলাফল দেখুন — ফসল, বালাই ও ঝুঁকি ব্যবস্থাপনা।', 'Make real-world management decisions and see the outcomes — crop, pest and risk management.'],
+    path: GAME_ROUTES.farmer,
+  },
+  anything: {
+    title: ['ধানের মাঠ গোয়েন্দা | KrishiAI', 'Rice Field Scout | KrishiAI'],
+    text: ['ধানের রোগ ও পোকার দৃশ্যমান আলামত দেখুন, পড়ুন ও শুনুন — পর্যবেক্ষণভিত্তিক সিদ্ধান্তের অনুশীলন।', 'See, read and hear the visible signs of rice disease and pests — practise observation-based decisions.'],
+    path: GAME_ROUTES.anything,
+  },
+  snake3d: {
+    title: ['ফিল্ড স্নেক ৩ডি | KrishiAI', 'Field Snake 3D | KrishiAI'],
+    text: ['ধানক্ষেতের গ্রিডে ৩ডি সাপ চালিয়ে সুষম দানা ও সেচ সংগ্রহ করুন, রোগাক্ত পাতা এড়িয়ে চলুন।', 'Steer a 3D snake through the paddy grid: collect balanced grain and irrigation drops, dodge diseased leaves.'],
+    path: GAME_ROUTES.snake3d,
+  },
+  triangle3d: {
+    title: ['রোগের ত্রিভুজ ৩ডি | KrishiAI', 'Disease Triangle 3D | KrishiAI'],
+    text: ['হোস্ট, প্যাথোজেন ও পরিবেশের ৩ডি ত্রিভুজ ঘুরিয়ে দেখুন — কোন দিক ভাঙলে রোগ থামে।', 'Spin the 3D host–pathogen–environment triangle and learn which side to break so the disease stops.'],
+    path: GAME_ROUTES.triangle3d,
+  },
+  patch3d: {
+    title: ['ভাঙা অংশ মেলান ৩ডি | KrishiAI', 'Broken Parts Match 3D | KrishiAI'],
+    text: ['ভাসমান ভাঙা যন্ত্রাংশ মিলিয়ে ছায়া যন্ত্রে জোড়া লাগান — কৃষি যন্ত্রপাতি চেনার অনুশীলন।', 'Match floating broken parts onto ghost farm tools — learn to recognise agricultural machinery.'],
+    path: GAME_ROUTES.patch3d,
+  },
+};
+
+function getGameShareInfo(tab: GameTab, language: AppLanguage): { title: string; text: string; url: string } {
+  const info = GAME_SHARE_INFO[tab];
+  const bn = language === 'bn';
+  return {
+    title: bn ? info.title[0] : info.title[1],
+    text: bn ? info.text[0] : info.text[1],
+    url: `${window.location.origin}${withAppBase(info.path)}`,
+  };
 }
 
 // --- Types & Interfaces ---
@@ -756,9 +807,9 @@ const SplashScreen = ({ onComplete }: { onComplete: () => void }) => {
 // --- Rating System Component ---
 interface RatingData {
   overall: number;
-  gameplay: number;
-  visuals: number;
-  educational: number;
+  usability: number;
+  learning_value: number;
+  performance: number;
   feedback: string;
   wouldRecommend: boolean | null;
   wantsNewGame: boolean;
@@ -769,26 +820,38 @@ const RatingModal = ({
   isOpen, 
   onClose, 
   score,
+  scoreUnit,
+  gameTitle,
   onShowRating
 }: { 
   isOpen: boolean; 
   onClose: () => void; 
   score: number;
+  scoreUnit: string;
+  gameTitle: string;
   onShowRating: (rating: RatingData) => void;
 }) => {
   const [rating, setRating] = useState<RatingData>({
     overall: 0,
-    gameplay: 0,
-    visuals: 0,
-    educational: 0,
+    usability: 0,
+    learning_value: 0,
+    performance: 0,
     feedback: '',
-    wouldRecommend: false,
+    wouldRecommend: null,
     wantsNewGame: false,
     newGameSuggestions: ''
   });
   const [submitted, setSubmitted] = useState(false);
+  // Hover is tracked per row: a single shared value used to light up stars
+  // in every category at once, which made the preview misleading.
+  const [hoveredRow, setHoveredRow] = useState<string | null>(null);
   const [hoveredStar, setHoveredStar] = useState(0);
   const [selectedEmoji, setSelectedEmoji] = useState<string | null>(null);
+
+  // Reopening the modal (e.g. to rate another game) always starts on the form.
+  useEffect(() => {
+    if (isOpen) setSubmitted(false);
+  }, [isOpen]);
 
   const handleStarClick = (category: keyof RatingData, value: number) => {
     setRating(prev => ({ ...prev, [category]: value }));
@@ -815,13 +878,13 @@ const RatingModal = ({
           <button
             key={value}
             onClick={() => handleStarClick(category, value)}
-            onMouseEnter={() => setHoveredStar(value)}
-            onMouseLeave={() => setHoveredStar(0)}
+            onMouseEnter={() => { setHoveredRow(category); setHoveredStar(value); }}
+            onMouseLeave={() => { setHoveredRow(null); setHoveredStar(0); }}
             className="transition-transform hover:scale-110"
           >
             <Star 
               className={`w-8 h-8 transition-colors ${
-                value <= (hoveredStar || rating[category] as number)
+                value <= (hoveredRow === category ? hoveredStar : rating[category] as number)
                   ? 'fill-yellow-400 text-yellow-400'
                   : 'text-white/30'
               }`} 
@@ -858,6 +921,7 @@ const RatingModal = ({
                     </div>
                     <div>
                       <h2 className="text-2xl font-black text-white italic">আপনার মতামত দিন</h2>
+                      <p className="text-sm font-bold text-yellow-300">{gameTitle}</p>
                       <p className="text-sm text-yellow-400">গেমটি কেমন ছিল?</p>
                     </div>
                   </div>
@@ -872,15 +936,15 @@ const RatingModal = ({
 
               <div className="p-8 space-y-6">
                 <div className="text-center mb-6">
-                  <div className="text-6xl font-black text-yellow-400 mb-2">{score}<span className="text-2xl text-white/60">/100</span></div>
+                  <div className="text-6xl font-black text-yellow-400 mb-2">{score}{scoreUnit ? <span className="text-2xl text-white/60">{scoreUnit}</span> : null}</div>
                   <p className="text-white/80">আপনার স্কোর</p>
                 </div>
 
                 <div className="space-y-4">
                   {renderStars('overall', 'সামগ্রিক রেটিং')}
-                  {renderStars('gameplay', 'গেমপ্লে')}
-                  {renderStars('visuals', 'ভিজ্যুয়াল ডিজাইন')}
-                  {renderStars('educational', 'শিক্ষামূলক মান')}
+                  {renderStars('usability', 'ব্যবহারের সহজতা')}
+                  {renderStars('learning_value', 'শিক্ষামূলক মান')}
+                  {renderStars('performance', 'চলার মান (পারফরম্যান্স)')}
                 </div>
 
                 {/* Emoji Reactions */}
@@ -1528,6 +1592,8 @@ export default function App() {
   const [isEncyclopediaOpen, setIsEncyclopediaOpen] = useState(false);
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [userRating, setUserRating] = useState<RatingData | null>(null);
+  // Which game the rating modal was opened for (score display + context).
+  const [ratingTarget, setRatingTarget] = useState<{ score: number; scoreUnit: string; gameTitle: string } | null>(null);
   const [journey, setJourney] = useState<JourneyState>(loadJourney);
   const [journeyToast, setJourneyToast] = useState<{ stageId: JourneyGameId; score: number; next: JourneyStageDef | null } | null>(null);
   const journeyRef = useRef<JourneyState>(journey);
@@ -1674,11 +1740,64 @@ export default function App() {
     }
   }, [language]);
 
+  // Share a finished 3D mini-game round: a 1200×630 result card image plus
+  // the game's own deep link, so the shared link previews that game.
+  const share3DResult = useCallback(async (tab: 'snake3d' | 'triangle3d' | 'patch3d', score: number) => {
+    const bn = language === 'bn';
+    const info = getGameShareInfo(tab, language);
+    const gameName = bn
+      ? { snake3d: 'ফিল্ড স্নেক ৩ডি', triangle3d: 'রোগের ত্রিভুজ ৩ডি', patch3d: 'ভাঙা অংশ মেলান ৩ডি' }[tab]
+      : { snake3d: 'Field Snake 3D', triangle3d: 'Disease Triangle 3D', patch3d: 'Broken Parts Match 3D' }[tab];
+    const text = bn
+      ? `আমি KrishiAI-এর ${gameName} খেলেছি — স্কোর ${score} পয়েন্ট। আপনিও খেলুন: ${info.url}`
+      : `I played ${gameName} on KrishiAI — score ${score} points. Play it too: ${info.url}`;
+    try {
+      const canvas = document.createElement('canvas');
+      canvas.width = 1200; canvas.height = 630;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas unavailable');
+      const gradient = ctx.createLinearGradient(0, 0, 1200, 630);
+      gradient.addColorStop(0, '#052e22'); gradient.addColorStop(1, '#14532d');
+      ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1200, 630);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(64, 64, 10, 500);
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('KRISHIAI • GAME RESULT', 108, 112);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.fillText(gameName, 108, 202);
+      ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(bn ? '৩ডি গেম সম্পন্ন' : '3D round complete', 108, 250);
+      ctx.fillStyle = '#facc15'; ctx.font = 'bold 112px sans-serif'; ctx.fillText(String(score), 108, 405);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(bn ? 'পয়েন্ট' : 'points', 330, 405);
+      ctx.fillStyle = '#d1fae5'; ctx.font = '26px sans-serif'; ctx.fillText(bn ? 'স্কোর' : 'Score', 110, 450);
+      ctx.fillStyle = '#bbf7d0'; ctx.font = '22px sans-serif'; ctx.fillText(bn ? 'খেলুন • শিখুন • মাঠে যাচাই করুন' : 'Play • Learn • Verify in the field', 108, 555);
+      ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif'; ctx.fillText('game.krishiai.live', 930, 585);
+      const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Image export failed')), 'image/png'));
+      const file = new File([blob], `krishiai-${tab}-result.png`, { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] }) && navigator.share) {
+        await navigator.share({ title: info.title, text, url: info.url, files: [file] });
+        return;
+      }
+      const imageUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = imageUrl; link.download = `krishiai-${tab}-result.png`; link.click();
+      window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1500);
+      if (navigator.share) await navigator.share({ title: info.title, text, url: info.url });
+      else {
+        await navigator.clipboard.writeText(text);
+        window.alert(bn ? 'ফলাফলের ছবি ডাউনলোড হয়েছে এবং শেয়ার লেখা কপি হয়েছে।' : 'Result image downloaded and share text copied.');
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      try { await navigator.clipboard.writeText(text); window.alert(bn ? 'শেয়ার লেখা কপি হয়েছে।' : 'Share text copied.'); }
+      catch { window.prompt(bn ? 'শেয়ার লেখা কপি করুন:' : 'Copy share text:', text); }
+    }
+  }, [language]);
+
   const handleShare = useCallback(async () => {
+    // Share the game the player is currently in, so the shared deep link
+    // carries that game's own social preview instead of the hub's.
+    const info = getGameShareInfo(activeGame, language);
     const shareData = {
-      title: 'KrishiAI Game Hub',
-      text: 'ধানের রোগ-পোকা চিনুন, মাঠ পর্যবেক্ষণ ও সঠিক কৃষি সিদ্ধান্ত অনুশীলন করুন।',
-      url: `${window.location.origin}${withAppBase('/games')}`,
+      title: info.title,
+      text: info.text,
+      url: info.url,
     };
     try {
       if (navigator.share) {
@@ -1696,7 +1815,7 @@ export default function App() {
         window.prompt(language === 'bn' ? 'এই লিংকটি কপি করুন:' : 'Copy this link:', shareData.url);
       }
     }
-  }, [language]);
+  }, [activeGame, language]);
 
   const toggleReadAloud = useCallback(() => {
     const nextValue = !readAloudEnabled;
@@ -1718,8 +1837,19 @@ export default function App() {
     }
   }, [language, profile, readAloudEnabled]);
 
+  const openRatingModal = useCallback((score: number, gameTitle: string, scoreUnit = '/100') => {
+    setRatingTarget({ score, scoreUnit, gameTitle });
+    setShowRatingModal(true);
+  }, []);
+
   const handleShowRating = useCallback((rating: RatingData) => {
     setUserRating(rating);
+    // Persist every rated category to the anonymous game-sync service.
+    // The backend upserts on session+category, so re-ratings just update.
+    (['overall', 'usability', 'learning_value', 'performance'] as const).forEach((category) => {
+      const value = rating[category];
+      if (Number.isInteger(value) && value >= 1 && value <= 5) queueGameRating(value, category);
+    });
   }, []);
 
   const unlockAchievement = (id: string) => {
@@ -1800,7 +1930,9 @@ export default function App() {
       <RatingModal 
         isOpen={showRatingModal} 
         onClose={() => setShowRatingModal(false)}
-        score={gameState.score}
+        score={ratingTarget?.score ?? gameState.score}
+        scoreUnit={ratingTarget?.scoreUnit ?? '/100'}
+        gameTitle={ratingTarget?.gameTitle ?? copy.diagnosis}
         onShowRating={handleShowRating}
       />
 
@@ -2020,17 +2152,17 @@ export default function App() {
         </div>
         <div className={activeGame === 'snake3d' ? '' : 'hidden'}>
           <Suspense fallback={<Loading3D label={copy.snake3d} />}>
-            <FieldSnake3D key="snake3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
+            <FieldSnake3D key="snake3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} onShareResult={(resultScore) => share3DResult('snake3d', resultScore)} onRateGame={(resultScore) => openRatingModal(resultScore, copy.snake3d, language === 'bn' ? ' পয়েন্ট' : ' points')} />
           </Suspense>
         </div>
         <div className={activeGame === 'triangle3d' ? '' : 'hidden'}>
           <Suspense fallback={<Loading3D label={copy.triangle3d} />}>
-            <DiseaseTriangle3D key="triangle3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
+            <DiseaseTriangle3D key="triangle3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} onShareResult={(resultScore) => share3DResult('triangle3d', resultScore)} onRateGame={(resultScore) => openRatingModal(resultScore, copy.triangle3d, language === 'bn' ? ' পয়েন্ট' : ' points')} />
           </Suspense>
         </div>
         <div className={activeGame === 'patch3d' ? '' : 'hidden'}>
           <Suspense fallback={<Loading3D label={copy.patch3d} />}>
-            <BrokenParts3D key="patch3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} />
+            <BrokenParts3D key="patch3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} onShareResult={(resultScore) => share3DResult('patch3d', resultScore)} onRateGame={(resultScore) => openRatingModal(resultScore, copy.patch3d, language === 'bn' ? ' পয়েন্ট' : ' points')} />
           </Suspense>
         </div>
         <div className={activeGame === 'hub' ? '' : 'hidden'}>
@@ -2046,7 +2178,7 @@ export default function App() {
               {gameState.phase === 'measure' && <PhaseMeasure key="measure" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('think'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'think' && <PhaseThink key="think" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('act'); }} difficulty={gameState.difficulty} />}
               {gameState.phase === 'act' && <PhaseAct key="act" readAloud={readAloudEnabled && activeGame === 'diagnosis'} soundEnabled={soundEnabled} score={gameState.score} hintsUsed={gameState.hintsUsed} onUseHint={() => deductScore(DIFFICULTY_SETTINGS[gameState.difficulty].hintCost)} onUnlockAchievement={unlockAchievement} onComplete={(f) => { addFinding(f); addScore(20); updatePhase('summary', gameState.score + Math.round(20 * DIFFICULTY_SETTINGS[gameState.difficulty].multiplier)); }} difficulty={gameState.difficulty} />}
-              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => setShowRatingModal(true)} userRating={userRating} onShare={() => shareGameResult(gameState)} />}
+              {gameState.phase === 'summary' && <SummaryScreen key="summary" state={gameState} onRestart={resetGame} soundEnabled={soundEnabled} onRateGame={() => openRatingModal(gameState.score, copy.diagnosis)} userRating={userRating} onShare={() => shareGameResult(gameState)} />}
             </>
         </div>
       </main>
