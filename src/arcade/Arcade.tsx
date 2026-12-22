@@ -1,14 +1,9 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-m';
 import { Brain, ChevronRight, Flame, Gamepad2, Medal, Search, ShieldCheck, Trophy, Zap } from 'lucide-react';
 import { ARCADE_ACHIEVEMENTS, QUICK_GAME_IDS, useArcade, type ArcadeGameId } from './store';
-
-// Load each mini-game only when it is selected. The Home tab stays lightweight.
-const QuizGame = lazy(() => import('../games/QuizGame'));
-const MatchGame = lazy(() => import('../games/MatchGame'));
-const HuntGame = lazy(() => import('../games/HuntGame'));
-const SortGame = lazy(() => import('../games/SortGame'));
+import { GameErrorBoundary } from '../game-error-boundary';
 
 interface ArcadeProps {
   soundEnabled: boolean;
@@ -23,28 +18,72 @@ const GAMES: { id: ArcadeGameId; title: string; desc: string; emoji: string; ico
   { id: 'sort', title: 'আইপিএম সর্টার', desc: 'সবশেষে নিরাপদ ও সমন্বিত বালাই ব্যবস্থাপনার সিদ্ধান্ত নিন।', emoji: '🛡️🚜', icon: ShieldCheck, minutes: '১.৫ মিনিট', stage: '৪ · ব্যবস্থা' },
 ];
 
+// The arcade games live inside the hub route (no URL of their own), so the
+// open game is mirrored here. When a chunk fails and GameErrorBoundary
+// reloads the page (the only way to clear the browser's cached module
+// failure), this key reopens the same game automatically after the reload.
+const ARCADE_VIEW_KEY = 'krishi-arcade-view-v1';
+
+const readRestorableView = (): 'home' | ArcadeGameId => {
+  try {
+    const pending = window.sessionStorage.getItem(ARCADE_VIEW_KEY);
+    if (pending && (QUICK_GAME_IDS as readonly string[]).includes(pending)) return pending as ArcadeGameId;
+  } catch {
+    /* private mode — start on the card grid */
+  }
+  return 'home';
+};
+
 export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }: ArcadeProps) {
-  const [view, setView] = useState<'home' | ArcadeGameId>('home');
+  // Restore the game that was open before a recovery reload, if any.
+  const [view, setView] = useState<'home' | ArcadeGameId>(readRestorableView);
   const { state, recordGameResult } = useArcade();
+  // Remount counter for the lazy games. React lazy caches a rejected dynamic
+  // import on the lazy object forever, so after a failed load (flaky network,
+  // stale shell) "Try again" must rebuild the lazy components — bumping this
+  // counter creates fresh ones whose import() genuinely re-fetches.
+  const [lazyAttempt, setLazyAttempt] = useState(0);
+  const { QuizGame, MatchGame, HuntGame, SortGame } = useMemo(() => ({
+    QuizGame: lazy(() => import('../games/QuizGame')),
+    MatchGame: lazy(() => import('../games/MatchGame')),
+    HuntGame: lazy(() => import('../games/HuntGame')),
+    SortGame: lazy(() => import('../games/SortGame')),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [lazyAttempt]);
+  const handleLazyRetry = useCallback(() => setLazyAttempt((n) => n + 1), []);
 
   const handleFinish = (game: ArcadeGameId, score: number): string[] => {
     const unlocked = recordGameResult(game, score);
     unlocked.forEach(onUnlockAchievement);
     return unlocked;
   };
-  const goHome = () => { playSound('click', soundEnabled); setView('home'); };
+  const openGame = (id: ArcadeGameId) => {
+    playSound('click', soundEnabled);
+    try { window.sessionStorage.setItem(ARCADE_VIEW_KEY, id); } catch { /* ignore */ }
+    setView(id);
+  };
+  const goHome = () => {
+    playSound('click', soundEnabled);
+    try { window.sessionStorage.removeItem(ARCADE_VIEW_KEY); } catch { /* ignore */ }
+    setView('home');
+  };
 
   if (view !== 'home') {
     const title = GAMES.find((game) => game.id === view)?.title ?? 'মিনি-গেম';
     const common = { soundEnabled, playSound, bestScore: state.bestScores[view] ?? 0, onFinish: handleFinish };
     return (
       <Shell onBack={goHome} title={title}>
-        <Suspense fallback={<div className="mx-auto max-w-xl px-4 py-12 text-center text-yellow-200" role="status">গেম প্রস্তুত হচ্ছে…</div>}>
-          {view === 'quiz' && <QuizGame {...common} />}
-          {view === 'match' && <MatchGame {...common} />}
-          {view === 'hunt' && <HuntGame {...common} />}
-          {view === 'sort' && <SortGame {...common} />}
-        </Suspense>
+        {/* The chunks are warmed by game-preload.ts, so this Suspense resolves
+            instantly; the boundary only shows up if loading actually fails
+            (flaky network / stale shell after a redeploy). */}
+        <GameErrorBoundary label={title} onRetry={handleLazyRetry}>
+          <Suspense fallback={<div className="mx-auto max-w-xl px-4 py-12 text-center text-yellow-200" role="status">গেম প্রস্তুত হচ্ছে…</div>}>
+            {view === 'quiz' && <QuizGame {...common} />}
+            {view === 'match' && <MatchGame {...common} />}
+            {view === 'hunt' && <HuntGame {...common} />}
+            {view === 'sort' && <SortGame {...common} />}
+          </Suspense>
+        </GameErrorBoundary>
       </Shell>
     );
   }
@@ -76,7 +115,7 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
               key={game.id}
               type="button"
               whileTap={{ scale: 0.98 }}
-              onClick={() => { playSound('click', soundEnabled); setView(game.id); }}
+              onClick={() => openGame(game.id)}
               className="group flex min-h-36 flex-col rounded-2xl border border-yellow-400/20 bg-gradient-to-br from-green-800/90 to-green-900/90 p-4 text-left transition hover:-translate-y-0.5 hover:border-yellow-300/70 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
               aria-label={`খেলুন: ${game.title}`}
             >
