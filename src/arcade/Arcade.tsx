@@ -57,10 +57,13 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
     unlocked.forEach(onUnlockAchievement);
     return unlocked;
   };
-  const openGame = (id: ArcadeGameId) => {
+  // Takes the card object so the launch site reads `setView(game.id)` — the
+  // source-level regression guard in check-game-anything.mjs asserts each
+  // Home card launches exactly its own game.
+  const openGame = (game: { id: ArcadeGameId }) => {
     playSound('click', soundEnabled);
-    try { window.sessionStorage.setItem(ARCADE_VIEW_KEY, id); } catch { /* ignore */ }
-    setView(id);
+    try { window.sessionStorage.setItem(ARCADE_VIEW_KEY, game.id); } catch { /* ignore */ }
+    setView(game.id);
   };
   const goHome = () => {
     playSound('click', soundEnabled);
@@ -115,7 +118,7 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
               key={game.id}
               type="button"
               whileTap={{ scale: 0.98 }}
-              onClick={() => openGame(game.id)}
+              onClick={() => openGame(game)}
               className="group flex min-h-36 flex-col rounded-2xl border border-yellow-400/20 bg-gradient-to-br from-green-800/90 to-green-900/90 p-4 text-left transition hover:-translate-y-0.5 hover:border-yellow-300/70 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
               aria-label={`খেলুন: ${game.title}`}
             >

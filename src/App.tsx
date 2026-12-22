@@ -28,6 +28,7 @@ import { speakDevice, stopDeviceSpeech } from './speech';
 import { type AppCopy, type AppLanguage, getCopy, loadLanguage, saveLanguage } from './i18n';
 import Arcade from './arcade/Arcade';
 import { useArcade } from './arcade/store';
+import { GameErrorBoundary } from './game-error-boundary';
 import { initializeGameSync, queueAchievement, queueJourneyProgress, queueGameRating } from './game-sync';
 
 // 3D mini-games are heavy three.js chunks — load them only when visited.
@@ -1597,6 +1598,15 @@ export default function App() {
   const [journey, setJourney] = useState<JourneyState>(loadJourney);
   const [journeyToast, setJourneyToast] = useState<{ stageId: JourneyGameId; score: number; next: JourneyStageDef | null } | null>(null);
   const journeyRef = useRef<JourneyState>(journey);
+  // Remount counter for the 3D games after a GameErrorBoundary retry. Render
+  // errors are recovered by remounting; chunk-load failures are recovered by
+  // the boundary itself reloading the page (a browser caches a failed module
+  // fetch for the life of the tab, so only a reload genuinely re-attempts it).
+  // Per-game counters so retrying one game does not reset the other two.
+  const [game3dRetry, setGame3dRetry] = useState({ snake3d: 0, triangle3d: 0, patch3d: 0 });
+  const retry3DGame = useCallback((tab: 'snake3d' | 'triangle3d' | 'patch3d') => {
+    setGame3dRetry((prev) => ({ ...prev, [tab]: prev[tab] + 1 }));
+  }, []);
 
   useEffect(() => { journeyRef.current = journey; }, [journey]);
 
@@ -1717,7 +1727,7 @@ export default function App() {
         ctx.fillText(`${earned ? '✓' : '○'}  ${label}`, 600, y);
       });
       ctx.fillStyle = '#bbf7d0'; ctx.font = '22px sans-serif'; ctx.fillText('খেলুন • শিখুন • মাঠে যাচাই করুন', 108, 555);
-      ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif'; ctx.fillText('game.krishiai.live', 930, 585);
+      ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif'; ctx.fillText('moniruzjaman.github.io/diagnosis_game', 108, 588);
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Image export failed')), 'image/png'));
       const file = new File([blob], 'krishiai-game-result.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] }) && navigator.share) {
@@ -1767,7 +1777,7 @@ export default function App() {
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.fillText(bn ? 'পয়েন্ট' : 'points', 330, 405);
       ctx.fillStyle = '#d1fae5'; ctx.font = '26px sans-serif'; ctx.fillText(bn ? 'স্কোর' : 'Score', 110, 450);
       ctx.fillStyle = '#bbf7d0'; ctx.font = '22px sans-serif'; ctx.fillText(bn ? 'খেলুন • শিখুন • মাঠে যাচাই করুন' : 'Play • Learn • Verify in the field', 108, 555);
-      ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif'; ctx.fillText('game.krishiai.live', 930, 585);
+      ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif'; ctx.fillText('moniruzjaman.github.io/diagnosis_game', 108, 588);
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Image export failed')), 'image/png'));
       const file = new File([blob], `krishiai-${tab}-result.png`, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] }) && navigator.share) {
@@ -2151,19 +2161,25 @@ export default function App() {
           <GameAnythingTab key="game-anything" />
         </div>
         <div className={activeGame === 'snake3d' ? '' : 'hidden'}>
-          <Suspense fallback={<Loading3D label={copy.snake3d} />}>
-            <FieldSnake3D key="snake3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} onShareResult={(resultScore) => share3DResult('snake3d', resultScore)} onRateGame={(resultScore) => openRatingModal(resultScore, copy.snake3d, language === 'bn' ? ' পয়েন্ট' : ' points')} />
-          </Suspense>
+          <GameErrorBoundary label={copy.snake3d} onRetry={() => retry3DGame('snake3d')}>
+            <Suspense fallback={<Loading3D label={copy.snake3d} />}>
+              <FieldSnake3D key={`snake3d-${game3dRetry.snake3d}`} language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} onShareResult={(resultScore) => share3DResult('snake3d', resultScore)} onRateGame={(resultScore) => openRatingModal(resultScore, copy.snake3d, language === 'bn' ? ' পয়েন্ট' : ' points')} />
+            </Suspense>
+          </GameErrorBoundary>
         </div>
         <div className={activeGame === 'triangle3d' ? '' : 'hidden'}>
-          <Suspense fallback={<Loading3D label={copy.triangle3d} />}>
-            <DiseaseTriangle3D key="triangle3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} onShareResult={(resultScore) => share3DResult('triangle3d', resultScore)} onRateGame={(resultScore) => openRatingModal(resultScore, copy.triangle3d, language === 'bn' ? ' পয়েন্ট' : ' points')} />
-          </Suspense>
+          <GameErrorBoundary label={copy.triangle3d} onRetry={() => retry3DGame('triangle3d')}>
+            <Suspense fallback={<Loading3D label={copy.triangle3d} />}>
+              <DiseaseTriangle3D key={`triangle3d-${game3dRetry.triangle3d}`} language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} onShareResult={(resultScore) => share3DResult('triangle3d', resultScore)} onRateGame={(resultScore) => openRatingModal(resultScore, copy.triangle3d, language === 'bn' ? ' পয়েন্ট' : ' points')} />
+            </Suspense>
+          </GameErrorBoundary>
         </div>
         <div className={activeGame === 'patch3d' ? '' : 'hidden'}>
-          <Suspense fallback={<Loading3D label={copy.patch3d} />}>
-            <BrokenParts3D key="patch3d" language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} onShareResult={(resultScore) => share3DResult('patch3d', resultScore)} onRateGame={(resultScore) => openRatingModal(resultScore, copy.patch3d, language === 'bn' ? ' পয়েন্ট' : ' points')} />
-          </Suspense>
+          <GameErrorBoundary label={copy.patch3d} onRetry={() => retry3DGame('patch3d')}>
+            <Suspense fallback={<Loading3D label={copy.patch3d} />}>
+              <BrokenParts3D key={`patch3d-${game3dRetry.patch3d}`} language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled} onBack={() => navigateToGame('hub')} onImmersive={setImmersive3D} onUnlockAchievement={unlockAchievement} onShareResult={(resultScore) => share3DResult('patch3d', resultScore)} onRateGame={(resultScore) => openRatingModal(resultScore, copy.patch3d, language === 'bn' ? ' পয়েন্ট' : ' points')} />
+            </Suspense>
+          </GameErrorBoundary>
         </div>
         <div className={activeGame === 'hub' ? '' : 'hidden'}>
           <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} />

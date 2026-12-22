@@ -125,7 +125,7 @@ export const GUIDE_SECTIONS: GuideSectionData[] = [
       { title: 'সরাসরি লিংক কপি করুন', detail: 'প্রতিটি গেমের সরাসরি লিংক আছে — /games/dhaner-daktar, /games/smart-farmer, /games/rice-diagnosis; কপি করে যেকোনো মেসেজিং অ্যাপে পাঠাতে পারেন।' },
       { title: 'সব প্ল্যাটফর্মে প্রিভিউ', detail: 'লিংক শেয়ার করলে Facebook, Messenger, WhatsApp, Telegram, LinkedIn ও X-এ গেমের প্রিভিউ কার্ড দেখা যাবে।' },
     ],
-    tip: 'হাবের মূল ঠিকানা: game.krishiai.live — এক লিংকেই তিনটি গেম।',
+    tip: 'হাবের মূল ঠিকানা: moniruzjaman.github.io/diagnosis_game — এক লিংকেই সব গেম।',
   },
 ];
 
