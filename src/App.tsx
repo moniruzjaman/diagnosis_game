@@ -80,37 +80,37 @@ function getGameFromPath(pathname: string): GameTab {
 // preview (per-route OG tags built by scripts/build-route-meta.mjs).
 const GAME_SHARE_INFO: Record<GameTab, { title: [string, string]; text: [string, string]; path: string }> = {
   hub: {
-    title: ['KrishiAI গেম হাব', 'KrishiAI Game Hub'],
+    title: ['Agri Wisdom গেম হাব', 'Agri Wisdom Game Hub'],
     text: ['ধানের রোগ-পোকা চিনুন, মাঠ পর্যবেক্ষণ ও সঠিক কৃষি সিদ্ধান্ত অনুশীলন করুন।', 'Learn to spot rice problems, scout the field and practise sound agronomic decisions.'],
     path: '/games',
   },
   diagnosis: {
-    title: ['ধানের ডাক্তার সিমুলেশন | KrishiAI', 'Rice Doctor Simulation | KrishiAI'],
+    title: ['ধানের ডাক্তার সিমুলেশন | Agri Wisdom', 'Rice Doctor Simulation | Agri Wisdom'],
     text: ['CABI ৫-ধাপ প্রোটোকলে ধানের রোগ নির্ণয়ের পূর্ণ যাত্রা — মাঠ পর্যবেক্ষণ থেকে IPM সিদ্ধান্ত পর্যন্ত।', 'Practise the full CABI 5-step rice diagnosis journey — from field scouting to an IPM decision.'],
     path: GAME_ROUTES.diagnosis,
   },
   farmer: {
-    title: ['স্মার্ট কৃষক ৩.০ | KrishiAI', 'Smart Farmer 3.0 | KrishiAI'],
+    title: ['স্মার্ট কৃষক ৩.০ | Agri Wisdom', 'Smart Farmer 3.0 | Agri Wisdom'],
     text: ['কৃষি ব্যবস্থাপনার বাস্তব পরিস্থিতিতে সিদ্ধান্ত নিন এবং ফলাফল দেখুন — ফসল, বালাই ও ঝুঁকি ব্যবস্থাপনা।', 'Make real-world management decisions and see the outcomes — crop, pest and risk management.'],
     path: GAME_ROUTES.farmer,
   },
   anything: {
-    title: ['ধানের মাঠ গোয়েন্দা | KrishiAI', 'Rice Field Scout | KrishiAI'],
+    title: ['ধানের মাঠ গোয়েন্দা | Agri Wisdom', 'Rice Field Scout | Agri Wisdom'],
     text: ['ধানের রোগ ও পোকার দৃশ্যমান আলামত দেখুন, পড়ুন ও শুনুন — পর্যবেক্ষণভিত্তিক সিদ্ধান্তের অনুশীলন।', 'See, read and hear the visible signs of rice disease and pests — practise observation-based decisions.'],
     path: GAME_ROUTES.anything,
   },
   snake3d: {
-    title: ['ফিল্ড স্নেক ৩ডি | KrishiAI', 'Field Snake 3D | KrishiAI'],
+    title: ['ফিল্ড স্নেক ৩ডি | Agri Wisdom', 'Field Snake 3D | Agri Wisdom'],
     text: ['ধানক্ষেতের গ্রিডে ৩ডি সাপ চালিয়ে সুষম দানা ও সেচ সংগ্রহ করুন, রোগাক্ত পাতা এড়িয়ে চলুন।', 'Steer a 3D snake through the paddy grid: collect balanced grain and irrigation drops, dodge diseased leaves.'],
     path: GAME_ROUTES.snake3d,
   },
   triangle3d: {
-    title: ['রোগের ত্রিভুজ ৩ডি | KrishiAI', 'Disease Triangle 3D | KrishiAI'],
+    title: ['রোগের ত্রিভুজ ৩ডি | Agri Wisdom', 'Disease Triangle 3D | Agri Wisdom'],
     text: ['হোস্ট, প্যাথোজেন ও পরিবেশের ৩ডি ত্রিভুজ ঘুরিয়ে দেখুন — কোন দিক ভাঙলে রোগ থামে।', 'Spin the 3D host–pathogen–environment triangle and learn which side to break so the disease stops.'],
     path: GAME_ROUTES.triangle3d,
   },
   patch3d: {
-    title: ['ভাঙা অংশ মেলান ৩ডি | KrishiAI', 'Broken Parts Match 3D | KrishiAI'],
+    title: ['ভাঙা অংশ মেলান ৩ডি | Agri Wisdom', 'Broken Parts Match 3D | Agri Wisdom'],
     text: ['ভাসমান ভাঙা যন্ত্রাংশ মিলিয়ে ছায়া যন্ত্রে জোড়া লাগান — কৃষি যন্ত্রপাতি চেনার অনুশীলন।', 'Match floating broken parts onto ghost farm tools — learn to recognise agricultural machinery.'],
     path: GAME_ROUTES.patch3d,
   },
@@ -1574,13 +1574,13 @@ export default function App() {
 
   useEffect(() => {
     const titles: Record<GameTab, string> = {
-      hub: 'কৃষি শেখার গেম হাব | KrishiAI',
-      diagnosis: 'ধানের ডাক্তার সিমুলেশন | KrishiAI',
-      farmer: 'স্মার্ট কৃষক ৩.০ | KrishiAI',
-      anything: 'ধানের মাঠ গোয়েন্দা | KrishiAI',
-    snake3d: 'ফিল্ড স্নেক ৩ডি | KrishiAI',
-      triangle3d: 'রোগের ত্রিভুজ ৩ডি | KrishiAI',
-      patch3d: 'ভাঙ্গা অংশ মেলান ৩ডি | KrishiAI'
+      hub: 'কৃষি শেখার গেম হাব | Agri Wisdom',
+      diagnosis: 'ধানের ডাক্তার সিমুলেশন | Agri Wisdom',
+      farmer: 'স্মার্ট কৃষক ৩.০ | Agri Wisdom',
+      anything: 'ধানের মাঠ গোয়েন্দা | Agri Wisdom',
+    snake3d: 'ফিল্ড স্নেক ৩ডি | Agri Wisdom',
+      triangle3d: 'রোগের ত্রিভুজ ৩ডি | Agri Wisdom',
+      patch3d: 'ভাঙ্গা অংশ মেলান ৩ডি | Agri Wisdom'
     };
     document.title = titles[activeGame];
   }, [activeGame]);
@@ -1714,7 +1714,7 @@ export default function App() {
     const demonstrated = skills.filter(([, id]) => state.unlockedAchievements.includes(id)).map(([label]) => label);
     const skillText = demonstrated.length ? demonstrated.join(' • ') : 'আরও অনুশীলনের সুযোগ আছে';
     const maxScore = 100 * DIFFICULTY_SETTINGS[state.difficulty].multiplier;
-    const text = `আমি KrishiAI-এর ধানের ডাক্তার সিমুলেশন সম্পন্ন করেছি। স্কোর: ${state.score}/${maxScore}। এই খেলায় দেখানো দক্ষতা: ${skillText}। আপনিও খেলুন: ${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
+    const text = `আমি Agri Wisdom-এর ধানের ডাক্তার সিমুলেশন সম্পন্ন করেছি। স্কোর: ${state.score}/${maxScore}। এই খেলায় দেখানো দক্ষতা: ${skillText}। আপনিও খেলুন: ${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
     const url = `${window.location.origin}${withAppBase('/games/dhaner-daktar')}`;
     try {
       const canvas = document.createElement('canvas');
@@ -1742,14 +1742,14 @@ export default function App() {
       ctx.fillStyle = '#bbf7d0'; ctx.font = '22px sans-serif'; ctx.fillText('খেলুন • শিখুন • মাঠে যাচাই করুন', 108, 555);
       ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif'; ctx.fillText('moniruzjaman.github.io/diagnosis_game', 108, 588);
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Image export failed')), 'image/png'));
-      const file = new File([blob], 'krishiai-game-result.png', { type: 'image/png' });
+      const file = new File([blob], 'agri-wisdom-game-result.png', { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] }) && navigator.share) {
         await navigator.share({ title, text, url, files: [file] });
         return;
       }
       const imageUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.href = imageUrl; link.download = 'krishiai-game-result.png'; link.click();
+      link.href = imageUrl; link.download = 'agri-wisdom-game-result.png'; link.click();
       window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1500);
       if (navigator.share) await navigator.share({ title, text, url });
       else {
@@ -1772,8 +1772,8 @@ export default function App() {
       ? { snake3d: 'ফিল্ড স্নেক ৩ডি', triangle3d: 'রোগের ত্রিভুজ ৩ডি', patch3d: 'ভাঙা অংশ মেলান ৩ডি' }[tab]
       : { snake3d: 'Field Snake 3D', triangle3d: 'Disease Triangle 3D', patch3d: 'Broken Parts Match 3D' }[tab];
     const text = bn
-      ? `আমি KrishiAI-এর ${gameName} খেলেছি — স্কোর ${score} পয়েন্ট। আপনিও খেলুন: ${info.url}`
-      : `I played ${gameName} on KrishiAI — score ${score} points. Play it too: ${info.url}`;
+      ? `আমি Agri Wisdom-এর ${gameName} খেলেছি — স্কোর ${score} পয়েন্ট। আপনিও খেলুন: ${info.url}`
+      : `I played ${gameName} on Agri Wisdom — score ${score} points. Play it too: ${info.url}`;
     try {
       const canvas = document.createElement('canvas');
       canvas.width = 1200; canvas.height = 630;
@@ -1792,14 +1792,14 @@ export default function App() {
       ctx.fillStyle = '#bbf7d0'; ctx.font = '22px sans-serif'; ctx.fillText(bn ? 'খেলুন • শিখুন • মাঠে যাচাই করুন' : 'Play • Learn • Verify in the field', 108, 555);
       ctx.fillStyle = '#ffffff'; ctx.font = '20px sans-serif'; ctx.fillText('moniruzjaman.github.io/diagnosis_game', 108, 588);
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Image export failed')), 'image/png'));
-      const file = new File([blob], `krishiai-${tab}-result.png`, { type: 'image/png' });
+      const file = new File([blob], `agri-wisdom-${tab}-result.png`, { type: 'image/png' });
       if (navigator.canShare?.({ files: [file] }) && navigator.share) {
         await navigator.share({ title: info.title, text, url: info.url, files: [file] });
         return;
       }
       const imageUrl = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      link.href = imageUrl; link.download = `krishiai-${tab}-result.png`; link.click();
+      link.href = imageUrl; link.download = `agri-wisdom-${tab}-result.png`; link.click();
       window.setTimeout(() => URL.revokeObjectURL(imageUrl), 1500);
       if (navigator.share) await navigator.share({ title: info.title, text, url: info.url });
       else {
@@ -2020,7 +2020,7 @@ export default function App() {
               type="button"
               onClick={() => navigateToGame('hub')}
               className="flex min-w-0 items-center gap-2.5 rounded-xl text-left outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-green-950"
-              aria-label="KrishiAI Game Hub"
+              aria-label="Agri Wisdom Game Hub"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400 text-green-950 shadow-md">
                 <Wheat className="h-5 w-5" />
@@ -2224,7 +2224,7 @@ export default function App() {
             className="mt-5 border-t border-white/10 bg-green-950/80"
           >
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1.5 px-4 py-3 text-center text-[11px] text-white/50 sm:flex-row sm:px-5 sm:text-left">
-          <p>© KrishiAI Game Hub <span className="mx-1 text-white/25">•</span> কৃষি শেখা, খেলার ছলে</p>
+          <p>© Agri Wisdom Game Hub <span className="mx-1 text-white/25">•</span> কৃষি শেখা, খেলার ছলে</p>
           <p className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden="true" />
             শিক্ষামূলক গেম ও সিমুলেশন
