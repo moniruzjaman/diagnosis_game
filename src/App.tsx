@@ -872,9 +872,9 @@ const RatingModal = ({
   };
 
   const renderStars = (category: keyof RatingData, label: string) => (
-    <div className="flex items-center justify-between gap-4">
-      <span className="text-white font-medium min-w-[120px]">{label}</span>
-      <div className="flex gap-1">
+    <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+      <span className="text-white font-medium sm:min-w-[120px]">{label}</span>
+      <div className="flex gap-0.5 sm:gap-1">
         {[1, 2, 3, 4, 5].map((value) => (
           <button
             key={value}
@@ -884,7 +884,7 @@ const RatingModal = ({
             className="transition-transform hover:scale-110"
           >
             <Star 
-              className={`w-8 h-8 transition-colors ${
+              className={`h-6 w-6 transition-colors sm:h-8 sm:w-8 ${
                 value <= (hoveredRow === category ? hoveredStar : rating[category] as number)
                   ? 'fill-yellow-400 text-yellow-400'
                   : 'text-white/30'
@@ -904,17 +904,17 @@ const RatingModal = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-green-950/95 backdrop-blur-md"
+        className="fixed inset-0 z-[250] flex items-start justify-center overflow-y-auto overscroll-contain p-2 bg-green-950/95 backdrop-blur-md sm:items-center sm:p-4"
       >
         <motion.div
           initial={{ scale: 0.9, y: 20 }}
           animate={{ scale: 1, y: 0 }}
           exit={{ scale: 0.9, y: 20 }}
-          className="bg-gradient-to-br from-green-900 to-green-950 w-full max-w-2xl rounded-[2.5rem] shadow-2xl overflow-hidden border-2 border-yellow-500/30"
+          className="max-h-[calc(100dvh-1rem)] w-full max-w-2xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-yellow-500/30 bg-gradient-to-br from-green-900 to-green-950 shadow-2xl sm:max-h-[calc(100dvh-2rem)] sm:rounded-[2.5rem]"
         >
           {!submitted ? (
             <>
-              <div className="p-6 border-b border-yellow-500/30 bg-green-800">
+              <div className="sticky top-0 z-20 border-b border-yellow-500/30 bg-green-800 p-4 sm:p-6">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="bg-yellow-500 text-green-950 p-2 rounded-xl">
@@ -935,7 +935,7 @@ const RatingModal = ({
                 </div>
               </div>
 
-              <div className="p-8 space-y-6">
+              <div className="space-y-5 p-4 sm:space-y-6 sm:p-8">
                 <div className="text-center mb-6">
                   <div className="text-6xl font-black text-yellow-400 mb-2">{score}{scoreUnit ? <span className="text-2xl text-white/60">{scoreUnit}</span> : null}</div>
                   <p className="text-white/80">আপনার স্কোর</p>
@@ -949,7 +949,7 @@ const RatingModal = ({
                 </div>
 
                 {/* Emoji Reactions */}
-                <div className="flex justify-center gap-3">
+                <div className="flex justify-center gap-2 sm:gap-3">
                   {EMOJI_REACTIONS.map((reaction) => (
                     <button
                       key={reaction.emoji}
@@ -996,7 +996,7 @@ const RatingModal = ({
                   </label>
                 </div>
 
-                <div className="flex gap-3">
+                <div className="flex flex-col gap-2 sm:flex-row sm:gap-3">
                   <button
                     onClick={() => setRating(prev => ({ ...prev, wouldRecommend: true }))}
                     className={`flex-1 p-4 rounded-2xl border-2 transition-all flex items-center justify-center gap-2 font-bold active:scale-95 ${
@@ -1024,7 +1024,7 @@ const RatingModal = ({
                 <button
                   onClick={handleSubmit}
                   disabled={rating.overall === 0}
-                  className={`w-full py-4 rounded-2xl font-black text-lg flex items-center justify-center gap-2 transition-all ${
+                  className={`sticky bottom-0 z-10 w-full rounded-2xl border-t border-yellow-400/20 bg-green-950/95 py-4 font-black text-lg flex items-center justify-center gap-2 shadow-[0_-12px_24px_rgba(2,44,34,0.55)] transition-all ${
                     rating.overall > 0 
                       ? 'bg-yellow-500 text-green-950 hover:bg-yellow-400' 
                       : 'bg-green-800 text-white/40 cursor-not-allowed'
@@ -1076,26 +1076,38 @@ const Loading3D = ({ label }: { label: string }) => (
 // --- Smart Farmer Game 3 Tab Component ---
 const GameAnythingTab = () => (
   <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-    className="w-full h-[calc(100vh-200px)] min-h-[650px] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-yellow-500/30">
+    className="h-[clamp(24rem,calc(100svh-17rem),48rem)] w-full overflow-hidden rounded-2xl border-2 border-yellow-500/30 shadow-2xl sm:rounded-[2rem] sm:border-4">
     <iframe src={withAppBase('/games/diagnosis/game/index.html')} data-game-frame="scout" className="w-full h-full border-0"
       title="Game-Anything: ধানের রোগ নির্ণয়" allow="fullscreen" />
   </motion.div>
 );
 
-const SmartFarmerGame3Tab = () => {
+const SmartFarmerGame3Tab = ({ readAloud, language }: { readAloud: boolean; language: AppLanguage }) => {
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const readCurrentScreen = () => {
+    try {
+      const raw = frameRef.current?.contentDocument?.body?.innerText ?? '';
+      const spoken = raw.replace(/\s+/g, ' ').trim().slice(0, 1600);
+      if (spoken) speakDevice(spoken, language === 'bn' ? 'bn-BD' : 'en-US');
+    } catch {
+      speakDevice(language === 'bn' ? 'স্মার্ট কৃষক গেমের নির্দেশনা পড়ুন এবং সিদ্ধান্ত নিন।' : 'Read the Smart Farmer game instructions and make your decisions.', language === 'bn' ? 'bn-BD' : 'en-US');
+    }
+  };
+  useEffect(() => {
+    if (!readAloud) return;
+    const timer = window.setTimeout(readCurrentScreen, 350);
+    return () => window.clearTimeout(timer);
+  }, [readAloud, language]);
   return (
-    <motion.div 
+    <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="w-full h-[calc(100vh-200px)] min-h-[600px] rounded-[2rem] overflow-hidden shadow-2xl border-4 border-yellow-500/30"
+      className="relative h-[clamp(24rem,calc(100svh-17rem),48rem)] w-full overflow-hidden rounded-2xl border-2 border-yellow-500/30 shadow-2xl sm:rounded-[2rem] sm:border-4"
     >
-      <iframe 
-        src={withAppBase('/smart_farmer_game_v3.html')}
-        data-game-frame="farmer"
-        className="w-full h-full border-0"
-        title="স্মার্ট কৃষক ৩.০"
-        allow="fullscreen"
-      />
+      <iframe ref={frameRef} src={withAppBase('/smart_farmer_game_v3.html')} data-game-frame="farmer" className="h-full w-full border-0" title="স্মার্ট কৃষক ৩.০" allow="fullscreen" />
+      <button type="button" onClick={readCurrentScreen} className="absolute right-3 top-3 z-10 inline-flex items-center gap-2 rounded-xl border border-yellow-300/40 bg-green-950/90 px-3 py-2 text-xs font-black text-yellow-100 shadow-lg backdrop-blur hover:bg-green-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label={language === 'bn' ? 'বর্তমান পর্দা পড়ে শুনুন' : 'Read current screen aloud'}>
+        <Volume2 className="h-4 w-4" /> {language === 'bn' ? 'পড়ে শুনুন' : 'Read screen'}
+      </button>
     </motion.div>
   );
 };
@@ -1309,6 +1321,7 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
             <h3 className="mt-3 text-xl font-black text-yellow-300">🎓 অভিনন্দন! শেখার যাত্রা সম্পন্ন</h3>
             <p className="mt-1 text-sm text-white/80">গোয়েন্দা, নির্ণয় ও ব্যবস্থাপনা — তিনটি অনুশীলন ধাপ সম্পন্ন। মোট অভিজ্ঞতা: {totalXP(journey)} XP। এটি শুধু এই ব্রাউজারে সংরক্ষিত শেখার অগ্রগতি; কোনো পেশাগত সনদ, অনুমোদন বা বাস্তব রোগ নির্ণয়ের যোগ্যতার প্রমাণ নয়। বাস্তব মাঠে CABI প্রোটোকল ও স্থানীয় DAE/BRRI পরামর্শ অনুসরণ করুন।</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <button onClick={() => onLaunch(JOURNEY_STAGES[0].tab)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-yellow-400 px-4 py-3 text-sm font-black text-green-950 transition hover:bg-yellow-300"><RotateCcw className="h-4 w-4" /> আবার শুরু করুন</button>
               <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-green-800 px-4 py-3 text-sm font-bold text-white transition hover:bg-green-700"><Share2 className="h-4 w-4" /> Facebook-এ গর্ব করে শেয়ার করুন</a>
               <button onClick={copyLink} className="rounded-xl border border-yellow-400/40 bg-yellow-400/10 px-4 py-3 text-sm font-bold text-yellow-200 transition hover:bg-yellow-400/20">{copied ? 'লিংক কপি হয়েছে ✓' : 'লিংক কপি করুন'}</button>
             </div>
@@ -2155,7 +2168,7 @@ export default function App() {
             survives tab switches — the iframe games keep their live DOM for reload resume,
             and the React diagnosis keeps its phase UI. */}
         <div className={activeGame === 'farmer' ? '' : 'hidden'}>
-          <SmartFarmerGame3Tab key="farmer-game" />
+          <SmartFarmerGame3Tab key="farmer-game" readAloud={readAloudEnabled && activeGame === 'farmer'} language={language} />
         </div>
         <div className={activeGame === 'anything' ? '' : 'hidden'}>
           <GameAnythingTab key="game-anything" />
