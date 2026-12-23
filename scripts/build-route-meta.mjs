@@ -109,13 +109,13 @@ function buildRoute(cfg) {
   html = replaceExact(html, '"description": "মোট ১০টি ফ্রি বাংলা কৃষি গেমে আলামত শনাক্ত, সঠিক সিদ্ধান্ত ও মাঠ পর্যবেক্ষণ অনুশীলন করুন।"', `"description": "${cfg.description}"`, 'structured-data description');
   html = replaceExact(
     html,
-    'content="Open the KrishiAI Vercel Game Hub to play all 10 free agricultural learning games."',
+    'content="ধানক্ষেতে কৃষি শেখার ১০টি গেম: ছয়টি প্রধান অভিজ্ঞতা এবং চারটি দ্রুত অনুশীলন মিনি-গেম।"',
     `content="${cfg.alt}"`,
     'og:image:alt'
   );
   html = replaceExact(
     html,
-    'content="ধানক্ষেতে কৃষি শেখার ১০টি গেম: ছয়টি প্রধান অভিজ্ঞতা এবং চারটি দ্রুত অনুশীলন মিনি-গেম।"',
+    'content="Open the KrishiAI Vercel Game Hub to play all 10 free agricultural learning games."',
     `content="${cfg.alt}"`,
     'twitter:image:alt'
   );
