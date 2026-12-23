@@ -1456,6 +1456,24 @@ const Games3DSection = ({ onLaunch, journey, language, soundEnabled }: { onLaunc
   );
 };
 
+const BrowserLearningTools = ({ language }: { language: AppLanguage }) => (
+  <section aria-label={language === 'bn' ? 'ব্রাউজার শেখার সুবিধা' : 'Browser learning tools'} className="rounded-2xl border border-white/10 bg-green-900/45 p-4">
+    <div className="flex flex-wrap items-start gap-3">
+      <span className="rounded-xl bg-cyan-300/10 p-2 text-cyan-200"><Languages className="h-5 w-5" /></span>
+      <div className="min-w-0 flex-1">
+        <h2 className="text-sm font-black text-white">{language === 'bn' ? 'ব্রাউজার থেকেই শুনুন ও অনুবাদ করুন' : 'Listen and translate with your browser'}</h2>
+        <p className="mt-1 text-xs leading-5 text-white/65">{language === 'bn'
+          ? 'পড়ে শোনানো আপনার ডিভাইসের SpeechSynthesis ব্যবহার করে। বাংলা ও ইংরেজি বদলাতে উপরের ভাষা বোতাম ব্যবহার করুন; অন্য ভাষার জন্য ব্রাউজার মেনু থেকে Translate নির্বাচন করুন।'
+          : 'Read aloud uses your device browser SpeechSynthesis. Use the language button above for Bangla or English; for other languages choose Translate from your browser menu.'}</p>
+        <p className="mt-1 text-[11px] text-emerald-200/75">{language === 'bn'
+          ? 'Agri Wisdom কোনো অনুবাদ সার্ভারে আপনার পড়ার লেখা পাঠায় না।'
+          : 'Agri Wisdom does not send page text to a translation service.'}</p>
+      </div>
+      <span className="inline-flex items-center gap-1 rounded-full border border-yellow-300/20 bg-yellow-300/10 px-2.5 py-1 text-[10px] font-bold text-yellow-100"><Volume2 className="h-3 w-3" /> {language === 'bn' ? 'ডিভাইসের ভয়েস' : 'Device voice'}</span>
+    </div>
+  </section>
+);
+
 const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession, onRestartSession, soundEnabled, onUnlockAchievement }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy; language: AppLanguage; diagnosisSession: GameState | null; onRestartSession: () => void; soundEnabled: boolean; onUnlockAchievement: (id: string) => void }) => {
   const doneCount = completedCount(journey);
   const next = nextStage(journey);
@@ -1530,6 +1548,8 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
       <Arcade soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={onUnlockAchievement} />
 
       <Games3DSection onLaunch={onLaunch} journey={journey} language={language} soundEnabled={soundEnabled} />
+
+      <BrowserLearningTools language={language} />
 
       <div className="flex flex-col gap-3 rounded-2xl border border-green-300/20 bg-green-900/45 p-4 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between">
         <span><b className="text-yellow-200">{copy.simpleRule.split(':')[0]}:</b>{copy.simpleRule.split(':').slice(1).join(':')}</span>
