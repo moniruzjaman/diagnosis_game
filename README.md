@@ -1,5 +1,5 @@
 <div align="center">
-  <img width="1200" height="630" alt="KrishiAI Game Hub — Bangla-first agricultural learning games; mixed rice-field scouting, diagnosis and farm decisions" src="https://game.krishiai.live/og/og-hub.jpg?v=3" />
+  <img width="1200" height="630" alt="KrishiAI Game Hub — Bangla-first agricultural learning games; mixed rice-field scouting, diagnosis and farm decisions" src="https://diagnosis-game-krishi-ai-team.vercel.app/og/og-hub.jpg?v=3" />
 </div>
 
 # KrishiAI Game Hub — ধানের ডাক্তার যাত্রা
@@ -58,7 +58,7 @@ Every share link carries a professional 1200×630 preview card with correctly sh
 | `/games/smart-farmer` | `/og/og-smart-farmer.jpg` |
 | `/games/rice-diagnosis` | `/og/og-rice-scout.jpg` |
 
-- Root meta tags (Open Graph + Twitter card + JSON-LD) live in `index.html` and point at `https://game.krishiai.live`.
+- Root meta tags (Open Graph + Twitter card + JSON-LD) live in `index.html` and point at `https://diagnosis-game-krishi-ai-team.vercel.app`.
 - `scripts/build-route-meta.mjs` runs after `vite build` and copies `dist/index.html` into `dist/games/**` with route-specific title, description, preview image and canonical URL. Vercel serves these static files before the SPA rewrite, so crawlers (Facebook, Messenger, WhatsApp, Telegram, LinkedIn, X) read per-game cards while players still get the single-page app.
 - The preview JPEGs are rendered from HTML templates with Chromium (see `scripts/og_render.py` in the tooling workspace) — this keeps Bengali conjuncts and vowel signs pixel-perfect, which server-side text-to-image libraries do not guarantee. All seven routes (hub + six games, including the three 3D mini-games) have their own card; the 3D cards show the game's objective, learning checklist and a flat-vector infographic (paddy grid with grain/drops/diseased leaves, the host–pathogen–environment triangle with a broken side, the ghost-slot part-matching board).
 - Because the repository stays text-only, the images are committed as base64 text in `og-assets/*.jpg.b64`; `scripts/decode-og-assets.mjs` (part of `npm run build`) restores them into `dist/og/` on every deploy. Each card is 75–100 KB, safely under the WhatsApp preview limit.
