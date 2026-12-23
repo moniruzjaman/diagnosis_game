@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+<title id="title">KrishiAI Game Hub — 10 Free Farming Games</title>
+<desc id="desc">Learn by playing. Diagnose with confidence. Play free now at the KrishiAI Vercel Game Hub.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9de5ff"/><stop offset="1" stop-color="#f9e9a3"/></linearGradient>
+ <linearGradient id="field" x2="0" y2="1"><stop stop-color="#9bd64b"/><stop offset="1" stop-color="#07552f"/></linearGradient>
+ <linearGradient id="green" x2="0" y2="1"><stop stop-color="#168c4e"/><stop offset="1" stop-color="#03452d"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff36a"/><stop offset="1" stop-color="#ffb900"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#00351f" flood-opacity=".38"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#sky)"/>
+<circle cx="180" cy="120" r="58" fill="#fff5b3" opacity=".85"/>
+<path d="M0 320 Q190 230 370 320 T740 300 T1200 290 V630 H0Z" fill="#58a944"/>
+<path d="M0 390 Q180 300 390 390 T800 365 T1200 360 V630 H0Z" fill="url(#field)"/>
+<path d="M0 510 Q220 425 420 510 T830 485 T1200 480 V630 H0Z" fill="#07532f"/>
+<g opacity=".8" fill="none" stroke="#e3c44c" stroke-width="9" stroke-linecap="round">
+ <path d="M55 480 Q90 300 130 190 M90 500 Q150 335 190 245 M160 505 Q195 360 235 290"/>
+ <path d="M50 285 Q20 250 18 210 M120 250 Q155 215 158 180 M185 305 Q225 270 230 235"/>
+</g>
+<g transform="translate(90 230)" filter="url(#shadow)">
+ <circle cx="125" cy="112" r="96" fill="#e7f5dc" stroke="#eaf8e6" stroke-width="12"/>
+ <circle cx="125" cy="112" r="78" fill="#8acb4b" stroke="#17683b" stroke-width="9"/>
+ <path d="M125 170 Q80 105 125 52 Q175 95 125 170Z" fill="#e1f7a2" stroke="#2f7d3c" stroke-width="5"/>
+ <path d="M125 165 L125 65" stroke="#2f7d3c" stroke-width="5"/>
+ <path d="M192 178 L250 236" stroke="#d4e0e2" stroke-width="28" stroke-linecap="round"/>
+ <path d="M192 178 L250 236" stroke="#384d52" stroke-width="14" stroke-linecap="round"/>
+</g>
+<g transform="translate(430 62)" filter="url(#shadow)">
+ <rect width="700" height="250" rx="34" fill="url(#green)" stroke="#b7e56c" stroke-width="8"/>
+ <text x="350" y="105" font-family="Arial, sans-serif" font-size="76" font-weight="900" text-anchor="middle" fill="#fff" stroke="#06482d" stroke-width="2" paint-order="stroke">KrishiAI</text>
+ <text x="350" y="184" font-family="Arial, sans-serif" font-size="66" font-weight="900" text-anchor="middle" fill="#ffe35a">GAME HUB</text>
+ <rect x="95" y="205" width="510" height="62" rx="28" fill="url(#gold)" stroke="#fff1a0" stroke-width="5"/>
+ <text x="350" y="248" font-family="Arial, sans-serif" font-size="35" font-weight="900" text-anchor="middle" fill="#12472b">10 FREE FARMING GAMES</text>
+</g>
+<text x="785" y="372" font-family="Arial, sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="#fff" stroke="#06452c" stroke-width="5" paint-order="stroke">Learn by playing. Diagnose with confidence.</text>
+<g transform="translate(450 410)" filter="url(#shadow)">
+ <g><rect width="145" height="105" rx="18" fill="#12a85c" stroke="#d4ff9c" stroke-width="5"/><text x="72" y="44" font-size="36" text-anchor="middle">🌿</text><text x="72" y="82" font-family="Arial" font-size="19" font-weight="bold" text-anchor="middle" fill="#fff">DIAGNOSE</text></g>
+ <g transform="translate(160)"><rect width="145" height="105" rx="18" fill="#078fc0" stroke="#a5efff" stroke-width="5"/><text x="72" y="44" font-size="36" text-anchor="middle">🐞</text><text x="72" y="82" font-family="Arial" font-size="19" font-weight="bold" text-anchor="middle" fill="#fff">IDENTIFY</text></g>
+ <g transform="translate(320)"><rect width="145" height="105" rx="18" fill="#7952c8" stroke="#e1caff" stroke-width="5"/><text x="72" y="44" font-size="36" text-anchor="middle">🌾</text><text x="72" y="82" font-family="Arial" font-size="19" font-weight="bold" text-anchor="middle" fill="#fff">EXPLORE</text></g>
+</g>
+<g transform="translate(955 440)" filter="url(#shadow)">
+ <rect width="215" height="105" rx="28" fill="url(#gold)" stroke="#fff4b0" stroke-width="7"/>
+ <text x="107" y="44" font-family="Arial, sans-serif" font-size="25" font-weight="900" text-anchor="middle" fill="#06482d">PLAY FREE</text>
+ <text x="107" y="75" font-family="Arial, sans-serif" font-size="25" font-weight="900" text-anchor="middle" fill="#06482d">NOW  ▶</text>
+</g>
+<text x="600" y="590" font-family="Arial, sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#eaffd4">OPEN THE VERCEL GAME HUB • FREE • MOBILE FRIENDLY</text>
+</svg>
