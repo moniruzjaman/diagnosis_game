@@ -109,7 +109,7 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 xl:grid-cols-4">
         {GAMES.map((game) => {
           const played = state.playedGames.includes(game.id);
           const best = state.bestScores[game.id];
@@ -119,12 +119,12 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
               type="button"
               whileTap={{ scale: 0.98 }}
               onClick={() => openGame(game)}
-              className="group flex min-h-36 flex-col rounded-2xl border border-yellow-400/20 bg-gradient-to-br from-green-800/90 to-green-900/90 p-4 text-left transition hover:-translate-y-0.5 hover:border-yellow-300/70 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
+              className="group flex min-h-40 min-w-0 flex-col rounded-2xl border border-yellow-400/20 bg-gradient-to-br from-green-800/90 to-green-900/90 p-3 text-left transition hover:-translate-y-0.5 hover:border-yellow-300/70 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:p-4"
               aria-label={`খেলুন: ${game.title}`}
             >
               <div className="flex w-full items-center justify-between">
                 <span className="text-3xl" aria-hidden="true">{game.emoji}</span>
-                <span className="rounded-full border border-yellow-300/20 bg-yellow-300/10 px-2 py-1 text-[10px] font-black text-yellow-200">{game.stage}</span>
+                <span className="max-w-[7rem] rounded-full border border-yellow-300/20 bg-yellow-300/10 px-1.5 py-1 text-center text-[9px] font-black leading-tight text-yellow-200 sm:px-2 sm:text-[10px]">{game.stage}</span>
                 <ChevronRight className="h-5 w-5 text-yellow-400/60 transition group-hover:translate-x-1 group-hover:text-yellow-300" />
               </div>
               <h3 className="mt-2 flex items-center gap-2 text-sm font-black text-white"><game.icon className="h-4 w-4 shrink-0 text-yellow-300" />{game.title}</h3>
