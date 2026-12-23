@@ -59,7 +59,7 @@ createRoot(document.getElementById('root')!).render(
         load or render reaches this boundary and gets the retry card instead
         of a blank page. Chunk errors reload smartly; the 3D routes survive a
         reload because each game has its own URL. */}
-    <GameErrorBoundary label="KrishiAI">
+    <GameErrorBoundary label="Agri Wisdom">
       <LazyMotion features={loadMotionFeatures}>
         <GuideShell>
           <App />

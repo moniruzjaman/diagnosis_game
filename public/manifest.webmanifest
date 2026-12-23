@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "KrishiAI কৃষি শেখার গেম হাব",
-  "short_name": "KrishiAI Games",
-  "description": "10 free Bangla agricultural learning games for crop diagnosis, pest identification and field decision practice.",
+  "name": "Agri Wisdom — কৃষি শেখার গেম হাব",
+  "short_name": "Agri Wisdom",
+  "description": "10 free Bangla agricultural learning games. Play and Learn crop diagnosis, pest identification and field decision practice.",
   "lang": "bn",
   "start_url": "./games/",
   "scope": "./",

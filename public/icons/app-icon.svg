@@ -1,13 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#087a45"/><stop offset="1" stop-color="#032f22"/></linearGradient><linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#d7ff83"/><stop offset="1" stop-color="#43ad53"/></linearGradient></defs>
+<defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fdfdf8"/><stop offset="1" stop-color="#eaf3df"/></linearGradient><linearGradient id="field" x2="0" y2="1"><stop stop-color="#f4d45e"/><stop offset="1" stop-color="#8caa24"/></linearGradient><linearGradient id="green" x2="0" y2="1"><stop stop-color="#a2c927"/><stop offset="1" stop-color="#174d25"/></linearGradient><linearGradient id="orange" x2="0" y2="1"><stop stop-color="#ff9b16"/><stop offset="1" stop-color="#b33c0a"/></linearGradient></defs>
 <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<path d="M256 410V130" stroke="#f5d76b" stroke-width="20" stroke-linecap="round"/>
-<path d="M251 245C137 233 102 158 111 86c92 2 144 57 140 159Z" fill="url(#leaf)" stroke="#eaffb1" stroke-width="7"/>
-<path d="M263 275c111-11 148-83 138-155-91 2-144 57-139 159Z" fill="#8bdc65" stroke="#d5ff9e" stroke-width="7"/>
-<path d="M250 330c-77-5-119-51-121-105 70 3 117 39 121 106Z" fill="#4eae53"/>
-<circle cx="280" cy="274" r="104" fill="none" stroke="#f4fbeb" stroke-width="20"/>
-<circle cx="280" cy="274" r="82" fill="none" stroke="#a7df68" stroke-width="10"/>
-<path d="M353 349l76 76" stroke="#f4fbeb" stroke-width="32" stroke-linecap="round"/>
-<path d="M353 349l76 76" stroke="#d4ad3d" stroke-width="12" stroke-linecap="round"/>
-<path d="M256 403h-90" stroke="#f4d76c" stroke-width="18" stroke-linecap="round"/>
+<circle cx="256" cy="184" r="130" fill="#fff" stroke="#214c24" stroke-width="12"/>
+<path d="M130 246 Q255 70 382 246 L382 270 L130 270Z" fill="url(#field)"/>
+<circle cx="256" cy="178" r="45" fill="#ffe66b"/>
+<path d="M130 242 Q256 145 382 242" fill="none" stroke="#fff1a1" stroke-width="10"/>
+<path d="M128 260 Q185 228 256 260 Q328 228 384 260" fill="none" stroke="#2f7a2b" stroke-width="12"/>
+<g stroke="#d8a51c" stroke-width="7" stroke-linecap="round"><path d="M190 260l-10-72m-8 58l-19-48m39 40l12-50m91 74l12-72m-2 58l20-48m-38 40l-12-50"/></g>
+<g fill="#2d7b2e"><path d="M95 278Q30 224 68 170Q142 193 139 269Q112 235 95 278Z"/><path d="M412 275Q475 221 443 166Q368 188 374 266Q395 235 412 275Z"/></g>
+<g transform="translate(340 145)"><circle cx="45" cy="45" r="48" fill="#073c5a" stroke="#37c5e8" stroke-width="8"/><circle cx="29" cy="43" r="10" fill="#43e7ff"/><circle cx="60" cy="43" r="10" fill="#43e7ff"/><path d="M15 74h60" stroke="#37c5e8" stroke-width="7" stroke-linecap="round"/><path d="M45 -10V-28m-24 18L12 -25m57 15l9-18" stroke="#37c5e8" stroke-width="5" stroke-linecap="round"/></g>
+<text x="256" y="365" font-family="Arial,sans-serif" font-size="78" font-weight="900" text-anchor="middle" fill="url(#green)">AGRI</text>
+<text x="256" y="438" font-family="Arial,sans-serif" font-size="66" font-weight="900" text-anchor="middle" fill="url(#orange)">WISDOM</text>
+<path d="M145 455Q256 490 367 455" fill="none" stroke="#4e7d23" stroke-width="10" stroke-linecap="round"/>
 </svg>

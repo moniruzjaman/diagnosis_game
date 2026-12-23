@@ -16,7 +16,7 @@ const outDir = path.resolve(process.cwd(), 'dist', 'og');
 // URL query-string free — some social crawlers (notably WhatsApp) refuse to
 // fetch og:image URLs that carry a query string, and a fresh filename also
 // defeats any previously cached broken preview.
-const OG_VERSION = 'v6';
+const OG_VERSION = 'v7';
 
 fs.mkdirSync(outDir, { recursive: true });
 
