@@ -25,6 +25,7 @@ import {
   DEFAULT_PROFILE, loadProfile, saveProfile,
 } from './profile';
 import { speakDevice, stopDeviceSpeech } from './speech';
+import { WebMcpBridge } from './webmcp';
 import { type AppCopy, type AppLanguage, getCopy, loadLanguage, saveLanguage } from './i18n';
 import Arcade from './arcade/Arcade';
 import { useArcade } from './arcade/store';
@@ -1554,6 +1555,10 @@ export default function App() {
   useEffect(() => initializeGameSync(), []);
 
   useEffect(() => {
+    document.documentElement.lang = language === 'bn' ? 'bn-BD' : 'en';
+  }, [language]);
+
+  useEffect(() => {
     document.body.classList.toggle('immersive-3d', immersive3D);
     return () => document.body.classList.remove('immersive-3d');
   }, [immersive3D]);
@@ -1840,25 +1845,57 @@ export default function App() {
     }
   }, [activeGame, language]);
 
-  const toggleReadAloud = useCallback(() => {
-    const nextValue = !readAloudEnabled;
-    setReadAloudEnabled(nextValue);
+  const setReadAloudPreference = useCallback((enabled: boolean) => {
+    setReadAloudEnabled(enabled);
     if (profile) {
-      const nextProfile = { ...profile, readAloud: nextValue };
+      const nextProfile = { ...profile, readAloud: enabled };
       saveProfile(nextProfile);
       setProfile(nextProfile);
     }
-    if (nextValue) {
+    if (enabled) {
       speakDevice(
         language === 'bn'
           ? 'ডিভাইসের পড়ে শোনানোর সুবিধা চালু হয়েছে। এখন থেকে গুরুত্বপূর্ণ নির্দেশনা নিজে থেকেই শোনা যাবে।'
-          : 'Device read-aloud is now on. Important guidance will be spoken automatically.',
+          : 'Browser read aloud is now on. Important guidance will be spoken automatically.',
         language === 'bn' ? 'bn-BD' : 'en-US',
       );
-    } else {
-      stopDeviceSpeech();
+    } else stopDeviceSpeech();
+  }, [language, profile]);
+
+  const toggleReadAloud = useCallback(() => {
+    setReadAloudPreference(!readAloudEnabled);
+  }, [readAloudEnabled, setReadAloudPreference]);
+
+  const setLearningLanguage = useCallback((nextLanguage: AppLanguage) => {
+    stopDeviceSpeech();
+    setLanguage(nextLanguage);
+    saveLanguage(nextLanguage);
+  }, []);
+
+  const launchRegisteredGame = useCallback((gameId: string) => {
+    const quickGames: Record<string, string> = {
+      'field-hunt': 'hunt',
+      'symptom-match': 'match',
+      'crop-quickfire': 'quiz',
+      'ipm-sorter': 'sort',
+    };
+    const quickId = quickGames[gameId];
+    if (quickId) {
+      navigateToGame('hub');
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent('agriwisdom:launch-game', { detail: { gameId: quickId } })), 0);
+      return;
     }
-  }, [language, profile, readAloudEnabled]);
+    const routes: Record<string, GameTab> = {
+      'rice-scout': 'anything',
+      'rice-doctor': 'diagnosis',
+      'smart-farmer': 'farmer',
+      'field-snake-3d': 'snake3d',
+      'disease-triangle-3d': 'triangle3d',
+      'broken-parts-3d': 'patch3d',
+    };
+    const target = routes[gameId];
+    if (target) navigateToGame(target);
+  }, [navigateToGame]);
 
   const openRatingModal = useCallback((score: number, gameTitle: string, scoreUnit = '/100') => {
     setRatingTarget({ score, scoreUnit, gameTitle });
@@ -1933,6 +1970,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-green-950 text-white font-sans selection:bg-yellow-300 selection:text-green-950">
+      <WebMcpBridge onLaunchGame={launchRegisteredGame} onSetLanguage={setLearningLanguage} onSetReadAloud={setReadAloudPreference} language={language} readAloud={readAloudEnabled} />
       {/* Splash Screen */}
       <AnimatePresence>
         {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
@@ -2068,8 +2106,7 @@ export default function App() {
                   const nextLanguage: AppLanguage = language === 'bn' ? 'en' : 'bn';
                   playSound('click', soundEnabled);
                   stopDeviceSpeech();
-                  setLanguage(nextLanguage);
-                  saveLanguage(nextLanguage);
+                  setLearningLanguage(nextLanguage);
                 }}
                 className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
                 title={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'}
