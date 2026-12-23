@@ -106,7 +106,7 @@ function buildRoute(cfg) {
   html = replaceExact(html, `content="${SITE}/og/og-hub-${OG_VERSION}.jpg"`, `content="${cfg.image}"`, 'og:image');
   html = replaceExact(html, `"url": "${SITE}/"`, `"url": "${cfg.url}"`, 'structured-data url');
   html = replaceExact(html, `"image": "${SITE}/og/og-hub-${OG_VERSION}.jpg"`, `"image": "${cfg.image}"`, 'structured-data image');
-  html = replaceExact(html, '"description": "তিনটি ফ্রি বাংলা কৃষি গেমে আলামত শনাক্ত, সঠিক সিদ্ধান্ত ও মাঠ পর্যবেক্ষণ অনুশীলন করুন।"', `"description": "${cfg.description}"`, 'structured-data description');
+  html = replaceExact(html, '"description": "মোট ১০টি ফ্রি বাংলা কৃষি গেমে আলামত শনাক্ত, সঠিক সিদ্ধান্ত ও মাঠ পর্যবেক্ষণ অনুশীলন করুন।"', `"description": "${cfg.description}"`, 'structured-data description');
   html = replaceExact(
     html,
     'content="ধানক্ষেতের মাঝে একজন কৃষক; ধানের রোগ শনাক্ত, স্মার্ট সিদ্ধান্ত ও মাঠ অনুসন্ধানের তিনটি বাংলা কৃষি গেম।"',
