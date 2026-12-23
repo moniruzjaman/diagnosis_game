@@ -10,11 +10,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// The site is served from GitHub Pages (the krishiai.live domain is no longer
-// in DNS), so every absolute og:image / og:url / canonical URL must point at
-// the github.io origin — social crawlers cannot fetch relative image URLs.
-// OG_SITE_URL lets a future custom domain override this without a code change.
-const SITE = process.env.OG_SITE_URL || 'https://moniruzjaman.github.io/diagnosis_game';
+// The production site is served from Vercel. Social crawlers need absolute image
+// and canonical URLs, so default to the stable project alias. OG_SITE_URL can
+// override this when deploying to another public origin.
+const SITE = process.env.OG_SITE_URL || 'https://diagnosis-game.vercel.app';
 // Bump when the OG artwork changes so WhatsApp/Facebook/Telegram re-fetch
 // the image instead of serving their cached copy of a previously broken one.
 // The version lives IN THE FILENAME (not a ?query) because some social
