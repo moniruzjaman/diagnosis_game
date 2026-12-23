@@ -1,12 +1,12 @@
 <div align="center">
-  <img width="1200" height="630" alt="KrishiAI Game Hub — Bangla-first agricultural learning games; mixed rice-field scouting, diagnosis and farm decisions" src="https://diagnosis-game-krishi-ai-team.vercel.app/og/og-hub.jpg?v=3" />
+  <img width="1200" height="630" alt="KrishiAI Game Hub — 10 Bangla-first agricultural games: six main experiences and four quick-play mini-games" src="https://diagnosis-game-krishi-ai-team.vercel.app/og/og-hub-v6.jpg" />
 </div>
 
 # KrishiAI Game Hub — ধানের ডাক্তার যাত্রা
 
 ## About this project
 
-KrishiAI Game Hub is a Bangla-first, installable Progressive Web App that brings three core rice and farm-learning experiences plus four quick-play mini-games into one Home-first learning experience. Learners practise field scouting, symptom recognition, CABI-inspired diagnosis, damage assessment, integrated pest management (IPM), and practical farm decisions. It is designed for phones and desktops, can be installed as a standalone app, and keeps game progress locally in the browser without requiring an account.
+KrishiAI Game Hub is a Bangla-first, installable Progressive Web App that brings six main rice and farm-learning experiences plus four quick-play mini-games into one Home-first learning experience. Learners practise field scouting, symptom recognition, CABI-inspired diagnosis, damage assessment, integrated pest management (IPM), and practical farm decisions. It is designed for phones and desktops, can be installed as a standalone app, and keeps game progress locally in the browser without requiring an account.
 
 এটি বাস্তব রোগ নির্ণয় বা কীটনাশক ব্যবহারের বিকল্প নয়। মাঠের বাস্তব সিদ্ধান্তে নমুনা যাচাই, স্থানীয় কৃষি সম্প্রসারণ অধিদপ্তরের পরামর্শ এবং অনুমোদিত বালাইনাশক লেবেল অনুসরণ করুন.
 
