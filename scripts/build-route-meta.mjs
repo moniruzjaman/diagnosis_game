@@ -13,7 +13,7 @@ import path from 'node:path';
 // The production site is served from Vercel. Social crawlers need absolute image
 // and canonical URLs, so default to the stable project alias. OG_SITE_URL can
 // override this when deploying to another public origin.
-const SITE = process.env.OG_SITE_URL || 'https://diagnosis-game.vercel.app';
+const SITE = process.env.OG_SITE_URL || 'https://diagnosis-game-krishi-ai-team.vercel.app';
 // Bump when the OG artwork changes so WhatsApp/Facebook/Telegram re-fetch
 // the image instead of serving their cached copy of a previously broken one.
 // The version lives IN THE FILENAME (not a ?query) because some social
