@@ -38,17 +38,6 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
   // Restore the game that was open before a recovery reload, if any.
   const [view, setView] = useState<'home' | ArcadeGameId>(readRestorableView);
   const { state, recordGameResult } = useArcade();
-  // WebMCP can launch quick games by stable registry id without coupling the
-  // browser-agent bridge to this component's internal React state.
-  useEffect(() => {
-    const onExternalLaunch = (event: Event) => {
-      const gameId = (event as CustomEvent<{ gameId?: string }>).detail?.gameId;
-      const quickGame = GAMES.find((game) => game.id === gameId);
-      if (quickGame) openGame(quickGame);
-    };
-    window.addEventListener('agriwisdom:launch-game', onExternalLaunch);
-    return () => window.removeEventListener('agriwisdom:launch-game', onExternalLaunch);
-  }, []);
   // Remount counter for the lazy games. React lazy caches a rejected dynamic
   // import on the lazy object forever, so after a failed load (flaky network,
   // stale shell) "Try again" must rebuild the lazy components — bumping this
@@ -71,11 +60,22 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
   // Takes the card object so the launch site reads `setView(game.id)` — the
   // source-level regression guard in check-game-anything.mjs asserts each
   // Home card launches exactly its own game.
-  const openGame = (game: { id: ArcadeGameId }) => {
+  const openGame = useCallback((game: { id: ArcadeGameId }) => {
     playSound('click', soundEnabled);
     try { window.sessionStorage.setItem(ARCADE_VIEW_KEY, game.id); } catch { /* ignore */ }
     setView(game.id);
-  };
+  }, [playSound, soundEnabled]);
+
+  // WebMCP launches quick games through the same visible card action.
+  useEffect(() => {
+    const onExternalLaunch = (event: Event) => {
+      const gameId = (event as CustomEvent<{ gameId?: string }>).detail?.gameId;
+      const quickGame = GAMES.find((game) => game.id === gameId);
+      if (quickGame) openGame(quickGame);
+    };
+    window.addEventListener('agriwisdom:launch-game', onExternalLaunch);
+    return () => window.removeEventListener('agriwisdom:launch-game', onExternalLaunch);
+  }, [openGame]);
   const goHome = () => {
     playSound('click', soundEnabled);
     try { window.sessionStorage.removeItem(ARCADE_VIEW_KEY); } catch { /* ignore */ }
