@@ -5,14 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "vite build && node scripts/build-brand-assets.mjs && node scripts/decode-og-assets.mjs && node scripts/build-route-meta.mjs && node scripts/build-pwa-assets.mjs",
+    "build": "node scripts/check-game-catalog.mjs && vite build && node scripts/build-brand-assets.mjs && node scripts/decode-og-assets.mjs && node scripts/build-route-meta.mjs && node scripts/build-pwa-assets.mjs",
     "preview": "vite preview",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "test:ai": "tsx scripts/ai-endpoint-check.ts",
     "test:game": "node scripts/check-game-anything.mjs",
     "test:pwa": "node scripts/check-pwa.mjs",
-    "test:controls": "node scripts/check-field-controls.mjs"
+    "test:controls": "node scripts/check-field-controls.mjs",
+    "test:catalog": "node scripts/check-game-catalog.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.0",

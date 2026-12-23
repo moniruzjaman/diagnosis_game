@@ -28,6 +28,8 @@ KrishiAI Game Hub is a Bangla-first, installable Progressive Web App that brings
 
 ## 🎮 Agriculture Game Hub & Facebook Sharing
 
+The maintained product and extension plan is in [docs/GAME_HUB_ARCHITECTURE.md](docs/GAME_HUB_ARCHITECTURE.md). The stable bilingual game registry is in [src/game-catalog.ts](src/game-catalog.ts); new games should be registered there before adding their lazy-loaded launcher. Compatible browsers can expose the hub through optional WebMCP tools. Read-aloud uses browser SpeechSynthesis; additional language translation is delegated to the browser's own Translate feature.
+
 The three core learning experiences remain independently playable from one Bangla-first hub:
 
 | Experience | Direct route | What players practice |

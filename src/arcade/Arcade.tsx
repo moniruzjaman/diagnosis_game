@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-m';
 import { Brain, ChevronRight, Flame, Gamepad2, Medal, Search, ShieldCheck, Trophy, Zap } from 'lucide-react';
@@ -60,11 +60,22 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
   // Takes the card object so the launch site reads `setView(game.id)` — the
   // source-level regression guard in check-game-anything.mjs asserts each
   // Home card launches exactly its own game.
-  const openGame = (game: { id: ArcadeGameId }) => {
+  const openGame = useCallback((game: { id: ArcadeGameId }) => {
     playSound('click', soundEnabled);
     try { window.sessionStorage.setItem(ARCADE_VIEW_KEY, game.id); } catch { /* ignore */ }
     setView(game.id);
-  };
+  }, [playSound, soundEnabled]);
+
+  // WebMCP launches quick games through the same visible card action.
+  useEffect(() => {
+    const onExternalLaunch = (event: Event) => {
+      const gameId = (event as CustomEvent<{ gameId?: string }>).detail?.gameId;
+      const quickGame = GAMES.find((game) => game.id === gameId);
+      if (quickGame) openGame(quickGame);
+    };
+    window.addEventListener('agriwisdom:launch-game', onExternalLaunch);
+    return () => window.removeEventListener('agriwisdom:launch-game', onExternalLaunch);
+  }, [openGame]);
   const goHome = () => {
     playSound('click', soundEnabled);
     try { window.sessionStorage.removeItem(ARCADE_VIEW_KEY); } catch { /* ignore */ }
