@@ -108,6 +108,8 @@ function buildRoute(cfg) {
     'href="' + SITE + '/"', 'href="' + cfg.url + '"', 'canonical');
   html = replaceExact(html,
     'property="og:url" content="' + SITE + '/"', 'property="og:url" content="' + cfg.url + '"', 'og:url');
+  html = replaceExact(html,
+    'name="twitter:url" content="' + SITE + '/"', 'name="twitter:url" content="' + cfg.url + '"', 'twitter:url');
 
   const outDir = path.join(dist, cfg.dir);
   fs.mkdirSync(outDir, { recursive: true });
@@ -117,6 +119,9 @@ function buildRoute(cfg) {
   for (const marker of [
     '<meta property="og:image" ' + expectedImage,
     '<meta name="twitter:image" ' + expectedImage,
+    '<meta property="og:image:alt" content="' + HUB.alt + '" />',
+    '<meta name="twitter:image:alt" content="' + HUB.alt + '" />',
+    '<meta name="twitter:url" content="' + cfg.url + '" />',
     '<meta property="og:locale" content="bn_BD" />',
   ]) {
     if (!html.includes(marker)) {
