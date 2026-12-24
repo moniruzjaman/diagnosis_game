@@ -37,6 +37,10 @@ const readRestorableView = (): 'home' | ArcadeGameId => {
 export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }: ArcadeProps) {
   // Restore the game that was open before a recovery reload, if any.
   const [view, setView] = useState<'home' | ArcadeGameId>(readRestorableView);
+  useEffect(() => {
+    document.body.classList.toggle('arcade-game-active', view !== 'home');
+    return () => document.body.classList.remove('arcade-game-active');
+  }, [view]);
   const { state, recordGameResult } = useArcade();
   // Remount counter for the lazy games. React lazy caches a rejected dynamic
   // import on the lazy object forever, so after a failed load (flaky network,
