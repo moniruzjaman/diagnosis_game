@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SITE = process.env.OG_SITE_URL || 'https://diagnosis-game.vercel.app';
-const HUB_OG_VERSION = 'v8';
+const HUB_OG_VERSION = 'v9';
 const ROUTE_OG_VERSION = 'v7';
 const dist = path.resolve(process.cwd(), 'dist');
 const indexHtmlPath = path.join(dist, 'index.html');
@@ -20,10 +20,10 @@ const base = fs.readFileSync(indexHtmlPath, 'utf8');
 
 const HUB = {
   dir: 'games',
-  title: 'Can You Read the Field? | Agri Wisdom Game Hub',
-  description: 'Play free interactive agriculture games. Spot crop symptoms, identify pests and diseases, practise IPM and sharpen field decisions. Bangla and English learning, mobile friendly, with new challenges added over time.',
+  title: 'কৃষি জ্ঞান, এবার খেলতে খেলতে! | Agri Wisdom গেম হাব',
+  description: 'বিনামূল্যে কৃষি বিষয়ক গেম খেলুন। ফসলের রোগ ও পোকা চিনুন, মাঠ পর্যবেক্ষণ করুন এবং সমন্বিত বালাই ব্যবস্থাপনার সিদ্ধান্ত অনুশীলন করুন। মোবাইল ও কম্পিউটারে বাংলা-ইংরেজি শেখার অভিজ্ঞতা।',
   image: SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg',
-  alt: 'Agri Wisdom game hub: crop diagnosis, pest and disease identification, IPM decisions, farm simulations and 3D field activities.',
+  alt: 'Agri Wisdom কৃষি গেম হাব — রোগ নির্ণয়, পোকা শনাক্তকরণ, আইপিএম সিদ্ধান্ত, খামার ব্যবস্থাপনা ও ৩ডি কৃষি খেলা।',
   url: SITE + '/games',
 };
 
