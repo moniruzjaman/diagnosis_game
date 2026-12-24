@@ -1096,12 +1096,17 @@ const Loading3D = ({ label }: { label: string }) => (
 );
 
 // --- Smart Farmer Game 3 Tab Component ---
+const GameFrameBackButton = ({ language, onBack }: { language: AppLanguage; onBack: () => void }) => (
+  <button type="button" onClick={onBack} className="fixed left-3 top-3 z-[80] inline-flex h-10 items-center gap-2 rounded-xl border border-yellow-300/40 bg-green-950/95 px-3 text-xs font-black text-yellow-100 shadow-xl backdrop-blur focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label={language === 'bn' ? 'গেম হাব-এ ফিরুন' : 'Back to Game Hub'}>
+    <ArrowLeft className="h-4 w-4" /> {language === 'bn' ? 'হাবে ফিরুন' : 'Back to Hub'}
+  </button>
+);
+
 const GameAnythingTab = () => (
-  <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-    className="h-[clamp(24rem,calc(100svh-17rem),48rem)] w-full overflow-hidden rounded-2xl border-2 border-yellow-500/30 shadow-2xl sm:rounded-[2rem] sm:border-4">
-    <iframe src={withAppBase('/games/diagnosis/game/index.html')} data-game-frame="scout" className="w-full h-full border-0"
+  <div className="absolute inset-0 h-[100dvh] w-full overflow-hidden bg-white">
+    <iframe src={withAppBase('/games/diagnosis/game/index.html')} data-game-frame="scout" className="block h-full w-full border-0"
       title="Game-Anything: ধানের রোগ নির্ণয়" allow="fullscreen" />
-  </motion.div>
+  </div>
 );
 
 const SmartFarmerGame3Tab = ({ readAloud, language }: { readAloud: boolean; language: AppLanguage }) => {
@@ -1124,9 +1129,9 @@ const SmartFarmerGame3Tab = ({ readAloud, language }: { readAloud: boolean; lang
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative h-[clamp(24rem,calc(100svh-17rem),48rem)] w-full overflow-hidden rounded-2xl border-2 border-yellow-500/30 shadow-2xl sm:rounded-[2rem] sm:border-4"
+      className="absolute inset-0 h-[100dvh] w-full overflow-hidden bg-white"
     >
-      <iframe ref={frameRef} src={withAppBase('/smart_farmer_game_v3.html')} data-game-frame="farmer" className="h-full w-full border-0" title="স্মার্ট কৃষক ৩.০" allow="fullscreen" />
+      <iframe ref={frameRef} src={withAppBase('/smart_farmer_game_v3.html')} data-game-frame="farmer" className="block h-full w-full border-0" title="স্মার্ট কৃষক ৩.০" allow="fullscreen" />
       <button type="button" onClick={readCurrentScreen} className="absolute right-3 top-3 z-10 inline-flex items-center gap-2 rounded-xl border border-yellow-300/40 bg-green-950/90 px-3 py-2 text-xs font-black text-yellow-100 shadow-lg backdrop-blur hover:bg-green-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label={language === 'bn' ? 'বর্তমান পর্দা পড়ে শুনুন' : 'Read current screen aloud'}>
         <Volume2 className="h-4 w-4" /> {language === 'bn' ? 'পড়ে শুনুন' : 'Read screen'}
       </button>
@@ -1595,6 +1600,7 @@ export default function App() {
   // hides its own header/footer bars (and floating chrome) to leave the full
   // viewport to the game; bars return on pause/result/menu screens.
   const [immersive3D, setImmersive3D] = useState(false);
+  const isGameView = activeGame !== 'hub';
   useEffect(() => initializeGameSync(), []);
 
   useEffect(() => {
@@ -1605,6 +1611,11 @@ export default function App() {
     document.body.classList.toggle('immersive-3d', immersive3D);
     return () => document.body.classList.remove('immersive-3d');
   }, [immersive3D]);
+
+  useEffect(() => {
+    document.body.classList.toggle('game-route-active', isGameView);
+    return () => document.body.classList.remove('game-route-active');
+  }, [isGameView]);
 
   const navigateToGame = useCallback((game: GameTab) => {
     const nextPath = withAppBase(game === 'hub' ? '/games' : GAME_ROUTES[game]);
@@ -2085,7 +2096,7 @@ export default function App() {
           During a 3D mini-game round the header is strategically hidden (immersive mode) so the
           game canvas owns the whole screen; it slides back on pause, result and menu screens. */}
       <AnimatePresence initial={false}>
-        {!immersive3D && (
+        {!isGameView && (
           <motion.header
             initial={{ y: -110, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -2252,14 +2263,17 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <main id="main-content" className={immersive3D ? 'w-full' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
+      <main id="main-content" className={isGameView ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-green-950 p-0' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
         {/* Keep every game mounted and toggle visibility with CSS: in-game session state
             survives tab switches — the iframe games keep their live DOM for reload resume,
             and the React diagnosis keeps its phase UI. */}
-        <div className={activeGame === 'farmer' ? '' : 'hidden'}>
+        {activeGame === 'farmer' && <GameFrameBackButton language={language} onBack={() => navigateToGame('hub')} />}
+        {activeGame === 'anything' && <GameFrameBackButton language={language} onBack={() => navigateToGame('hub')} />}
+        {activeGame === 'diagnosis' && <GameFrameBackButton language={language} onBack={() => navigateToGame('hub')} />}
+        <div className={activeGame === 'farmer' ? 'fixed inset-0 z-30 h-[100dvh] w-screen overflow-hidden' : 'hidden'}>
           <SmartFarmerGame3Tab key="farmer-game" readAloud={readAloudEnabled && activeGame === 'farmer'} language={language} />
         </div>
-        <div className={activeGame === 'anything' ? '' : 'hidden'}>
+        <div className={activeGame === 'anything' ? 'fixed inset-0 z-30 h-[100dvh] w-screen overflow-hidden' : 'hidden'}>
           <GameAnythingTab key="game-anything" />
         </div>
         <div className={activeGame === 'snake3d' ? '' : 'hidden'}>
@@ -2297,7 +2311,7 @@ export default function App() {
           </section>
           <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} />
         </div>
-        <div className={activeGame === 'diagnosis' ? '' : 'hidden'}>
+        <div className={activeGame === 'diagnosis' ? 'min-h-full w-full px-3 pb-8 pt-16 sm:px-5' : 'hidden'}>
             <>
               {gameState.phase !== 'intro' && <DiagnosisProgressDrawer state={gameState} />}
               {gameState.phase === 'intro' && <IntroScreen key="intro" onStart={() => { playSound('click', soundEnabled); updatePhase('observe'); }} difficulty={gameState.difficulty} onDifficultyChange={setDifficulty} experience={profile?.experience ?? DEFAULT_PROFILE.experience} />}
@@ -2315,7 +2329,7 @@ export default function App() {
       <Encyclopedia isOpen={isEncyclopediaOpen} onClose={() => setIsEncyclopediaOpen(false)} />
 
       <AnimatePresence initial={false}>
-        {!immersive3D && (
+        {!isGameView && (
           <motion.footer
             initial={{ y: 110, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
