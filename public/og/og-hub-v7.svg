@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
-<title id="title">Agri Wisdom Game Hub — 10 Free Farming Games</title>
-<desc id="desc">Learn by playing. Diagnose with confidence. Play and Learn at the Agri Wisdom Vercel Game Hub.</desc>
+<title id="title">Agri Wisdom Game Hub — Free Interactive Agriculture Games</title>
+<desc id="desc">Spot crop symptoms, identify pests and diseases, practise IPM and build field skills through play.</desc>
 <defs>
  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9de5ff"/><stop offset="1" stop-color="#f9e9a3"/></linearGradient>
  <linearGradient id="field" x2="0" y2="1"><stop stop-color="#9bd64b"/><stop offset="1" stop-color="#07552f"/></linearGradient>
@@ -30,7 +30,7 @@
  <text x="350" y="105" font-family="Arial, sans-serif" font-size="76" font-weight="900" text-anchor="middle" fill="#fff" stroke="#06482d" stroke-width="2" paint-order="stroke">Agri Wisdom</text>
  <text x="350" y="184" font-family="Arial, sans-serif" font-size="66" font-weight="900" text-anchor="middle" fill="#ffe35a">GAME HUB</text>
  <rect x="95" y="205" width="510" height="62" rx="28" fill="url(#gold)" stroke="#fff1a0" stroke-width="5"/>
- <text x="350" y="248" font-family="Arial, sans-serif" font-size="35" font-weight="900" text-anchor="middle" fill="#12472b">10 FREE FARMING GAMES</text>
+ <text x="350" y="248" font-family="Arial, sans-serif" font-size="35" font-weight="900" text-anchor="middle" fill="#12472b">FREE AGRICULTURE GAMES</text>
 </g>
 <text x="785" y="372" font-family="Arial, sans-serif" font-size="34" font-weight="700" text-anchor="middle" fill="#fff" stroke="#06452c" stroke-width="5" paint-order="stroke">Learn by playing. Diagnose with confidence.</text>
 <g transform="translate(450 410)" filter="url(#shadow)">
