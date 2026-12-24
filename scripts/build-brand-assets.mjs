@@ -174,7 +174,7 @@ function portrait(items, width, height, story = false) {
   text(ctx, 'THE FIELD?', 56, 305, 88, '#f6d66e', 900);
   text(ctx, 'Spot the symptom.', 62, 365, 29, '#e7f4e9', 600);
   text(ctx, 'Identify the threat. Make the right call.', 62, 408, 25, '#e7f4e9', 600, width - 120);
-  const list = story ? items.concat(items.slice(4, 6)) : items.slice(0, 4);
+  const list = story ? items : items.slice(0, 4);
   const top = story ? 500 : 480;
   const gap = story ? 20 : 24;
   const cardH = story ? 190 : 365;
