@@ -103,7 +103,7 @@ function buildRoute(cfg) {
     '"description": "' + cfg.description + '"', 'structured-data description');
   html = replaceExact(html,
     'content="Agri Wisdom কৃষি গেম হাব — রোগ নির্ণয়, পোকা শনাক্তকরণ, আইপিএম সিদ্ধান্ত, খামার ব্যবস্থাপনা ও ৩ডি কৃষি খেলা।"',
-    'content="' + cfg.alt + '"', 'og:image:alt');
+    'content="' + HUB.alt + '"', 'og:image:alt and twitter:image:alt');
   html = replaceExact(html,
     'href="' + SITE + '/"', 'href="' + cfg.url + '"', 'canonical');
   html = replaceExact(html,
