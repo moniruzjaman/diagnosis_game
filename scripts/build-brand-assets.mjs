@@ -100,17 +100,20 @@ function card(ctx, item, x, y, w, h, mode = 'landscape') {
   fillRound(ctx, x, y, w, h, 18, '#103f31', '#4b9b65');
   if (mode === 'landscape') {
     coverImage(ctx, item.image, x + 8, y + 8, w - 16, Math.round(h * 0.53), 12);
-    text(ctx, item.title, x + 16, y + h * 0.53 + 36, 20, '#ffffff', 800, w - 32);
-    text(ctx, item.desc, x + 16, y + h * 0.53 + 64, 14, '#d5ead9', 500, w - 32);
+    text(ctx, item.label, x + 16, y + h * 0.53 + 24, 12, '#f3d36b', 800, w - 32);
+    text(ctx, item.title, x + 16, y + h * 0.53 + 48, 19, '#ffffff', 800, w - 32);
+    text(ctx, item.desc, x + 16, y + h * 0.53 + 74, 13, '#d5ead9', 500, w - 32);
   } else if (mode === 'horizontal') {
     coverImage(ctx, item.image, x + 10, y + 10, Math.round(w * 0.38), h - 20, 12);
     const tx = x + w * 0.43;
-    text(ctx, item.title, tx, y + h * 0.43, 25, '#ffffff', 800, w * 0.53);
-    text(ctx, item.desc, tx, y + h * 0.68, 18, '#d5ead9', 500, w * 0.53);
+    text(ctx, item.label, tx, y + h * 0.29, 14, '#f3d36b', 800, w * 0.53);
+    text(ctx, item.title, tx, y + h * 0.53, 24, '#ffffff', 800, w * 0.53);
+    text(ctx, item.desc, tx, y + h * 0.76, 17, '#d5ead9', 500, w * 0.53);
   } else {
     coverImage(ctx, item.image, x + 10, y + 10, w - 20, Math.round(h * 0.58), 12);
-    text(ctx, item.title, x + 18, y + h * 0.58 + 42, 23, '#ffffff', 800, w - 36);
-    text(ctx, item.desc, x + 18, y + h * 0.58 + 74, 17, '#d5ead9', 500, w - 36);
+    text(ctx, item.label, x + 18, y + h * 0.58 + 24, 13, '#f3d36b', 800, w - 36);
+    text(ctx, item.title, x + 18, y + h * 0.58 + 51, 22, '#ffffff', 800, w - 36);
+    text(ctx, item.desc, x + 18, y + h * 0.58 + 82, 16, '#d5ead9', 500, w - 36);
   }
 }
 
