@@ -87,22 +87,22 @@ function replaceExact(html, find, replacement, label) {
 
 function buildRoute(cfg) {
   let html = base;
-  html = replaceExact(html, '<title>Can You Read the Field? | Agri Wisdom Game Hub</title>', '<title>' + cfg.title + '</title>', 'title');
+  html = replaceExact(html, '<title>কৃষি জ্ঞান, এবার খেলতে খেলতে! | Agri Wisdom গেম হাব</title>', '<title>' + cfg.title + '</title>', 'title');
   html = replaceExact(html,
-    'name="description" content="Play free interactive agriculture games. Spot crop symptoms, identify pests and diseases, practise IPM and sharpen field decisions. Bangla and English learning, mobile friendly, with new challenges added over time."',
+    'name="description" content="বিনামূল্যে কৃষি বিষয়ক গেম খেলুন। ফসলের রোগ ও পোকা চিনুন, মাঠ পর্যবেক্ষণ করুন এবং সমন্বিত বালাই ব্যবস্থাপনার সিদ্ধান্ত অনুশীলন করুন। মোবাইল ও কম্পিউটারে বাংলা-ইংরেজি শেখার অভিজ্ঞতা।"',
     'name="description" content="' + cfg.description + '"', 'meta description');
-  html = replaceExact(html, 'content="Can You Read the Field? | Agri Wisdom Game Hub"', 'content="' + cfg.title + '"', 'social title');
+  html = replaceExact(html, 'content="কৃষি জ্ঞান, এবার খেলতে খেলতে! | Agri Wisdom গেম হাব"', 'content="' + cfg.title + '"', 'social title');
   html = replaceExact(html,
-    'content="Play free interactive agriculture games. Spot crop symptoms, identify pests and diseases, practise IPM and sharpen field decisions. Bangla and English learning, mobile friendly, with new challenges added over time."',
+    'content="বিনামূল্যে কৃষি বিষয়ক গেম খেলুন। ফসলের রোগ ও পোকা চিনুন, মাঠ পর্যবেক্ষণ করুন এবং সমন্বিত বালাই ব্যবস্থাপনার সিদ্ধান্ত অনুশীলন করুন। মোবাইল ও কম্পিউটারে বাংলা-ইংরেজি শেখার অভিজ্ঞতা।"',
     'content="' + cfg.description + '"', 'social description');
   html = replaceExact(html, 'content="' + SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg"', 'content="' + cfg.image + '"', 'og:image');
   html = replaceExact(html, '"url": "' + SITE + '/"', '"url": "' + cfg.url + '"', 'structured-data url');
   html = replaceExact(html, '"image": "' + SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg"', '"image": "' + cfg.image + '"', 'structured-data image');
   html = replaceExact(html,
-    '"description": "Free interactive agriculture games for crop diagnosis, pest and disease identification, integrated pest management, farm decision-making and 3D field simulations. New challenges are added over time."',
+    '"description": "বিনামূল্যে কৃষি বিষয়ক গেম খেলুন। ফসলের রোগ ও পোকা চিনুন, মাঠ পর্যবেক্ষণ করুন এবং সমন্বিত বালাই ব্যবস্থাপনার সিদ্ধান্ত অনুশীলন করুন। মোবাইল ও কম্পিউটারে বাংলা-ইংরেজি শেখার অভিজ্ঞতা।"',
     '"description": "' + cfg.description + '"', 'structured-data description');
   html = replaceExact(html,
-    'content="Agri Wisdom game hub: crop diagnosis, pest and disease identification, IPM decisions, farm simulations and 3D field activities."',
+    'content="Agri Wisdom কৃষি গেম হাব — রোগ নির্ণয়, পোকা শনাক্তকরণ, আইপিএম সিদ্ধান্ত, খামার ব্যবস্থাপনা ও ৩ডি কৃষি খেলা।"',
     'content="' + cfg.alt + '"', 'og:image:alt');
   html = replaceExact(html,
     'href="' + SITE + '/"', 'href="' + cfg.url + '"', 'canonical');
