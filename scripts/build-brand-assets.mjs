@@ -16,7 +16,7 @@ const socialDir = path.join(dist, 'social');
 const W = 1200;
 const H = 630;
 const fontAssetsDir = path.join(root, 'og-assets', 'fonts');
-const fontOutputDir = path.join(dist, 'fonts');
+const fontOutputDir = path.join(root, 'node_modules', '.cache', 'og-fonts');
 
 function registerBengaliFont(file, weight) {
   const source = path.join(fontAssetsDir, file + '.b64');
