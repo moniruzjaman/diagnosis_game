@@ -86,7 +86,7 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
     const title = GAMES.find((game) => game.id === view)?.title ?? 'মিনি-গেম';
     const common = { soundEnabled, playSound, bestScore: state.bestScores[view] ?? 0, onFinish: handleFinish };
     return (
-      <Shell onBack={goHome} title={title}>
+      <Shell onBack={goHome} title={title} activeGame={view} onNavigate={openGame}>
         {/* The chunks are warmed by game-preload.ts, so this Suspense resolves
             instantly; the boundary only shows up if loading actually fails
             (flaky network / stale shell after a redeploy). */}
@@ -153,13 +153,43 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
   );
 }
 
-function Shell({ onBack, title, children }: { onBack: () => void; title: string; children: React.ReactNode }) {
+function Shell({ onBack, title, activeGame, onNavigate, children }: {
+  onBack: () => void;
+  title: string;
+  activeGame: ArcadeGameId;
+  onNavigate: (game: { id: ArcadeGameId }) => void;
+  children: React.ReactNode;
+}) {
   return (
     <AnimatePresence>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mx-auto max-w-5xl">
-        <div className="flex items-center gap-3 px-1 pt-2">
-          <button type="button" onClick={onBack} className="rounded-xl border border-yellow-500/30 bg-green-800 px-4 py-2 text-sm font-bold text-yellow-300 transition hover:bg-green-700">← হোমে ফিরুন</button>
-          <span className="font-black text-white/80">{title}</span>
+        <div className="mb-3 rounded-2xl border border-yellow-400/20 bg-green-950/80 p-2 sm:p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={onBack} className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-yellow-500/30 bg-green-800 px-3 py-2 text-sm font-bold text-yellow-300 transition hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label="মিনি-গেম হোমে ফিরুন">
+              <span aria-hidden="true">←</span><span>হোম</span>
+            </button>
+            <span className="min-w-0 flex-1 truncate px-1 text-sm font-black text-white/85 sm:text-base">{title}</span>
+          </div>
+          <nav aria-label="দ্রুত অন্য মিনি-গেমে যান" className="mt-2 grid grid-cols-4 gap-1.5 sm:gap-2">
+            {GAMES.map((game) => {
+              const Icon = game.icon;
+              const active = game.id === activeGame;
+              return (
+                <button
+                  key={game.id}
+                  type="button"
+                  onClick={() => onNavigate(game)}
+                  aria-label={`খুলুন: ${game.title}`}
+                  aria-pressed={active}
+                  title={game.title}
+                  className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1.5 py-2 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 sm:flex-row sm:gap-2 sm:px-3 ${active ? 'border-yellow-300 bg-yellow-300/15 text-yellow-200 shadow-inner' : 'border-white/10 bg-green-900/70 text-white/70 hover:border-yellow-300/50 hover:bg-green-800 hover:text-white'}`}
+                >
+                  <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  <span className="w-full truncate text-[10px] font-bold leading-tight sm:w-auto sm:text-xs">{game.title}</span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
         {children}
       </motion.div>
