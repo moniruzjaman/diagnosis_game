@@ -129,3 +129,8 @@ export function initializeGameSync(): () => void {
   flush();
   return () => window.removeEventListener('online', flush);
 }
+
+/** Reuse the pseudonymous signed session for the separate moderated-review endpoint. */
+export async function getGameSessionToken(): Promise<string | null> {
+  return getSessionToken();
+}
