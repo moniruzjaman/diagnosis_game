@@ -836,7 +836,7 @@ const RatingModal = ({
   scoreUnit: string;
   gameTitle: string;
   gameId: string;
-  onShowRating: (rating: RatingData) => Promise<void>;
+  onShowRating: (rating: RatingData, gameId: string) => Promise<void>;
 }) => {
   const [rating, setRating] = useState<RatingData>({
     overall: 0,
@@ -879,7 +879,7 @@ const RatingModal = ({
     setSaving(true);
     setSubmitError(null);
     try {
-      await onShowRating(rating);
+      await onShowRating(rating, gameId);
       setSubmitted(true);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : 'Could not save feedback. Please try again.');
@@ -2046,7 +2046,7 @@ export default function App() {
         scoreUnit={ratingTarget?.scoreUnit ?? '/100'}
         gameTitle={ratingTarget?.gameTitle ?? copy.diagnosis}
         gameId={ratingTarget?.gameId ?? activeGame}
-        onShowRating={(rating) => handleShowRating(rating, ratingTarget?.gameId ?? activeGame)}
+        onShowRating={(rating, gameId) => handleShowRating(rating, gameId)}
       />
 
       <ProfileDialog
