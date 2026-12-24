@@ -6,7 +6,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { createCanvas, loadImage } from 'canvas';
+import { createCanvas, loadImage, registerFont } from 'canvas';
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
@@ -15,6 +15,25 @@ const ogDir = path.join(dist, 'og');
 const socialDir = path.join(dist, 'social');
 const W = 1200;
 const H = 630;
+const fontAssetsDir = path.join(root, 'og-assets', 'fonts');
+const fontOutputDir = path.join(root, 'node_modules', '.cache', 'og-fonts');
+
+function registerBengaliFont(file, weight) {
+  const source = path.join(fontAssetsDir, file + '.b64');
+  if (!fs.existsSync(source)) throw new Error('Missing bundled Bengali font: ' + source);
+  const fontBuffer = Buffer.from(fs.readFileSync(source, 'utf8').trim(), 'base64');
+  if (fontBuffer.length < 50000 || fontBuffer.subarray(0, 4).toString('hex') !== '00010000') {
+    throw new Error('Invalid Bengali TTF font payload: ' + file);
+  }
+  fs.mkdirSync(fontOutputDir, { recursive: true });
+  const fontPath = path.join(fontOutputDir, file);
+  fs.writeFileSync(fontPath, fontBuffer);
+  registerFont(fontPath, { family: 'Noto Sans Bengali', weight });
+  console.log('social-assets: registered Noto Sans Bengali ' + weight + ' (' + fontBuffer.length + ' bytes)');
+}
+
+registerBengaliFont('NotoSansBengali-Regular.ttf', 'normal');
+registerBengaliFont('NotoSansBengali-Bold.ttf', 'bold');
 
 function roundedRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
@@ -65,6 +84,23 @@ function text(ctx, value, x, y, size, color = '#ffffff', weight = 700, maxWidth)
   } else {
     ctx.fillText(value, x, y);
   }
+  const hasBengali = /[\\u0980-\\u09FF]/.test(value);
+  const family = hasBengali ? '"Noto Sans Bengali", sans-serif' : 'Arial, sans-serif';
+  const faceWeight = weight >= 600 ? 700 : 400;
+  let fittedSize = size;
+  ctx.font = faceWeight + ' ' + fittedSize + 'px ' + family;
+  // Never truncate Bangla by slicing code units: that can split a grapheme or
+  // conjunct. Reduce the font size instead, preserving the complete wording.
+  if (maxWidth) {
+    while (ctx.measureText(value).width > maxWidth && fittedSize > 10) {
+      fittedSize -= 1;
+      ctx.font = faceWeight + ' ' + fittedSize + 'px ' + family;
+    }
+  }
+  ctx.fillStyle = color;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(value, x, y);
 }
 
 function background(ctx, width, height) {
@@ -94,6 +130,7 @@ function background(ctx, width, height) {
 function header(ctx, width, y, compact = false) {
   fillRound(ctx, 54, y - 38, compact ? 270 : 310, 48, 22, '#0b704d', '#b8e36c');
   text(ctx, 'AGRI WISDOM  /  GAME HUB', 72, y - 7, compact ? 17 : 19, '#f8e18a', 800);
+  text(ctx, 'AGRI WISDOM  •  কৃষি গেম হাব', 72, y - 7, compact ? 17 : 19, '#f8e18a', 800, compact ? 240 : 280);
 }
 
 function card(ctx, item, x, y, w, h, mode = 'landscape') {
@@ -111,6 +148,20 @@ function card(ctx, item, x, y, w, h, mode = 'landscape') {
     coverImage(ctx, item.image, x + 10, y + 10, w - 20, Math.round(h * 0.58), 12);
     text(ctx, item.title, x + 18, y + h * 0.58 + 42, 23, '#ffffff', 800, w - 36);
     text(ctx, item.desc, x + 18, y + h * 0.58 + 74, 17, '#d5ead9', 500, w - 36);
+    text(ctx, item.label, x + 16, y + h * 0.53 + 24, 12, '#f3d36b', 800, w - 32);
+    text(ctx, item.title, x + 16, y + h * 0.53 + 48, 19, '#ffffff', 800, w - 32);
+    text(ctx, item.desc, x + 16, y + h * 0.53 + 74, 13, '#d5ead9', 500, w - 32);
+  } else if (mode === 'horizontal') {
+    coverImage(ctx, item.image, x + 10, y + 10, Math.round(w * 0.38), h - 20, 12);
+    const tx = x + w * 0.43;
+    text(ctx, item.label, tx, y + h * 0.29, 14, '#f3d36b', 800, w * 0.53);
+    text(ctx, item.title, tx, y + h * 0.53, 24, '#ffffff', 800, w * 0.53);
+    text(ctx, item.desc, tx, y + h * 0.76, 17, '#d5ead9', 500, w * 0.53);
+  } else {
+    coverImage(ctx, item.image, x + 10, y + 10, w - 20, Math.round(h * 0.58), 12);
+    text(ctx, item.label, x + 18, y + h * 0.58 + 24, 13, '#f3d36b', 800, w - 36);
+    text(ctx, item.title, x + 18, y + h * 0.58 + 51, 22, '#ffffff', 800, w - 36);
+    text(ctx, item.desc, x + 18, y + h * 0.58 + 82, 16, '#d5ead9', 500, w - 36);
   }
 }
 
@@ -121,6 +172,11 @@ function footer(ctx, width, y, size = 19) {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('PLAY FREE  •  BUILD FIELD SKILLS  •  NEW CHALLENGES AHEAD', width / 2, y - 12);
+  ctx.font = '700 ' + size + 'px "Noto Sans Bengali", sans-serif';
+  ctx.fillStyle = '#123c2a';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('বিনামূল্যে খেলুন  •  মাঠের দক্ষতা গড়ুন  •  নতুন চ্যালেঞ্জ', width / 2, y - 12);
 }
 
 function landscape(items, width, height) {
@@ -135,6 +191,11 @@ function landscape(items, width, height) {
   text(ctx, 'Spot the symptom. Identify the threat.', 62, 315, 22, '#e7f4e9', 600, 440);
   text(ctx, 'Make the right call.', 62, 348, 22, '#e7f4e9', 600);
   text(ctx, 'DIAGNOSE  •  DECIDE  •  EXPLORE  •  SIMULATE', 62, 405, 15, '#b8e36c', 800, 450);
+  text(ctx, 'কৃষি শিখুন', 58, 190, 61, '#ffffff', 900, 440);
+  text(ctx, 'খেলতে খেলতে!', 58, 260, 68, '#f6d66e', 900, 440);
+  text(ctx, 'রোগ চিনুন • পোকা শনাক্ত করুন', 62, 315, 22, '#e7f4e9', 600, 440);
+  text(ctx, 'সঠিক সিদ্ধান্ত নিন', 62, 348, 22, '#e7f4e9', 600);
+  text(ctx, 'পর্যবেক্ষণ  •  বিশ্লেষণ  •  আইপিএম  •  অনুশীলন', 62, 405, 15, '#b8e36c', 800, 450);
   card(ctx, items[0], 530, 78, 300, 222, 'landscape');
   card(ctx, items[1], 850, 78, 300, 222, 'landscape');
   card(ctx, items[2], 530, 316, 300, 222, 'landscape');
@@ -153,6 +214,9 @@ function square(items) {
   text(ctx, 'CAN YOU READ', 54, 190, 70, '#ffffff', 900);
   text(ctx, 'THE FIELD?', 54, 275, 78, '#f6d66e', 900);
   text(ctx, 'Spot symptoms • Identify threats • Make better decisions', 58, 330, 22, '#e7f4e9', 600, 950);
+  text(ctx, 'কৃষি শিখুন', 54, 190, 70, '#ffffff', 900, 950);
+  text(ctx, 'খেলতে খেলতে!', 54, 275, 78, '#f6d66e', 900, 950);
+  text(ctx, 'রোগ চিনুন • পোকা শনাক্ত করুন • সঠিক সিদ্ধান্ত নিন', 58, 330, 22, '#e7f4e9', 600, 950);
   const cw = 470, ch = 285;
   card(ctx, items[0], 54, 390, cw, ch, 'square');
   card(ctx, items[1], 556, 390, cw, ch, 'square');
@@ -172,6 +236,11 @@ function portrait(items, width, height, story = false) {
   text(ctx, 'Spot the symptom.', 62, 365, 29, '#e7f4e9', 600);
   text(ctx, 'Identify the threat. Make the right call.', 62, 408, 25, '#e7f4e9', 600, width - 120);
   const list = story ? items.concat(items.slice(4, 6)) : items.slice(0, 4);
+  text(ctx, 'কৃষি শিখুন', 56, 210, 78, '#ffffff', 900, width - 112);
+  text(ctx, 'খেলতে খেলতে!', 56, 305, 88, '#f6d66e', 900, width - 112);
+  text(ctx, 'রোগ চিনুন • পোকা শনাক্ত করুন', 62, 365, 29, '#e7f4e9', 600, width - 124);
+  text(ctx, 'মাঠের আলামত বুঝুন, সঠিক সিদ্ধান্ত নিন', 62, 408, 25, '#e7f4e9', 600, width - 120);
+  const list = story ? items : items.slice(0, 4);
   const top = story ? 500 : 480;
   const gap = story ? 20 : 24;
   const cardH = story ? 190 : 365;
@@ -214,6 +283,12 @@ const specs = [
   ['og-smart-farmer-v7.jpg', 'FARM SIMULATION', 'Make field decisions', 'Manage crop, pest and seasonal risks.'],
   ['og-field-snake-3d-v7.jpg', '3D FIELD PLAY', 'Explore a 3D paddy', 'Collect healthy inputs and avoid disease sources.'],
   ['og-broken-parts-3d-v7.jpg', 'FARM TOOLS', 'Match machine parts', 'Build machinery recognition and spatial skills.'],
+  ['og-dhaner-daktar-v7.jpg', 'রোগ নির্ণয়', 'ধানের ডাক্তার', 'আলামত দেখে কারণ বুঝুন'],
+  ['og-rice-scout-v7.jpg', 'রোগ ও পোকা', 'মাঠ গোয়েন্দা', 'ক্ষেতে সমস্যা শনাক্ত করুন'],
+  ['og-disease-triangle-v7.jpg', 'আইপিএম সিদ্ধান্ত', 'রোগের ত্রিভুজ', 'প্রতিরোধের সম্পর্ক বুঝুন'],
+  ['og-smart-farmer-v7.jpg', 'খামার ব্যবস্থাপনা', 'স্মার্ট কৃষক', 'সঠিক কৃষি সিদ্ধান্ত নিন'],
+  ['og-field-snake-3d-v7.jpg', '৩ডি মাঠ খেলা', 'ফিল্ড স্নেক', 'সুস্থ উপাদান সংগ্রহ করুন'],
+  ['og-broken-parts-3d-v7.jpg', 'কৃষি যন্ত্রপাতি', 'যন্ত্রাংশ মেলান', 'যন্ত্রের অংশ চিনে নিন'],
 ];
 const items = [];
 for (const spec of specs) {
@@ -222,6 +297,7 @@ for (const spec of specs) {
   items.push({ image: await loadImage(file), label: spec[1], title: spec[2], desc: spec[3] });
 }
 await save(landscape(items, 1200, 630), path.join(ogDir, 'og-hub-v8.jpg'), 0.9);
+await save(landscape(items, 1200, 630), path.join(ogDir, 'og-hub-v9.jpg'), 0.9);
 await save(landscape(items, 1280, 720), path.join(socialDir, 'agri-wisdom-landscape-1280x720.jpg'));
 await save(square(items), path.join(socialDir, 'agri-wisdom-square-1080x1080.jpg'));
 await save(portrait(items, 1080, 1350, false), path.join(socialDir, 'agri-wisdom-portrait-1080x1350.jpg'));
