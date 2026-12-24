@@ -2225,40 +2225,9 @@ export default function App() {
                 </span>
               </button>
             ))}
-            {activeGame === 'diagnosis' && gameState.phase !== 'intro' && (
-              <div className="ml-auto inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-lg border border-yellow-400/20 bg-yellow-400/10 px-3 text-xs font-bold text-yellow-200 lg:ml-0">
-                <Trophy className="h-4 w-4" />
-                <span>{gameState.score}</span>
-                <span className="text-yellow-100/65">পয়েন্ট</span>
-              </div>
-            )}
           </nav>
         </div>
 
-        {activeGame === 'diagnosis' && gameState.phase !== 'intro' && (
-          <div className="border-t border-white/[0.07] bg-black/10">
-            <div className="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2 text-[11px] sm:justify-center sm:gap-4 sm:px-5 sm:text-xs">
-              {['observe', 'diagnose', 'measure', 'think', 'act'].map((phase, i) => {
-                const phases = ['observe', 'diagnose', 'measure', 'think', 'act'];
-                // 'review' belongs to the observation step and 'summary' to the last step —
-                // mapping them keeps the indicator from resetting to index -1.
-                const indicatorPhase = gameState.phase === 'review' ? 'observe' : gameState.phase === 'summary' ? 'act' : gameState.phase;
-                const currentIndex = phases.indexOf(indicatorPhase);
-                const isPast = i < currentIndex;
-                const isCurrent = indicatorPhase === phase;
-                return (
-                  <div key={phase} className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap ${isCurrent ? 'font-bold text-yellow-300' : isPast ? 'text-emerald-300' : 'text-white/40'}`}>
-                    <span className={`flex h-5 w-5 items-center justify-center rounded-full border text-[10px] ${isCurrent ? 'border-yellow-300 bg-yellow-300/15' : isPast ? 'border-emerald-300 bg-emerald-300/15' : 'border-white/20'}`}>
-                      {isPast ? <CheckCircle className="h-3 w-3" /> : i + 1}
-                    </span>
-                    <span className="capitalize">{phase}</span>
-                    {i < 4 && <span className={`ml-1 h-px w-3 sm:w-7 ${isPast ? 'bg-emerald-300/70' : 'bg-white/15'}`} />}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
           </motion.header>
         )}
       </AnimatePresence>
