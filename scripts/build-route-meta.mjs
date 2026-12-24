@@ -7,7 +7,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const SITE = process.env.OG_SITE_URL || 'https://diagnosis-game.vercel.app';
-const HUB_OG_VERSION = 'v8';
 const HUB_OG_VERSION = 'v9';
 const ROUTE_OG_VERSION = 'v7';
 const dist = path.resolve(process.cwd(), 'dist');
@@ -21,10 +20,6 @@ const base = fs.readFileSync(indexHtmlPath, 'utf8');
 
 const HUB = {
   dir: 'games',
-  title: 'Can You Read the Field? | Agri Wisdom Game Hub',
-  description: 'Play free interactive agriculture games. Spot crop symptoms, identify pests and diseases, practise IPM and sharpen field decisions. Bangla and English learning, mobile friendly, with new challenges added over time.',
-  image: SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg',
-  alt: 'Agri Wisdom game hub: crop diagnosis, pest and disease identification, IPM decisions, farm simulations and 3D field activities.',
   title: 'কৃষি জ্ঞান, এবার খেলতে খেলতে! | Agri Wisdom গেম হাব',
   description: 'বিনামূল্যে কৃষি বিষয়ক গেম খেলুন। ফসলের রোগ ও পোকা চিনুন, মাঠ পর্যবেক্ষণ করুন এবং সমন্বিত বালাই ব্যবস্থাপনার সিদ্ধান্ত অনুশীলন করুন। মোবাইল ও কম্পিউটারে বাংলা-ইংরেজি শেখার অভিজ্ঞতা।',
   image: SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg',
@@ -92,13 +87,6 @@ function replaceExact(html, find, replacement, label) {
 
 function buildRoute(cfg) {
   let html = base;
-  html = replaceExact(html, '<title>Can You Read the Field? | Agri Wisdom Game Hub</title>', '<title>' + cfg.title + '</title>', 'title');
-  html = replaceExact(html,
-    'name="description" content="Play free interactive agriculture games. Spot crop symptoms, identify pests and diseases, practise IPM and sharpen field decisions. Bangla and English learning, mobile friendly, with new challenges added over time."',
-    'name="description" content="' + cfg.description + '"', 'meta description');
-  html = replaceExact(html, 'content="Can You Read the Field? | Agri Wisdom Game Hub"', 'content="' + cfg.title + '"', 'social title');
-  html = replaceExact(html,
-    'content="Play free interactive agriculture games. Spot crop symptoms, identify pests and diseases, practise IPM and sharpen field decisions. Bangla and English learning, mobile friendly, with new challenges added over time."',
   html = replaceExact(html, '<title>কৃষি জ্ঞান, এবার খেলতে খেলতে! | Agri Wisdom গেম হাব</title>', '<title>' + cfg.title + '</title>', 'title');
   html = replaceExact(html,
     'name="description" content="বিনামূল্যে কৃষি বিষয়ক গেম খেলুন। ফসলের রোগ ও পোকা চিনুন, মাঠ পর্যবেক্ষণ করুন এবং সমন্বিত বালাই ব্যবস্থাপনার সিদ্ধান্ত অনুশীলন করুন। মোবাইল ও কম্পিউটারে বাংলা-ইংরেজি শেখার অভিজ্ঞতা।"',
@@ -111,10 +99,6 @@ function buildRoute(cfg) {
   html = replaceExact(html, '"url": "' + SITE + '/"', '"url": "' + cfg.url + '"', 'structured-data url');
   html = replaceExact(html, '"image": "' + SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg"', '"image": "' + cfg.image + '"', 'structured-data image');
   html = replaceExact(html,
-    '"description": "Free interactive agriculture games for crop diagnosis, pest and disease identification, integrated pest management, farm decision-making and 3D field simulations. New challenges are added over time."',
-    '"description": "' + cfg.description + '"', 'structured-data description');
-  html = replaceExact(html,
-    'content="Agri Wisdom game hub: crop diagnosis, pest and disease identification, IPM decisions, farm simulations and 3D field activities."',
     '"description": "বিনামূল্যে কৃষি বিষয়ক গেম খেলুন। ফসলের রোগ ও পোকা চিনুন, মাঠ পর্যবেক্ষণ করুন এবং সমন্বিত বালাই ব্যবস্থাপনার সিদ্ধান্ত অনুশীলন করুন। মোবাইল ও কম্পিউটারে বাংলা-ইংরেজি শেখার অভিজ্ঞতা।"',
     '"description": "' + cfg.description + '"', 'structured-data description');
   html = replaceExact(html,
