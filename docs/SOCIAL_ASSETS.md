@@ -6,7 +6,7 @@ Generated under `dist/`:
 
 | File | Dimensions | Suggested use |
 |---|---:|---|
-| `og/og-hub-v8.jpg` | 1200 × 630 | Website Open Graph, Facebook, LinkedIn, WhatsApp, Discord |
+| `og/og-hub-v9.jpg` | 1200 × 630 | Website Open Graph, Facebook, LinkedIn, WhatsApp, Discord |
 | `social/agri-wisdom-landscape-1280x720.jpg` | 1280 × 720 | X/Twitter, YouTube thumbnail and landscape posts |
 | `social/agri-wisdom-square-1080x1080.jpg` | 1080 × 1080 | Instagram/Facebook square posts |
 | `social/agri-wisdom-portrait-1080x1350.jpg` | 1080 × 1350 | Instagram portrait feed posts |

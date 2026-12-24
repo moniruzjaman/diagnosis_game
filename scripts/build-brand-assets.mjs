@@ -72,7 +72,7 @@ function coverImage(ctx, image, x, y, w, h, radius = 12) {
 }
 
 function text(ctx, value, x, y, size, color = '#ffffff', weight = 700, maxWidth) {
-  const hasBengali = /[\\u0980-\\u09FF]/.test(value);
+  const hasBengali = /[\u0980-\u09FF]/.test(value);
   const family = hasBengali ? '"Noto Sans Bengali", sans-serif' : 'Arial, sans-serif';
   const faceWeight = weight >= 600 ? 700 : 400;
   let fittedSize = size;
