@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 /**
  * Generate route-specific social metadata for the hub and game deep links.
- * The hub remains open-ended; only routes with dedicated artwork are listed.
+ * Every share preview deliberately uses the same Bangla-first hub artwork so
+ * previews remain consistent regardless of the player's in-app language.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 const SITE = process.env.OG_SITE_URL || 'https://diagnosis-game.vercel.app';
 const HUB_OG_VERSION = 'v9';
-const ROUTE_OG_VERSION = 'v7';
 const dist = path.resolve(process.cwd(), 'dist');
 const indexHtmlPath = path.join(dist, 'index.html');
 
@@ -32,7 +32,7 @@ const ROUTES = [
     dir: 'games/dhaner-daktar',
     title: 'ধানের ডাক্তার সিমুলেশন | Agri Wisdom গেম হাব',
     description: 'ধানের রোগ নির্ণয়ের সম্পূর্ণ যাত্রা — মাঠ পর্যবেক্ষণ থেকে IPM সিদ্ধান্ত পর্যন্ত। CABI ৫-ধাপ প্রোটোকলের অনুশীলন।',
-    image: SITE + '/og/og-dhaner-daktar-' + ROUTE_OG_VERSION + '.jpg',
+    image: SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg',
     alt: 'ধানের ডাক্তার সিমুলেশন — পর্যবেক্ষণ, নির্ণয়, পরিমাপ, বিশ্লেষণ ও সিদ্ধান্তের অনুশীলন।',
     url: SITE + '/games/dhaner-daktar',
   },
@@ -40,7 +40,7 @@ const ROUTES = [
     dir: 'games/smart-farmer',
     title: 'স্মার্ট কৃষক ৩.০ | Agri Wisdom গেম হাব',
     description: 'ফসল, বালাই ও ঝুঁকি ব্যবস্থাপনার বাস্তব দৃশ্যকল্পে সিদ্ধান্ত নিন এবং তার ফলাফল অনুশীলন করুন।',
-    image: SITE + '/og/og-smart-farmer-' + ROUTE_OG_VERSION + '.jpg',
+    image: SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg',
     alt: 'স্মার্ট কৃষক ৩.০ — ফসল ও খামার ব্যবস্থাপনার সিদ্ধান্তভিত্তিক সিমুলেশন।',
     url: SITE + '/games/smart-farmer',
   },
@@ -48,7 +48,7 @@ const ROUTES = [
     dir: 'games/rice-diagnosis',
     title: 'ধানের মাঠ গোয়েন্দা | Agri Wisdom গেম হাব',
     description: 'ধানের রোগ ও পোকার দৃশ্যমান আলামত দেখুন, পড়ুন ও শুনুন — পর্যবেক্ষণভিত্তিক সিদ্ধান্ত নেওয়ার অনুশীলন।',
-    image: SITE + '/og/og-rice-scout-' + ROUTE_OG_VERSION + '.jpg',
+    image: SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg',
     alt: 'ধানের মাঠ গোয়েন্দা — আলামত দেখে রোগ ও পোকা শনাক্তকরণ।',
     url: SITE + '/games/rice-diagnosis',
   },
@@ -56,7 +56,7 @@ const ROUTES = [
     dir: 'games/field-snake-3d',
     title: 'ফিল্ড স্নেক ৩ডি | Agri Wisdom গেম হাব',
     description: 'ধানক্ষেতের ৩ডি গ্রিডে স্বাস্থ্যকর উপাদান ও সেচ সংগ্রহ করুন, রোগের উৎস এড়িয়ে চলুন।',
-    image: SITE + '/og/og-field-snake-3d-' + ROUTE_OG_VERSION + '.jpg',
+    image: SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg',
     alt: 'ফিল্ড স্নেক ৩ডি — স্বাস্থ্যকর উপাদান সংগ্রহ ও রোগের উৎস এড়ানোর অনুশীলন।',
     url: SITE + '/games/field-snake-3d',
   },
@@ -64,7 +64,7 @@ const ROUTES = [
     dir: 'games/disease-triangle',
     title: 'রোগের ত্রিভুজ ৩ডি | Agri Wisdom গেম হাব',
     description: 'হোস্ট, প্যাথোজেন ও পরিবেশের সম্পর্ক বুঝুন — কোন দিক ভাঙলে রোগ প্রতিরোধ করা যায় তা অনুশীলন করুন।',
-    image: SITE + '/og/og-disease-triangle-' + ROUTE_OG_VERSION + '.jpg',
+    image: SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg',
     alt: 'রোগের ত্রিভুজ ৩ডি — হোস্ট, প্যাথোজেন ও পরিবেশের সম্পর্ক।',
     url: SITE + '/games/disease-triangle',
   },
@@ -72,7 +72,7 @@ const ROUTES = [
     dir: 'games/broken-parts-3d',
     title: 'ভাঙা অংশ মেলান ৩ডি | Agri Wisdom গেম হাব',
     description: 'ভাসমান যন্ত্রাংশকে সঠিক আকৃতির সঙ্গে মিলিয়ে কৃষি যন্ত্রপাতি চেনার ৩ডি অনুশীলন।',
-    image: SITE + '/og/og-broken-parts-3d-' + ROUTE_OG_VERSION + '.jpg',
+    image: SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg',
     alt: 'ভাঙা অংশ মেলান ৩ডি — কৃষি যন্ত্রপাতির অংশ শনাক্ত ও মিলানোর খেলা।',
     url: SITE + '/games/broken-parts-3d',
   },
@@ -111,8 +111,20 @@ function buildRoute(cfg) {
 
   const outDir = path.join(dist, cfg.dir);
   fs.mkdirSync(outDir, { recursive: true });
+  // Social crawlers read the server-rendered HTML, not the hydrated React app.
+  // Guard the exact Bangla image on both Open Graph and Twitter card metadata.
+  const expectedImage = 'content="' + HUB.image + '"';
+  for (const marker of [
+    '<meta property="og:image" ' + expectedImage,
+    '<meta name="twitter:image" ' + expectedImage,
+    '<meta property="og:locale" content="bn_BD" />',
+  ]) {
+    if (!html.includes(marker)) {
+      throw new Error('build-route-meta: Bangla social metadata validation failed for ' + cfg.dir + ': ' + marker);
+    }
+  }
   fs.writeFileSync(path.join(outDir, 'index.html'), html);
-  console.log('build-route-meta: wrote ' + path.relative(process.cwd(), path.join(outDir, 'index.html')));
+  console.log('build-route-meta: wrote ' + path.relative(process.cwd(), path.join(outDir, 'index.html')) + ' with Bangla OG image.');
 }
 
 for (const cfg of [HUB, ...ROUTES]) buildRoute(cfg);
