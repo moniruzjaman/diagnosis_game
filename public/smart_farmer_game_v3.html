@@ -19,12 +19,14 @@
             --water: #1a6b9a;
         }
         * { box-sizing: border-box; }
+        html, body { width:100%; min-height:100%; margin:0; }
         body {
             font-family: 'Hind Siliguri', sans-serif;
             background: #f0fdf4;
             overflow-x: hidden;
-            min-height: 100vh;
+            min-height: 100dvh;
         }
+        @supports (height:100svh) { body { min-height:100svh; } }
         h1, h2, h3, .display-font { font-family: 'Tiro Bangla', serif; }
 
         /* ─── Scrollbar ─── */
@@ -298,7 +300,7 @@
 </div>
 
 <!-- ═══ MAIN APP ═══ -->
-<div id="app" class="relative z-10 container mx-auto px-4 py-4 max-w-5xl min-h-screen flex flex-col gap-4">
+<div id="app" class="relative z-10 w-full max-w-none mx-auto px-3 py-3 sm:px-4 sm:py-4 min-h-screen flex flex-col gap-3 sm:gap-4">
 
     <!-- HEADER -->
     <header class="glass rounded-2xl px-5 py-3 flex flex-col md:flex-row justify-between items-center gap-3">
