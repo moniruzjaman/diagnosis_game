@@ -37,6 +37,10 @@ const readRestorableView = (): 'home' | ArcadeGameId => {
 export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }: ArcadeProps) {
   // Restore the game that was open before a recovery reload, if any.
   const [view, setView] = useState<'home' | ArcadeGameId>(readRestorableView);
+  useEffect(() => {
+    document.body.classList.toggle('arcade-game-active', view !== 'home');
+    return () => document.body.classList.remove('arcade-game-active');
+  }, [view]);
   const { state, recordGameResult } = useArcade();
   // Remount counter for the lazy games. React lazy caches a rejected dynamic
   // import on the lazy object forever, so after a failed load (flaky network,
@@ -162,8 +166,8 @@ function Shell({ onBack, title, activeGame, onNavigate, children }: {
 }) {
   return (
     <AnimatePresence>
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="mx-auto max-w-5xl">
-        <div className="mb-3 rounded-2xl border border-yellow-400/20 bg-green-950/80 p-2 sm:p-3">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[70] h-[100dvh] w-screen max-w-none overflow-y-auto overscroll-contain bg-green-950 px-3 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] sm:px-5">
+        <div className="sticky top-0 z-20 mx-auto mb-3 w-full max-w-7xl rounded-2xl border border-yellow-400/20 bg-green-950/95 p-2 shadow-xl backdrop-blur sm:p-3">
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={onBack} className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-yellow-500/30 bg-green-800 px-3 py-2 text-sm font-bold text-yellow-300 transition hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label="মিনি-গেম হোমে ফিরুন">
               <span aria-hidden="true">←</span><span>হোম</span>

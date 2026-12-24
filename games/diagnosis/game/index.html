@@ -7,7 +7,7 @@
 <title>ধানের মাঠ গোয়েন্দা | KrishiAI</title>
 <style>
 :root{color-scheme:light;--ink:#17372b;--muted:#526b5d;--green:#087044;--pale:#eef7ef;--line:#c8dfcc;--gold:#f5c94c;font-family:system-ui,-apple-system,"Noto Sans Bengali","Noto Sans",sans-serif}
-*{box-sizing:border-box}body{margin:0;background:#f2f7f1;color:var(--ink);line-height:1.55}main{width:min(100% - 22px,1100px);margin:18px auto 40px}
+*{box-sizing:border-box}html,body{width:100%;min-height:100%;margin:0}body{background:#f2f7f1;color:var(--ink);line-height:1.55;overflow-x:hidden}main{width:100%;max-width:none;margin:0 auto;padding:58px 12px 18px;min-height:100dvh}
 header,.panel,.card,.report{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 26px #17452a0d}
 header{padding:20px 22px;background:linear-gradient(120deg,#073d2b,#0b7146);color:white}h1{margin:0;color:#fff3b8;font-size:clamp(1.5rem,4vw,2.2rem)}header p{margin:7px 0 0;color:#e0f2e5}
 .hud{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chip{border:1px solid #ffffff70;border-radius:99px;padding:5px 11px;font-size:.9rem}
@@ -25,8 +25,8 @@ header{padding:20px 22px;background:linear-gradient(120deg,#073d2b,#0b7146);colo
 .report{padding:15px;margin:12px 0}.report h3{margin:0 0 5px}.result{padding:9px 0;border-bottom:1px solid #e1eee3}.good{color:#087044;font-weight:800}.wrong{color:#a34422;font-weight:800}
 .small{font-size:.85rem}.actions{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
 footer{text-align:center;color:#60776a;font-size:.83rem;padding:20px}
-@media(max-width:760px){main{width:calc(100% - 12px);margin:7px auto 25px}.layout{grid-template-columns:1fr}.panel{padding:14px}.symptoms{grid-template-columns:1fr 1fr}.symptom svg{height:125px}}
-@media(max-width:390px){.symptoms,.casegrid,.modegrid{grid-template-columns:1fr}.symptom svg{height:150px}}
+@media(max-width:760px){main{padding:58px 8px 14px}.layout{grid-template-columns:minmax(0,1fr)}.panel{padding:14px}.symptoms{grid-template-columns:repeat(2,minmax(0,1fr))}.symptom svg{height:125px}}
+@media(max-width:390px){.symptoms,.casegrid,.modegrid{grid-template-columns:1fr}.symptom svg{height:150px}.layout{gap:10px}.panel{padding:11px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 @media print{body{background:white}header{background:white;color:#17372b;border:1px solid #aaa}h1{color:#17372b}.toolbar,button,footer{display:none!important}.layout{display:block}.panel,.card,.report{box-shadow:none;break-inside:avoid}}
 .evidence-card{margin-top:12px;padding:13px;border:1px solid #b9d6c0;border-radius:14px;background:#fff}.evidence-card h4{margin:0 0 7px;color:#075d38}.evidence-grid{display:grid;grid-template-columns:minmax(120px,.7fr) minmax(0,1.3fr);gap:12px;align-items:center}.evidence-map{width:100%;max-height:175px;background:#f0f7ed;border-radius:10px}.evidence-list{margin:5px 0 10px;padding-left:20px;font-size:.86rem}.evidence-list li{margin:4px 0}.evidence-status{display:inline-block;border-radius:99px;background:#fff2cc;color:#6b4b00;padding:4px 9px;font-size:.75rem;font-weight:800}.evidence-sources{display:flex;flex-wrap:wrap;gap:8px;font-size:.8rem}.evidence-sources a{color:#075d38;text-decoration:underline}.evidence-note{font-size:.78rem;color:#5c6e60;margin:8px 0 0}@media(max-width:520px){.evidence-grid{grid-template-columns:1fr}.evidence-map{max-height:150px}}</style>

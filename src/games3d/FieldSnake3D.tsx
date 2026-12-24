@@ -499,7 +499,7 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
   );
 
   return (
-    <div className={`relative mx-auto ${phase === 'playing' ? 'h-[100dvh]' : 'h-[calc(100svh-17rem)] min-h-[24rem] max-h-[52rem]'} w-full max-w-full overflow-hidden bg-[#0b3524]`} role="application" aria-label={t('ফিল্ড স্নেক ৩ডি', 'Field Snake 3D')}>
+    <div className={`relative mx-auto h-[100dvh] w-full max-w-full overflow-hidden bg-[#0b3524]`} role="application" aria-label={t('ফিল্ড স্নেক ৩ডি', 'Field Snake 3D')}>
       <button type="button" onClick={onBack} aria-label={t('সব গেমে ফিরে যান', 'Back to all games')} title={t('সব গেমে ফিরে যান', 'Back to all games')} className="absolute left-3 top-3 z-40 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-yellow-300/30 bg-green-950/90 text-yellow-200 shadow-xl backdrop-blur transition hover:bg-green-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"><ArrowLeft className="h-5 w-5" /></button>
       <canvas
         ref={canvasRef}
