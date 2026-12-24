@@ -28,6 +28,8 @@ import { speakDevice, stopDeviceSpeech } from './speech';
 import { WebMcpBridge } from './webmcp';
 import { type AppCopy, type AppLanguage, getCopy, loadLanguage, saveLanguage } from './i18n';
 import Arcade from './arcade/Arcade';
+import CommunityReviews from './CommunityReviews';
+import { submitCommunityReview } from './game-reviews';
 import { useArcade } from './arcade/store';
 import { GameErrorBoundary } from './game-error-boundary';
 import { initializeGameSync, queueAchievement, queueJourneyProgress, queueGameRating } from './game-sync';
@@ -816,6 +818,7 @@ interface RatingData {
   wouldRecommend: boolean | null;
   wantsNewGame: boolean;
   newGameSuggestions: string;
+  publishConsent: boolean;
 }
 
 const RatingModal = ({ 
@@ -824,6 +827,7 @@ const RatingModal = ({
   score,
   scoreUnit,
   gameTitle,
+  gameId,
   onShowRating
 }: { 
   isOpen: boolean; 
@@ -831,7 +835,8 @@ const RatingModal = ({
   score: number;
   scoreUnit: string;
   gameTitle: string;
-  onShowRating: (rating: RatingData) => void;
+  gameId: string;
+  onShowRating: (rating: RatingData) => Promise<void>;
 }) => {
   const [rating, setRating] = useState<RatingData>({
     overall: 0,
@@ -841,9 +846,12 @@ const RatingModal = ({
     feedback: '',
     wouldRecommend: null,
     wantsNewGame: false,
-    newGameSuggestions: ''
+    newGameSuggestions: '',
+    publishConsent: false
   });
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   // Hover is tracked per row: a single shared value used to light up stars
   // in every category at once, which made the preview misleading.
   const [hoveredRow, setHoveredRow] = useState<string | null>(null);
@@ -866,10 +874,18 @@ const RatingModal = ({
     { emoji: '😕', label: 'মন্দ' },
   ];
 
-  const handleSubmit = () => {
-    if (rating.overall === 0) return;
-    setSubmitted(true);
-    onShowRating(rating);
+  const handleSubmit = async () => {
+    if (rating.overall === 0 || saving) return;
+    setSaving(true);
+    setSubmitError(null);
+    try {
+      await onShowRating(rating);
+      setSubmitted(true);
+    } catch (error) {
+      setSubmitError(error instanceof Error ? error.message : 'Could not save feedback. Please try again.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const renderStars = (category: keyof RatingData, label: string) => (
@@ -978,6 +994,10 @@ const RatingModal = ({
                       placeholder="গেম সম্পর্কে আপনার মতামত লিখুন..."
                     />
                   </label>
+                  <label className="mt-3 flex items-start gap-2 text-xs leading-5 text-white/65">
+                    <input type="checkbox" checked={rating.publishConsent} onChange={(e) => setRating(prev => ({ ...prev, publishConsent: e.target.checked }))} className="mt-1 h-4 w-4 accent-yellow-400" />
+                    <span>আমি সম্মতি দিচ্ছি—এই মন্তব্যটি নাম-পরিচয় ছাড়া প্রকাশের জন্য পর্যালোচনা করা যেতে পারে। অনুমোদন ছাড়া এটি প্রকাশ হবে না।</span>
+                  </label>
                 </div>
 
                 {/* New Game Suggestions */}
@@ -1022,9 +1042,10 @@ const RatingModal = ({
                   </button>
                 </div>
 
+                {submitError && <p role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">{submitError}</p>}
                 <button
                   onClick={handleSubmit}
-                  disabled={rating.overall === 0}
+                  disabled={rating.overall === 0 || saving}
                   className={`sticky bottom-0 z-10 w-full rounded-2xl border-t border-yellow-400/20 bg-green-950/95 py-4 font-black text-lg flex items-center justify-center gap-2 shadow-[0_-12px_24px_rgba(2,44,34,0.55)] transition-all ${
                     rating.overall > 0 
                       ? 'bg-yellow-500 text-green-950 hover:bg-yellow-400' 
@@ -1032,7 +1053,7 @@ const RatingModal = ({
                   }`}
                 >
                   <Send className="w-5 h-5" />
-                  রেটিং জমা দিন
+                  {saving ? 'জমা হচ্ছে…' : 'রেটিং জমা দিন'}
                 </button>
               </div>
             </>
@@ -1547,6 +1568,8 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
 
       <Arcade soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={onUnlockAchievement} />
 
+      <CommunityReviews language={language} />
+
       <Games3DSection onLaunch={onLaunch} journey={journey} language={language} soundEnabled={soundEnabled} />
 
       <BrowserLearningTools language={language} />
@@ -1632,7 +1655,7 @@ export default function App() {
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [userRating, setUserRating] = useState<RatingData | null>(null);
   // Which game the rating modal was opened for (score display + context).
-  const [ratingTarget, setRatingTarget] = useState<{ score: number; scoreUnit: string; gameTitle: string } | null>(null);
+  const [ratingTarget, setRatingTarget] = useState<{ score: number; scoreUnit: string; gameTitle: string; gameId: string } | null>(null);
   const [journey, setJourney] = useState<JourneyState>(loadJourney);
   const [journeyToast, setJourneyToast] = useState<{ stageId: JourneyGameId; score: number; next: JourneyStageDef | null } | null>(null);
   const journeyRef = useRef<JourneyState>(journey);
@@ -1917,19 +1940,27 @@ export default function App() {
     if (target) navigateToGame(target);
   }, [navigateToGame]);
 
-  const openRatingModal = useCallback((score: number, gameTitle: string, scoreUnit = '/100') => {
-    setRatingTarget({ score, scoreUnit, gameTitle });
+  const openRatingModal = useCallback((score: number, gameTitle: string, scoreUnit = '/100', gameId = activeGame) => {
+    setRatingTarget({ score, scoreUnit, gameTitle, gameId });
     setShowRatingModal(true);
-  }, []);
+  }, [activeGame]);
 
-  const handleShowRating = useCallback((rating: RatingData) => {
+  const handleShowRating = useCallback(async (rating: RatingData, gameId: string) => {
     setUserRating(rating);
-    // Persist every rated category to the anonymous game-sync service.
-    // The backend upserts on session+category, so re-ratings just update.
+    // Keep the existing anonymous category aggregates unchanged.
     (['overall', 'usability', 'learning_value', 'performance'] as const).forEach((category) => {
       const value = rating[category];
       if (Number.isInteger(value) && value >= 1 && value <= 5) queueGameRating(value, category);
     });
+    // Written feedback is stored separately and remains private until explicitly
+    // consented to and manually approved by a moderator.
+    if (rating.feedback.trim() || rating.newGameSuggestions.trim() || rating.wouldRecommend !== null) {
+      await submitCommunityReview({
+        gameId, rating: rating.overall, comment: rating.feedback,
+        wouldRecommend: rating.wouldRecommend, gameSuggestion: rating.newGameSuggestions,
+        publishConsent: rating.publishConsent,
+      });
+    }
   }, []);
 
   const unlockAchievement = (id: string) => {
@@ -2014,7 +2045,8 @@ export default function App() {
         score={ratingTarget?.score ?? gameState.score}
         scoreUnit={ratingTarget?.scoreUnit ?? '/100'}
         gameTitle={ratingTarget?.gameTitle ?? copy.diagnosis}
-        onShowRating={handleShowRating}
+        gameId={ratingTarget?.gameId ?? activeGame}
+        onShowRating={(rating) => handleShowRating(rating, ratingTarget?.gameId ?? activeGame)}
       />
 
       <ProfileDialog
