@@ -192,4 +192,5 @@ html:has(body.game-route-active), body.game-route-active { width:100%; height:10
 body.game-route-active #root { width:100%; height:100dvh; min-height:100dvh; overflow:hidden; }
 body.game-route-active .floating-chrome { display:none !important; }
 body.game-route-active #main-content { touch-action:pan-y; }
-@supports (height:100svh) { body.game-route-active #root { height:100svh; min-height:100svh; } }
+
+body.arcade-game-active { overflow:hidden; overscroll-behavior:none; }
