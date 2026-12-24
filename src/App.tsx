@@ -2252,6 +2252,17 @@ export default function App() {
           </GameErrorBoundary>
         </div>
         <div className={activeGame === 'hub' ? '' : 'hidden'}>
+          <section className="mb-5 overflow-hidden rounded-2xl border border-emerald-300/20 bg-green-900/40 shadow-xl" aria-label="Agri Wisdom Game Hub preview">
+            <img
+              src={withAppBase('/og/og-hub-v9.jpg')}
+              alt="Agri Wisdom কৃষি গেম হাব — কৃষি শিখুন খেলতে খেলতে; রোগ নির্ণয়, পোকা শনাক্তকরণ, আইপিএম, খামার ব্যবস্থাপনা ও ৩ডি কৃষি খেলা"
+              width={1200}
+              height={630}
+              loading="eager"
+              fetchPriority="high"
+              className="block h-auto max-h-[360px] w-full object-cover object-center"
+            />
+          </section>
           <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} />
         </div>
         <div className={activeGame === 'diagnosis' ? '' : 'hidden'}>
