@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { LazyMotion } from 'motion/react';
 import { createRoot } from 'react-dom/client';
 import { SpeedInsights } from '@vercel/speed-insights/react';
+import { Analytics } from '@vercel/analytics/react';
 import App from './App';
 import { GuideShell } from './user-guide';
 import { GameErrorBoundary } from './game-error-boundary';
@@ -67,6 +68,7 @@ createRoot(document.getElementById('root')!).render(
       </LazyMotion>
     </GameErrorBoundary>
     <SpeedInsights />
+    <Analytics />
   </StrictMode>,
 );
 
