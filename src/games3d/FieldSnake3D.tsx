@@ -14,9 +14,10 @@ import * as THREE from 'three';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-m';
 import { ArrowLeft, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Pause, Play, RotateCcw, Share2, Star, Trophy } from 'lucide-react';
+import confetti from 'canvas-confetti';
 import { playSound } from '../sound';
 import { useArcade, type ArcadeGameId } from '../arcade/store';
-import { addFieldLights, createGameRenderer, disposeTree, newDragState, dragUpdate, toBn } from './three-utils';
+import { addFieldLights, createGameRenderer, disposeTree, newDragState, dragUpdate, toBn, spawnBurst, type Burst } from './three-utils';
 import type { AppLanguage } from '../i18n';
 import { speakDevice } from '../speech';
 
@@ -81,6 +82,12 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
   const camTargetRef = useRef(new THREE.Vector3(0, 0, 0));
   const dragRef = useRef(newDragState());
   const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  // Lightweight feedback effects, owned by this scene and disposed as they expire.
+  const burstsRef = useRef<Burst[]>([]);
+  const shakeRef = useRef(0);
+  const headPulseRef = useRef(0);
+  const bestRef = useRef(0);
+  bestRef.current = arcade.bestScores['snake3d'] ?? 0;
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -96,11 +103,11 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    const renderer = createGameRenderer(canvas);
+    const renderer = createGameRenderer(canvas, { shadows: true, toneMapping: true });
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0b3524);
     scene.fog = new THREE.Fog(0x0b3524, 22, 40);
-    addFieldLights(scene);
+    addFieldLights(scene, 20);
 
     const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 120);
     camera.position.set(0, 12, 12);
@@ -123,6 +130,7 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
         idx++;
       }
     }
+    tiles.receiveShadow = true;
     groundGroup.add(tiles);
 
     // bunds around the field
@@ -131,6 +139,8 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
     const mkBund = (w: number, d: number, px: number, pz: number) => {
       const bund = new THREE.Mesh(new THREE.BoxGeometry(w, 0.6, d), bundMat);
       bund.position.set(px, 0.3, pz);
+      bund.castShadow = true;
+      bund.receiveShadow = true;
       groundGroup.add(bund);
     };
     mkBund(span, CELL * 0.6, 0, -(HALF + 1.3) * CELL);
@@ -157,6 +167,8 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
       trunk.position.y = 0.8;
       const crown = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.4, 1.7), leafMat);
       crown.position.y = 2.3;
+      trunk.castShadow = true;
+      crown.castShadow = true;
       tree.add(trunk, crown);
       tree.position.set(tx, 0, tz);
       groundGroup.add(tree);
@@ -174,6 +186,8 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
     const makeSegmentMesh = (head: boolean): THREE.Mesh => {
       const seg = new THREE.Mesh(segGeo, head ? headMat : bodyMatA);
       if (!head) seg.material = bodyMatB;
+      seg.castShadow = true;
+      seg.receiveShadow = true;
       const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
       const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
       eyeL.position.set(-CELL * 0.28, CELL * 0.4, -CELL * 0.3);
@@ -195,6 +209,7 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
       stem.position.y = 0.4;
       const grain = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 12), grainMat);
       grain.position.y = 0.86;
+      grain.castShadow = true;
       g.add(stem, grain);
       return g;
     };
@@ -203,6 +218,7 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
       const drop = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 12), waterMat);
       drop.scale.y = 1.4;
       drop.position.y = 0.5;
+      drop.castShadow = true;
       g.add(drop);
       return g;
     };
@@ -211,6 +227,7 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
       const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.85, 6), hazardMat);
       leaf.position.y = 0.45;
       leaf.rotation.z = 0.5;
+      leaf.castShadow = true;
       const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 6), hazardMat);
       stem.position.y = 0.2;
       g.add(stem, leaf);
@@ -285,7 +302,14 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
       const bodyMinusTail = snakeRef.current.slice(0, snakeRef.current.length - (grewRef.current > 0 ? 0 : 1));
       const hitSelf = bodyMinusTail.some((c) => keyOf(c) === keyOf(nxt));
       const hitItem = itemsRef.current.find((it) => keyOf(it.cell) === keyOf(nxt));
-      if (hitWall || hitSelf || hitItem?.kind === 'hazard') { gameOver(); return; }
+      if (hitWall || hitSelf || hitItem?.kind === 'hazard') {
+        const cx = Math.min(GRID - 1, Math.max(0, nxt.x));
+        const cz = Math.min(GRID - 1, Math.max(0, nxt.z));
+        burstsRef.current.push(spawnBurst(scene, new THREE.Vector3(cellToWorld(cx), 0.5, cellToWorld(cz)), 0xef4444, 14));
+        shakeRef.current = 0.3;
+        gameOver();
+        return;
+      }
 
       prevSnakeRef.current = snakeRef.current.map((c) => ({ ...c }));
       snakeRef.current.unshift(nxt);
@@ -293,11 +317,14 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
       else snakeRef.current.pop();
 
       if (hitItem) {
+        const burstPos = new THREE.Vector3(cellToWorld(hitItem.cell.x), 0.5, cellToWorld(hitItem.cell.z));
+        headPulseRef.current = 0.18;
         if (hitItem.kind === 'grain') {
           scoreRef.current += 10;
           grewRef.current += 1;
           playSound('success', soundRef.current);
           showToast(t('সুষম দানা! +১০', 'Healthy grain! +10'));
+          burstsRef.current.push(spawnBurst(scene, burstPos, 0xffc53d, 12));
           removeItem(hitItem);
           spawnItem('grain', now);
           if (Math.random() < 0.35) spawnItem('water', now);
@@ -309,6 +336,7 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
           scoreRef.current += 5;
           playSound('success', soundRef.current);
           showToast(t('সেচ পেল! +৫', 'Irrigation! +5'));
+          burstsRef.current.push(spawnBurst(scene, burstPos, 0x38bdf8, 10));
           removeItem(hitItem);
         }
         setScore(scoreRef.current);
@@ -335,12 +363,18 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
     const gameOver = () => {
       playSound('error', soundRef.current);
       if (readAloudRef.current) speakDevice(t('খেলা শেষ। শিক্ষা: রোগাক্রান্ত পাতা ও ফসলের অবশিষ্টাংশ নিয়মিত পর্যবেক্ষণ করে সরিয়ে ফেলুন।', 'Game over. Lesson: scout regularly and remove diseased leaves and infected crop residue.'), bn ? 'bn-BD' : 'en-US');
+      const isNewBest = scoreRef.current > 0 && scoreRef.current > bestRef.current;
       if (!recordedRef.current) {
         recordedRef.current = true;
         const unlocked = recordGameResult('snake3d' as ArcadeGameId, scoreRef.current);
         unlocked.forEach(onUnlockAchievement);
       }
       setPhaseBoth('over');
+      if (isNewBest) {
+        window.setTimeout(() => {
+          confetti({ particleCount: 90, spread: 75, startVelocity: 38, origin: { y: 0.6 }, colors: ['#ffc53d', '#8fd14f', '#38bdf8', '#fff3c4'] });
+        }, 350);
+      }
     };
     const lastHazardMoveRef = { current: 0 } as { current: number };
     const resize = () => {
@@ -367,6 +401,19 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
         it.group.position.y = 0.12 + Math.sin(now * 3 + it.bornAt * 7) * 0.05;
       });
 
+      const warn = 0.35 + Math.sin(now * 6) * 0.25;
+      hazardMat.emissive.setRGB(0.29 * warn, 0.08 * warn, 0.02 * warn);
+      burstsRef.current = burstsRef.current.filter((burst) => {
+        const alive = burst.update(dt);
+        if (!alive) {
+          scene.remove(burst.points);
+          burst.points.geometry.dispose();
+          (burst.points.material as THREE.Material).dispose();
+        }
+        return alive;
+      });
+      if (headPulseRef.current > 0) headPulseRef.current = Math.max(0, headPulseRef.current - dt);
+
       if (phaseRef.current === 'playing') {
         tickAccRef.current += dt;
         while (tickAccRef.current >= intervalRef.current) {
@@ -392,6 +439,9 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
           const h = snakeRef.current[0];
           const angle = Math.atan2(dirRef.current.x, dirRef.current.z);
           headMesh.rotation.y = angle + Math.sin(now * 10) * 0.06;
+          const pulseT = headPulseRef.current / 0.18;
+          const pulse = pulseT > 0 ? Math.sin(pulseT * Math.PI) * 0.28 : 0;
+          headMesh.scale.setScalar(1 + pulse);
           tmpHead.set(cellToWorld(h.x), 0.45, cellToWorld(h.z));
           camTargetRef.current.lerp(tmpHead, 0.08);
           const camGoalX = camTargetRef.current.x * 0.45;
@@ -406,6 +456,13 @@ export default function FieldSnake3D({ language, soundEnabled, readAloud, onBack
         const a = now * 0.12;
         camera.position.set(Math.sin(a) * 15, 12.5, Math.cos(a) * 15);
         camera.lookAt(0, 0.5, 0);
+      }
+
+      if (shakeRef.current > 0) {
+        shakeRef.current = Math.max(0, shakeRef.current - dt);
+        const magnitude = shakeRef.current * 0.5;
+        camera.position.x += (Math.random() - 0.5) * magnitude;
+        camera.position.y += (Math.random() - 0.5) * magnitude;
       }
 
       renderer.render(scene, camera);
