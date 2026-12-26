@@ -68,6 +68,7 @@ export function addFieldLights(scene: THREE.Scene, shadowRadius?: number): void 
     cam.bottom = -shadowRadius;
     cam.near = 1;
     cam.far = 60;
+    cam.updateProjectionMatrix();
   }
   scene.add(sun);
   const fill = new THREE.DirectionalLight(0xa5d8ff, 0.4);
