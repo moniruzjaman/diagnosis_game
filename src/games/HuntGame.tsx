@@ -1,10 +1,13 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import * as motion from 'motion/react-m';
 import { Lightbulb, RotateCcw, Search, Trophy } from 'lucide-react';
-import { HUNT_HINTS, HUNT_WORDS } from '../arcade/data';
+import { HUNT_HINTS, HUNT_WORD_ART, HUNT_WORDS } from '../arcade/data';
 import type { ArcadeGameId } from '../arcade/store';
+import { SymptomIllustration } from '../arcade/symptom-art';
 
 // --- Field Hunt: word-search "scouting" game — find hidden agri acronyms in the field grid ---
+// When a word is found, its schematic illustration flashes up so the acronym
+// stops being letters and becomes something the learner has SEEN.
 
 const GRID = 10;
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -77,6 +80,7 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
   const [selected, setSelected] = useState<number[]>([]);
   const [hintWord, setHintWord] = useState<string | null>(null);
   const [hintsUsed, setHintsUsed] = useState(0);
+  const [foundWord, setFoundWord] = useState<string | null>(null);
   const [newlyUnlocked, setNewlyUnlocked] = useState<string[]>([]);
   const recordingRef = useRef(false);
   const recordedRef = useRef(false);
@@ -146,6 +150,7 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
       playSound('success', soundEnabled);
       const updated = [...foundWords, placementMatch.word];
       setFoundWords(updated);
+      setFoundWord(placementMatch.word);
       if (hintWord === placementMatch.word) setHintWord(null);
       finishIfWon(updated, hintsUsed);
     } else if (sel.length > 1) {
@@ -169,6 +174,7 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
     setSelected([]);
     setHintWord(null);
     setHintsUsed(0);
+    setFoundWord(null);
     setNewlyUnlocked([]);
     recordedRef.current = false;
   };
@@ -244,6 +250,22 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center text-yellow-300 text-sm mt-3 font-bold">
           💡 {hintWord} মানে: {HUNT_HINTS[hintWord]}
         </motion.p>
+      )}
+
+      {/* Found-word visual flash: the acronym becomes a picture */}
+      {foundWord && (
+        <motion.div
+          key={foundWord}
+          initial={{ opacity: 0, y: 10, scale: 0.95 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          className="mx-auto mt-3 flex max-w-sm items-center gap-3 rounded-2xl border-2 border-emerald-400/50 bg-green-900/70 p-3"
+        >
+          <SymptomIllustration kind={HUNT_WORD_ART[foundWord] ?? 'healthy'} size={64} className="shrink-0" />
+          <div className="min-w-0 text-left">
+            <p className="text-sm font-black text-emerald-300">✓ পেয়েছেন: {foundWord}</p>
+            <p className="text-xs leading-5 text-white/75">{foundWord} মানে: {HUNT_HINTS[foundWord]}</p>
+          </div>
+        </motion.div>
       )}
 
       <div className="flex justify-center gap-3 mt-5">

@@ -19,6 +19,8 @@ import {
   WIZARD_SCORE,
   type CauseId, type DistId, type PartId, type SymptomId, type WizardCase,
 } from './wizard-data';
+import { SymptomPhoto } from '../arcade/SymptomPhoto';
+import { photoGroupForWizardCause, randomPhotoOfGroup, type SymptomPhoto as HandbookPhoto } from '../arcade/symptom-photos';
 
 interface Props {
   language: AppLanguage;
@@ -61,6 +63,15 @@ export default function WizardGame({ language, soundEnabled, readAloud, onBack, 
   const maxSymptomPoints = (tpl?.symptoms.length ?? 0) * WIZARD_SCORE.symptom;
   const caseMax = maxSymptomPoints + WIZARD_SCORE.part + WIZARD_SCORE.distribution + WIZARD_SCORE.diagnosis;
   const maxScore = useMemo(() => cases.reduce((sum, c) => sum + (c.template.symptoms.length * WIZARD_SCORE.symptom + WIZARD_SCORE.part + WIZARD_SCORE.distribution + WIZARD_SCORE.diagnosis), 0), [cases]);
+
+  // --- real handbook photograph illustrating this case's cause group ----
+  // Picked fresh per case; it is a representative photo OF THE CAUSE GROUP
+  // from the appendix-5 visual handbook (not this exact synthetic case), and
+  // is labelled as such — same honesty rule as the rest of the game.
+  const feedbackPhoto = useMemo<HandbookPhoto | undefined>(() => {
+    if (!tpl) return undefined;
+    return randomPhotoOfGroup(photoGroupForWizardCause(tpl.cause));
+  }, [tpl]);
 
   // --- field note text for the current case --------------------------------
   const fieldNote = useMemo(() => {
@@ -398,6 +409,18 @@ export default function WizardGame({ language, soundEnabled, readAloud, onBack, 
                 <p className="mt-2 rounded-xl bg-emerald-500/10 p-3 text-xs leading-6 text-emerald-50/90">
                   <b className="text-emerald-300">{t('যাচাই করুন:', 'Verify:')}</b> {cause.verifyBn}
                 </p>
+                {feedbackPhoto && (
+                  <div className="mt-2 flex items-start gap-3 rounded-xl border border-emerald-300/20 bg-green-950/60 p-3">
+                    <SymptomPhoto photo={feedbackPhoto} fallbackKind="healthy" className="h-24 w-24 shrink-0" showCitation={false} />
+                    <div className="min-w-0 text-left">
+                      <p className="text-[10px] font-black uppercase tracking-wide text-emerald-300">
+                        {t('হ্যান্ডবুকের বাস্তব ছবি — এই কারণগোষ্ঠীর উদাহরণ', 'Real handbook photo — an example of this cause group')}
+                      </p>
+                      <p className="mt-1 text-xs font-bold leading-5 text-white/90">{feedbackPhoto.titleBn}</p>
+                      <p className="mt-0.5 text-[11px] leading-5 text-white/65">{feedbackPhoto.captionBn}</p>
+                    </div>
+                  </div>
+                )}
                 <p className="mt-2 text-[11px] leading-5 text-white/60">{cause.aboutBn}</p>
                 <button type="button" onClick={advance} className="mt-4 w-full rounded-xl bg-yellow-400 px-4 py-3 text-sm font-black text-green-950 shadow-lg transition hover:bg-yellow-300">
                   {caseIndex + 1 < cases.length ? t('পরের মামলা →', 'Next case →') : t('ফলাফল দেখুন →', 'See results →')}

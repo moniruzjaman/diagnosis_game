@@ -20,7 +20,14 @@ function walk(directory) {
   });
 }
 
-const assets = walk(dist).filter((asset) => asset !== 'sw.js' && asset !== 'precache-manifest.json').sort();
+// The 108 handbook photographs (public/symptom-photos/) are excluded from the
+// install-time precache on purpose: they are ~1.2 MB and rural installs stay
+// light this way, while the service worker still runtime-caches every photo
+// the moment it is first viewed (network-first strategy in sw.js), so each
+// game is fully offline on its second play.
+const assets = walk(dist)
+  .filter((asset) => asset !== 'sw.js' && asset !== 'precache-manifest.json' && !asset.startsWith('symptom-photos/'))
+  .sort();
 if (assets.length === 0) {
   console.error('build-pwa-assets: no built assets found to precache.');
   process.exit(1);

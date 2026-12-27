@@ -4,14 +4,17 @@ import { RotateCcw, ShieldCheck, Trophy } from 'lucide-react';
 import { SORT_ITEMS } from '../arcade/data';
 import type { SortBin } from '../arcade/data';
 import type { ArcadeGameId } from '../arcade/store';
+import { SymptomIllustration, type VisualKind } from '../arcade/symptom-art';
 
 // --- IPM Sorter: drag/tap practices into Cultural / Biological / Chemical buckets.
-//     Teaches the IPM hierarchy — chemicals are always the last resort. ---
+//     Teaches the IPM hierarchy — chemicals are always the last resort.
+//     Each bin is illustrated with a small representative schematic so the
+//     category itself is recognised visually, not just read. ---
 
-const BINS: { id: SortBin; label: string; emoji: string; color: string; ring: string }[] = [
-  { id: 'cultural', label: 'সাংস্কৃতিক ও যান্ত্রিক', emoji: '🚜', color: 'border-sky-400 bg-sky-500/15', ring: 'ring-sky-400' },
-  { id: 'biological', label: 'জৈবিক দমন', emoji: '🦋', color: 'border-emerald-400 bg-emerald-500/15', ring: 'ring-emerald-400' },
-  { id: 'chemical', label: 'রাসায়নিক (সর্বশেষ)', emoji: '⚠️', color: 'border-red-400 bg-red-500/15', ring: 'ring-red-400' },
+const BINS: { id: SortBin; label: string; color: string; ring: string; art: VisualKind }[] = [
+  { id: 'cultural', label: 'সাংস্কৃতিক ও যান্ত্রিক', color: 'border-sky-400 bg-sky-500/15', ring: 'ring-sky-400', art: 'cultural_control' },
+  { id: 'biological', label: 'জৈবিক দমন', color: 'border-emerald-400 bg-emerald-500/15', ring: 'ring-emerald-400', art: 'bio_control' },
+  { id: 'chemical', label: 'রাসায়নিক (সর্বশেষ)', color: 'border-red-400 bg-red-500/15', ring: 'ring-red-400', art: 'chemical_control' },
 ];
 
 interface SortGameProps {
@@ -124,8 +127,9 @@ export default function SortGame({ soundEnabled, playSound, bestScore, onFinish 
                 wrongFlash === bin.id ? 'ring-4 ring-red-500 animate-pulse' : ''
               } hover:brightness-125`}
             >
-              <div className="font-black text-white mb-2">
-                {bin.emoji} {bin.label}
+              <div className="mb-2 flex items-center gap-3">
+                <SymptomIllustration kind={bin.art} size={52} className="shrink-0 rounded-lg" />
+                <div className="font-black text-white">{bin.label}</div>
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {itemsInBin.map(({ it }) => (

@@ -51,6 +51,8 @@ The hub brings together the main learning simulations, four quick-play arcade ac
 
 The Home screen offers four short activities: Crop Quickfire, Symptom–Cause Match, Field Hunt and IPM Sorter. These are designed for focused practice and quick replay.
 
+The arcade games are **visual-first**: real symptom photographs from the appendix-5 handbook of the Bangla field guide (see below) are used wherever a genuine field photo of the concept exists — photo-diagnosis rounds in Crop Quickfire, real photo cards plus a jigsaw reassembly bonus in Symptom–Cause Match, and real cause-group examples in the Crop Doctor Wizard's case feedback. Rice-specific symptoms and abstract concepts (ETL, IPM practices) that have no photo in the handbook stay with hand-drawn schematic SVG illustrations, so no visual ever misrepresents its content.
+
 ## Features
 
 - **Bangla-first interface:** Agricultural learning content is presented in Bangla with English terminology where useful.
@@ -90,6 +92,8 @@ If a social platform continues to show an older preview, refresh its cached URL 
 - Motion for interface transitions
 - Three.js for the 3D learning games
 - Lucide icons
+- Hand-drawn schematic SVG symptom illustrations (`src/arcade/symptom-art.tsx`)
+- 108 real field-symptom photographs from the appendix-5 visual handbook (`public/symptom-photos/`, manifest in `src/arcade/symptom-photos.ts`) — © CAB International 2015 / Plantwise via the Bangla field-guide adaptation, **CC BY-NC 4.0**; each photo carries its book page for citation and is runtime-cached (not install-precached) to keep first install light
 - Browser SpeechSynthesis for supported read-aloud
 - Service Worker and Web App Manifest for PWA installation and caching
 - Optional Supabase-backed game synchronisation when configured
