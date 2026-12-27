@@ -37,6 +37,7 @@ The hub brings together the main learning simulations, four quick-play arcade ac
 | ধানের ডাক্তার সিমুলেশন | [`/games/dhaner-daktar`](https://diagnosis-game.vercel.app/games/dhaner-daktar) | Evidence-led rice diagnosis and the observe–diagnose–measure–think–act workflow |
 | স্মার্ট কৃষক ৩.০ | [`/games/smart-farmer`](https://diagnosis-game.vercel.app/games/smart-farmer) | Scenario-based crop, pest and farm-management decisions |
 | ধানের মাঠ গোয়েন্দা | [`/games/rice-diagnosis`](https://diagnosis-game.vercel.app/games/rice-diagnosis) | Visual recognition of rice symptoms and pests |
+| ফসল ডাক্তার উইজার্ড | [`/games/crop-doctor-wizard`](https://diagnosis-game.vercel.app/games/crop-doctor-wizard) | Multi-crop differential diagnosis from field notes (symptom, part, distribution, likely cause) adapted from the CABI Plantwise Diagnostic Field Guide |
 
 ### 3D learning games
 

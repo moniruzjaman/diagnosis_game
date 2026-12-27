@@ -53,6 +53,14 @@ const ROUTES = [
     url: SITE + '/games/rice-diagnosis',
   },
   {
+    dir: 'games/crop-doctor-wizard',
+    title: 'ফসল ডাক্তার উইজার্ড | Agri Wisdom গেম হাব',
+    description: '১২ ফসলের মাঠ-নোট পড়ে লক্ষণ, অংশ, বিস্তার ও সম্ভাব্য কারণ বাছুন — CABI ফিল্ড গাইডের ধাপে ধাপে পার্থক্যমূলক রোগনির্ণয়ের অনুশীলন।',
+    image: SITE + '/og/og-hub-' + HUB_OG_VERSION + '.jpg',
+    alt: 'ফসল ডাক্তার উইজার্ড — মাঠ-নোট থেকে লক্ষণ, অংশ, বিস্তার ও কারণ আন্দাজের ধাপে ধাপে অনুশীলন।',
+    url: SITE + '/games/crop-doctor-wizard',
+  },
+  {
     dir: 'games/field-snake-3d',
     title: 'ফিল্ড স্নেক ৩ডি | Agri Wisdom গেম হাব',
     description: 'ধানক্ষেতের ৩ডি গ্রিডে স্বাস্থ্যকর উপাদান ও সেচ সংগ্রহ করুন, রোগের উৎস এড়িয়ে চলুন।',

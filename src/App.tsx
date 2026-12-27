@@ -10,7 +10,7 @@ import {
   Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb, Flame,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
-  GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box
+  GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope
 } from 'lucide-react';
 import { getAIHint } from './ai-service';
 import { playSound } from './sound';
@@ -38,9 +38,10 @@ import { initializeGameSync, queueAchievement, queueJourneyProgress, queueGameRa
 const FieldSnake3D = lazy(() => import('./games3d/FieldSnake3D'));
 const DiseaseTriangle3D = lazy(() => import('./games3d/DiseaseTriangle3D'));
 const BrokenParts3D = lazy(() => import('./games3d/BrokenParts3D'));
+const WizardGame = lazy(() => import('./games/WizardGame'));
 
 // --- Game Tab Type ---
-type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything' | 'snake3d' | 'triangle3d' | 'patch3d';
+type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything' | 'snake3d' | 'triangle3d' | 'patch3d' | 'wizard';
 
 const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
   diagnosis: '/games/dhaner-daktar',
@@ -48,7 +49,8 @@ const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
   anything: '/games/rice-diagnosis',
       snake3d: '/games/field-snake-3d',
       triangle3d: '/games/disease-triangle',
-      patch3d: '/games/broken-parts-3d'
+      patch3d: '/games/broken-parts-3d',
+  wizard: '/games/crop-doctor-wizard'
 };
 
 const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
@@ -73,6 +75,7 @@ function getGameFromPath(pathname: string): GameTab {
   if (pathname.startsWith(GAME_ROUTES.snake3d)) return 'snake3d';
   if (pathname.startsWith(GAME_ROUTES.triangle3d)) return 'triangle3d';
   if (pathname.startsWith(GAME_ROUTES.patch3d)) return 'patch3d';
+  if (pathname.startsWith(GAME_ROUTES.wizard)) return 'wizard';
   if (pathname.startsWith(GAME_ROUTES.diagnosis)) return 'diagnosis';
   if (pathname === '/') return 'hub';
   return 'diagnosis';
@@ -116,6 +119,11 @@ const GAME_SHARE_INFO: Record<GameTab, { title: [string, string]; text: [string,
     title: ['ভাঙা অংশ মেলান ৩ডি | Agri Wisdom', 'Broken Parts Match 3D | Agri Wisdom'],
     text: ['ভাসমান ভাঙা যন্ত্রাংশ মিলিয়ে ছায়া যন্ত্রে জোড়া লাগান — কৃষি যন্ত্রপাতি চেনার অনুশীলন।', 'Match floating broken parts onto ghost farm tools — learn to recognise agricultural machinery.'],
     path: GAME_ROUTES.patch3d,
+  },
+  wizard: {
+    title: ['ফসল ডাক্তার উইজার্ড | Agri Wisdom', 'Crop Doctor Wizard | Agri Wisdom'],
+    text: ['মাঠ-নোট পড়ে লক্ষণ, অংশ ও বিস্তার মিলিয়ে সম্ভাব্য কারণ বাছুন — CABI ফিল্ড গাইডের ধাপে ধাপে রোগনির্ণয়ের অনুশীলন।', 'Read field notes, weigh symptom, part and distribution evidence, then pick the likely cause — stepwise CABI field-guide diagnosis practice.'],
+    path: GAME_ROUTES.wizard,
   },
 };
 
@@ -1571,6 +1579,29 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
 
       <JourneyCard journey={journey} onLaunch={onLaunch} copy={copy} />
 
+      {/* Field-guide differential practice banner: multi-crop Crop Doctor Wizard */}
+      <section className="flex flex-col gap-4 rounded-3xl border border-cyan-300/25 bg-gradient-to-br from-emerald-900 via-green-900 to-green-950 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <div className="shrink-0 rounded-2xl bg-cyan-300/15 p-3 text-cyan-200"><Stethoscope className="h-6 w-6" /></div>
+          <div className="min-w-0">
+            <p className="text-xs font-black uppercase tracking-[0.14em] text-cyan-200">{language === 'bn' ? 'ফিল্ড গাইড অনুশীলন' : 'Field guide practice'}</p>
+            <p className="mt-1 text-base font-black text-white">{language === 'bn' ? 'ফসল ডাক্তার উইজার্ড' : 'Crop Doctor Wizard'}</p>
+            <p className="mt-0.5 text-xs leading-5 text-white/65">
+              {language === 'bn'
+                ? 'ধানের বাইরে ১২টি ফসলের মাঠ-নোট পড়ে লক্ষণ → অংশ → বিস্তার → কারণ ধাপে ধাপে আন্দাজ করুন। CABI ফিল্ড গাইডের কারণ-ডাটাবেজ থেকে তৈরি শেখার খেলা।'
+                : 'Read field notes across 12 crops and work symptom → part → distribution → cause steps. Built on the CABI field-guide cause database.'}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => onLaunch('wizard')}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-cyan-300 px-4 py-2.5 text-xs font-black text-green-950 transition hover:bg-cyan-200"
+        >
+          {language === 'bn' ? 'উইজার্ড খেলুন' : 'Play the wizard'} <ArrowRight className="h-4 w-4" />
+        </button>
+      </section>
+
       <Arcade soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={onUnlockAchievement} />
 
       <CommunityReviews language={language} />
@@ -1639,7 +1670,8 @@ export default function App() {
       anything: 'ধানের মাঠ গোয়েন্দা | Agri Wisdom',
     snake3d: 'ফিল্ড স্নেক ৩ডি | Agri Wisdom',
       triangle3d: 'রোগের ত্রিভুজ ৩ডি | Agri Wisdom',
-      patch3d: 'ভাঙ্গা অংশ মেলান ৩ডি | Agri Wisdom'
+      patch3d: 'ভাঙ্গা অংশ মেলান ৩ডি | Agri Wisdom',
+      wizard: 'ফসল ডাক্তার উইজার্ড | Agri Wisdom'
     };
     document.title = titles[activeGame];
   }, [activeGame]);
@@ -1676,6 +1708,7 @@ export default function App() {
   // fetch for the life of the tab, so only a reload genuinely re-attempts it).
   // Per-game counters so retrying one game does not reset the other two.
   const [game3dRetry, setGame3dRetry] = useState({ snake3d: 0, triangle3d: 0, patch3d: 0 });
+  const [wizardRetry, setWizardRetry] = useState(0);
   const retry3DGame = useCallback((tab: 'snake3d' | 'triangle3d' | 'patch3d') => {
     setGame3dRetry((prev) => ({ ...prev, [tab]: prev[tab] + 1 }));
   }, []);
@@ -1739,7 +1772,9 @@ export default function App() {
         ? 'স্মার্ট কৃষক তিন পয়েন্ট শূন্য। পরিস্থিতি পড়ুন, সিদ্ধান্ত নিন এবং ফলাফল থেকে শিখুন।'
         : activeGame === 'anything'
           ? 'ধানের মাঠ গোয়েন্দা। লক্ষণ দেখুন, বর্ণনা পড়ুন ও শুনুন, তারপর সবচেয়ে সম্ভাব্য সমস্যা শনাক্ত করুন।'
-          : gameState.phase === 'intro'
+          : activeGame === 'wizard'
+            ? 'ফসল ডাক্তার উইজার্ড। মাঠ-নোট পড়ে লক্ষণ, অংশ, বিস্তার মিলিয়ে সম্ভাব্য কারণ বাছুন।'
+            : gameState.phase === 'intro'
             ? 'ধানের ডাক্তার সিমুলেশন। পাঁচটি ধাপে পর্যবেক্ষণ, নির্ণয়, পরিমাপ, ঝুঁকি বিশ্লেষণ এবং আইপিএম সিদ্ধান্ত অনুশীলন করুন।'
             : '';
     if (!text) return;
@@ -1946,6 +1981,7 @@ export default function App() {
       'field-snake-3d': 'snake3d',
       'disease-triangle-3d': 'triangle3d',
       'broken-parts-3d': 'patch3d',
+      'crop-doctor-wizard': 'wizard',
     };
     const target = routes[gameId];
     if (target) navigateToGame(target);
@@ -2239,11 +2275,19 @@ export default function App() {
         {activeGame === 'farmer' && <GameFrameBackButton language={language} onBack={() => navigateToGame('hub')} />}
         {activeGame === 'anything' && <GameFrameBackButton language={language} onBack={() => navigateToGame('hub')} />}
         {activeGame === 'diagnosis' && <GameFrameBackButton language={language} onBack={() => navigateToGame('hub')} />}
+        {activeGame === 'wizard' && <GameFrameBackButton language={language} onBack={() => navigateToGame('hub')} />}
         <div className={activeGame === 'farmer' ? 'fixed inset-0 z-30 h-[100dvh] w-screen overflow-hidden' : 'hidden'}>
           <SmartFarmerGame3Tab key="farmer-game" readAloud={readAloudEnabled && activeGame === 'farmer'} language={language} />
         </div>
         <div className={activeGame === 'anything' ? 'fixed inset-0 z-30 h-[100dvh] w-screen overflow-hidden' : 'hidden'}>
           <GameAnythingTab key="game-anything" />
+        </div>
+        <div className={activeGame === 'wizard' ? 'fixed inset-0 z-30 h-[100dvh] w-screen overflow-hidden' : 'hidden'}>
+          <GameErrorBoundary label={language === 'bn' ? 'ফসল ডাক্তার উইজার্ড' : 'Crop Doctor Wizard'} onRetry={() => setWizardRetry((n) => n + 1)}>
+            <Suspense fallback={<Loading3D label={language === 'bn' ? 'ফসল ডাক্তার উইজার্ড' : 'Crop Doctor Wizard'} />}>
+              <WizardGame key={`wizard-${wizardRetry}`} language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled && activeGame === 'wizard'} onBack={() => navigateToGame('hub')} />
+            </Suspense>
+          </GameErrorBoundary>
         </div>
         <div className={activeGame === 'snake3d' ? '' : 'hidden'}>
           <GameErrorBoundary label={copy.snake3d} onRetry={() => retry3DGame('snake3d')}>
