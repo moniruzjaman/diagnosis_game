@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 const source = fs.readFileSync(new URL('../src/game-catalog.ts', import.meta.url), 'utf8');
 const journeyUi = fs.readFileSync(new URL('../src/UnifiedJourney.tsx', import.meta.url), 'utf8');
 const journeyCore = fs.readFileSync(new URL('../src/journey.ts', import.meta.url), 'utf8');
+const i18n = fs.readFileSync(new URL('../src/i18n.ts', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const wizard = fs.readFileSync(new URL('../src/games/WizardGame.tsx', import.meta.url), 'utf8');
 const routeMeta = fs.readFileSync(new URL('../scripts/build-route-meta.mjs', import.meta.url), 'utf8');
@@ -31,6 +32,8 @@ assert.ok(trackingBlock, 'Every learning mission must declare a completion track
 const trackedIds = [...trackingBlock[1].matchAll(/^\s*'([^']+)':/gm)].map((match) => match[1]);
 assert.deepEqual([...trackedIds].sort(), [...ids].sort(), 'Every mission must have a completion tracker; no game may silently disappear.');
 assert.match(journeyCore, /'scout' \| 'wizard' \| 'doctor' \| 'farmer'/, 'The four-stage journey must include Crop Doctor Wizard.');
+assert.match(journeyCore, /const STAGE_IDS: JourneyGameId\[\] = \['scout', 'wizard', 'doctor', 'farmer'\]/, 'The completion denominator must include all four stages.');
+assert.equal((i18n.match(/wizard: \{ step:/g) ?? []).length, 2, 'Bangla and English dictionaries must both define the Wizard stage.');
 assert.match(app, /completeStage\('wizard'/, 'Crop Doctor Wizard completion must update learner progress.');
 assert.match(wizard, /onComplete\?\.\(totalScore, maxScore\)/, 'Wizard must report its final score when the run completes.');
 assert.match(wizard, /onShareResult\(totalScore, maxScore\)/, 'Wizard result sharing must preserve score and maximum score.');
