@@ -9,6 +9,8 @@ interface ArcadeProps {
   soundEnabled: boolean;
   playSound: (name: 'click' | 'success' | 'error' | 'complete' | 'think', enabled: boolean) => void;
   onUnlockAchievement: (id: string) => void;
+  /** Keep the quick-game launcher mounted for journey deep-links without showing a second game shelf. */
+  hideCatalog?: boolean;
 }
 
 const GAMES: { id: ArcadeGameId; title: string; desc: string; emoji: string; icon: React.ElementType; minutes: string; stage: string }[] = [
@@ -34,7 +36,7 @@ const readRestorableView = (): 'home' | ArcadeGameId => {
   return 'home';
 };
 
-export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }: ArcadeProps) {
+export default function Arcade({ soundEnabled, playSound, onUnlockAchievement, hideCatalog = false }: ArcadeProps) {
   // Restore the game that was open before a recovery reload, if any.
   const [view, setView] = useState<'home' | ArcadeGameId>(readRestorableView);
   useEffect(() => {
@@ -105,6 +107,8 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement }:
       </Shell>
     );
   }
+
+  if (hideCatalog) return null;
 
   const playedCount = QUICK_GAME_IDS.filter((id) => state.playedGames.includes(id)).length;
   return (
