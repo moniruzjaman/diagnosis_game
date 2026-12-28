@@ -191,7 +191,7 @@ Suggestions, bug reports and improvements are welcome. Please open an issue with
 
 ## License
 
-This repository is released under the [MIT License](LICENSE).
+The application source code is released under the [MIT License](LICENSE). Third-party handbook-derived symptom photographs have separate CC BY-NC 4.0 terms and attribution requirements; do not treat those images as MIT-licensed or assume commercial reuse rights.
 
 ---
 
