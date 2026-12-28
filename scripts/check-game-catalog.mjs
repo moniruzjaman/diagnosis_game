@@ -48,7 +48,7 @@ assert.match(app, /https:\/\/moniruzjaman\.github\.io\/portfolio\//, 'The compan
 assert.match(app, /diagnostic-field-guide\/og-image\.jpg/, 'The Diagnostic Field Guide card must show its OG image.');
 assert.match(app, /cabi\.krishiai\.live\/og-share\.png/, 'The Plant Detective card must show its OG image.');
 assert.match(app, /pest-next\.krishiai\.live\/og-image\.png/, 'The PesticideNext card must show its OG image.');
-assert.match(app, /portfolio\/og\/home\.png/, 'The portfolio card must show its published portrait preview image.');
+assert.match(app, /portfolio\\/portrait\\.jpg/, 'The portfolio card must show its published portrait preview image.');
 assert.match(app, /Music2 className/, 'Game sound effects must use a distinct icon from read-aloud TTS.');
 assert.match(app, /Volume2 className/, 'Read-aloud TTS must retain its speaker icon.');
 assert.match(app, /JOURNEY_STAGES\.length} \{copy\.steps\}/, 'The progress display must use the actual four-stage journey count.');
