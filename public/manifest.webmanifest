@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Agri Wisdom — কৃষি শেখার গেম হাব",
   "short_name": "Agri Wisdom",
-  "description": "10 free Bangla agricultural learning games. Play and Learn crop diagnosis, pest identification and field decision practice.",
+  "description": "11 free Bangla agricultural learning games. Play and Learn crop diagnosis, pest identification and field decision practice.",
   "lang": "bn",
   "start_url": "./games/",
   "scope": "./",

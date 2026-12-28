@@ -27,7 +27,8 @@ interface Props {
   soundEnabled: boolean;
   readAloud: boolean;
   onBack: () => void;
-  onShareResult?: (score: number) => void;
+  onShareResult?: (score: number, maxScore: number) => void;
+  onComplete?: (score: number, maxScore: number) => void;
 }
 
 type Step = 'intro' | 'symptoms' | 'part' | 'distribution' | 'diagnosis' | 'feedback' | 'summary';
@@ -41,7 +42,7 @@ interface CaseScore {
 
 const TOTAL_ROUNDS = 5;
 
-export default function WizardGame({ language, soundEnabled, readAloud, onBack, onShareResult }: Props) {
+export default function WizardGame({ language, soundEnabled, readAloud, onBack, onShareResult, onComplete }: Props) {
   const bn = language === 'bn';
   const t = (bnText: string, enText: string) => (bn ? bnText : enText);
   const say = (text: string) => { if (readAloud) speakDevice(text, bn ? 'bn-BD' : 'en-US'); };
@@ -142,6 +143,8 @@ export default function WizardGame({ language, soundEnabled, readAloud, onBack, 
         setSelectedSymptoms([]); setSelectedPart(null); setSelectedDist(null); setSelectedCause(null); setCaseScore(null);
         setStep('symptoms');
       } else {
+        // The final case has already committed its points before feedback is advanced.
+        onComplete?.(totalScore, maxScore);
         setStep('summary');
         playSound('complete', soundEnabled);
       }
@@ -158,11 +161,12 @@ export default function WizardGame({ language, soundEnabled, readAloud, onBack, 
   };
 
   const shareRun = () => {
+    const url = window.location.href;
     const text = bn
-      ? `Agri Wisdom ফসল ডাক্তার উইজার্ড সম্পন্ন: ${totalScore}/${maxScore} পয়েন্ট। CABI ফিল্ড গাইডের ধাপে ধাপে রোগনির্ণয়ের অনুশীলন।`
-      : `Agri Wisdom Crop Doctor Wizard complete: ${totalScore}/${maxScore} points. Stepwise CABI field-guide diagnosis practice.`;
-    if (onShareResult) { onShareResult(totalScore); return; }
-    if (navigator.share) { void navigator.share({ title: bn ? 'ফসল ডাক্তার উইজার্ড' : 'Crop Doctor Wizard', text }).catch(() => {}); }
+      ? `Agri Wisdom ফসল ডাক্তার উইজার্ড সম্পন্ন: ${totalScore}/${maxScore} পয়েন্ট (${Math.round((totalScore / Math.max(1, maxScore)) * 100)}%)। CABI ফিল্ড গাইডের ধাপে ধাপে রোগনির্ণয়ের অনুশীলন। খেলুন: ${url}`
+      : `Agri Wisdom Crop Doctor Wizard complete: ${totalScore}/${maxScore} points (${Math.round((totalScore / Math.max(1, maxScore)) * 100)}%). Stepwise CABI field-guide diagnosis practice. Play: ${url}`;
+    if (onShareResult) { onShareResult(totalScore, maxScore); return; }
+    if (navigator.share) { void navigator.share({ title: bn ? 'ফসল ডাক্তার উইজার্ড' : 'Crop Doctor Wizard', text, url }).catch(() => {}); }
     else {
       navigator.clipboard?.writeText(text).then(() => {
         setCopied(true);

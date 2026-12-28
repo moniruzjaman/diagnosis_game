@@ -1401,7 +1401,7 @@ const JourneyToast = ({ toast, onNext, onDismiss, language }: { toast: { stageId
               {bn ? `পরবর্তী ধাপ: ${nextStage.title}` : `Next: ${nextStage.title}`} <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
-            <p className="mt-2 text-xs font-black text-yellow-300">{bn ? '🎓 তিন ধাপই সম্পন্ন — আপনি এখন ধানের ডাক্তার! গেম হাবে আপনার অর্জন দেখুন।' : '🎓 All three stages complete — you are now a Rice Doctor! See your achievement in the game hub.'}</p>
+            <p className="mt-2 text-xs font-black text-yellow-300">{bn ? '🎓 চারটি ধাপই সম্পন্ন — আপনার শেখার যাত্রা সম্পূর্ণ! গেম হাবে অর্জন দেখুন।' : '🎓 All four learning stages complete! See your achievement in the game hub.'}</p>
           )}
         </div>
         <button onClick={onDismiss} className="rounded-lg p-1 text-white/60 transition hover:text-white" aria-label={bn ? 'বন্ধ করুন' : 'Dismiss'}><X className="h-4 w-4" /></button>
@@ -1713,7 +1713,8 @@ export default function App() {
     const updated = recordStage(id, score, passed);
     journeyRef.current = updated;
     setJourney(updated);
-    queueJourneyProgress({ stage_id: id, done: updated.stages[id].done, best_score: updated.stages[id].bestScore, plays: updated.stages[id].plays, last_at: updated.stages[id].lastAt });
+    // Wizard progress is local until the deployed sync schema accepts the new stage id.
+    if (id !== 'wizard') queueJourneyProgress({ stage_id: id, done: updated.stages[id].done, best_score: updated.stages[id].bestScore, plays: updated.stages[id].plays, last_at: updated.stages[id].lastAt });
     if (!wasDone) setJourneyToast({ stageId: id, score: updated.stages[id].bestScore, next: nextStage(updated) });
   }, []);
 
@@ -1786,14 +1787,17 @@ export default function App() {
     setShowProfileDialog(false);
   }, []);
 
-  const shareArcadeResult = useCallback(async (game: ShareableResultGame, score: number) => {
+  const shareArcadeResult = useCallback(async (game: ShareableResultGame, score: number, maxScore?: number) => {
     const info = SHAREABLE_RESULT_INFO[game];
     const bn = language === 'bn';
     const title = `${info.title[bn ? 0 : 1]} | Agri Wisdom`;
     const url = `${window.location.origin}${withAppBase('/games/' + info.slug)}`;
+    const scoreLabel = typeof maxScore === 'number' && maxScore > 0
+      ? `${score}/${maxScore} (${Math.round((score / maxScore) * 100)}%)`
+      : String(score);
     const text = bn
-      ? `আমি Agri Wisdom-এর ${info.title[0]} খেলেছি। আমার স্কোর: ${score}। আপনিও খেলুন: ${url}`
-      : `I played ${info.title[1]} on Agri Wisdom. My score: ${score}. Play it too: ${url}`;
+      ? `আমি Agri Wisdom-এর ${info.title[0]} খেলেছি। আমার স্কোর: ${scoreLabel}। আপনিও খেলুন: ${url}`
+      : `I played ${info.title[1]} on Agri Wisdom. My score: ${scoreLabel}. Play it too: ${url}`;
     try {
       if (navigator.share) {
         await navigator.share({ title, text, url });
@@ -2300,7 +2304,7 @@ export default function App() {
         <div className={activeGame === 'wizard' ? 'fixed inset-0 z-30 h-[100dvh] w-screen overflow-hidden' : 'hidden'}>
           <GameErrorBoundary label={language === 'bn' ? 'ফসল ডাক্তার উইজার্ড' : 'Crop Doctor Wizard'} onRetry={() => setWizardRetry((n) => n + 1)}>
             <Suspense fallback={<Loading3D label={language === 'bn' ? 'ফসল ডাক্তার উইজার্ড' : 'Crop Doctor Wizard'} />}>
-              <WizardGame key={`wizard-${wizardRetry}`} language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled && activeGame === 'wizard'} onBack={() => navigateToGame('hub')} onShareResult={(score) => shareArcadeResult('crop-doctor-wizard', score)} />
+              <WizardGame key={`wizard-${wizardRetry}`} language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled && activeGame === 'wizard'} onBack={() => navigateToGame('hub')} onComplete={(score, maxScore) => completeStage('wizard', Math.round((score / Math.max(1, maxScore)) * 100), true)} onShareResult={(score, maxScore) => shareArcadeResult('crop-doctor-wizard', score, maxScore)} />
             </Suspense>
           </GameErrorBoundary>
         </div>
