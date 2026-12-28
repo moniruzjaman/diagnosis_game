@@ -11,6 +11,7 @@ interface ArcadeProps {
   onUnlockAchievement: (id: string) => void;
   /** Keep the quick-game launcher mounted for journey deep-links without showing a second game shelf. */
   hideCatalog?: boolean;
+  onShareResult?: (game: ArcadeGameId, score: number) => void;
 }
 
 const GAMES: { id: ArcadeGameId; title: string; desc: string; emoji: string; icon: React.ElementType; minutes: string; stage: string }[] = [
@@ -26,7 +27,30 @@ const GAMES: { id: ArcadeGameId; title: string; desc: string; emoji: string; ico
 // failure), this key reopens the same game automatically after the reload.
 const ARCADE_VIEW_KEY = 'krishi-arcade-view-v1';
 
+const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
+const QUICK_GAME_ROUTES: Record<ArcadeGameId, string> = {
+  hunt: '/games/field-hunt',
+  match: '/games/symptom-match',
+  quiz: '/games/crop-quickfire',
+  sort: '/games/ipm-sorter',
+  snake3d: '/games/field-snake-3d',
+  triangle3d: '/games/disease-triangle',
+  patch3d: '/games/broken-parts-3d',
+};
+const relativeAppPath = () => {
+  const pathname = window.location.pathname;
+  return APP_BASE_PATH && pathname.startsWith(APP_BASE_PATH + '/') ? pathname.slice(APP_BASE_PATH.length) : pathname;
+};
+const gameFromRoute = (): ArcadeGameId | null => {
+  const pathname = relativeAppPath();
+  return (Object.entries(QUICK_GAME_ROUTES).find(([, route]) => route === pathname)?.[0] as ArcadeGameId | undefined) ?? null;
+};
+const routeForGame = (game: ArcadeGameId) => `${APP_BASE_PATH}${QUICK_GAME_ROUTES[game]}`;
+const hubRoute = `${APP_BASE_PATH}/games`;
+
 const readRestorableView = (): 'home' | ArcadeGameId => {
+  const routed = gameFromRoute();
+  if (routed) return routed;
   try {
     const pending = window.sessionStorage.getItem(ARCADE_VIEW_KEY);
     if (pending && (QUICK_GAME_IDS as readonly string[]).includes(pending)) return pending as ArcadeGameId;
@@ -36,13 +60,28 @@ const readRestorableView = (): 'home' | ArcadeGameId => {
   return 'home';
 };
 
-export default function Arcade({ soundEnabled, playSound, onUnlockAchievement, hideCatalog = false }: ArcadeProps) {
+export default function Arcade({ soundEnabled, playSound, onUnlockAchievement, hideCatalog = false, onShareResult }: ArcadeProps) {
   // Restore the game that was open before a recovery reload, if any.
   const [view, setView] = useState<'home' | ArcadeGameId>(readRestorableView);
+  const [lastResult, setLastResult] = useState<{ game: ArcadeGameId; score: number } | null>(null);
   useEffect(() => {
     document.body.classList.toggle('arcade-game-active', view !== 'home');
     return () => document.body.classList.remove('arcade-game-active');
   }, [view]);
+  useEffect(() => {
+    const onPopState = () => {
+      const routed = gameFromRoute();
+      if (routed) {
+        setView(routed);
+      } else {
+        try { window.sessionStorage.removeItem(ARCADE_VIEW_KEY); } catch { /* ignore */ }
+        setView('home');
+      }
+      setLastResult(null);
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
   const { state, recordGameResult } = useArcade();
   // Remount counter for the lazy games. React lazy caches a rejected dynamic
   // import on the lazy object forever, so after a failed load (flaky network,
@@ -60,6 +99,7 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement, h
 
   const handleFinish = (game: ArcadeGameId, score: number): string[] => {
     const unlocked = recordGameResult(game, score);
+    setLastResult({ game, score });
     unlocked.forEach(onUnlockAchievement);
     return unlocked;
   };
@@ -68,7 +108,10 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement, h
   // Home card launches exactly its own game.
   const openGame = useCallback((game: { id: ArcadeGameId }) => {
     playSound('click', soundEnabled);
+    const nextPath = routeForGame(game.id);
+    if (window.location.pathname !== nextPath) window.history.pushState({}, '', nextPath);
     try { window.sessionStorage.setItem(ARCADE_VIEW_KEY, game.id); } catch { /* ignore */ }
+    setLastResult(null);
     setView(game.id);
   }, [playSound, soundEnabled]);
 
@@ -84,7 +127,9 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement, h
   }, [openGame]);
   const goHome = () => {
     playSound('click', soundEnabled);
+    if (window.location.pathname !== hubRoute) window.history.pushState({}, '', hubRoute);
     try { window.sessionStorage.removeItem(ARCADE_VIEW_KEY); } catch { /* ignore */ }
+    setLastResult(null);
     setView('home');
   };
 
@@ -93,9 +138,6 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement, h
     const common = { soundEnabled, playSound, bestScore: state.bestScores[view] ?? 0, onFinish: handleFinish };
     return (
       <Shell onBack={goHome} title={title} activeGame={view} onNavigate={openGame}>
-        {/* The chunks are warmed by game-preload.ts, so this Suspense resolves
-            instantly; the boundary only shows up if loading actually fails
-            (flaky network / stale shell after a redeploy). */}
         <GameErrorBoundary label={title} onRetry={handleLazyRetry}>
           <Suspense fallback={<div className="mx-auto max-w-xl px-4 py-12 text-center text-yellow-200" role="status">গেম প্রস্তুত হচ্ছে…</div>}>
             {view === 'quiz' && <QuizGame {...common} />}
@@ -104,6 +146,14 @@ export default function Arcade({ soundEnabled, playSound, onUnlockAchievement, h
             {view === 'sort' && <SortGame {...common} />}
           </Suspense>
         </GameErrorBoundary>
+        {lastResult?.game === view && onShareResult && (
+          <div className="mx-auto my-5 max-w-xl px-4 text-center">
+            <button type="button" onClick={() => onShareResult(view, lastResult.score)}
+              className="inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-black text-green-950 shadow-lg transition hover:bg-yellow-300">
+              <Share2 className="h-4 w-4" /> ফলাফল শেয়ার করুন · {lastResult.score}
+            </button>
+          </div>
+        )}
       </Shell>
     );
   }
