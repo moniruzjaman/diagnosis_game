@@ -62,7 +62,7 @@ The Game Hub also links to the wider learning and field-support ecosystem, with 
 | Diagnostic Field Guide | https://moniruzjaman.github.io/diagnostic-field-guide/ | Bangla CABI Plantwise handbook, symptom atlas and offline field workbench |
 | Plant Detective (CABI) | https://cabi.krishiai.live/ | Guided crop diagnosis, learning games and IPM practice |
 | PesticideNext (AgriChem) | https://pest-next.krishiai.live/ | DAE product reference, MoA rotation, label-dose calculations and PPE |
-| Author portfolio | https://moniruzjaman.github.io/portfolio/ | Agricultural innovation, open-source projects and publications |
+| Author portfolio | https://moniruzjaman.github.io/portfolio/ (preview: `portrait.jpg`) | Agricultural innovation, open-source projects and publications |
 
 These are independent apps and retain their own hosting, data and privacy boundaries; opening a card launches the app in a new tab.
 
