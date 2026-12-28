@@ -1384,8 +1384,9 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
   );
 };
 
-const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyGameId; score: number; next: JourneyStageDef | null }; onNext: (game: Exclude<GameTab, 'hub'>) => void; onDismiss: () => void }) => {
+const JourneyToast = ({ toast, onNext, onDismiss, language }: { toast: { stageId: JourneyGameId; score: number; next: JourneyStageDef | null }; onNext: (game: Exclude<GameTab, 'hub'>) => void; onDismiss: () => void; language: AppLanguage }) => {
   const stage = JOURNEY_STAGE_MAP[toast.stageId];
+  const bn = language === 'bn';
   // Use a narrowed variable for toast.next to help TypeScript infer the type correctly
   const nextStage = toast.next;
   return (
@@ -1393,17 +1394,17 @@ const JourneyToast = ({ toast, onNext, onDismiss }: { toast: { stageId: JourneyG
       <div className="flex items-start gap-3">
         <div className="rounded-xl bg-emerald-400 p-2 text-green-950"><CheckCircle className="h-5 w-5" /></div>
         <div className="flex-1">
-          <p className="text-sm font-black text-white">✅ {stage.short} ধাপ সম্পন্ন — {stage.title}</p>
-          <p className="text-xs font-bold text-yellow-200">সেরা স্কোর সংরক্ষিত: {toast.score} XP • অগ্রগতি গেম হাবে দেখা যাবে</p>
+          <p className="text-sm font-black text-white">✅ {bn ? `${stage.short} ধাপ সম্পন্ন` : `${stage.title} complete`}</p>
+          <p className="text-xs font-bold text-yellow-200">{bn ? `সেরা স্কোর সংরক্ষিত: ${toast.score} XP • অগ্রগতি গেম হাবে দেখা যাবে` : `Best score saved: ${toast.score} XP • progress is updated in the game hub`}</p>
           {nextStage ? (
             <button onClick={() => onNext(nextStage.tab)} className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-yellow-400 px-3 py-2 text-xs font-black text-green-950 transition hover:bg-yellow-300">
-              পরবর্তী ধাপ: {nextStage.title} <ArrowRight className="h-4 w-4" />
+              {bn ? `পরবর্তী ধাপ: ${nextStage.title}` : `Next: ${nextStage.title}`} <ArrowRight className="h-4 w-4" />
             </button>
           ) : (
-            <p className="mt-2 text-xs font-black text-yellow-300">🎓 তিন ধাপই সম্পন্ন — আপনি এখন ধানের ডাক্তার! গেম হাবে সার্টিফিকেট দেখুন।</p>
+            <p className="mt-2 text-xs font-black text-yellow-300">{bn ? '🎓 তিন ধাপই সম্পন্ন — আপনি এখন ধানের ডাক্তার! গেম হাবে আপনার অর্জন দেখুন।' : '🎓 All three stages complete — you are now a Rice Doctor! See your achievement in the game hub.'}</p>
           )}
         </div>
-        <button onClick={onDismiss} className="rounded-lg p-1 text-white/60 transition hover:text-white" aria-label="বন্ধ করুন"><X className="h-4 w-4" /></button>
+        <button onClick={onDismiss} className="rounded-lg p-1 text-white/60 transition hover:text-white" aria-label={bn ? 'বন্ধ করুন' : 'Dismiss'}><X className="h-4 w-4" /></button>
       </div>
     </motion.div>
   );
@@ -2094,6 +2095,7 @@ export default function App() {
             toast={journeyToast}
             onNext={(game) => { setJourneyToast(null); navigateToGame(game); }}
             onDismiss={() => setJourneyToast(null)}
+            language={language}
           />
         )}
       </AnimatePresence>

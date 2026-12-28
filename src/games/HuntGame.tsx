@@ -182,16 +182,7 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
   const selSet = new Set(selected);
 
   return (
-    <div
-      className="max-w-xl mx-auto px-4 py-6 select-none touch-none"
-      onPointerUp={handleUp}
-      onPointerLeave={() => {
-        if (recordingRef.current) {
-          recordingRef.current = false;
-          setSelected([]);
-        }
-      }}
-    >
+    <div className="max-w-xl mx-auto px-4 py-6 select-none touch-none">
       <div className="text-center mb-5">
         <h3 className="text-xl font-black text-yellow-400 flex items-center justify-center gap-2">
           <Search className="w-6 h-6" /> মাঠ অনুসন্ধান (Field Hunt)
@@ -210,7 +201,27 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
       {/* Grid */}
       <div
         className="grid gap-1 bg-green-950/60 p-3 rounded-2xl border border-yellow-500/20 mx-auto"
-        style={{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))`, touchAction: 'none' }}
+        onPointerDown={(event) => {
+          const cell = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-hunt-cell]');
+          if (!cell) return;
+          event.preventDefault();
+          event.currentTarget.setPointerCapture(event.pointerId);
+          handleCellDown(Number(cell.dataset.huntCell));
+        }}
+        onPointerMove={(event) => {
+          if (!recordingRef.current) return;
+          // Touch browsers implicitly capture a pointer on the first button.
+          // Hit-test the visible cell so a drag can cross cells on touch and mouse.
+          const cell = document.elementFromPoint(event.clientX, event.clientY)
+            ?.closest<HTMLElement>('[data-hunt-cell]');
+          if (cell) handleCellEnter(Number(cell.dataset.huntCell));
+        }}
+        onPointerUp={handleUp}
+        onPointerCancel={() => {
+          recordingRef.current = false;
+          setSelected([]);
+        }}
       >
         {board.grid.map((letter, idx) => {
           const isFound = foundCells.has(idx);
@@ -218,8 +229,8 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
           return (
             <button
               key={idx}
-              onPointerDown={() => handleCellDown(idx)}
-              onPointerEnter={() => handleCellEnter(idx)}
+              data-hunt-cell={idx}
+              aria-label={`ঘর ${Math.floor(idx / GRID) + 1}, ${(idx % GRID) + 1}: ${letter}`}
               className={`aspect-square rounded-md font-black text-sm sm:text-base flex items-center justify-center transition-colors
                 ${isFound ? 'bg-emerald-500 text-green-950' : isSel ? 'bg-yellow-400 text-green-950 scale-105' : 'bg-green-800/70 text-white/80 hover:bg-green-700'}`}
             >
