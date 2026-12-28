@@ -1658,7 +1658,7 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
                 ? 'কৃষি সম্প্রসারণ, ডিজিটাল কৃষি, ওপেন-সোর্স প্রকল্প ও প্রকাশিত কাজের সংগ্রহ।'
                 : 'A showcase of agricultural extension, digital agriculture, open-source projects and published work.',
               href: 'https://moniruzjaman.github.io/portfolio/',
-              image: 'https://moniruzjaman.github.io/portfolio/og/home.png',
+              image: 'https://moniruzjaman.github.io/portfolio/portrait.jpg',
               alt: 'Author portfolio Open Graph preview',
               action: language === 'bn' ? 'পোর্টফোলিও দেখুন' : 'View portfolio',
             },
