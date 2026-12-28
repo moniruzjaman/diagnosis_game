@@ -173,6 +173,31 @@ function buildRoute(cfg) {
   console.log('build-route-meta: wrote ' + path.relative(process.cwd(), path.join(outDir, 'index.html')) + ' with ' + cfg.asset + ' OG image.');
 }
 
+function buildRoot() {
+  let html = base;
+  const url = SITE + '/';
+  html = replaceExact(html,
+    'href="' + SOURCE_SITE + '/"',
+    'href="' + url + '"', 'root canonical');
+  html = replaceExact(html,
+    'property="og:url" content="' + SOURCE_SITE + '/"',
+    'property="og:url" content="' + url + '"', 'root og url');
+  html = replaceExact(html,
+    'name="twitter:url" content="' + SOURCE_SITE + '/"',
+    'name="twitter:url" content="' + url + '"', 'root twitter url');
+  html = replaceExact(html,
+    '"url": "' + SOURCE_SITE + '/"',
+    '"url": "' + url + '"', 'root structured-data url');
+  html = replaceExact(html,
+    'content="' + SOURCE_SITE + '/og/og-hub-v9.jpg"',
+    'content="' + HUB_IMAGE + '"', 'root social image');
+  html = replaceExact(html,
+    '"image": "' + SOURCE_SITE + '/og/og-hub-v9.jpg"',
+    '"image": "' + HUB_IMAGE + '"', 'root structured-data image');
+  fs.writeFileSync(indexHtmlPath, html);
+  console.log('build-route-meta: updated root index metadata for ' + url);
+}
+
 function buildHub() {
   let html = base;
   const url = HUB.url;
@@ -201,6 +226,7 @@ function buildHub() {
   console.log('build-route-meta: wrote ' + path.relative(process.cwd(), path.join(outDir, 'index.html')) + ' with hub OG image.');
 }
 
+buildRoot();
 buildHub();
 for (const cfg of ROUTES) buildRoute(cfg);
 console.log('build-route-meta: generated hub and ' + ROUTES.length + ' game route metadata pages for ' + SITE + '.');
