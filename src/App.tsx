@@ -7,7 +7,7 @@ import {
   Map, Search, ThermometerSun, Wind, Droplets, 
   AlertTriangle, ShieldCheck, Leaf, Bug, Sprout, 
   ArrowLeft, ChevronRight, RotateCcw, Activity, FlaskConical, Target,
-  Volume2, VolumeX, Trophy, Star, Award, Medal, Zap, Lightbulb, Flame,
+  Volume2, VolumeX, Music, Music2, Trophy, Star, Award, Medal, Zap, Lightbulb, Flame,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
   GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope
@@ -1548,7 +1548,7 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.16em] text-yellow-300">{copy.progress}</p>
-              <p className="mt-2 text-4xl font-black text-white">{doneCount}<span className="text-xl text-white/45"> / ৩ {copy.steps}</span></p>
+              <p className="mt-2 text-4xl font-black text-white">{doneCount}<span className="text-xl text-white/45"> / {JOURNEY_STAGES.length} {copy.steps}</span></p>
             </div>
             <div className="rounded-2xl bg-yellow-400/15 p-3 text-yellow-300"><Target className="h-7 w-7" /></div>
           </div>
@@ -1599,6 +1599,101 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
       <CommunityReviews language={language} />
 
       <BrowserLearningTools language={language} />
+
+      <section aria-labelledby="companion-apps-title" className="space-y-4">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.16em] text-yellow-300">
+              {language === 'bn' ? 'আরও কৃষি শেখার টুলস' : 'MORE AGRICULTURE LEARNING TOOLS'}
+            </p>
+            <h2 id="companion-apps-title" className="mt-1 text-xl font-black text-white sm:text-2xl">
+              {language === 'bn' ? 'গাইড, রোগনির্ণয় ও ব্যবহারিক সহায়ক অ্যাপ' : 'Guides, diagnosis and practical companion apps'}
+            </h2>
+            <p className="mt-1 max-w-3xl text-sm leading-6 text-white/60">
+              {language === 'bn'
+                ? 'Agri Wisdom-এর অন্যান্য প্রকাশিত অ্যাপ সরাসরি খুলুন। প্রতিটি কার্ডে সংশ্লিষ্ট অ্যাপের সামাজিক শেয়ার প্রিভিউ ছবি দেখানো হয়েছে।'
+                : 'Open the other published tools in the Agri Wisdom ecosystem. Each card displays that app’s own social-sharing preview image.'}
+            </p>
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {([
+            {
+              name: language === 'bn' ? 'উদ্ভিদ রোগনির্ণয় ফিল্ড গাইড' : 'Diagnostic Field Guide',
+              kind: language === 'bn' ? 'বাংলা অফলাইন ই-বুক ও মাঠ ওয়ার্কবেঞ্চ' : 'Bangla offline handbook and field workbench',
+              description: language === 'bn'
+                ? 'CABI Plantwise-এর ৯ অধ্যায়, ২৬৫টি ছবি, লক্ষণ-কারণ অনুসন্ধান, মাঠ যাচাই ও কেস নোট।'
+                : 'Nine CABI Plantwise chapters, 265 images, symptom-cause exploration, field checks and case notes.',
+              href: 'https://moniruzjaman.github.io/diagnostic-field-guide/',
+              image: 'https://moniruzjaman.github.io/diagnostic-field-guide/og-image.jpg?v=5',
+              alt: 'Diagnostic Field Guide Bangla edition Open Graph preview',
+              action: language === 'bn' ? 'ফিল্ড গাইড খুলুন' : 'Open field guide',
+            },
+            {
+              name: language === 'bn' ? 'উদ্ভিদ গোয়েন্দা' : 'Plant Detective · CABI',
+              kind: language === 'bn' ? 'CABI ৫-ধাপ রোগনির্ণয় প্রশিক্ষণ' : 'CABI five-step diagnosis trainer',
+              description: language === 'bn'
+                ? 'গাইড, ইন্টারেক্টিভ গেম, ফসল সমস্যা শনাক্তকরণ ও IPM সিদ্ধান্ত অনুশীলন।'
+                : 'Learn through guided lessons, interactive games, crop-problem identification and IPM decisions.',
+              href: 'https://cabi.krishiai.live/',
+              image: 'https://cabi.krishiai.live/og-share.png',
+              alt: 'Plant Detective CABI diagnosis app Open Graph preview',
+              action: language === 'bn' ? 'উদ্ভিদ গোয়েন্দা খুলুন' : 'Open Plant Detective',
+            },
+            {
+              name: language === 'bn' ? 'পেস্টিসাইডনেক্সট' : 'PesticideNext · AgriChem',
+              kind: language === 'bn' ? 'DAE নিবন্ধিত বালাইনাশক ও MoA' : 'DAE pesticide reference and MoA',
+              description: language === 'bn'
+                ? 'বালাইনাশক অনুসন্ধান, MoA রোটেশন, মাত্রা ক্যালকুলেটর, PPE ও নিরাপত্তা নির্দেশনা।'
+                : 'Search registered products, plan MoA rotation, calculate label doses and review PPE guidance.',
+              href: 'https://pest-next.krishiai.live/',
+              image: 'https://pest-next.krishiai.live/og-image.png',
+              alt: 'PesticideNext AgriChem Open Graph preview',
+              action: language === 'bn' ? 'পেস্টিসাইডনেক্সট খুলুন' : 'Open PesticideNext',
+            },
+            {
+              name: language === 'bn' ? 'লেখকের পোর্টফোলিও' : 'Author Portfolio',
+              kind: language === 'bn' ? 'প্রকল্প, প্রকাশনা ও কৃষি উদ্ভাবন' : 'Projects, publications and agri-innovation',
+              description: language === 'bn'
+                ? 'কৃষি সম্প্রসারণ, ডিজিটাল কৃষি, ওপেন-সোর্স প্রকল্প ও প্রকাশিত কাজের সংগ্রহ।'
+                : 'A showcase of agricultural extension, digital agriculture, open-source projects and published work.',
+              href: 'https://moniruzjaman.github.io/portfolio/',
+              image: 'https://moniruzjaman.github.io/portfolio/og/home.png',
+              alt: 'Author portfolio Open Graph preview',
+              action: language === 'bn' ? 'পোর্টফোলিও দেখুন' : 'View portfolio',
+            },
+          ]).map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group overflow-hidden rounded-2xl border border-emerald-300/20 bg-green-900/55 shadow-lg transition hover:-translate-y-1 hover:border-yellow-300/50 hover:bg-green-900/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+              aria-label={item.name}
+            >
+              <div className="aspect-[1200/630] overflow-hidden bg-green-950">
+                <img
+                  src={item.image}
+                  alt={item.alt}
+                  width={1200}
+                  height={630}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.025]"
+                />
+              </div>
+              <div className="space-y-2 p-4">
+                <p className="text-[10px] font-black uppercase tracking-[0.12em] text-yellow-300">{item.kind}</p>
+                <h3 className="text-base font-black leading-snug text-white">{item.name}</h3>
+                <p className="min-h-[4.5rem] text-xs leading-6 text-white/65">{item.description}</p>
+                <span className="inline-flex items-center gap-2 pt-1 text-xs font-black text-yellow-200 group-hover:text-yellow-100">
+                  {item.action} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </span>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
 
       <div className="flex flex-col gap-3 rounded-2xl border border-green-300/20 bg-green-900/45 p-4 text-sm text-white/70 sm:flex-row sm:items-center sm:justify-between">
         <span><b className="text-yellow-200">{copy.simpleRule.split(':')[0]}:</b>{copy.simpleRule.split(':').slice(1).join(':')}</span>
@@ -2249,10 +2344,11 @@ export default function App() {
                 type="button"
                 onClick={() => setSoundEnabled(!soundEnabled)}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/75 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
-                title={soundEnabled ? "শব্দ বন্ধ করুন" : "শব্দ চালু করুন"}
-                aria-label={soundEnabled ? "শব্দ বন্ধ করুন" : "শব্দ চালু করুন"}
+                title={soundEnabled ? (language === "bn" ? "গেমের শব্দ বন্ধ করুন" : "Turn game sound off") : (language === "bn" ? "গেমের শব্দ চালু করুন" : "Turn game sound on")}
+                aria-label={soundEnabled ? (language === "bn" ? "গেমের শব্দ বন্ধ করুন" : "Turn game sound off") : (language === "bn" ? "গেমের শব্দ চালু করুন" : "Turn game sound on")}
+                aria-pressed={soundEnabled}
               >
-                {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                {soundEnabled ? <Music2 className="h-4 w-4" /> : <Music className="h-4 w-4" />}
               </button>
             </div>
           </div>
