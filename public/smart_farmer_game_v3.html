@@ -2740,7 +2740,8 @@ const game = {
 
     shareResult() {
         const r = this.currentScenario?.result;
-        shareTextContent = `🌾 স্মার্ট কৃষক ৩.০ — আমার ফলাফল!\n\n✅ পরিস্থিতি: ${this.currentScenario?.title}\n🏆 স্কোর: ${this.score} পয়েন্ট\n💰 সাশ্রয়: ${r?.moneySaved}\n\n"দেখি-বুঝি-মাপি-ভাবি-ঠিক করি" পদ্ধতিতে সঠিক কৃষি সিদ্ধান্ত নিন!\n\n#স্বনির্ভর_কৃষি #SmartFarmer #KrishiAI`;
+        const gameUrl = window.parent !== window ? window.parent.location.href : window.location.href;
+        shareTextContent = `🌾 স্মার্ট কৃষক ৩.০ — আমার ফলাফল!\n\n✅ পরিস্থিতি: ${this.currentScenario?.title}\n🏆 স্কোর: ${this.score} পয়েন্ট\n💰 সাশ্রয়: ${r?.moneySaved}\n\n"দেখি-বুঝি-মাপি-ভাবি-ঠিক করি" পদ্ধতিতে সঠিক কৃষি সিদ্ধান্ত নিন!\n\n🎮 আপনিও খেলুন: ${gameUrl}\n\n#স্বনির্ভর_কৃষি #SmartFarmer #KrishiAI`;
         document.getElementById('share-text-box').textContent = shareTextContent;
         document.getElementById('share-modal').classList.remove('hidden');
     },
