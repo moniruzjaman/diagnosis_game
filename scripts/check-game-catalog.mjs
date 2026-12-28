@@ -39,6 +39,19 @@ assert.match(wizard, /onComplete\?\.\(totalScore, maxScore\)/, 'Wizard must repo
 assert.match(wizard, /onShareResult\(totalScore, maxScore\)/, 'Wizard result sharing must preserve score and maximum score.');
 assert.match(wizard, /window\.location\.href/, 'Wizard result sharing must include its direct game URL for the route OG preview.');
 assert.match(app, /scoreLabel/, 'Shared results must include the score context.');
+
+assert.match(app, /https:\/\/moniruzjaman\.github\.io\/diagnostic-field-guide\//, 'The companion hub must link to the live Diagnostic Field Guide.');
+assert.match(app, /https:\/\/cabi\.krishiai\.live\//, 'The companion hub must link to the verified Plant Detective deployment.');
+assert.match(app, /https:\/\/pest-next\.krishiai\.live\//, 'The companion hub must link to the verified PesticideNext deployment.');
+assert.match(app, /https:\/\/moniruzjaman\.github\.io\/portfolio\//, 'The companion hub must link to the author portfolio.');
+assert.match(app, /diagnostic-field-guide\/og-image\.jpg/, 'The Diagnostic Field Guide card must show its OG image.');
+assert.match(app, /cabi\.krishiai\.live\/og-share\.png/, 'The Plant Detective card must show its OG image.');
+assert.match(app, /pest-next\.krishiai\.live\/og-image\.png/, 'The PesticideNext card must show its OG image.');
+assert.match(app, /portfolio\/og\/home\.png/, 'The portfolio card must show its OG image.');
+assert.match(app, /Music2 className/, 'Game sound effects must use a distinct icon from read-aloud TTS.');
+assert.match(app, /Volume2 className/, 'Read-aloud TTS must retain its speaker icon.');
+assert.match(app, /JOURNEY_STAGES\.length} \{copy\.steps\}/, 'The progress display must use the actual four-stage journey count.');
+
 const ogRoutes = [...routeMeta.matchAll(/dir: 'games\/([^']+)', asset: '([^']+)'/g)];
 assert.equal(ogRoutes.length, ids.length, 'Every catalogued game must have a route-specific OG metadata entry.');
 assert.ok(ogRoutes.some(([, route, asset]) => route === 'crop-doctor-wizard' && asset === 'crop-doctor-wizard'), 'Crop Doctor Wizard must have its own OG route metadata.');
