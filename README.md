@@ -53,6 +53,19 @@ The Home screen offers four short activities: Crop Quickfire, Symptom–Cause Ma
 
 The arcade games are **visual-first**: real symptom photographs from the appendix-5 handbook of the Bangla field guide (see below) are used wherever a genuine field photo of the concept exists — photo-diagnosis rounds in Crop Quickfire, real photo cards plus a jigsaw reassembly bonus in Symptom–Cause Match, and real cause-group examples in the Crop Doctor Wizard's case feedback. Rice-specific symptoms and abstract concepts (ETL, IPM practices) that have no photo in the handbook stay with hand-drawn schematic SVG illustrations, so no visual ever misrepresents its content.
 
+## Companion agriculture apps
+
+The Game Hub also links to the wider learning and field-support ecosystem, with each card showing the companion app's own Open Graph preview artwork:
+
+| Companion app | Live URL | Focus |
+|---|---|---|
+| Diagnostic Field Guide | https://moniruzjaman.github.io/diagnostic-field-guide/ | Bangla CABI Plantwise handbook, symptom atlas and offline field workbench |
+| Plant Detective (CABI) | https://cabi.krishiai.live/ | Guided crop diagnosis, learning games and IPM practice |
+| PesticideNext (AgriChem) | https://pest-next.krishiai.live/ | DAE product reference, MoA rotation, label-dose calculations and PPE |
+| Author portfolio | https://moniruzjaman.github.io/portfolio/ | Agricultural innovation, open-source projects and publications |
+
+These are independent apps and retain their own hosting, data and privacy boundaries; opening a card launches the app in a new tab.
+
 ## Learning path
 
 The recommended four-stage path is **Field Scout → Crop Doctor Wizard → Rice Doctor Simulation → Smart Farmer**. It moves from observing field evidence, through multi-crop differential diagnosis, into a deeper rice-specific CABI workflow, and finally season-long management decisions. All games remain open and replayable; the recommended order never locks content. Progress is stored locally in the browser. The Wizard stage is currently local-only and is not included in the optional shared Supabase progress sync until that service schema is migrated.
