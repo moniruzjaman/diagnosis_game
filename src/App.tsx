@@ -28,6 +28,7 @@ import { speakDevice, stopDeviceSpeech } from './speech';
 import { WebMcpBridge } from './webmcp';
 import { type AppCopy, type AppLanguage, getCopy, loadLanguage, saveLanguage } from './i18n';
 import Arcade from './arcade/Arcade';
+import UnifiedJourney from './UnifiedJourney';
 import CommunityReviews from './CommunityReviews';
 import { submitCommunityReview } from './game-reviews';
 import { useArcade } from './arcade/store';
@@ -1577,36 +1578,10 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
         </div>
       )}
 
-      <JourneyCard journey={journey} onLaunch={onLaunch} copy={copy} />
-
-      {/* Field-guide differential practice banner: multi-crop Crop Doctor Wizard */}
-      <section className="flex flex-col gap-4 rounded-3xl border border-cyan-300/25 bg-gradient-to-br from-emerald-900 via-green-900 to-green-950 p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          <div className="shrink-0 rounded-2xl bg-cyan-300/15 p-3 text-cyan-200"><Stethoscope className="h-6 w-6" /></div>
-          <div className="min-w-0">
-            <p className="text-xs font-black uppercase tracking-[0.14em] text-cyan-200">{language === 'bn' ? 'ফিল্ড গাইড অনুশীলন' : 'Field guide practice'}</p>
-            <p className="mt-1 text-base font-black text-white">{language === 'bn' ? 'ফসল ডাক্তার উইজার্ড' : 'Crop Doctor Wizard'}</p>
-            <p className="mt-0.5 text-xs leading-5 text-white/65">
-              {language === 'bn'
-                ? 'ধানের বাইরে ১২টি ফসলের মাঠ-নোট পড়ে লক্ষণ → অংশ → বিস্তার → কারণ ধাপে ধাপে আন্দাজ করুন। CABI ফিল্ড গাইডের কারণ-ডাটাবেজ থেকে তৈরি শেখার খেলা।'
-                : 'Read field notes across 12 crops and work symptom → part → distribution → cause steps. Built on the CABI field-guide cause database.'}
-            </p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => onLaunch('wizard')}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-cyan-300 px-4 py-2.5 text-xs font-black text-green-950 transition hover:bg-cyan-200"
-        >
-          {language === 'bn' ? 'উইজার্ড খেলুন' : 'Play the wizard'} <ArrowRight className="h-4 w-4" />
-        </button>
-      </section>
-
-      <Arcade soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={onUnlockAchievement} />
+      <UnifiedJourney journey={journey} language={language} onLaunch={onLaunch} />
+      <Arcade soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={onUnlockAchievement} hideCatalog />
 
       <CommunityReviews language={language} />
-
-      <Games3DSection onLaunch={onLaunch} journey={journey} language={language} soundEnabled={soundEnabled} />
 
       <BrowserLearningTools language={language} />
 
