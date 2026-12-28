@@ -117,9 +117,11 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
   const handleCellEnter = (idx: number) => {
     if (!recordingRef.current || won) return;
     setSelected((prev) => {
-      if (prev.includes(idx) || foundCells.has(idx)) return prev;
-      // Allow one-cell backtracking while preserving the selected line.
-      if (prev.length >= 2 && prev[prev.length - 2] === idx) return prev.slice(0, -1);
+      if (foundCells.has(idx)) return prev;
+      // Backtracking must be checked before the generic duplicate-cell guard.
+      if (prev.includes(idx)) {
+        return prev.length >= 2 && prev[prev.length - 2] === idx ? prev.slice(0, -1) : prev;
+      }
       if (prev.length === 0) return [idx];
 
       const last = prev[prev.length - 1];
