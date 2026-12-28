@@ -105,7 +105,7 @@ If a social platform continues to show an older preview, refresh its cached URL 
 
 ## Run locally
 
-**Requirements:** Node.js 18 or later and npm.
+**Requirements:** Node.js 22 or later and npm.
 
 ```bash
 git clone https://github.com/moniruzjaman/diagnosis_game.git

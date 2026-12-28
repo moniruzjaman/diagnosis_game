@@ -1305,6 +1305,7 @@ const JourneyCard = ({ journey, onLaunch, copy }: { journey: JourneyState; onLau
 
   const stageIcon: Record<JourneyGameId, React.ReactNode> = {
     scout: <Search className="h-6 w-6" />,
+    wizard: <Stethoscope className="h-6 w-6" />,
     doctor: <Wheat className="h-6 w-6" />,
     farmer: <Sprout className="h-6 w-6" />,
   };
@@ -1437,8 +1438,9 @@ const Games3DSection = ({ onLaunch, journey, language, soundEnabled }: { onLaunc
   // Step label shown on each game card so learners see which journey step it reinforces.
   const stepLabel: Record<JourneyGameId, { bn: string; en: string }> = {
     scout: { bn: 'ধাপ ১ · গোয়েন্দা', en: 'Step 1 · Scout' },
-    doctor: { bn: 'ধাপ ২ · নির্ণয়', en: 'Step 2 · Diagnose' },
-    farmer: { bn: 'ধাপ ৩ · ব্যবস্থাপনা', en: 'Step 3 · Manage' },
+    wizard: { bn: 'ধাপ ২ · ফসল নির্ণয়', en: 'Step 2 · Crop diagnosis' },
+    doctor: { bn: 'ধাপ ৩ · ধানের নির্ণয়', en: 'Step 3 · Rice diagnosis' },
+    farmer: { bn: 'ধাপ ৪ · ব্যবস্থাপনা', en: 'Step 4 · Manage' },
   };
 
   // Show the game matching the learner's next journey step first.
