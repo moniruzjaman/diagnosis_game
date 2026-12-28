@@ -186,6 +186,12 @@ function buildHub() {
     'name="twitter:url" content="' + SOURCE_SITE + '/"',
     'name="twitter:url" content="' + url + '"', 'hub twitter url');
   html = replaceExact(html,
+    'content="' + SOURCE_SITE + '/og/og-hub-v9.jpg"',
+    'content="' + HUB_IMAGE + '"', 'hub social image');
+  html = replaceExact(html,
+    '"image": "' + SOURCE_SITE + '/og/og-hub-v9.jpg"',
+    '"image": "' + HUB_IMAGE + '"', 'hub structured-data image');
+  html = replaceExact(html,
     '"url": "' + SOURCE_SITE + '/"',
     '"url": "' + url + '"', 'hub structured-data url');
   // Keep the hub's image/title/description as authored in index.html.
