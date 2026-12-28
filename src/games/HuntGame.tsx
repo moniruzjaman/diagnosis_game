@@ -117,22 +117,44 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
   const handleCellEnter = (idx: number) => {
     if (!recordingRef.current || won) return;
     setSelected((prev) => {
-      if (prev.includes(idx) || foundCells.has(idx)) return prev;
-      // Keep selection on a straight line (horizontal/vertical/diagonal)
-      if (prev.length >= 2) {
-        const [a, b] = prev;
-        const rowA = Math.floor(a / GRID), colA = a % GRID;
-        const rowB = Math.floor(b / GRID), colB = b % GRID;
-        const stepR = Math.sign(rowB - rowA), stepC = Math.sign(colB - colA);
-        const rowI = Math.floor(idx / GRID), colI = idx % GRID;
-        const dR = rowI - rowA, dC = colI - colA;
-        if (dR * stepC !== dC * stepR) return prev; // not collinear
+      if (foundCells.has(idx)) return prev;
+      // Backtracking must be checked before the generic duplicate-cell guard.
+      if (prev.includes(idx)) {
+        return prev.length >= 2 && prev[prev.length - 2] === idx ? prev.slice(0, -1) : prev;
       }
-      // Allow backtracking: if idx equals the cell before last, drop the last one
-      if (prev.length >= 2 && prev[prev.length - 2] === idx) {
-        return prev.slice(0, -1);
+      if (prev.length === 0) return [idx];
+
+      const last = prev[prev.length - 1];
+      const rowLast = Math.floor(last / GRID), colLast = last % GRID;
+      const rowI = Math.floor(idx / GRID), colI = idx % GRID;
+      let stepR: number;
+      let stepC: number;
+
+      if (prev.length === 1) {
+        const dR = rowI - rowLast, dC = colI - colLast;
+        // Words run horizontally, vertically or diagonally at 45 degrees.
+        if (dR !== 0 && dC !== 0 && Math.abs(dR) !== Math.abs(dC)) return prev;
+        stepR = Math.sign(dR);
+        stepC = Math.sign(dC);
+      } else {
+        const first = prev[0], second = prev[1];
+        const stepR0 = Math.sign(Math.floor(second / GRID) - Math.floor(first / GRID));
+        const stepC0 = Math.sign((second % GRID) - (first % GRID));
+        const dR = rowI - rowLast, dC = colI - colLast;
+        const distance = stepR0 !== 0 ? dR * stepR0 : dC * stepC0;
+        if (distance <= 0 || dR !== stepR0 * distance || dC !== stepC0 * distance) return prev;
+        stepR = stepR0;
+        stepC = stepC0;
       }
-      return [...prev, idx];
+
+      const distance = Math.max(Math.abs(rowI - rowLast), Math.abs(colI - colLast));
+      const additions: number[] = [];
+      for (let step = 1; step <= distance; step++) {
+        const cell = (rowLast + stepR * step) * GRID + (colLast + stepC * step);
+        if (foundCells.has(cell) || prev.includes(cell)) return prev;
+        additions.push(cell);
+      }
+      return [...prev, ...additions];
     });
   };
 
@@ -182,16 +204,7 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
   const selSet = new Set(selected);
 
   return (
-    <div
-      className="max-w-xl mx-auto px-4 py-6 select-none touch-none"
-      onPointerUp={handleUp}
-      onPointerLeave={() => {
-        if (recordingRef.current) {
-          recordingRef.current = false;
-          setSelected([]);
-        }
-      }}
-    >
+    <div className="max-w-xl mx-auto px-4 py-6 select-none touch-none">
       <div className="text-center mb-5">
         <h3 className="text-xl font-black text-yellow-400 flex items-center justify-center gap-2">
           <Search className="w-6 h-6" /> মাঠ অনুসন্ধান (Field Hunt)
@@ -210,7 +223,27 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
       {/* Grid */}
       <div
         className="grid gap-1 bg-green-950/60 p-3 rounded-2xl border border-yellow-500/20 mx-auto"
-        style={{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))` }}
+        style={{ gridTemplateColumns: `repeat(${GRID}, minmax(0, 1fr))`, touchAction: 'none' }}
+        onPointerDown={(event) => {
+          const cell = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-hunt-cell]');
+          if (!cell) return;
+          event.preventDefault();
+          event.currentTarget.setPointerCapture(event.pointerId);
+          handleCellDown(Number(cell.dataset.huntCell));
+        }}
+        onPointerMove={(event) => {
+          if (!recordingRef.current) return;
+          // Touch browsers implicitly capture a pointer on the first button.
+          // Hit-test the visible cell so a drag can cross cells on touch and mouse.
+          const cell = document.elementFromPoint(event.clientX, event.clientY)
+            ?.closest<HTMLElement>('[data-hunt-cell]');
+          if (cell) handleCellEnter(Number(cell.dataset.huntCell));
+        }}
+        onPointerUp={handleUp}
+        onPointerCancel={() => {
+          recordingRef.current = false;
+          setSelected([]);
+        }}
       >
         {board.grid.map((letter, idx) => {
           const isFound = foundCells.has(idx);
@@ -218,8 +251,8 @@ export default function HuntGame({ soundEnabled, playSound, bestScore, onFinish 
           return (
             <button
               key={idx}
-              onPointerDown={() => handleCellDown(idx)}
-              onPointerEnter={() => handleCellEnter(idx)}
+              data-hunt-cell={idx}
+              aria-label={`ঘর ${Math.floor(idx / GRID) + 1}, ${(idx % GRID) + 1}: ${letter}`}
               className={`aspect-square rounded-md font-black text-sm sm:text-base flex items-center justify-center transition-colors
                 ${isFound ? 'bg-emerald-500 text-green-950' : isSel ? 'bg-yellow-400 text-green-950 scale-105' : 'bg-green-800/70 text-white/80 hover:bg-green-700'}`}
             >
