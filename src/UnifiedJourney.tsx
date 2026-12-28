@@ -4,9 +4,6 @@ import { useArcade, type ArcadeGameId } from './arcade/store';
 import { HUB_GAMES } from './game-catalog';
 import type { JourneyState } from './journey';
 
-// Keep mission artwork under the repository subpath on GitHub Pages.
-const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
-const withAppBase = (path: string) => `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}`;
 
 // Keep mission artwork under the repository subpath on GitHub Pages.
 const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
