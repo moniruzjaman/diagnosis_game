@@ -2,6 +2,9 @@ import { useArcade, type ArcadeGameId } from './arcade/store';
 import { HUB_GAMES } from './game-catalog';
 import type { JourneyState } from './journey';
 
+const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
+const withAppBase = (path: string) => `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}`;
+
 type GameTab = 'diagnosis' | 'farmer' | 'anything' | 'snake3d' | 'triangle3d' | 'patch3d' | 'wizard';
 type Mission = (typeof HUB_GAMES)[number] & { stageId?: 'scout' | 'doctor' | 'farmer'; arcadeId?: ArcadeGameId; image?: string; altBn?: string; altEn?: string };
 
@@ -101,7 +104,7 @@ export default function UnifiedJourney({ journey, language, onLaunch }: {
             <button key={mission.id} type="button" onClick={() => launch(mission)}
               className={`group relative min-w-0 overflow-hidden rounded-2xl border text-left transition hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300 ${done ? 'border-emerald-300/45 bg-emerald-950/80' : 'border-white/10 bg-green-900/75 hover:border-yellow-300/50'}`}>
               <div className="relative h-36 overflow-hidden bg-gradient-to-br from-emerald-800 via-green-900 to-lime-950 sm:h-40">
-                {mission.image && <img src={mission.image} alt={imageAlt} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
+                {mission.image && <img src={withAppBase(mission.image)} alt={imageAlt} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
                 <span className="absolute left-3 top-3 rounded-full border border-white/20 bg-green-950/85 px-2.5 py-1 text-xs font-black text-yellow-200">{String(index + 1).padStart(2, '0')}</span>
                 <span className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-black ${done ? 'bg-emerald-300 text-green-950' : 'bg-black/65 text-white'}`}>{done ? (bn ? 'সম্পন্ন' : 'Played') : (bn ? 'মিশন' : 'Mission')}</span>
                 <div className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-green-950/95 to-transparent" />

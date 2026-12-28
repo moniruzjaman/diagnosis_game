@@ -31,7 +31,7 @@ import Arcade from './arcade/Arcade';
 import UnifiedJourney from './UnifiedJourney';
 import CommunityReviews from './CommunityReviews';
 import { submitCommunityReview } from './game-reviews';
-import { useArcade } from './arcade/store';
+import { useArcade, type ArcadeGameId } from './arcade/store';
 import { GameErrorBoundary } from './game-error-boundary';
 import { initializeGameSync, queueAchievement, queueJourneyProgress, queueGameRating } from './game-sync';
 
@@ -43,6 +43,18 @@ const WizardGame = lazy(() => import('./games/WizardGame'));
 
 // --- Game Tab Type ---
 type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything' | 'snake3d' | 'triangle3d' | 'patch3d' | 'wizard';
+type ShareableResultGame = ArcadeGameId | 'crop-doctor-wizard';
+const SHAREABLE_RESULT_INFO: Record<ShareableResultGame, { slug: string; title: [string, string] }> = {
+  hunt: { slug: 'field-hunt', title: ['মাঠ অনুসন্ধান', 'Field Hunt'] },
+  match: { slug: 'symptom-match', title: ['লক্ষণ-কারণ মিলান', 'Symptom–Cause Match'] },
+  quiz: { slug: 'crop-quickfire', title: ['ক্রপ কুইকফায়ার', 'Crop Quickfire'] },
+  sort: { slug: 'ipm-sorter', title: ['আইপিএম সর্টার', 'IPM Sorter'] },
+  snake3d: { slug: 'field-snake-3d', title: ['ফিল্ড স্নেক ৩ডি', 'Field Snake 3D'] },
+  triangle3d: { slug: 'disease-triangle', title: ['রোগের ত্রিভুজ ৩ডি', 'Disease Triangle 3D'] },
+  patch3d: { slug: 'broken-parts-3d', title: ['ভাঙা অংশ মেলান ৩ডি', 'Broken Parts Match 3D'] },
+  'crop-doctor-wizard': { slug: 'crop-doctor-wizard', title: ['ফসল ডাক্তার উইজার্ড', 'Crop Doctor Wizard'] },
+};
+const QUICK_GAME_PATHS = new Set(['/games/field-hunt', '/games/symptom-match', '/games/crop-quickfire', '/games/ipm-sorter']);
 
 const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
   diagnosis: '/games/dhaner-daktar',
@@ -70,7 +82,7 @@ function getAppRelativePath(pathname: string): string {
 
 function getGameFromPath(pathname: string): GameTab {
   pathname = getAppRelativePath(pathname);
-  if (pathname === '/games' || pathname === '/games/') return 'hub';
+  if (pathname === '/games' || pathname === '/games/' || QUICK_GAME_PATHS.has(pathname)) return 'hub';
   if (pathname.startsWith(GAME_ROUTES.farmer)) return 'farmer';
   if (pathname.startsWith(GAME_ROUTES.anything)) return 'anything';
   if (pathname.startsWith(GAME_ROUTES.snake3d)) return 'snake3d';
@@ -1509,7 +1521,7 @@ const BrowserLearningTools = ({ language }: { language: AppLanguage }) => (
   </section>
 );
 
-const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession, onRestartSession, soundEnabled, onUnlockAchievement }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy; language: AppLanguage; diagnosisSession: GameState | null; onRestartSession: () => void; soundEnabled: boolean; onUnlockAchievement: (id: string) => void }) => {
+const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession, onRestartSession, soundEnabled, onUnlockAchievement, onShareResult }: { onLaunch: (game: Exclude<GameTab, 'hub'>) => void; journey: JourneyState; profile: UserProfile | null; copy: AppCopy; language: AppLanguage; diagnosisSession: GameState | null; onRestartSession: () => void; soundEnabled: boolean; onUnlockAchievement: (id: string) => void; onShareResult: (game: ArcadeGameId, score: number) => void }) => {
   const doneCount = completedCount(journey);
   const next = nextStage(journey);
   const level = journeyLevel(journey);
@@ -1579,7 +1591,7 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
       )}
 
       <UnifiedJourney journey={journey} language={language} onLaunch={onLaunch} />
-      <Arcade soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={onUnlockAchievement} hideCatalog />
+      <Arcade soundEnabled={soundEnabled} playSound={playSound} onUnlockAchievement={onUnlockAchievement} onShareResult={onShareResult} hideCatalog />
 
       <CommunityReviews language={language} />
 
@@ -1772,6 +1784,32 @@ export default function App() {
     setReadAloudEnabled(nextProfile.readAloud);
     setShowProfileDialog(false);
   }, []);
+
+  const shareArcadeResult = useCallback(async (game: ShareableResultGame, score: number) => {
+    const info = SHAREABLE_RESULT_INFO[game];
+    const bn = language === 'bn';
+    const title = `${info.title[bn ? 0 : 1]} | Agri Wisdom`;
+    const url = `${window.location.origin}${withAppBase('/games/' + info.slug)}`;
+    const text = bn
+      ? `আমি Agri Wisdom-এর ${info.title[0]} খেলেছি। আমার স্কোর: ${score}। আপনিও খেলুন: ${url}`
+      : `I played ${info.title[1]} on Agri Wisdom. My score: ${score}. Play it too: ${url}`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text, url });
+        return;
+      }
+      await navigator.clipboard.writeText(text);
+      window.alert(bn ? 'ফলাফলসহ শেয়ার লেখা কপি হয়েছে।' : 'Result and game link copied.');
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      try {
+        await navigator.clipboard.writeText(text);
+        window.alert(bn ? 'ফলাফলসহ শেয়ার লেখা কপি হয়েছে।' : 'Result and game link copied.');
+      } catch {
+        window.prompt(bn ? 'ফলাফলসহ শেয়ার লেখা কপি করুন:' : 'Copy result and game link:', text);
+      }
+    }
+  }, [language]);
 
   const shareGameResult = useCallback(async (state: GameState) => {
     const title = 'ধানের ডাক্তার — খেলার ফলাফল';
@@ -2260,7 +2298,7 @@ export default function App() {
         <div className={activeGame === 'wizard' ? 'fixed inset-0 z-30 h-[100dvh] w-screen overflow-hidden' : 'hidden'}>
           <GameErrorBoundary label={language === 'bn' ? 'ফসল ডাক্তার উইজার্ড' : 'Crop Doctor Wizard'} onRetry={() => setWizardRetry((n) => n + 1)}>
             <Suspense fallback={<Loading3D label={language === 'bn' ? 'ফসল ডাক্তার উইজার্ড' : 'Crop Doctor Wizard'} />}>
-              <WizardGame key={`wizard-${wizardRetry}`} language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled && activeGame === 'wizard'} onBack={() => navigateToGame('hub')} />
+              <WizardGame key={`wizard-${wizardRetry}`} language={language} soundEnabled={soundEnabled} readAloud={readAloudEnabled && activeGame === 'wizard'} onBack={() => navigateToGame('hub')} onShareResult={(score) => shareArcadeResult('crop-doctor-wizard', score)} />
             </Suspense>
           </GameErrorBoundary>
         </div>
@@ -2297,7 +2335,7 @@ export default function App() {
               className="block h-auto max-h-[360px] w-full object-cover object-center"
             />
           </section>
-          <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} />
+          <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} onShareResult={shareArcadeResult} />
         </div>
         <div className={activeGame === 'diagnosis' ? 'min-h-full w-full px-3 pb-8 pt-16 sm:px-5' : 'hidden'}>
             <>

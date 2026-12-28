@@ -222,6 +222,25 @@ async function save(canvas, file, quality = 0.9) {
   console.log('social-assets: ' + path.relative(dist, file) + ' (' + canvas.width + 'x' + canvas.height + ')');
 }
 
+function gamePreview(item) {
+  const c = createCanvas(W, H);
+  const ctx = c.getContext('2d');
+  background(ctx, W, H);
+  coverImage(ctx, item.image, 520, 0, 680, H, 0);
+  const shade = ctx.createLinearGradient(420, 0, 760, 0);
+  shade.addColorStop(0, 'rgba(4,31,27,1)');
+  shade.addColorStop(0.62, 'rgba(4,31,27,0.94)');
+  shade.addColorStop(1, 'rgba(4,31,27,0)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(400, 0, 800, H);
+  header(ctx, W, 82, true);
+  text(ctx, item.label, 66, 215, 25, '#f6d66e', 800, 430);
+  text(ctx, item.title, 66, 300, 54, '#ffffff', 900, 440);
+  text(ctx, item.desc, 70, 370, 25, '#e7f4e9', 600, 410);
+  text(ctx, 'PLAY • LEARN • VERIFY IN THE FIELD', 70, 545, 18, '#b8e36c', 800, 430);
+  return c;
+}
+
 if (!fs.existsSync(iconSource)) throw new Error('App icon source is missing.');
 const icon = await loadImage(fs.readFileSync(iconSource));
 async function saveIcon(file, size) {
@@ -235,20 +254,27 @@ await saveIcon(path.join(dist, 'icons', 'app-192.png'), 192);
 await saveIcon(path.join(dist, 'icons', 'app-512.png'), 512);
 
 const specs = [
-  ['og-dhaner-daktar-v7.jpg', 'রোগ নির্ণয়', 'ধানের ডাক্তার', 'আলামত দেখে কারণ বুঝুন'],
-  ['og-rice-scout-v7.jpg', 'রোগ ও পোকা', 'মাঠ গোয়েন্দা', 'ক্ষেতে সমস্যা শনাক্ত করুন'],
-  ['og-disease-triangle-v7.jpg', 'আইপিএম সিদ্ধান্ত', 'রোগের ত্রিভুজ', 'প্রতিরোধের সম্পর্ক বুঝুন'],
-  ['og-smart-farmer-v7.jpg', 'খামার ব্যবস্থাপনা', 'স্মার্ট কৃষক', 'সঠিক কৃষি সিদ্ধান্ত নিন'],
-  ['og-field-snake-3d-v7.jpg', '৩ডি মাঠ খেলা', 'ফিল্ড স্নেক', 'সুস্থ উপাদান সংগ্রহ করুন'],
-  ['og-broken-parts-3d-v7.jpg', 'কৃষি যন্ত্রপাতি', 'যন্ত্রাংশ মেলান', 'যন্ত্রের অংশ চিনে নিন'],
+  ['rice-doctor', 'og-dhaner-daktar-v7.jpg', 'রোগ নির্ণয়', 'ধানের ডাক্তার', 'আলামত দেখে ধানের রোগের কারণ বুঝুন'],
+  ['rice-scout', 'og-rice-scout-v7.jpg', 'রোগ ও পোকা', 'মাঠ গোয়েন্দা', 'ধানক্ষেতে দৃশ্যমান সমস্যা শনাক্ত করুন'],
+  ['disease-triangle-3d', 'og-disease-triangle-v7.jpg', 'আইপিএম সিদ্ধান্ত', 'রোগের ত্রিভুজ ৩ডি', 'হোস্ট, প্যাথোজেন ও পরিবেশের সম্পর্ক বুঝুন'],
+  ['smart-farmer', 'og-smart-farmer-v7.jpg', 'খামার ব্যবস্থাপনা', 'স্মার্ট কৃষক ৩.০', 'সঠিক কৃষি সিদ্ধান্ত নিন'],
+  ['field-snake-3d', 'og-field-snake-3d-v7.jpg', '৩ডি মাঠ খেলা', 'ফিল্ড স্নেক ৩ডি', 'সুস্থ উপাদান সংগ্রহ করুন'],
+  ['broken-parts-3d', 'og-broken-parts-3d-v7.jpg', 'কৃষি যন্ত্রপাতি', 'যন্ত্রাংশ মেলান ৩ডি', 'যন্ত্রের অংশ চিনে নিন'],
+  ['crop-doctor-wizard', 'public/symptom-photos/chlorosis-1.jpg', 'ফিল্ড গাইড অনুশীলন', 'ফসল ডাক্তার উইজার্ড', 'লক্ষণ, আক্রান্ত অংশ ও বিস্তার মিলিয়ে কারণ নির্ণয় করুন'],
+  ['field-hunt', 'public/symptom-photos/leaf-chewing-1.jpg', 'মাঠ পর্যবেক্ষণ', 'মাঠ অনুসন্ধান', 'ক্ষেতের সূত্র ও পোকার আলামত খুঁজুন'],
+  ['symptom-match', 'public/symptom-photos/leaf-spot-1.jpg', 'লক্ষণ বিশ্লেষণ', 'লক্ষণ-কারণ মিলান', 'দেখা লক্ষণের সঙ্গে সম্ভাব্য কারণ মেলান'],
+  ['crop-quickfire', 'public/symptom-photos/stunting-1.jpg', 'দ্রুত অনুশীলন', 'ক্রপ কুইকফায়ার', 'দ্রুত প্রশ্নে কৃষি জ্ঞান যাচাই করুন'],
+  ['ipm-sorter', 'public/symptom-photos/soft-rot-1.jpg', 'সমন্বিত বালাই ব্যবস্থাপনা', 'আইপিএম সর্টার', 'নিরাপদ ও সমন্বিত ব্যবস্থাপনার সিদ্ধান্ত সাজান'],
 ];
 const items = [];
-for (const spec of specs) {
-  const file = path.join(ogDir, spec[0]);
-  if (!fs.existsSync(file)) throw new Error('Missing game artwork: ' + spec[0]);
-  items.push({ image: await loadImage(file), label: spec[1], title: spec[2], desc: spec[3] });
+for (const [slug, source, label, title, desc] of specs) {
+  const file = path.isAbsolute(source) ? source : path.join(root, source.startsWith('public/') ? source : 'dist/og/' + source);
+  if (!fs.existsSync(file)) throw new Error('Missing game artwork for ' + slug + ': ' + file);
+  const item = { slug, image: await loadImage(file), label, title, desc };
+  items.push(item);
+  await save(gamePreview(item), path.join(ogDir, 'og-' + slug + '-v1.jpg'), 0.9);
 }
-await save(landscape(items, 1200, 630), path.join(ogDir, 'og-hub-v9.jpg'), 0.9);
+await save(landscape(items.slice(0, 4), 1200, 630), path.join(ogDir, 'og-hub-v9.jpg'), 0.9);
 await save(landscape(items, 1280, 720), path.join(socialDir, 'agri-wisdom-landscape-1280x720.jpg'));
 await save(square(items), path.join(socialDir, 'agri-wisdom-square-1080x1080.jpg'));
 await save(portrait(items, 1080, 1350, false), path.join(socialDir, 'agri-wisdom-portrait-1080x1350.jpg'));
