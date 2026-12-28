@@ -21,10 +21,9 @@ const GAMES: { id: ArcadeGameId; title: string; desc: string; emoji: string; ico
   { id: 'sort', title: 'আইপিএম সর্টার', desc: 'সবশেষে নিরাপদ ও সমন্বিত বালাই ব্যবস্থাপনার সিদ্ধান্ত নিন।', emoji: '🛡️🚜', icon: ShieldCheck, minutes: '১.৫ মিনিট', stage: '৪ · ব্যবস্থা' },
 ];
 
-// The arcade games live inside the hub route (no URL of their own), so the
-// open game is mirrored here. When a chunk fails and GameErrorBoundary
-// reloads the page (the only way to clear the browser's cached module
-// failure), this key reopens the same game automatically after the reload.
+// Quick games have dedicated deep-link routes while remaining mounted in the
+// hub shell. Session storage also restores a selected game after a recovery
+// reload if a lazy chunk fails.
 const ARCADE_VIEW_KEY = 'krishi-arcade-view-v1';
 
 const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
