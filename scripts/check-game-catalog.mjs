@@ -27,6 +27,7 @@ const orderBlock = journeyUi.match(/const MISSION_ORDER = \[([\s\S]*?)\];/);
 assert.ok(orderBlock, 'Every registered game must be included in the learning journey order.');
 const journeyIds = [...orderBlock[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
 assert.deepEqual([...journeyIds].sort(), [...ids].sort(), 'Every registered game must appear exactly once in the learning journey.');
+assert.deepEqual(journeyIds.slice(0, 4), ['rice-scout', 'crop-doctor-wizard', 'rice-doctor', 'smart-farmer'], 'The recommended mission order must match the four-stage learning path.');
 const trackingBlock = journeyUi.match(/const MISSION_TRACKING:[\s\S]*?= \{([\s\S]*?)\n\};/);
 assert.ok(trackingBlock, 'Every learning mission must declare a completion tracker.');
 const trackedIds = [...trackingBlock[1].matchAll(/^\s*'([^']+)':/gm)].map((match) => match[1]);
