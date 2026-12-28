@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-m';
-import { Brain, ChevronRight, Flame, Gamepad2, Medal, Search, ShieldCheck, Trophy, Zap } from 'lucide-react';
+import { Brain, ChevronRight, Flame, Gamepad2, Medal, Search, Share2, ShieldCheck, Trophy, Zap } from 'lucide-react';
 import { ARCADE_ACHIEVEMENTS, QUICK_GAME_IDS, useArcade, type ArcadeGameId } from './store';
 import { GameErrorBoundary } from '../game-error-boundary';
 
