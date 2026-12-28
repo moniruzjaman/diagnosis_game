@@ -1,12 +1,13 @@
 # Agri Wisdom Game Hub — Product and Extension Architecture
 
 ## User-facing structure
-The free browser-first hub keeps every game discoverable without a sign-in wall:
-1. Learning path and continue/replay recommendation (never locks other games).
-2. Core simulations: Rice Field Scout, Rice Doctor Simulation, Smart Farmer 3.0.
-3. 3D field experiences: Field Snake 3D, Disease Triangle 3D, Broken Parts Match 3D.
-4. Quick practice: Field Hunt, Symptom–Cause Match, Crop Quickfire, IPM Sorter.
-5. Local progress: completed stages, scores, best scores and achievements; not professional certification.
+The free browser-first hub presents all 11 registered games as one continuous, numbered learning journey from field observation to responsible IPM decisions. The former core / 3D / quick groupings remain registry metadata for filtering, loading and analytics-free progress logic; they are not separate learner-facing shelves.
+- One ordered, image-first mission path: Rice Field Scout → Rice Doctor Simulation → Crop Doctor Wizard → Smart Farmer 3.0 → Field Snake 3D → Disease Triangle 3D → Broken Parts Match 3D → Field Hunt → Symptom–Cause Match → Crop Quickfire → IPM Sorter.
+- Every mission remains freely launchable; sequence is a recommendation, never a lock.
+- Use the existing registry as the single source of truth for names, routes, descriptions, duration and skill tags. Journey order and local progress mapping must reference stable registry IDs.
+- Use verified local handbook photographs where they accurately represent the learning concept; use original in-game / procedural visuals for 3D and abstract concepts. Never use an unrelated symptom photograph as decoration.
+- Keep card copy concise: image first, short title, one learning objective and duration. Preserve Bangla/English metadata, alt text and keyboard-accessible launch controls.
+- Local progress: completed core stages, played games, best scores and achievements; not professional certification. The Crop Doctor Wizard remains available in the path even if its completion is not yet part of the shared progress model.
 
 ## Registry contract
 src/game-catalog.ts is the single source of truth for stable IDs, bilingual names, category, route, summaries, duration and skill tags. Every future game gets a permanent kebab-case ID, category, bilingual metadata, learning objective, duration, skill tags, launch mode, lazy-loaded code, shared back/loading/error/progress/share/accessibility shell, direct share route when appropriate, and a smoke test. Keep the three shelves distinct; do not mix all mini-games into an unstructured tile wall.
