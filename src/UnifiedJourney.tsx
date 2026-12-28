@@ -15,7 +15,7 @@ type Mission = (typeof HUB_GAMES)[number] & { stageId?: JourneyGameId; arcadeId?
 type MissionFilter = 'recommended' | 'all' | 'quick';
 
 const MISSION_ORDER = [
-  'rice-scout', 'rice-doctor', 'crop-doctor-wizard', 'smart-farmer',
+  'rice-scout', 'crop-doctor-wizard', 'rice-doctor', 'smart-farmer',
   'field-snake-3d', 'disease-triangle-3d', 'broken-parts-3d',
   'field-hunt', 'symptom-match', 'crop-quickfire', 'ipm-sorter',
 ];
