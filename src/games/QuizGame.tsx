@@ -2,13 +2,21 @@ import { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as motion from 'motion/react-m';
 import { CheckCircle, RotateCcw, Timer, Trophy, X } from 'lucide-react';
-import { QUIZ_QUESTIONS } from '../arcade/data';
+import { QUIZ_QUESTIONS, buildPhotoQuestions } from '../arcade/data';
+import type { PhotoQuizQuestion, QuizQuestion } from '../arcade/data';
 import type { ArcadeGameId } from '../arcade/store';
+import { SymptomIllustration } from '../arcade/symptom-art';
+import { SymptomPhoto } from '../arcade/SymptomPhoto';
 
 // --- Crop Quickfire: timed 60-second knowledge sprint (replayable daily for streaks) ---
+// Visual edition: each round mixes text questions with (a) schematic
+// illustrations for rice symptoms and (b) REAL handbook photographs asking
+// "look at the picture — which cause group is this?" so the quiz trains the
+// eye, not just recall.
 
 const ROUND_SECONDS = 60;
 const QUESTIONS_PER_ROUND = 10;
+const PHOTO_QUESTIONS_PER_ROUND = 4;
 
 interface QuizGameProps {
   soundEnabled: boolean;
@@ -26,9 +34,22 @@ const shuffle = <T,>(arr: T[]): T[] => {
   return a;
 };
 
+type RoundQuestion =
+  | { kind: 'text'; data: QuizQuestion }
+  | { kind: 'photo'; data: PhotoQuizQuestion };
+
+const buildRound = (): RoundQuestion[] => {
+  const photos = buildPhotoQuestions(PHOTO_QUESTIONS_PER_ROUND);
+  const texts = shuffle(QUIZ_QUESTIONS).slice(0, Math.max(1, QUESTIONS_PER_ROUND - photos.length));
+  return shuffle([
+    ...photos.map((p): RoundQuestion => ({ kind: 'photo', data: p })),
+    ...texts.map((t): RoundQuestion => ({ kind: 'text', data: t })),
+  ]);
+};
+
 export default function QuizGame({ soundEnabled, playSound, bestScore, onFinish }: QuizGameProps) {
   const [phase, setPhase] = useState<'idle' | 'playing' | 'done'>('idle');
-  const [questions, setQuestions] = useState(() => shuffle(QUIZ_QUESTIONS).slice(0, QUESTIONS_PER_ROUND));
+  const [questions, setQuestions] = useState<RoundQuestion[]>(buildRound);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
@@ -59,7 +80,7 @@ export default function QuizGame({ soundEnabled, playSound, bestScore, onFinish 
 
   const startRound = () => {
     playSound('click', soundEnabled);
-    setQuestions(shuffle(QUIZ_QUESTIONS).slice(0, QUESTIONS_PER_ROUND));
+    setQuestions(buildRound());
     setIndex(0);
     setScore(0);
     setTimeLeft(ROUND_SECONDS);
@@ -69,9 +90,9 @@ export default function QuizGame({ soundEnabled, playSound, bestScore, onFinish 
   };
 
   const answer = (optIndex: number) => {
-    if (selected !== null || phase !== 'playing') return;
+    if (selected !== null || phase !== 'playing' || !current) return;
     setSelected(optIndex);
-    const correct = optIndex === current.answer;
+    const correct = optIndex === current.data.answer;
     if (correct) {
       playSound('success', soundEnabled);
       setScore((s) => s + 1);
@@ -99,7 +120,7 @@ export default function QuizGame({ soundEnabled, playSound, bestScore, onFinish 
       <div className="max-w-2xl mx-auto text-center py-12 px-4">
         <div className="text-6xl mb-4">🌾⚡</div>
         <h3 className="text-2xl font-black text-yellow-400 mb-2">ক্রপ কুইকফায়ার (Crop Quickfire)</h3>
-        <p className="text-white/70 mb-2">৬০ সেকেন্ডে সর্বোচ্চ সঠিক উত্তর দিন — এনসাইক্লোপিডিয়ার জ্ঞান যাচাই করুন!</p>
+        <p className="text-white/70 mb-2">৬০ সেকেন্ডে সর্বোচ্চ সঠিক উত্তর দিন — এনসাইক্লোপিডিয়ার জ্ঞান ও হ্যান্ডবুকের বাস্তব ছবি দেখে রোগ চিনুন!</p>
         {bestScore > 0 && (
           <p className="text-yellow-400/80 text-sm font-bold mb-6 flex items-center justify-center gap-1">
             <Trophy className="w-4 h-4" /> সেরা স্কোর: {bestScore}/{QUESTIONS_PER_ROUND}
@@ -157,49 +178,60 @@ export default function QuizGame({ soundEnabled, playSound, bestScore, onFinish 
       </div>
 
       <AnimatePresence mode="wait">
-        <motion.div
-          key={index}
-          initial={{ x: 40, opacity: 0 }}
-          animate={{ x: 0, opacity: 1 }}
-          exit={{ x: -40, opacity: 0 }}
-          transition={{ duration: 0.2 }}
-        >
-          <div className="bg-green-900/60 border border-yellow-500/20 rounded-2xl p-5 mb-4">
-            <p className="font-bold text-lg leading-snug">{current.q}</p>
-          </div>
-          <div className="grid gap-3">
-            {current.options.map((opt, i) => {
-              const isCorrect = i === current.answer;
-              const isSelected = i === selected;
-              let cls = 'bg-green-800/60 border-white/10 hover:border-yellow-500/60 hover:bg-green-700/60';
-              if (selected !== null) {
-                if (isCorrect) cls = 'bg-emerald-600/80 border-emerald-400';
-                else if (isSelected) cls = 'bg-red-600/80 border-red-400';
-                else cls = 'bg-green-900/40 border-white/5 opacity-50';
-              }
-              return (
-                <button
-                  key={i}
-                  onClick={() => answer(i)}
-                  disabled={selected !== null}
-                  className={`text-left px-5 py-3.5 rounded-xl border-2 font-semibold transition-all active:scale-[0.98] ${cls}`}
-                >
-                  <span className="inline-block w-7 h-7 rounded-lg bg-black/20 text-center leading-7 mr-3 text-sm font-black">
-                    {['ক', 'খ', 'গ', 'ঘ'][i]}
-                  </span>
-                  {opt}
-                  {selected !== null && isCorrect && <CheckCircle className="inline w-5 h-5 ml-2 text-emerald-200" />}
-                  {selected !== null && isSelected && !isCorrect && <X className="inline w-5 h-5 ml-2 text-red-200" />}
-                </button>
-              );
-            })}
-          </div>
-          {selected !== null && (
-            <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 text-sm text-yellow-200">
-              💡 {current.fact}
-            </motion.div>
-          )}
-        </motion.div>
+        {current && (
+          <motion.div
+            key={index}
+            initial={{ x: 40, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: -40, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+          >
+            <div className="bg-green-900/60 border border-yellow-500/20 rounded-2xl p-5 mb-4">
+              {/* The visual the question is about: real photo first, schematic
+                  second, nothing for pure concept questions. */}
+              <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-start">
+                {current.kind === 'photo' ? (
+                  <SymptomPhoto photo={current.data.photo} className="h-32 w-32 sm:h-28 sm:w-28 shrink-0" />
+                ) : current.data.visualKind ? (
+                  <SymptomIllustration kind={current.data.visualKind} size={92} className="shrink-0" />
+                ) : null}
+                <p className="font-bold text-lg leading-snug flex-1">{current.data.q}</p>
+              </div>
+            </div>
+            <div className="grid gap-3">
+              {current.data.options.map((opt, i) => {
+                const isCorrect = i === current.data.answer;
+                const isSelected = i === selected;
+                let cls = 'bg-green-800/60 border-white/10 hover:border-yellow-500/60 hover:bg-green-700/60';
+                if (selected !== null) {
+                  if (isCorrect) cls = 'bg-emerald-600/80 border-emerald-400';
+                  else if (isSelected) cls = 'bg-red-600/80 border-red-400';
+                  else cls = 'bg-green-900/40 border-white/5 opacity-50';
+                }
+                return (
+                  <button
+                    key={i}
+                    onClick={() => answer(i)}
+                    disabled={selected !== null}
+                    className={`text-left px-5 py-3.5 rounded-xl border-2 font-semibold transition-all active:scale-[0.98] ${cls}`}
+                  >
+                    <span className="inline-block w-7 h-7 rounded-lg bg-black/20 text-center leading-7 mr-3 text-sm font-black">
+                      {['ক', 'খ', 'গ', 'ঘ'][i]}
+                    </span>
+                    {opt}
+                    {selected !== null && isCorrect && <CheckCircle className="inline w-5 h-5 ml-2 text-emerald-200" />}
+                    {selected !== null && isSelected && !isCorrect && <X className="inline w-5 h-5 ml-2 text-red-200" />}
+                  </button>
+                );
+              })}
+            </div>
+            {selected !== null && (
+              <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="mt-4 bg-yellow-500/10 border border-yellow-500/30 rounded-xl p-4 text-sm text-yellow-200">
+                💡 {current.data.fact}
+              </motion.div>
+            )}
+          </motion.div>
+        )}
       </AnimatePresence>
     </div>
   );
