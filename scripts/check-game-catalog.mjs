@@ -6,6 +6,8 @@ const journeyUi = fs.readFileSync(new URL('../src/UnifiedJourney.tsx', import.me
 const journeyCore = fs.readFileSync(new URL('../src/journey.ts', import.meta.url), 'utf8');
 const app = fs.readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
 const wizard = fs.readFileSync(new URL('../src/games/WizardGame.tsx', import.meta.url), 'utf8');
+const routeMeta = fs.readFileSync(new URL('../scripts/build-route-meta.mjs', import.meta.url), 'utf8');
+const brandAssets = fs.readFileSync(new URL('../scripts/build-brand-assets.mjs', import.meta.url), 'utf8');
 const ids = [...source.matchAll(/\{\s*id:'([^']+)'/g)].map((match) => match[1]);
 const routes = [...source.matchAll(/route:'([^']+)'/g)].map((match) => match[1]);
 
@@ -32,4 +34,10 @@ assert.match(journeyCore, /'scout' \| 'wizard' \| 'doctor' \| 'farmer'/, 'The fo
 assert.match(app, /completeStage\('wizard'/, 'Crop Doctor Wizard completion must update learner progress.');
 assert.match(wizard, /onComplete\?\.\(totalScore, maxScore\)/, 'Wizard must report its final score when the run completes.');
 assert.match(wizard, /onShareResult\(totalScore, maxScore\)/, 'Wizard result sharing must preserve score and maximum score.');
-console.log('Game registry and learning journey checks passed: ' + ids.length + ' games are catalogued, routed and tracked.');
+assert.match(wizard, /window\.location\.href/, 'Wizard result sharing must include its direct game URL for the route OG preview.');
+assert.match(app, /scoreLabel/, 'Shared results must include the score context.');
+const ogRoutes = [...routeMeta.matchAll(/dir: 'games\/([^']+)', asset: '([^']+)'/g)];
+assert.equal(ogRoutes.length, ids.length, 'Every catalogued game must have a route-specific OG metadata entry.');
+assert.ok(ogRoutes.some(([, route, asset]) => route === 'crop-doctor-wizard' && asset === 'crop-doctor-wizard'), 'Crop Doctor Wizard must have its own OG route metadata.');
+assert.match(brandAssets, /\['crop-doctor-wizard', 'public\/symptom-photos\/chlorosis-1\.jpg'/, 'Crop Doctor Wizard must have dedicated OG artwork generated from local assets.');
+console.log('Game registry, four-stage learning journey, result sharing and OG metadata checks passed: ' + ids.length + ' games.');
