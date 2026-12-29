@@ -227,3 +227,14 @@ body.arcade-game-active { overflow:hidden; overscroll-behavior:none; }
     animation: none !important;
   }
 }
+
+
+/* User-selected reduced motion: preserve content and controls while suppressing decorative movement. */
+body.user-reduced-motion *,
+body.user-reduced-motion *::before,
+body.user-reduced-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+  transition-duration: 0.01ms !important;
+}
