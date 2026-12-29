@@ -2555,7 +2555,8 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <main id="main-content" className={isGameView ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-green-950 p-0' : activeGame === 'hub' ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-transparent p-0' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
+      {activeGame !== 'hub' && <FieldScenery language={language} />}
+      <main id="main-content" className={isGameView ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-transparent p-0' : activeGame === 'hub' ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-transparent p-0' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
         {/* Keep every game mounted and toggle visibility with CSS: in-game session state
             survives tab switches — the iframe games keep their live DOM for reload resume,
             and the React diagnosis keeps its phase UI. */}
@@ -2598,7 +2599,6 @@ export default function App() {
           </GameErrorBoundary>
         </div>
         <div className={activeGame === 'hub' ? 'relative isolate min-h-[100dvh] w-full overflow-hidden' : 'hidden'}>
-          <FieldScenery language={language} />
           <div className="relative z-10 min-h-[100dvh] px-3 pb-10 pt-20 sm:px-5 sm:pt-24">
             <div className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-[max(.75rem,env(safe-area-inset-top))] sm:px-5">
               <div className="pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-2xl border border-white/20 bg-slate-950/45 px-3 py-2 shadow-xl backdrop-blur-xl">
