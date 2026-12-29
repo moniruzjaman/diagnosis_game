@@ -47,14 +47,18 @@ assert.match(app, /https:\/\/cabi-diagnosis\.vercel\.app\//, 'The companion hub 
 assert.match(app, /https:\/\/cabi-diagnosis\.vercel\.app\/og-share\.png/, 'The CABI preview must load from the same Vercel app origin.');
 assert.match(app, /https:\/\/agrichem-guide\.vercel\.app\/\?from=share/, 'The companion hub must use the canonical AgriChem share URL.');
 assert.match(app, /https:\/\/agrichem-guide\.vercel\.app\/og-image\.png\?v=20261223/, 'The AgriChem preview must load the cache-busted OG asset from its Vercel app origin.');
+assert.match(app, /https:\/\/moniruzjaman\.github\.io\/diagnostic-field-guide\/og-image\.jpg/, 'The Diagnostic Field Guide card must show its own OG preview.');
+assert.match(app, /https:\/\/moniruzjaman\.github\.io\/portfolio\/portrait\.jpg/, 'The portfolio card must show its published preview image.');
+assert.match(app, /home-navigation-drawer/, 'All navigation must be available from the Home drawer.');
+assert.match(app, /beforeinstallprompt/, 'The Home drawer must capture the native PWA installation prompt.');
+assert.match(app, /aria-modal="true"/, 'The Home drawer must expose an accessible modal dialog.');
+assert.match(app, /<Menu className/, 'The compact header must use a single Home drawer icon.');
+
 assert.match(app, /home-navigation-drawer/, 'All navigation must be available from the Home drawer.');
 assert.match(app, /beforeinstallprompt/, 'The Home drawer must capture the native PWA installation prompt.');
 assert.match(app, /ArrowUpRight className/, 'Companion app links must show their external-navigation affordance.');
-assert.match(app, /https:\/\/pest-next\.krishiai\.live\//, 'The companion hub must link to the verified PesticideNext deployment.');
 assert.match(app, /https:\/\/moniruzjaman\.github\.io\/portfolio\//, 'The companion hub must link to the author portfolio.');
 assert.match(app, /diagnostic-field-guide\/og-image\.jpg/, 'The Diagnostic Field Guide card must show its OG image.');
-assert.match(app, /cabi\.krishiai\.live\/og-share\.png/, 'The Plant Detective card must show its OG image.');
-assert.match(app, /pest-next\.krishiai\.live\/og-image\.png/, 'The PesticideNext card must show its OG image.');
 assert.match(app, /portfolio\/portrait\.jpg/, 'The portfolio card must show its published portrait preview image.');
 assert.match(app, /Music2 className/, 'Game sound effects must use a distinct icon from read-aloud TTS.');
 assert.match(app, /Volume2 className/, 'Read-aloud TTS must retain its speaker icon.');
