@@ -42,7 +42,14 @@ assert.match(wizard, /window\.location\.href/, 'Wizard result sharing must inclu
 assert.match(app, /scoreLabel/, 'Shared results must include the score context.');
 
 assert.match(app, /https:\/\/moniruzjaman\.github\.io\/diagnostic-field-guide\//, 'The companion hub must link to the live Diagnostic Field Guide.');
-assert.match(app, /https:\/\/cabi\.krishiai\.live\//, 'The companion hub must link to the verified Plant Detective deployment.');
+
+assert.match(app, /https:\/\/cabi-diagnosis\.vercel\.app\//, 'The companion hub must use the canonical CABI Vercel app URL.');
+assert.match(app, /https:\/\/cabi-diagnosis\.vercel\.app\/og-share\.png/, 'The CABI preview must load from the same Vercel app origin.');
+assert.match(app, /https:\/\/agrichem-guide\.vercel\.app\/\?from=share/, 'The companion hub must use the canonical AgriChem share URL.');
+assert.match(app, /https:\/\/agrichem-guide\.vercel\.app\/og-image\.png\?v=20261223/, 'The AgriChem preview must load the cache-busted OG asset from its Vercel app origin.');
+assert.match(app, /home-navigation-drawer/, 'All navigation must be available from the Home drawer.');
+assert.match(app, /beforeinstallprompt/, 'The Home drawer must capture the native PWA installation prompt.');
+assert.match(app, /ArrowUpRight className/, 'Companion app links must show their external-navigation affordance.');
 assert.match(app, /https:\/\/pest-next\.krishiai\.live\//, 'The companion hub must link to the verified PesticideNext deployment.');
 assert.match(app, /https:\/\/moniruzjaman\.github\.io\/portfolio\//, 'The companion hub must link to the author portfolio.');
 assert.match(app, /diagnostic-field-guide\/og-image\.jpg/, 'The Diagnostic Field Guide card must show its OG image.');
