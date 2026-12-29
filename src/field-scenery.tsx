@@ -47,7 +47,7 @@ function seasonForMonth(month: number) {
   return 0;
 }
 
-export default function FieldScenery({ language }: { language: 'bn' | 'en' }) {
+export default function FieldScenery({ language, compact = false }: { language: 'bn' | 'en'; compact?: boolean }) {
   const [index, setIndex] = useState(() => seasonForMonth(new Date().getMonth()));
   const season = SEASONS[index];
 
@@ -57,7 +57,7 @@ export default function FieldScenery({ language }: { language: 'bn' | 'en' }) {
   }, []);
 
   return (
-    <section className="field-scenery pointer-events-none fixed inset-0 z-0 h-[100dvh] w-screen overflow-hidden" aria-label={language === 'bn' ? 'বাংলাদেশের ঋতুভিত্তিক কৃষি-প্রকৃতি' : 'Seasonal Bangladesh farm landscapes'}>
+    <section className="field-scenery pointer-events-none fixed inset-0 h-[100dvh] w-screen overflow-hidden" aria-label={language === 'bn' ? 'বাংলাদেশের ঋতুভিত্তিক কৃষি-প্রকৃতি' : 'Seasonal Bangladesh farm landscapes'}>
       <div className="field-scenery-art absolute inset-0 h-full w-full" key={season.id} style={{ background: `linear-gradient(180deg, ${season.sky} 0%, ${season.sky} 55%, ${season.far} 100%)` }}>
         <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">
           <defs>
@@ -87,15 +87,15 @@ export default function FieldScenery({ language }: { language: 'bn' | 'en' }) {
           <path d="M0 468 Q220 450 420 470 T820 465 T1200 470" stroke="#e6d5a5" strokeWidth="3" fill="none" opacity=".55"/>
         </svg>
       </div>
-      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/55 via-slate-950/10 to-slate-950/75" />
-      <div className="absolute bottom-5 left-4 right-4 flex items-end justify-between gap-3 sm:bottom-7 sm:left-7 sm:right-7">
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/20 via-slate-950/5 to-slate-950/35" />
+      <div className={`absolute ${compact ? 'left-3 right-3 top-[4.75rem] sm:left-5 sm:right-auto sm:top-20' : 'bottom-5 left-4 right-4 sm:bottom-7 sm:left-7 sm:right-7'} flex items-end justify-between gap-3 z-[45]`}>
         <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-slate-950/45 px-3 py-2 text-[10px] font-black tracking-wide text-white shadow-lg backdrop-blur-md sm:text-xs">
           <span className="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_12px_#fde68a]" />
           {language === 'bn' ? season.labelBn : season.labelEn}
         </span>
-        <div className="pointer-events-auto flex gap-1.5 rounded-full border border-white/20 bg-slate-950/40 p-2 backdrop-blur-md" aria-label={language === 'bn' ? 'দৃশ্য পরিবর্তন' : 'Scene selection'}>
+        {!compact && <div className="pointer-events-auto flex gap-1.5 rounded-full border border-white/20 bg-slate-950/40 p-2 backdrop-blur-md" aria-label={language === 'bn' ? 'দৃশ্য পরিবর্তন' : 'Scene selection'}>
           {SEASONS.map((item, i) => <button key={item.id} type="button" onClick={() => setIndex(i)} aria-label={language === 'bn' ? item.labelBn : item.labelEn} aria-pressed={index === i} className={`h-2.5 rounded-full border border-white/70 transition-all ${index === i ? 'w-7 bg-white' : 'w-2.5 bg-white/40 hover:bg-white/80'}`} />)}
-        </div>
+        </div>}
       </div>
     </section>
   );

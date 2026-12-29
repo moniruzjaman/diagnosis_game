@@ -198,7 +198,6 @@ body.arcade-game-active { overflow:hidden; overscroll-behavior:none; }
 
 /* Bangladesh seasonal field scenery: a light, layered SVG landscape rather than a flat green wash. */
 .field-scenery {
-  isolation: isolate;
   background: #789b72;
 }
 .field-scenery-art {

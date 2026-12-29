@@ -1351,7 +1351,7 @@ const SettingsDialog = ({
           <section className="rounded-2xl border border-red-300/25 bg-red-950/20 p-4">
             <div className="font-black text-red-100">{bn ? 'শেখার অগ্রগতি মুছুন' : 'Clear learning progress'}</div>
             <p className="mt-1 text-xs leading-5 text-red-100/65">{bn ? 'এই ডিভাইসের মিশন, স্কোর ও ধারাবাহিকতা মুছে যাবে।' : 'This removes missions, scores, and streak data from this device.'}</p>
-            <button type="button" onClick={() => setConfirmReset(true)} className="mt-3 w-full rounded-xl border border-red-300/35 bg-red-500/10 px-4 py-3 text-sm font-black text-red-100 transition hover:bg-red-500/20">{bn ? 'হ্যাঁ, শুরু থেকে যাই' : 'Yes, start over'}</button>
+            <button type="button" onClick={() => setConfirmReset(true)} title={bn ? 'এই ডিভাইসের মিশন, স্কোর ও ধারাবাহিকতা মুছে যাবে।' : 'This removes missions, scores, and streak data from this device.'} className="mt-3 w-full rounded-xl border border-red-300/35 bg-red-500/10 px-4 py-3 text-sm font-black text-red-100 transition hover:bg-red-500/20">{bn ? 'অগ্রগতি মুছুন' : 'Clear progress'}</button>
           </section>
           {confirmReset && (
             <section role="alertdialog" aria-modal="true" aria-labelledby="reset-confirm-title" className="rounded-2xl border-2 border-red-300/50 bg-red-950/55 p-4">
@@ -1610,6 +1610,12 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
         <div className="rounded-[2rem] border border-white/25 bg-slate-950/40 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-yellow-200"><GraduationCap className="h-4 w-4" /> {copy.homeEyebrow}</div>
           <h1 className="max-w-2xl text-3xl font-black leading-tight text-white sm:text-4xl">{profile ? copy.homeTitleNamed(profile.name) : copy.homeTitle}</h1>
+          {profile && (
+            <div className="mt-3 rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-left shadow-lg backdrop-blur-md">
+              <p className="text-sm font-black text-yellow-200">{language === 'bn' ? `স্বাগতম, ${profile.name}! আজকের মিশন আপনার জন্য প্রস্তুত।` : `Welcome, ${profile.name}! Today’s mission is ready for you.`}</p>
+              <p className="mt-1 text-xs leading-5 text-white/75">{language === 'bn' ? `আপনি ${copy.roleLabels[profile.role]} হিসেবে শিখছেন। আপনার পরের অনুশীলনটি হবে ${next ? copy.stageCopy[next.id].title : copy.completedPath}।` : `You are learning as a ${copy.roleLabels[profile.role]}. Your next practice is ${next ? copy.stageCopy[next.id].title : copy.completedPath}.`}</p>
+            </div>
+          )}
           <p className="mt-3 max-w-2xl text-sm leading-7 text-green-100/80 sm:text-base">{copy.homeDescription}</p>
           {next && (
             <button onClick={() => onLaunch(next.tab)} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-yellow-400 px-5 py-3 font-black text-green-950 shadow-lg transition hover:bg-yellow-300 active:scale-95">
@@ -2555,7 +2561,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {activeGame !== 'hub' && <FieldScenery language={language} />}
+      <FieldScenery language={language} compact={activeGame !== 'hub'} />
       <main id="main-content" className={isGameView ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-transparent p-0' : activeGame === 'hub' ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-transparent p-0' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
         {/* Keep every game mounted and toggle visibility with CSS: in-game session state
             survives tab switches — the iframe games keep their live DOM for reload resume,
@@ -2667,14 +2673,14 @@ function IntroScreen({ onStart, difficulty, onDifficultyChange, experience }: { 
       className="relative min-h-[80vh] flex flex-col items-center justify-center p-6 md:p-12 overflow-hidden rounded-[3rem] shadow-2xl mt-4 max-w-5xl mx-auto"
     >
       <div className="absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-green-950" />
+        <div className="absolute inset-0 bg-slate-950/20" />
         <motion.div 
           initial={{ scale: 1.2, opacity: 0 }}
           animate={{ scale: 1, opacity: 0.3 }}
           transition={{ duration: 2 }}
-          className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center"
+          className="absolute inset-0 bg-gradient-to-br from-emerald-900/20 via-transparent to-slate-950/25"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-green-950/30 via-green-950/70 to-green-950" />
+        <div className="absolute inset-0 bg-gradient-to-b from-slate-950/15 via-slate-950/30 to-slate-950/55" />
         <div className="absolute inset-0 bg-grid-white opacity-10" />
       </div>
 
