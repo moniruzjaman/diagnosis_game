@@ -53,6 +53,12 @@ The Home screen offers four short activities: Crop Quickfire, Symptom–Cause Ma
 
 The arcade games are **visual-first**: real symptom photographs from the appendix-5 handbook of the Bangla field guide (see below) are used wherever a genuine field photo of the concept exists — photo-diagnosis rounds in Crop Quickfire, real photo cards plus a jigsaw reassembly bonus in Symptom–Cause Match, and real cause-group examples in the Crop Doctor Wizard's case feedback. Rice-specific symptoms and abstract concepts (ETL, IPM practices) that have no photo in the handbook stay with hand-drawn schematic SVG illustrations, so no visual ever misrepresents its content.
 
+## Navigation and PWA installation
+
+The header uses a single transparent Home control. The Home drawer contains all game routes, companion applications, profile, share, language, sound, read-aloud, encyclopedia and install controls. On supported browsers, the drawer invokes the native install prompt; otherwise, use the browser's Install app / Add to Home screen command.
+
+The installed PWA launches at the Home hub and includes quick-launch shortcuts for Field Scout, Crop Doctor Wizard and Rice Doctor. The same relative manifest, service-worker scope and asset paths are used by Vercel and GitHub Pages.
+
 ## Companion agriculture apps
 
 The Game Hub also links to the wider learning and field-support ecosystem, with each card showing the companion app's own Open Graph preview artwork:
@@ -60,8 +66,8 @@ The Game Hub also links to the wider learning and field-support ecosystem, with 
 | Companion app | Live URL | Focus |
 |---|---|---|
 | Diagnostic Field Guide | https://moniruzjaman.github.io/diagnostic-field-guide/ | Bangla CABI Plantwise handbook, symptom atlas and offline field workbench |
-| Plant Detective (CABI) | https://cabi.krishiai.live/ | Guided crop diagnosis, learning games and IPM practice |
-| PesticideNext (AgriChem) | https://pest-next.krishiai.live/ | DAE product reference, MoA rotation, label-dose calculations and PPE |
+| Plant Detective (CABI) | https://cabi-diagnosis.vercel.app/ | Guided crop diagnosis, learning games and IPM practice |
+| PesticideNext (AgriChem) | https://agrichem-guide.vercel.app/?from=share | DAE product reference, MoA rotation, label-dose calculations and PPE |
 | Author portfolio | https://moniruzjaman.github.io/portfolio/ (preview: `portrait.jpg`) | Agricultural innovation, open-source projects and publications |
 
 These are independent apps and retain their own hosting, data and privacy boundaries; opening a card launches the app in a new tab.
