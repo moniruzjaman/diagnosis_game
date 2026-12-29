@@ -1607,7 +1607,7 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
   return (
     <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-5xl space-y-5 py-2">
       <div className="grid gap-4 lg:grid-cols-[1.35fr_.65fr]">
-        <div className="rounded-[2rem] border border-yellow-400/35 bg-gradient-to-br from-green-800 via-green-900 to-emerald-950 p-6 shadow-xl sm:p-8">
+        <div className="rounded-[2rem] border border-white/25 bg-slate-950/40 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-yellow-200"><GraduationCap className="h-4 w-4" /> {copy.homeEyebrow}</div>
           <h1 className="max-w-2xl text-3xl font-black leading-tight text-white sm:text-4xl">{profile ? copy.homeTitleNamed(profile.name) : copy.homeTitle}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-green-100/80 sm:text-base">{copy.homeDescription}</p>
@@ -1619,7 +1619,7 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
           {!next && <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-400/15 px-4 py-3 text-sm font-black text-emerald-200"><Trophy className="h-5 w-5" /> {copy.completedPath}</div>}
         </div>
 
-        <div className="rounded-[2rem] border border-green-300/20 bg-green-900/70 p-6 shadow-xl sm:p-8">
+        <div className="rounded-[2rem] border border-white/20 bg-slate-950/35 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.16em] text-yellow-300">{copy.progress}</p>
@@ -2555,7 +2555,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <main id="main-content" className={isGameView || activeGame === 'hub' ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-green-950 p-0' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
+      <main id="main-content" className={isGameView ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-green-950 p-0' : activeGame === 'hub' ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-transparent p-0' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
         {/* Keep every game mounted and toggle visibility with CSS: in-game session state
             survives tab switches — the iframe games keep their live DOM for reload resume,
             and the React diagnosis keeps its phase UI. */}
