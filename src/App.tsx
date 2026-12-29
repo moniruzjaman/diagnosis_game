@@ -1852,12 +1852,6 @@ export default function App() {
   }, [language]);
 
   useEffect(() => {
-    document.body.classList.toggle('user-reduced-motion', reducedMotion);
-    saveLearningSettings({ soundEnabled, reducedMotion });
-    return () => document.body.classList.remove('user-reduced-motion');
-  }, [reducedMotion, soundEnabled]);
-
-  useEffect(() => {
     document.body.classList.toggle('immersive-3d', immersive3D);
     return () => document.body.classList.remove('immersive-3d');
   }, [immersive3D]);
@@ -1914,6 +1908,12 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(() => loadLearningSettings().soundEnabled);
   const [reducedMotion, setReducedMotion] = useState(() => loadLearningSettings().reducedMotion);
   const [showSettingsDialog, setShowSettingsDialog] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.toggle('user-reduced-motion', reducedMotion);
+    saveLearningSettings({ soundEnabled, reducedMotion });
+    return () => document.body.classList.remove('user-reduced-motion');
+  }, [reducedMotion, soundEnabled]);
   const [showAchievement, setShowAchievement] = useState<Achievement | null>(null);
   const [isEncyclopediaOpen, setIsEncyclopediaOpen] = useState(false);
   const [showRatingModal, setShowRatingModal] = useState(false);
