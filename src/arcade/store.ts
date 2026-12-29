@@ -89,6 +89,13 @@ const setState = (updater: (prev: ArcadeState) => ArcadeState) => {
   listeners.forEach((l) => l());
 };
 
+/** Clear local arcade scores, streaks and unlocks without touching the learner profile. */
+export function resetArcadeProgress(): void {
+  try { localStorage.removeItem(STORAGE_KEY); } catch { /* storage unavailable */ }
+  cached = { ...DEFAULT_STATE, bestScores: {}, playedGames: [], unlocked: [], streak: 0, lastPlayedDay: null };
+  listeners.forEach((listener) => listener());
+}
+
 export function useArcade(): {
   state: ArcadeState;
   recordGameResult: (game: ArcadeGameId, score: number) => string[]; // returns newly unlocked achievement ids

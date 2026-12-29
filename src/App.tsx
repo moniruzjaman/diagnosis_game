@@ -10,11 +10,12 @@ import {
   Volume2, VolumeX, Music, Music2, Trophy, Star, Award, Medal, Zap, Lightbulb, Flame,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
-  GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope, Menu, Download, ArrowUpRight
+  GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope, Menu, Download, ArrowUpRight, Settings2
 } from 'lucide-react';
 import { getAIHint } from './ai-service';
 import { playSound } from './sound';
 import { FieldWorld } from './field-world';
+import FieldScenery from './field-scenery';
 import {
   type JourneyGameId, type JourneyStageDef, type JourneyState,
   JOURNEY_STAGES, JOURNEY_STAGE_MAP,
@@ -31,7 +32,7 @@ import Arcade from './arcade/Arcade';
 import UnifiedJourney from './UnifiedJourney';
 import CommunityReviews from './CommunityReviews';
 import { submitCommunityReview } from './game-reviews';
-import { useArcade, type ArcadeGameId } from './arcade/store';
+import { useArcade, resetArcadeProgress, type ArcadeGameId } from './arcade/store';
 import { GameErrorBoundary } from './game-error-boundary';
 import { initializeGameSync, queueAchievement, queueJourneyProgress, queueGameRating } from './game-sync';
 
@@ -68,6 +69,17 @@ const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
 };
 
 const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
+const LEARNING_SETTINGS_KEY = 'agriwisdom-learning-settings-v1';
+type LearningSettings = { soundEnabled: boolean; reducedMotion: boolean; readAloudEnabled: boolean };
+const loadLearningSettings = (): LearningSettings => {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(LEARNING_SETTINGS_KEY) ?? '{}') as Partial<LearningSettings>;
+    return { soundEnabled: saved.soundEnabled !== false, reducedMotion: saved.reducedMotion === true, readAloudEnabled: saved.readAloudEnabled !== false };
+  } catch { return { soundEnabled: true, reducedMotion: false, readAloudEnabled: true }; }
+};
+const saveLearningSettings = (settings: LearningSettings) => {
+  try { window.localStorage.setItem(LEARNING_SETTINGS_KEY, JSON.stringify(settings)); } catch { /* local preference only */ }
+};
 
 function withAppBase(path: string): string {
   return `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}`;
@@ -1194,6 +1206,7 @@ const ProfileDialog = ({
   language: AppLanguage;
 }) => {
   const [form, setForm] = useState<UserProfile>({ ...DEFAULT_PROFILE, readAloud: defaultReadAloud });
+  const [nameError, setNameError] = useState(false);
 
   useEffect(() => {
     if (isOpen) setForm({ ...(profile ?? DEFAULT_PROFILE), readAloud: profile?.readAloud ?? defaultReadAloud });
@@ -1208,7 +1221,8 @@ const ProfileDialog = ({
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = form.name.trim().slice(0, 40);
-    if (!name) return;
+    if (!name) { setNameError(true); return; }
+    setNameError(false);
     onSave({ ...form, name });
   };
 
@@ -1237,33 +1251,35 @@ const ProfileDialog = ({
               </div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-yellow-200">
-              <span className="rounded-full border border-yellow-400/25 bg-yellow-400/10 px-3 py-1">{copy.storedHere}</span>
+              <span title={language === 'bn' ? 'আপনার নাম, অঞ্চল ও শেখার পছন্দ শুধু এই ডিভাইসেই থাকে। কোনো অ্যাকাউন্ট দরকার নেই।' : 'Your name, region, and learning preferences stay on this device. No account is required.'} className="rounded-full border border-yellow-400/25 bg-yellow-400/10 px-3 py-1">{copy.storedHere}</span>
               <span className="rounded-full border border-green-300/20 bg-green-950/40 px-3 py-1">{copy.profileBadge}</span>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:space-y-5 sm:p-6">
             <label className="block">
-              <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileName}</span>
+              <span className="mb-2 block text-sm font-black text-yellow-200" title={language === 'bn' ? 'আসল নাম না দিলেও চলবে—যে নামে স্বচ্ছন্দ, সেটিই লিখুন।' : 'You do not need your real name—choose any name that feels comfortable.'}>{copy.profileName}</span>
               <input
-                required
                 maxLength={40}
+                aria-invalid={nameError && !form.name.trim()}
                 value={form.name}
-                onChange={(event) => update('name', event.target.value)}
+                onChange={(event) => { update('name', event.target.value); setNameError(false); }}
                 placeholder={copy.profileNamePlaceholder}
-                className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-white outline-none transition placeholder:text-white/35 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20"
+                className={`w-full rounded-xl border bg-green-950/70 px-4 py-3 text-white outline-none transition placeholder:text-white/35 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20 ${nameError && !form.name.trim() ? 'border-red-400' : 'border-green-300/20'}`}
               />
+              <span className="mt-1 block text-xs leading-5 text-green-100/55">{language === 'bn' ? 'আপনার মিশন শুরু হলে এই নামেই আপনাকে স্বাগত জানাব।' : 'We’ll use this name to welcome you into each mission.'}</span>
+              {nameError && !form.name.trim() && <span className="mt-1 block text-xs font-bold text-red-300">{language === 'bn' ? 'একটি নাম লিখে মাঠে প্রবেশ করুন।' : 'Add a name before entering the field.'}</span>}
             </label>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">
-                <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileRole}</span>
+                <span className="mb-2 block text-sm font-black text-yellow-200" title={language === 'bn' ? 'ভুল উত্তর নেই। আজ যে ভূমিকায় শিখছেন, সেটিই বেছে নিন।' : 'There is no wrong answer. Choose the role you are learning in today.'}>{copy.profileRole}</span>
                 <select value={form.role} onChange={(event) => update('role', event.target.value as LearnerRole)} className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400">
                   {Object.keys(PROFILE_ROLE_LABELS).map((value) => <option key={value} value={value}>{copy.roleLabels[value as LearnerRole]}</option>)}
                 </select>
               </label>
               <label className="block">
-                <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileDivision}</span>
+                <span className="mb-2 block text-sm font-black text-yellow-200" title={language === 'bn' ? 'আপনার অবস্থান অনুসরণ করা হয় না। এটি শুধু শেখার প্রেক্ষাপট।' : 'Your location is not tracked. This is only a learning context.'}>{copy.profileDivision}</span>
                 <select value={form.division} onChange={(event) => update('division', event.target.value)} className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400">
                   {copy.divisions.map((division) => <option key={division} value={division}>{language === 'bn' ? `${division} বিভাগ` : division}</option>)}
                 </select>
@@ -1271,7 +1287,7 @@ const ProfileDialog = ({
             </div>
 
             <label className="block">
-              <span className="mb-2 block text-sm font-black text-yellow-200">{copy.profileExperience}</span>
+              <span className="mb-2 block text-sm font-black text-yellow-200" title={language === 'bn' ? 'নতুন হলে সহজ মিশন দিয়ে শুরু করুন; অভিজ্ঞ হলে কঠিন সূত্র বেছে নিন।' : 'Start with easier missions if you are new; choose harder clues if experienced.'}>{copy.profileExperience}</span>
               <select value={form.experience} onChange={(event) => update('experience', event.target.value as ExperienceLevel)} className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-sm text-white outline-none focus:border-yellow-400">
                 {Object.keys(PROFILE_EXPERIENCE_LABELS).map((value) => <option key={value} value={value}>{copy.experienceLabels[value as ExperienceLevel]}</option>)}
               </select>
@@ -1279,7 +1295,7 @@ const ProfileDialog = ({
 
             <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-yellow-400/20 bg-yellow-400/10 p-4">
               <input type="checkbox" checked={form.readAloud} onChange={(event) => update('readAloud', event.target.checked)} className="mt-1 h-4 w-4 accent-yellow-400" />
-              <span className="flex-1">
+              <span className="flex-1" title={language === 'bn' ? 'চোখ মাঠে রাখুন, নির্দেশনা কানে শুনুন।' : 'Keep your eyes on the field and listen to the guidance.'}>
                 <span className="flex items-center gap-2 font-black text-yellow-100"><Volume2 className="h-4 w-4" /> {copy.profileReadAloud}</span>
                 <span className="mt-1 block text-xs leading-5 text-yellow-100/70">{copy.profileReadAloudDescription}</span>
               </span>
@@ -1293,6 +1309,64 @@ const ProfileDialog = ({
         </motion.div>
       </motion.div>
     </AnimatePresence>
+  );
+};
+
+const SettingsDialog = ({
+  isOpen, language, readAloudEnabled, soundEnabled, reducedMotion,
+  onClose, onLanguageChange, onReadAloudChange, onSoundChange, onReducedMotionChange, onResetProgress,
+}: {
+  isOpen: boolean; language: AppLanguage; readAloudEnabled: boolean; soundEnabled: boolean; reducedMotion: boolean;
+  onClose: () => void; onLanguageChange: (value: AppLanguage) => void; onReadAloudChange: (value: boolean) => void;
+  onSoundChange: (value: boolean) => void; onReducedMotionChange: (value: boolean) => void; onResetProgress: () => void;
+}) => {
+  const [confirmReset, setConfirmReset] = useState(false);
+  if (!isOpen) return null;
+  const bn = language === 'bn';
+  const settingRow = (title: string, description: string, checked: boolean, onChange: (value: boolean) => void, icon: React.ReactNode) => (
+    <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-green-200/15 bg-green-950/45 p-4 transition hover:border-yellow-300/40">
+      <span className="rounded-xl bg-yellow-300/10 p-2 text-yellow-200">{icon}</span>
+      <span className="min-w-0 flex-1"><span className="block font-black text-white">{title}</span><span className="mt-1 block text-xs leading-5 text-green-100/65">{description}</span></span>
+      <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="h-5 w-5 accent-yellow-400" />
+    </label>
+  );
+  return (
+    <div className="fixed inset-0 z-[290] flex items-start justify-center overflow-y-auto bg-black/75 px-3 py-6 backdrop-blur-sm sm:items-center" role="presentation">
+      <section role="dialog" aria-modal="true" aria-labelledby="settings-title" className="my-auto w-full max-w-xl overflow-hidden rounded-3xl border border-yellow-300/25 bg-gradient-to-br from-green-900 to-green-950 shadow-2xl">
+        <header className="flex items-start justify-between gap-4 border-b border-yellow-300/15 bg-green-800/60 p-5 sm:p-6">
+          <div><p className="text-xs font-black uppercase tracking-[.18em] text-yellow-200">{bn ? 'কম বাধা, বেশি শেখা।' : 'Less friction. More learning.'}</p><h2 id="settings-title" className="mt-1 text-2xl font-black text-white">{bn ? 'সেটিংস' : 'Settings'}</h2><p className="mt-1 text-sm text-green-100/70">{bn ? 'শেখার অভিজ্ঞতাটি আপনার মতো করে সাজান। শব্দ, ভাষা আর সহায়তা—সব আপনার নিয়ন্ত্রণে।' : 'Tune the experience to your style. Sound, language, and support are all in your hands.'}</p></div>
+          <button type="button" onClick={() => { setConfirmReset(false); onClose(); }} className="rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white" aria-label={bn ? 'বন্ধ করুন' : 'Close'} title={bn ? 'এখন মাঠে ফিরুন' : 'Return to the field'}><X className="h-5 w-5" /></button>
+        </header>
+        <div className="space-y-3 p-5 sm:p-6">
+          <section className="rounded-2xl border border-green-200/15 bg-green-950/45 p-4">
+            <div className="mb-3 flex items-center gap-2 font-black text-yellow-100"><Languages className="h-5 w-5" />{bn ? 'ভাষা' : 'Language'}</div>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" aria-pressed={bn} onClick={() => onLanguageChange('bn')} title={bn ? 'বাংলায় মাঠের গল্প শুনুন ও পড়ুন।' : 'Read and hear the field story in Bangla.'} className={`rounded-xl border px-4 py-3 text-sm font-black transition ${bn ? 'border-yellow-300 bg-yellow-300 text-green-950' : 'border-white/15 bg-white/5 text-white'}`}>বাংলা</button>
+              <button type="button" aria-pressed={!bn} onClick={() => onLanguageChange('en')} title={bn ? 'পুরো শেখার ইন্টারফেস ইংরেজিতে দেখুন।' : 'Switch to English for the full learning interface.'} className={`rounded-xl border px-4 py-3 text-sm font-black transition ${!bn ? 'border-yellow-300 bg-yellow-300 text-green-950' : 'border-white/15 bg-white/5 text-white'}`}>English</button>
+            </div>
+          </section>
+          {settingRow(bn ? 'ডিভাইস ভয়েস' : 'Device voice', readAloudEnabled ? (bn ? 'নির্দেশনা শুনে শুনে খেলুন' : 'Play while listening to guidance') : (bn ? 'শুধু লেখা দেখে খেলুন' : 'Play with text only'), readAloudEnabled, onReadAloudChange, readAloudEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />)}
+          {settingRow(bn ? 'গেমের শব্দ' : 'Game sounds', soundEnabled ? (bn ? 'সঠিক সিদ্ধান্তে শব্দে প্রতিক্রিয়া পান' : 'Get audio feedback when you make a good decision') : (bn ? 'শান্তভাবে অনুশীলন করুন' : 'Practise in a quiet mode'), soundEnabled, onSoundChange, <Music2 className="h-5 w-5" />)}
+          {settingRow(bn ? 'অ্যানিমেশন' : 'Animation', reducedMotion ? (bn ? 'কম নড়াচড়া, একই শেখা' : 'Less motion, the same learning') : (bn ? 'জীবন্ত মাঠ, নরম গতির প্রতিক্রিয়া' : 'A more alive field with gentle motion'), !reducedMotion, (value) => onReducedMotionChange(!value), <Sparkles className="h-5 w-5" />)}
+          <section className="rounded-2xl border border-red-300/25 bg-red-950/20 p-4">
+            <div className="font-black text-red-100">{bn ? 'শেখার অগ্রগতি মুছুন' : 'Clear learning progress'}</div>
+            <p className="mt-1 text-xs leading-5 text-red-100/65">{bn ? 'এই ডিভাইসের মিশন, স্কোর ও ধারাবাহিকতা মুছে যাবে।' : 'This removes missions, scores, and streak data from this device.'}</p>
+            <button type="button" onClick={() => setConfirmReset(true)} className="mt-3 w-full rounded-xl border border-red-300/35 bg-red-500/10 px-4 py-3 text-sm font-black text-red-100 transition hover:bg-red-500/20">{bn ? 'হ্যাঁ, শুরু থেকে যাই' : 'Yes, start over'}</button>
+          </section>
+          {confirmReset && (
+            <section role="alertdialog" aria-modal="true" aria-labelledby="reset-confirm-title" className="rounded-2xl border-2 border-red-300/50 bg-red-950/55 p-4">
+              <h3 id="reset-confirm-title" className="font-black text-red-100">{bn ? 'নিশ্চিতভাবে শুরু থেকে যেতে চান?' : 'Start again from the beginning?'}</h3>
+              <p className="mt-2 text-sm leading-6 text-red-100/75">{bn ? 'আপনার প্রোফাইল থাকবে, কিন্তু শেখার অগ্রগতি, সেরা স্কোর ও ধারাবাহিকতা মুছে যাবে। এই কাজ ফিরিয়ে নেওয়া যাবে না।' : 'Your profile will remain, but learning progress, best scores, and streaks will be removed. This cannot be undone.'}</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setConfirmReset(false)} className="rounded-xl border border-white/20 px-3 py-3 text-xs font-black text-white">{bn ? 'না, অগ্রগতি রাখুন' : 'No, keep my progress'}</button>
+                <button type="button" onClick={() => { setConfirmReset(false); onResetProgress(); }} className="rounded-xl bg-red-500 px-3 py-3 text-xs font-black text-white">{bn ? 'হ্যাঁ, শুরু থেকে যাই' : 'Yes, start over'}</button>
+              </div>
+            </section>
+          )}
+          <button type="button" onClick={() => { setConfirmReset(false); onClose(); }} className="w-full rounded-xl bg-yellow-300 px-4 py-3 font-black text-green-950 transition hover:bg-yellow-200">{bn ? 'এখন মাঠে ফিরুন' : 'Return to the field'}</button>
+        </div>
+      </section>
+    </div>
   );
 };
 
@@ -1533,7 +1607,7 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
   return (
     <motion.section initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mx-auto max-w-5xl space-y-5 py-2">
       <div className="grid gap-4 lg:grid-cols-[1.35fr_.65fr]">
-        <div className="rounded-[2rem] border border-yellow-400/35 bg-gradient-to-br from-green-800 via-green-900 to-emerald-950 p-6 shadow-xl sm:p-8">
+        <div className="rounded-[2rem] border border-white/25 bg-slate-950/40 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
           <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-yellow-400/30 bg-yellow-400/10 px-3 py-1.5 text-xs font-black uppercase tracking-[0.12em] text-yellow-200"><GraduationCap className="h-4 w-4" /> {copy.homeEyebrow}</div>
           <h1 className="max-w-2xl text-3xl font-black leading-tight text-white sm:text-4xl">{profile ? copy.homeTitleNamed(profile.name) : copy.homeTitle}</h1>
           <p className="mt-3 max-w-2xl text-sm leading-7 text-green-100/80 sm:text-base">{copy.homeDescription}</p>
@@ -1545,7 +1619,7 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
           {!next && <div className="mt-6 inline-flex items-center gap-2 rounded-xl bg-emerald-400/15 px-4 py-3 text-sm font-black text-emerald-200"><Trophy className="h-5 w-5" /> {copy.completedPath}</div>}
         </div>
 
-        <div className="rounded-[2rem] border border-green-300/20 bg-green-900/70 p-6 shadow-xl sm:p-8">
+        <div className="rounded-[2rem] border border-white/20 bg-slate-950/35 p-6 shadow-2xl backdrop-blur-xl sm:p-8">
           <div className="flex items-center justify-between gap-3">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.16em] text-yellow-300">{copy.progress}</p>
@@ -1710,7 +1784,7 @@ export default function App() {
   const [profile, setProfile] = useState<UserProfile | null>(() => loadProfile());
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [profilePrompted, setProfilePrompted] = useState(false);
-  const [readAloudEnabled, setReadAloudEnabled] = useState(() => loadProfile()?.readAloud ?? true);
+  const [readAloudEnabled, setReadAloudEnabled] = useState(() => loadProfile()?.readAloud ?? loadLearningSettings().readAloudEnabled);
   const [language, setLanguage] = useState<AppLanguage>(() => loadLanguage());
   const copy = getCopy(language);
   // Immersive mode for the 3D mini-games: while a round is running the app
@@ -1831,7 +1905,15 @@ export default function App() {
     difficulty: 'easy',
     hintsUsed: 0
   });
-  const [soundEnabled, setSoundEnabled] = useState(true);
+  const [soundEnabled, setSoundEnabled] = useState(() => loadLearningSettings().soundEnabled);
+  const [reducedMotion, setReducedMotion] = useState(() => loadLearningSettings().reducedMotion);
+  const [showSettingsDialog, setShowSettingsDialog] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.toggle('user-reduced-motion', reducedMotion);
+    saveLearningSettings({ soundEnabled, reducedMotion, readAloudEnabled });
+    return () => document.body.classList.remove('user-reduced-motion');
+  }, [reducedMotion, soundEnabled, readAloudEnabled]);
   const [showAchievement, setShowAchievement] = useState<Achievement | null>(null);
   const [isEncyclopediaOpen, setIsEncyclopediaOpen] = useState(false);
   const [showRatingModal, setShowRatingModal] = useState(false);
@@ -2131,6 +2213,16 @@ export default function App() {
     setReadAloudPreference(!readAloudEnabled);
   }, [readAloudEnabled, setReadAloudPreference]);
 
+  const clearLearningProgress = useCallback(() => {
+    resetArcadeProgress();
+    try { ['krishi-journey-v1', 'krishi-diagnosis-session-v1', 'krishi-scout-session-v1', 'sf3_active_session_v1', 'krishi-game-sync-queue-v1'].forEach((key) => localStorage.removeItem(key)); } catch { /* best effort */ }
+    const emptyJourney = loadJourney();
+    journeyRef.current = emptyJourney;
+    setJourney(emptyJourney);
+    setGameState({ phase: 'intro', score: 0, findings: [], unlockedAchievements: [], difficulty: 'easy', hintsUsed: 0 });
+    setShowSettingsDialog(false);
+  }, []);
+
   const setLearningLanguage = useCallback((nextLanguage: AppLanguage) => {
     stopDeviceSpeech();
     setLanguage(nextLanguage);
@@ -2273,6 +2365,20 @@ export default function App() {
         onShowRating={(rating, gameId) => handleShowRating(rating, gameId)}
       />
 
+      <SettingsDialog
+        isOpen={showSettingsDialog}
+        language={language}
+        readAloudEnabled={readAloudEnabled}
+        soundEnabled={soundEnabled}
+        reducedMotion={reducedMotion}
+        onClose={() => setShowSettingsDialog(false)}
+        onLanguageChange={setLearningLanguage}
+        onReadAloudChange={setReadAloudPreference}
+        onSoundChange={setSoundEnabled}
+        onReducedMotionChange={setReducedMotion}
+        onResetProgress={clearLearningProgress}
+      />
+
       <ProfileDialog
         isOpen={showProfileDialog}
         profile={profile}
@@ -2308,7 +2414,7 @@ export default function App() {
 
       {/* Minimal shell: one Home button opens the complete navigation and utility drawer. */}
       <AnimatePresence initial={false}>
-        {!isGameView && (
+        {!isGameView && activeGame !== 'hub' && (
           <motion.header
             initial={{ y: -72, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -2431,6 +2537,7 @@ export default function App() {
                   <h3 id="drawer-settings-title" className="mb-3 text-[11px] font-black uppercase tracking-[0.16em] text-yellow-300/80">{language === 'bn' ? 'দ্রুত সেটিংস ও সুবিধা' : 'QUICK SETTINGS & TOOLS'}</h3>
                   <div className="grid grid-cols-4 gap-3">
                     <button type="button" onClick={() => { setShowHomeDrawer(false); setShowProfileDialog(true); }} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={copy.profile} title={copy.profile}><UserRound className="h-5 w-5" /><span className="sr-only">{copy.profile}</span></button>
+                    <button type="button" onClick={() => { setShowHomeDrawer(false); setShowSettingsDialog(true); }} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={language === 'bn' ? 'সেটিংস' : 'Settings'} title={language === 'bn' ? 'সেটিংস' : 'Settings'}><Languages className="h-5 w-5" /></button>
                     <button type="button" onClick={() => { setShowHomeDrawer(false); handleShare(); }} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={language === 'bn' ? 'শেয়ার করুন' : 'Share'} title={language === 'bn' ? 'শেয়ার করুন' : 'Share'}><Share2 className="h-5 w-5" /></button>
                     <button type="button" onClick={toggleReadAloud} aria-pressed={readAloudEnabled} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={readAloudEnabled ? copy.readAloudOff : copy.readAloudOn} title={readAloudEnabled ? copy.readAloudOff : copy.readAloudOn}>{readAloudEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}</button>
                     <button type="button" onClick={() => { const nextLanguage: AppLanguage = language === 'bn' ? 'en' : 'bn'; stopDeviceSpeech(); setLearningLanguage(nextLanguage); }} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'} title={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'}><Languages className="h-5 w-5" /></button>
@@ -2448,7 +2555,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <main id="main-content" className={isGameView ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-green-950 p-0' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
+      <main id="main-content" className={isGameView ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-green-950 p-0' : activeGame === 'hub' ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-transparent p-0' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
         {/* Keep every game mounted and toggle visibility with CSS: in-game session state
             survives tab switches — the iframe games keep their live DOM for reload resume,
             and the React diagnosis keeps its phase UI. */}
@@ -2490,19 +2597,25 @@ export default function App() {
             </Suspense>
           </GameErrorBoundary>
         </div>
-        <div className={activeGame === 'hub' ? '' : 'hidden'}>
-          <section className="mb-5 overflow-hidden rounded-2xl border border-emerald-300/20 bg-green-900/40 shadow-xl" aria-label="Agri Wisdom Game Hub preview">
-            <img
-              src={withAppBase('/og/og-hub-v9.jpg')}
-              alt="Agri Wisdom কৃষি গেম হাব — কৃষি শিখুন খেলতে খেলতে; রোগ নির্ণয়, পোকা শনাক্তকরণ, আইপিএম, খামার ব্যবস্থাপনা ও ৩ডি কৃষি খেলা"
-              width={1200}
-              height={630}
-              loading="eager"
-              fetchPriority="high"
-              className="block h-auto max-h-[360px] w-full object-cover object-center"
-            />
-          </section>
-          <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} onShareResult={shareArcadeResult} />
+        <div className={activeGame === 'hub' ? 'relative isolate min-h-[100dvh] w-full overflow-hidden' : 'hidden'}>
+          <FieldScenery language={language} />
+          <div className="relative z-10 min-h-[100dvh] px-3 pb-10 pt-20 sm:px-5 sm:pt-24">
+            <div className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-[max(.75rem,env(safe-area-inset-top))] sm:px-5">
+              <div className="pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-2xl border border-white/20 bg-slate-950/45 px-3 py-2 shadow-xl backdrop-blur-xl">
+                <button type="button" onClick={() => navigateToGame('hub')} className="flex min-w-0 items-center gap-2 text-left" aria-label={language === 'bn' ? 'Agri Wisdom হোম' : 'Agri Wisdom home'}>
+                  <Wheat className="h-6 w-6 shrink-0 text-yellow-300" />
+                  <span className="min-w-0"><span className="block truncate text-sm font-black text-yellow-200 sm:text-base">{copy.brandName}</span><span className="hidden truncate text-[10px] text-white/65 sm:block">{language === 'bn' ? 'আপনার শেখার সঙ্গী' : 'Your learning companion'}</span></span>
+                </button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button type="button" onClick={() => setShowProfileDialog(true)} className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label={language === 'bn' ? 'প্রোফাইল খুলুন' : 'Open profile'} title={language === 'bn' ? 'আপনার শেখার সঙ্গী' : 'Your learning companion'}><UserRound className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => setShowSettingsDialog(true)} className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label={language === 'bn' ? 'সেটিংস খুলুন' : 'Open settings'} title={language === 'bn' ? 'কম বাধা, বেশি শেখা' : 'Less friction. More learning'}><Settings2 className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => setLearningLanguage(language === 'bn' ? 'en' : 'bn')} className="inline-flex h-10 min-w-10 items-center justify-center rounded-xl px-2 text-xs font-black text-white/90 transition hover:bg-white/15 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label={language === 'bn' ? 'Switch to English' : 'বাংলায় পরিবর্তন করুন'} title={language === 'bn' ? 'এক ট্যাপে ভাষা বদলান' : 'Switch language in one tap'}>{language === 'bn' ? 'EN' : 'বাং'}</button>
+                  <button type="button" onClick={() => void handleShare()} className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label={language === 'bn' ? 'শেয়ার করুন' : 'Share'} title={language === 'bn' ? 'আপনার শেখার জয় ভাগ করুন' : 'Share your learning win'}><Share2 className="h-5 w-5" /></button>
+                </div>
+              </div>
+            </div>
+            <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} onShareResult={shareArcadeResult} />
+          </div>
         </div>
         <div className={activeGame === 'diagnosis' ? 'min-h-full w-full px-3 pb-8 pt-16 sm:px-5' : 'hidden'}>
             <>
