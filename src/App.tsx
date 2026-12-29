@@ -70,12 +70,12 @@ const GAME_ROUTES: Record<Exclude<GameTab, 'hub'>, string> = {
 
 const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
 const LEARNING_SETTINGS_KEY = 'agriwisdom-learning-settings-v1';
-type LearningSettings = { soundEnabled: boolean; reducedMotion: boolean };
+type LearningSettings = { soundEnabled: boolean; reducedMotion: boolean; readAloudEnabled: boolean };
 const loadLearningSettings = (): LearningSettings => {
   try {
     const saved = JSON.parse(window.localStorage.getItem(LEARNING_SETTINGS_KEY) ?? '{}') as Partial<LearningSettings>;
-    return { soundEnabled: saved.soundEnabled !== false, reducedMotion: saved.reducedMotion === true };
-  } catch { return { soundEnabled: true, reducedMotion: false }; }
+    return { soundEnabled: saved.soundEnabled !== false, reducedMotion: saved.reducedMotion === true, readAloudEnabled: saved.readAloudEnabled !== false };
+  } catch { return { soundEnabled: true, reducedMotion: false, readAloudEnabled: true }; }
 };
 const saveLearningSettings = (settings: LearningSettings) => {
   try { window.localStorage.setItem(LEARNING_SETTINGS_KEY, JSON.stringify(settings)); } catch { /* local preference only */ }
@@ -1335,7 +1335,7 @@ const SettingsDialog = ({
       <section role="dialog" aria-modal="true" aria-labelledby="settings-title" className="my-auto w-full max-w-xl overflow-hidden rounded-3xl border border-yellow-300/25 bg-gradient-to-br from-green-900 to-green-950 shadow-2xl">
         <header className="flex items-start justify-between gap-4 border-b border-yellow-300/15 bg-green-800/60 p-5 sm:p-6">
           <div><p className="text-xs font-black uppercase tracking-[.18em] text-yellow-200">{bn ? 'কম বাধা, বেশি শেখা।' : 'Less friction. More learning.'}</p><h2 id="settings-title" className="mt-1 text-2xl font-black text-white">{bn ? 'সেটিংস' : 'Settings'}</h2><p className="mt-1 text-sm text-green-100/70">{bn ? 'শেখার অভিজ্ঞতাটি আপনার মতো করে সাজান। শব্দ, ভাষা আর সহায়তা—সব আপনার নিয়ন্ত্রণে।' : 'Tune the experience to your style. Sound, language, and support are all in your hands.'}</p></div>
-          <button type="button" onClick={onClose} className="rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white" aria-label={bn ? 'বন্ধ করুন' : 'Close'} title={bn ? 'এখন মাঠে ফিরুন' : 'Return to the field'}><X className="h-5 w-5" /></button>
+          <button type="button" onClick={() => { setConfirmReset(false); onClose(); }} className="rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white" aria-label={bn ? 'বন্ধ করুন' : 'Close'} title={bn ? 'এখন মাঠে ফিরুন' : 'Return to the field'}><X className="h-5 w-5" /></button>
         </header>
         <div className="space-y-3 p-5 sm:p-6">
           <section className="rounded-2xl border border-green-200/15 bg-green-950/45 p-4">
@@ -1359,11 +1359,11 @@ const SettingsDialog = ({
               <p className="mt-2 text-sm leading-6 text-red-100/75">{bn ? 'আপনার প্রোফাইল থাকবে, কিন্তু শেখার অগ্রগতি, সেরা স্কোর ও ধারাবাহিকতা মুছে যাবে। এই কাজ ফিরিয়ে নেওয়া যাবে না।' : 'Your profile will remain, but learning progress, best scores, and streaks will be removed. This cannot be undone.'}</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button type="button" onClick={() => setConfirmReset(false)} className="rounded-xl border border-white/20 px-3 py-3 text-xs font-black text-white">{bn ? 'না, অগ্রগতি রাখুন' : 'No, keep my progress'}</button>
-                <button type="button" onClick={onResetProgress} className="rounded-xl bg-red-500 px-3 py-3 text-xs font-black text-white">{bn ? 'হ্যাঁ, শুরু থেকে যাই' : 'Yes, start over'}</button>
+                <button type="button" onClick={() => { setConfirmReset(false); onResetProgress(); }} className="rounded-xl bg-red-500 px-3 py-3 text-xs font-black text-white">{bn ? 'হ্যাঁ, শুরু থেকে যাই' : 'Yes, start over'}</button>
               </div>
             </section>
           )}
-          <button type="button" onClick={onClose} className="w-full rounded-xl bg-yellow-300 px-4 py-3 font-black text-green-950 transition hover:bg-yellow-200">{bn ? 'এখন মাঠে ফিরুন' : 'Return to the field'}</button>
+          <button type="button" onClick={() => { setConfirmReset(false); onClose(); }} className="w-full rounded-xl bg-yellow-300 px-4 py-3 font-black text-green-950 transition hover:bg-yellow-200">{bn ? 'এখন মাঠে ফিরুন' : 'Return to the field'}</button>
         </div>
       </section>
     </div>
@@ -1784,7 +1784,7 @@ export default function App() {
   const [profile, setProfile] = useState<UserProfile | null>(() => loadProfile());
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [profilePrompted, setProfilePrompted] = useState(false);
-  const [readAloudEnabled, setReadAloudEnabled] = useState(() => loadProfile()?.readAloud ?? true);
+  const [readAloudEnabled, setReadAloudEnabled] = useState(() => loadProfile()?.readAloud ?? loadLearningSettings().readAloudEnabled);
   const [language, setLanguage] = useState<AppLanguage>(() => loadLanguage());
   const copy = getCopy(language);
   // Immersive mode for the 3D mini-games: while a round is running the app
@@ -1911,9 +1911,9 @@ export default function App() {
 
   useEffect(() => {
     document.body.classList.toggle('user-reduced-motion', reducedMotion);
-    saveLearningSettings({ soundEnabled, reducedMotion });
+    saveLearningSettings({ soundEnabled, reducedMotion, readAloudEnabled });
     return () => document.body.classList.remove('user-reduced-motion');
-  }, [reducedMotion, soundEnabled]);
+  }, [reducedMotion, soundEnabled, readAloudEnabled]);
   const [showAchievement, setShowAchievement] = useState<Achievement | null>(null);
   const [isEncyclopediaOpen, setIsEncyclopediaOpen] = useState(false);
   const [showRatingModal, setShowRatingModal] = useState(false);
