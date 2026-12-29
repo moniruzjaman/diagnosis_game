@@ -1249,7 +1249,7 @@ const ProfileDialog = ({
               </div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-yellow-200">
-              <span className="rounded-full border border-yellow-400/25 bg-yellow-400/10 px-3 py-1">{copy.storedHere}</span>
+              <span title={language === 'bn' ? 'আপনার নাম, অঞ্চল ও শেখার পছন্দ শুধু এই ডিভাইসেই থাকে। কোনো অ্যাকাউন্ট দরকার নেই।' : 'Your name, region, and learning preferences stay on this device. No account is required.'} className="rounded-full border border-yellow-400/25 bg-yellow-400/10 px-3 py-1">{copy.storedHere}</span>
               <span className="rounded-full border border-green-300/20 bg-green-950/40 px-3 py-1">{copy.profileBadge}</span>
             </div>
           </div>
@@ -1316,6 +1316,7 @@ const SettingsDialog = ({
   onClose: () => void; onLanguageChange: (value: AppLanguage) => void; onReadAloudChange: (value: boolean) => void;
   onSoundChange: (value: boolean) => void; onReducedMotionChange: (value: boolean) => void; onResetProgress: () => void;
 }) => {
+  const [confirmReset, setConfirmReset] = useState(false);
   if (!isOpen) return null;
   const bn = language === 'bn';
   const settingRow = (title: string, description: string, checked: boolean, onChange: (value: boolean) => void, icon: React.ReactNode) => (
@@ -1346,8 +1347,18 @@ const SettingsDialog = ({
           <section className="rounded-2xl border border-red-300/25 bg-red-950/20 p-4">
             <div className="font-black text-red-100">{bn ? 'শেখার অগ্রগতি মুছুন' : 'Clear learning progress'}</div>
             <p className="mt-1 text-xs leading-5 text-red-100/65">{bn ? 'এই ডিভাইসের মিশন, স্কোর ও ধারাবাহিকতা মুছে যাবে।' : 'This removes missions, scores, and streak data from this device.'}</p>
-            <button type="button" onClick={() => { const confirmed = window.confirm(bn ? 'আপনার প্রোফাইল থাকবে, কিন্তু শেখার অগ্রগতি, সেরা স্কোর ও ধারাবাহিকতা মুছে যাবে। এই কাজ ফিরিয়ে নেওয়া যাবে না।' : 'Your profile will remain, but learning progress, best scores, and streaks will be removed. This cannot be undone.'); if (confirmed) onResetProgress(); }} className="mt-3 w-full rounded-xl border border-red-300/35 bg-red-500/10 px-4 py-3 text-sm font-black text-red-100 transition hover:bg-red-500/20">{bn ? 'হ্যাঁ, শুরু থেকে যাই' : 'Yes, start over'}</button>
+            <button type="button" onClick={() => setConfirmReset(true)} className="mt-3 w-full rounded-xl border border-red-300/35 bg-red-500/10 px-4 py-3 text-sm font-black text-red-100 transition hover:bg-red-500/20">{bn ? 'হ্যাঁ, শুরু থেকে যাই' : 'Yes, start over'}</button>
           </section>
+          {confirmReset && (
+            <section role="alertdialog" aria-modal="true" aria-labelledby="reset-confirm-title" className="rounded-2xl border-2 border-red-300/50 bg-red-950/55 p-4">
+              <h3 id="reset-confirm-title" className="font-black text-red-100">{bn ? 'নিশ্চিতভাবে শুরু থেকে যেতে চান?' : 'Start again from the beginning?'}</h3>
+              <p className="mt-2 text-sm leading-6 text-red-100/75">{bn ? 'আপনার প্রোফাইল থাকবে, কিন্তু শেখার অগ্রগতি, সেরা স্কোর ও ধারাবাহিকতা মুছে যাবে। এই কাজ ফিরিয়ে নেওয়া যাবে না।' : 'Your profile will remain, but learning progress, best scores, and streaks will be removed. This cannot be undone.'}</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => setConfirmReset(false)} className="rounded-xl border border-white/20 px-3 py-3 text-xs font-black text-white">{bn ? 'না, অগ্রগতি রাখুন' : 'No, keep my progress'}</button>
+                <button type="button" onClick={onResetProgress} className="rounded-xl bg-red-500 px-3 py-3 text-xs font-black text-white">{bn ? 'হ্যাঁ, শুরু থেকে যাই' : 'Yes, start over'}</button>
+              </div>
+            </section>
+          )}
           <button type="button" onClick={onClose} className="w-full rounded-xl bg-yellow-300 px-4 py-3 font-black text-green-950 transition hover:bg-yellow-200">{bn ? 'এখন মাঠে ফিরুন' : 'Return to the field'}</button>
         </div>
       </section>
