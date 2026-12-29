@@ -1,11 +1,12 @@
 <div align="center">
-  <a href="https://diagnosis-game.vercel.app/">
+  <a href="https://moniruzjaman.github.io/diagnosis_game/">
     <img src="https://diagnosis-game.vercel.app/og/og-hub-v9.jpg" alt="Agri Wisdom — Bangla-first agricultural learning game hub" width="100%" />
   </a>
   <h1>Agri Wisdom — Agricultural Learning Game Hub</h1>
   <p><strong>কৃষি শিখুন, খেলতে খেলতে।</strong></p>
   <p>Free, Bangla-first field-learning games for crop observation, diagnosis, IPM and farm decisions.</p>
-  <p><a href="https://diagnosis-game.vercel.app/"><strong>Play the Game Hub</strong></a> · <a href="https://github.com/moniruzjaman/diagnosis_game/issues">Report an issue</a></p>
+  <p><a href="https://moniruzjaman.github.io/diagnosis_game/"><strong>Play on GitHub Pages</strong></a> · <a href="https://diagnosis-game.vercel.app/">Vercel edition</a> · <a href="https://github.com/moniruzjaman/diagnosis_game/issues">Report an issue</a></p>
+  <p><a href="https://github.com/moniruzjaman/diagnosis_game/actions/workflows/deploy-pages.yml"><img alt="GitHub Pages deployment" src="https://github.com/moniruzjaman/diagnosis_game/actions/workflows/deploy-pages.yml/badge.svg?branch=main" /></a> <a href="https://github.com/moniruzjaman/diagnosis_game/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/moniruzjaman/diagnosis_game/actions/workflows/ci.yml/badge.svg?branch=main" /></a> <img alt="Version 1.0.0" src="https://img.shields.io/badge/release-1.0.0-16794b" /> <img alt="MIT source license" src="https://img.shields.io/badge/source%20license-MIT-blue" /></p>
 </div>
 
 ---
@@ -26,7 +27,11 @@ The hub is designed for farmers, students, agricultural trainers and extension l
 
 ## Play
 
-**Live application:** [https://diagnosis-game.vercel.app/](https://diagnosis-game.vercel.app/)
+**GitHub Pages release:** [https://moniruzjaman.github.io/diagnosis_game/](https://moniruzjaman.github.io/diagnosis_game/)
+
+**Vercel edition:** [https://diagnosis-game.vercel.app/](https://diagnosis-game.vercel.app/)
+
+The GitHub Pages build is the public static PWA release. The Vercel edition is maintained as the companion deployment for serverless/API capabilities. Both are built from the same repository; the Pages workflow publishes the `main` branch automatically after successful checks.
 
 The hub brings together four core learning simulations, four quick-play arcade activities and three 3D mini-games — 11 directly routable experiences. The game catalogue is open-ended; the project does not depend on a fixed advertised game count.
 
@@ -173,8 +178,38 @@ Optional game synchronisation can use the Supabase environment settings document
 3. Configure only the optional environment variables needed by the features you intend to enable.
 4. Deploy. The repository build command generates social artwork, route metadata and PWA assets.
 
-### GitHub Pages
-A GitHub Actions workflow is included for static deployment. Configure the repository's Pages source to **GitHub Actions**, then use the workflow on the default branch. The Vite base-path configuration is intended to support the repository project path.
+### GitHub Pages — public release
+- **Open the app:** [moniruzjaman.github.io/diagnosis_game](https://moniruzjaman.github.io/diagnosis_game/)
+- **Source repository:** [github.com/moniruzjaman/diagnosis_game](https://github.com/moniruzjaman/diagnosis_game)
+- **Deployment workflow:** [Deploy GitHub Pages](https://github.com/moniruzjaman/diagnosis_game/actions/workflows/deploy-pages.yml)
+- **Release branch:** `main`
+- **Build output:** `dist/`, built with `GITHUB_PAGES=true` and the `/diagnosis_game/` base path.
+
+Every push to `main` triggers the Pages workflow. It installs the locked dependencies, type-checks the project, builds the Pages bundle, validates PWA output, uploads the artifact and deploys it. The repository's Pages setting must use **GitHub Actions** as its build and deployment source.
+
+### Install on a phone or computer
+1. Open the GitHub Pages link in an up-to-date browser.
+2. Open the Home menu and choose **Install app** when the browser offers the native prompt.
+3. If no prompt appears, use the browser menu and choose **Install app** or **Add to Home screen**.
+4. Launch Agri Wisdom from the device home screen or app launcher.
+
+The app can be explored without creating an account. Offline availability depends on the app shell and assets having been cached during a previous online visit; external links, remote sync and online-only features still require connectivity.
+
+### Release information
+- **Application version:** 1.0.0
+- **Release date:** 29 December 2026
+- **Distribution:** GitHub Pages (static PWA) and Vercel (companion deployment)
+- **Source license:** MIT for the application code; third-party symptom photographs have separate CC BY-NC 4.0 terms.
+- **Audience:** Farmers, students, agricultural trainers and extension-learning audiences.
+- **Cost:** Free to use; the project is designed around browser-native features and existing free hosting allowances.
+- **Support:** [Open a GitHub issue](https://github.com/moniruzjaman/diagnosis_game/issues) with the route, device/browser and steps to reproduce.
+
+### Privacy and data notes
+- Core game play and progress can be used without creating an account; local progress is stored in the browser on that device.
+- Optional shared game synchronisation uses the configured Supabase service. Its availability and behaviour depend on the deployed service configuration.
+- The site includes Google Analytics measurement (ID configured in the repository's HTML entry point). Analytics is separate from the local game-progress store.
+- Browser speech synthesis and sound feedback use device/browser capabilities.
+- Do not enter personal, confidential or sensitive information into game scenarios or issue reports.
 
 ## Project structure
 
