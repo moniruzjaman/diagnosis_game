@@ -11,11 +11,17 @@ const manifestPath = path.join(root, 'public', 'manifest.webmanifest');
 const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 const sw = fs.readFileSync(path.join(root, 'public', 'sw.js'), 'utf8');
 const entry = fs.readFileSync(path.join(root, 'src', 'main.tsx'), 'utf8');
+const app = fs.readFileSync(path.join(root, 'src', 'App.tsx'), 'utf8');
 const html = fs.readFileSync(path.join(root, 'dist', 'index.html'), 'utf8');
 const dist = path.join(root, 'dist');
 const expectedBase = process.env.GITHUB_PAGES ? '/diagnosis_game/' : '/';
 
 if (manifest.display !== 'standalone') fail('manifest must launch in standalone app mode');
+
+if (manifest.start_url !== './') fail('installed PWA must launch at the home hub root');
+if (!Array.isArray(manifest.shortcuts) || manifest.shortcuts.length < 3) fail('manifest must provide quick-launch shortcuts for core learning stages');
+if (!app.includes("beforeinstallprompt") || !app.includes("home-navigation-drawer")) fail('the Home drawer must expose the native PWA install flow');
+
 if (!manifest.start_url || !manifest.scope) fail('manifest must define start_url and scope');
 if (manifest.scope !== './' || !manifest.start_url.startsWith('./')) {
   fail('manifest start_url and scope must be relative so Vercel and GitHub Pages both work');

@@ -62,8 +62,9 @@ export interface AppCopy {
 const BN: AppCopy = {
   stageCopy: {
     scout: { step: '১', skill: 'দেখা ও চেনা', short: 'গোয়েন্দা', title: 'ধানের মাঠ গোয়েন্দা', detail: 'মাঠের দৃশ্যমান আলামত দেখে রোগ ও পোকার সমস্যা শনাক্ত করার অনুশীলন।' },
-    doctor: { step: '২', skill: 'নির্ণয়', short: 'নির্ণয়', title: 'ধানের ডাক্তার সিমুলেশন', detail: 'CABI ৫-ধাপ প্রোটোকলে পূর্ণ রোগ নির্ণয় — দেখা, বোঝা, মাপা, বিশ্লেষণ ও ব্যবস্থা।' },
-    farmer: { step: '৩', skill: 'ব্যবস্থাপনা', short: 'ব্যবস্থাপনা', title: 'স্মার্ট কৃষক ৩.০', detail: 'পুরো মৌসুমের কৃষি ব্যবস্থাপনা, বাজেট ও সিদ্ধান্তের ফলাফল অনুশীলন।' },
+    wizard: { step: '২', skill: 'পার্থক্যমূলক নির্ণয়', short: 'ফসল ডাক্তার', title: 'ফসল ডাক্তার উইজার্ড', detail: '১২ ফসলের মাঠ-নোটে লক্ষণ, আক্রান্ত অংশ, বিস্তার ও সম্ভাব্য কারণ মিলিয়ে নির্ণয় অনুশীলন।' },
+    doctor: { step: '৩', skill: 'ধানের রোগ নির্ণয়', short: 'ধানের ডাক্তার', title: 'ধানের ডাক্তার সিমুলেশন', detail: 'CABI ৫-ধাপ প্রোটোকলে পূর্ণ রোগ নির্ণয় — দেখা, বোঝা, মাপা, বিশ্লেষণ ও ব্যবস্থা।' },
+    farmer: { step: '৪', skill: 'ব্যবস্থাপনা', short: 'ব্যবস্থাপনা', title: 'স্মার্ট কৃষক ৩.০', detail: 'পুরো মৌসুমের কৃষি ব্যবস্থাপনা, বাজেট ও সিদ্ধান্তের ফলাফল অনুশীলন।' },
   },
   languageButton: 'English',
   brandName: 'Agri Wisdom',
@@ -121,8 +122,9 @@ const BN: AppCopy = {
 const EN: AppCopy = {
   stageCopy: {
     scout: { step: '1', skill: 'Observe & identify', short: 'Scout', title: 'Rice Field Scout', detail: 'Practise identifying crop disease and pest problems from visible field evidence.' },
-    doctor: { step: '2', skill: 'Diagnose', short: 'Diagnosis', title: 'Rice Doctor Simulation', detail: 'Work through the CABI 5-step diagnosis protocol: observe, understand, measure, analyse, and act.' },
-    farmer: { step: '3', skill: 'Manage', short: 'Management', title: 'Smart Farmer 3.0', detail: 'Practise season-long crop management, budgeting, and the consequences of each decision.' },
+    wizard: { step: '2', skill: 'Differential diagnosis', short: 'Crop Doctor', title: 'Crop Doctor Wizard', detail: 'Use field notes across 12 crops to compare symptoms, affected parts, distribution and likely causes.' },
+    doctor: { step: '3', skill: 'Rice diagnosis', short: 'Rice Doctor', title: 'Rice Doctor Simulation', detail: 'Work through the CABI 5-step rice diagnosis protocol: observe, understand, measure, analyse, and act.' },
+    farmer: { step: '4', skill: 'Manage', short: 'Management', title: 'Smart Farmer 3.0', detail: 'Practise season-long crop management, budgeting, and the consequences of each decision.' },
   },
   languageButton: 'বাংলা',
   brandName: 'Agri Wisdom',

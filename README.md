@@ -28,7 +28,7 @@ The hub is designed for farmers, students, agricultural trainers and extension l
 
 **Live application:** [https://diagnosis-game.vercel.app/](https://diagnosis-game.vercel.app/)
 
-The hub brings together the main learning simulations, four quick-play arcade activities and three 3D mini-games. The game catalogue is open-ended; the project does not depend on a fixed advertised game count.
+The hub brings together four core learning simulations, four quick-play arcade activities and three 3D mini-games — 11 directly routable experiences. The game catalogue is open-ended; the project does not depend on a fixed advertised game count.
 
 ### Main learning experiences
 
@@ -53,6 +53,29 @@ The Home screen offers four short activities: Crop Quickfire, Symptom–Cause Ma
 
 The arcade games are **visual-first**: real symptom photographs from the appendix-5 handbook of the Bangla field guide (see below) are used wherever a genuine field photo of the concept exists — photo-diagnosis rounds in Crop Quickfire, real photo cards plus a jigsaw reassembly bonus in Symptom–Cause Match, and real cause-group examples in the Crop Doctor Wizard's case feedback. Rice-specific symptoms and abstract concepts (ETL, IPM practices) that have no photo in the handbook stay with hand-drawn schematic SVG illustrations, so no visual ever misrepresents its content.
 
+## Navigation and PWA installation
+
+The header uses a single transparent Home control. The Home drawer contains all game routes, companion applications, profile, share, language, sound, read-aloud, encyclopedia and install controls. On supported browsers, the drawer invokes the native install prompt; otherwise, use the browser's Install app / Add to Home screen command.
+
+The installed PWA launches at the Home hub and includes quick-launch shortcuts for Field Scout, Crop Doctor Wizard and Rice Doctor. The same relative manifest, service-worker scope and asset paths are used by Vercel and GitHub Pages.
+
+## Companion agriculture apps
+
+The Game Hub also links to the wider learning and field-support ecosystem, with each card showing the companion app's own Open Graph preview artwork:
+
+| Companion app | Live URL | Focus |
+|---|---|---|
+| Diagnostic Field Guide | https://moniruzjaman.github.io/diagnostic-field-guide/ | Bangla CABI Plantwise handbook, symptom atlas and offline field workbench |
+| Plant Detective (CABI) | https://cabi-diagnosis.vercel.app/ | Guided crop diagnosis, learning games and IPM practice |
+| PesticideNext (AgriChem) | https://agrichem-guide.vercel.app/?from=share | DAE product reference, MoA rotation, label-dose calculations and PPE |
+| Author portfolio | https://moniruzjaman.github.io/portfolio/ (preview: `portrait.jpg`) | Agricultural innovation, open-source projects and publications |
+
+These are independent apps and retain their own hosting, data and privacy boundaries; opening a card launches the app in a new tab.
+
+## Learning path
+
+The recommended four-stage path is **Field Scout → Crop Doctor Wizard → Rice Doctor Simulation → Smart Farmer**. It moves from observing field evidence, through multi-crop differential diagnosis, into a deeper rice-specific CABI workflow, and finally season-long management decisions. All games remain open and replayable; the recommended order never locks content. Progress is stored locally in the browser. The Wizard stage is currently local-only and is not included in the optional shared Supabase progress sync until that service schema is migrated.
+
 ## Features
 
 - **Bangla-first interface:** Agricultural learning content is presented in Bangla with English terminology where useful.
@@ -62,7 +85,7 @@ The arcade games are **visual-first**: real symptom photographs from the appendi
 - **Read aloud:** Uses browser/device speech synthesis where supported; no paid text-to-speech service is required.
 - **Sound and interaction:** Optional sound feedback and responsive touch, keyboard and pointer controls.
 - **Skills and achievements:** Review scores and in-game skill indicators. These are learning feedback, not professional certification.
-- **Shareable results:** Create a result card with the score and skills demonstrated, then use the device share sheet or available fallback.
+- **Shareable results:** Share a score summary and direct game link. Each direct game route has its own static Open Graph preview image; the shared URL lets messaging platforms fetch that preview. Rice Doctor also provides a generated result-card image. Result previews are not personalised per player.
 - **Installable PWA:** Install on supported devices and return to the app from the home screen.
 - **Offline-friendly:** The service worker caches the application shell and supported local assets after the app has been loaded online. External services and online-only features still need connectivity.
 - **Local-first progress:** Core learner progress is stored in the browser; an account is not required to start playing.
@@ -101,7 +124,7 @@ If a social platform continues to show an older preview, refresh its cached URL 
 
 ## Run locally
 
-**Requirements:** Node.js 18 or later and npm.
+**Requirements:** Node.js 22 or later and npm.
 
 ```bash
 git clone https://github.com/moniruzjaman/diagnosis_game.git
@@ -187,7 +210,7 @@ Suggestions, bug reports and improvements are welcome. Please open an issue with
 
 ## License
 
-This repository is released under the [MIT License](LICENSE).
+The application source code is released under the [MIT License](LICENSE). Third-party handbook-derived symptom photographs have separate CC BY-NC 4.0 terms and attribution requirements; do not treat those images as MIT-licensed or assume commercial reuse rights.
 
 ---
 

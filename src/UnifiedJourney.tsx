@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, ChevronRight, Clock3, Flame, Sparkles, Target } from 'lucide-react';
 import { useArcade, type ArcadeGameId } from './arcade/store';
 import { HUB_GAMES } from './game-catalog';
-import type { JourneyState } from './journey';
+import type { JourneyGameId, JourneyState } from './journey';
 
 
 // Keep mission artwork under the repository subpath on GitHub Pages.
@@ -10,18 +10,19 @@ const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } 
 const withAppBase = (path: string) => `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}`;
 
 type GameTab = 'diagnosis' | 'farmer' | 'anything' | 'snake3d' | 'triangle3d' | 'patch3d' | 'wizard';
-type Mission = (typeof HUB_GAMES)[number] & { stageId?: 'scout' | 'doctor' | 'farmer'; arcadeId?: ArcadeGameId; image?: string; altBn?: string; altEn?: string };
+type Mission = (typeof HUB_GAMES)[number] & { stageId?: JourneyGameId; arcadeId?: ArcadeGameId; image?: string; altBn?: string; altEn?: string };
 
 type MissionFilter = 'recommended' | 'all' | 'quick';
 
 const MISSION_ORDER = [
-  'rice-scout', 'rice-doctor', 'crop-doctor-wizard', 'smart-farmer',
+  'rice-scout', 'crop-doctor-wizard', 'rice-doctor', 'smart-farmer',
   'field-snake-3d', 'disease-triangle-3d', 'broken-parts-3d',
   'field-hunt', 'symptom-match', 'crop-quickfire', 'ipm-sorter',
 ];
 
 const MISSION_TRACKING: Record<string, { stageId?: Mission['stageId']; arcadeId?: ArcadeGameId }> = {
   'rice-scout': { stageId: 'scout' },
+  'crop-doctor-wizard': { stageId: 'wizard' },
   'rice-doctor': { stageId: 'doctor' },
   'smart-farmer': { stageId: 'farmer' },
   'field-snake-3d': { arcadeId: 'snake3d' },

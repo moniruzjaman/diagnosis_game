@@ -1,11 +1,12 @@
 /**
  * src/journey.ts — ধানের ডাক্তার যাত্রা (Rice Doctor Journey)
  *
- * Cross-game progression shared by the hub and all three games:
+ * Cross-game progression shared by the hub and its four core learning stages:
  *   ধাপ ১  গোয়েন্দা   — ধানের মাঠ গোয়েন্দা   (spot symptoms in the field)
- *   ধাপ ২  নির্ণয়    — ধানের ডাক্তার সিমুলেশন (CABI 5-step diagnosis)
- *   ধাপ ৩  ব্যবস্থাপনা — স্মার্ট কৃষক ৩.০      (season-long management)
- * Finishing all three earns the ধানের ডাক্তার (Rice Doctor) title.
+ *   ধাপ ২  পার্থক্য নির্ণয় — ফসল ডাক্তার উইজার্ড (multi-crop field-guide reasoning)
+ *   ধাপ ৩  ধান নির্ণয়     — ধানের ডাক্তার সিমুলেশন (CABI 5-step diagnosis)
+ *   ধাপ ৪  ব্যবস্থাপনা     — স্মার্ট কৃষক ৩.০ (season-long management)
+ * Finishing all four earns the ধানের ডাক্তার (Rice Doctor) learning-path title.
  *
  * State lives in localStorage as a convenience for this browser only. It is
  * user-editable and is not a secure certificate or verified achievement.
@@ -14,7 +15,7 @@
  * stays freely playable.
  */
 
-export type JourneyGameId = 'scout' | 'doctor' | 'farmer';
+export type JourneyGameId = 'scout' | 'wizard' | 'doctor' | 'farmer';
 
 export interface StageProgress {
   done: boolean;
@@ -33,7 +34,7 @@ export const JOURNEY_KEY = 'krishi-journey-v1';
 export interface JourneyStageDef {
   id: JourneyGameId;
   /** GameTab in App.tsx this stage launches. */
-  tab: 'diagnosis' | 'farmer' | 'anything';
+  tab: 'diagnosis' | 'farmer' | 'anything' | 'wizard';
   step: string;
   /** The skill the player practises at this stage. */
   skill: string;
@@ -54,18 +55,27 @@ export const JOURNEY_STAGES: JourneyStageDef[] = [
     detail: 'মাঠের দৃশ্যমান আলামত দেখে রোগ ও পোকার সমস্যা শনাক্ত করার অনুশীলন।',
   },
   {
+    id: 'wizard',
+    tab: 'wizard',
+    step: '২',
+    skill: 'পার্থক্যমূলক নির্ণয়',
+    short: 'ফসল ডাক্তার',
+    title: 'ফসল ডাক্তার উইজার্ড',
+    detail: '১২ ফসলের মাঠ-নোটে লক্ষণ, আক্রান্ত অংশ, বিস্তার ও সম্ভাব্য কারণ মিলিয়ে পার্থক্যমূলক নির্ণয় অনুশীলন।',
+  },
+  {
     id: 'doctor',
     tab: 'diagnosis',
-    step: '২',
-    skill: 'নির্ণয়',
-    short: 'নির্ণয়',
+    step: '৩',
+    skill: 'ধানের রোগ নির্ণয়',
+    short: 'ধানের ডাক্তার',
     title: 'ধানের ডাক্তার সিমুলেশন',
-    detail: 'CABI ৫-ধাপ প্রোটোকলে পূর্ণ রোগ নির্ণয় — দেখা, বোঝা, মাপা, বিশ্লেষণ ও ব্যবস্থা।',
+    detail: 'CABI ৫-ধাপ প্রোটোকলে ধানের রোগ নির্ণয় — দেখা, বোঝা, মাপা, বিশ্লেষণ ও ব্যবস্থা।',
   },
   {
     id: 'farmer',
     tab: 'farmer',
-    step: '৩',
+    step: '৪',
     skill: 'ব্যবস্থাপনা',
     short: 'ব্যবস্থাপনা',
     title: 'স্মার্ট কৃষক ৩.০',
@@ -80,10 +90,10 @@ const emptyProgress = (): StageProgress => ({ done: false, bestScore: 0, plays: 
 
 const emptyState = (): JourneyState => ({
   v: 1,
-  stages: { scout: emptyProgress(), doctor: emptyProgress(), farmer: emptyProgress() },
+  stages: { scout: emptyProgress(), wizard: emptyProgress(), doctor: emptyProgress(), farmer: emptyProgress() },
 });
 
-const STAGE_IDS: JourneyGameId[] = ['scout', 'doctor', 'farmer'];
+const STAGE_IDS: JourneyGameId[] = ['scout', 'wizard', 'doctor', 'farmer'];
 
 export function loadJourney(): JourneyState {
   try {
@@ -172,7 +182,7 @@ export function journeyLevel(state: JourneyState): JourneyLevel {
     return {
       id: 'rice_doctor',
       label: 'ধানের ডাক্তার (Rice Doctor)',
-      description: 'তিনটি অনুশীলন ধাপই সম্পন্ন — পূর্ণ ধানের ডাক্তার।',
+      description: 'চারটি অনুশীলন ধাপই সম্পন্ন — পূর্ণ শেখার পথ সম্পন্ন।',
     };
   }
   if (done >= 2 || xp >= 200) {
