@@ -1738,13 +1738,34 @@ export default function App() {
     if (!showHomeDrawer) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setShowHomeDrawer(false);
+    const drawer = homeDrawerRef.current;
+    const focusable = () => Array.from(drawer?.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ) ?? []);
+    focusable()[0]?.focus();
+    const manageDrawerKeys = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowHomeDrawer(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
-    window.addEventListener('keydown', closeOnEscape);
+    window.addEventListener('keydown', manageDrawerKeys);
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', closeOnEscape);
+      window.removeEventListener('keydown', manageDrawerKeys);
+      homeDrawerTriggerRef.current?.focus();
     };
   }, [showHomeDrawer]);
 
@@ -1811,6 +1832,8 @@ export default function App() {
   const [isEncyclopediaOpen, setIsEncyclopediaOpen] = useState(false);
   const [showHomeDrawer, setShowHomeDrawer] = useState(false);
   const [installPromptEvent, setInstallPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const homeDrawerRef = useRef<HTMLElement | null>(null);
+  const homeDrawerTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [userRating, setUserRating] = useState<RatingData | null>(null);
   // Which game the rating modal was opened for (score display + context).
@@ -2311,6 +2334,7 @@ export default function App() {
               </button>
               <button
                 type="button"
+                ref={homeDrawerTriggerRef}
                 onClick={() => setShowHomeDrawer(true)}
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-transparent text-white/85 transition hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
                 aria-label={language === 'bn' ? 'হোম ও দ্রুত নেভিগেশন খুলুন' : 'Open Home and quick navigation'}
@@ -2339,6 +2363,7 @@ export default function App() {
               tabIndex={-1}
             />
             <motion.aside
+              ref={homeDrawerRef}
               id="home-navigation-drawer"
               role="dialog"
               aria-modal="true"
