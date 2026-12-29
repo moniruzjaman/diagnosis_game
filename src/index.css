@@ -194,3 +194,36 @@ body.game-route-active .floating-chrome { display:none !important; }
 body.game-route-active #main-content { touch-action:pan-y; }
 
 body.arcade-game-active { overflow:hidden; overscroll-behavior:none; }
+
+
+/* Bangladesh seasonal field scenery: a light, layered SVG landscape rather than a flat green wash. */
+.field-scenery {
+  isolation: isolate;
+  background: #789b72;
+}
+.field-scenery-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  animation: field-scene-in 1.1s ease both;
+}
+.field-scenery-art svg {
+  display: block;
+}
+.field-cloud-one { animation: field-cloud-drift 34s ease-in-out infinite alternate; }
+.field-cloud-two { animation: field-cloud-drift 46s ease-in-out infinite alternate-reverse; }
+@keyframes field-scene-in {
+  from { opacity: .55; transform: scale(1.025); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes field-cloud-drift {
+  from { transform: translateX(-12px); }
+  to { transform: translateX(28px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .field-scenery-art,
+  .field-cloud-one,
+  .field-cloud-two {
+    animation: none !important;
+  }
+}
