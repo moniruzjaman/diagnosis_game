@@ -2,6 +2,12 @@
 
 All notable user-facing changes are recorded here.
 
+## 1.0.0 — 2026-12-29
+
+- Published the Agri Wisdom static PWA on GitHub Pages with automated build, validation and deployment from `main`.
+- Documented installation, supported learning experiences, companion apps, privacy/data behaviour, licensing and educational safety limitations.
+- Retained Vercel as the companion deployment for serverless/API capabilities.
+
 ## Unreleased
 
 - Replaced the header navigation row with an accessible Home drawer containing every game route, companion app links, profile, sharing, language, sound, encyclopedia and PWA installation controls.
