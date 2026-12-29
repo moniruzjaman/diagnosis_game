@@ -57,8 +57,8 @@ export default function FieldScenery({ language }: { language: 'bn' | 'en' }) {
   }, []);
 
   return (
-    <section className="field-scenery relative isolate mb-5 overflow-hidden rounded-[1.6rem] border border-white/15 shadow-[0_22px_60px_rgba(7,28,29,.3)]" aria-label={language === 'bn' ? 'বাংলাদেশের ঋতুভিত্তিক কৃষি-প্রকৃতি' : 'Seasonal Bangladesh farm landscapes'}>
-      <div className="field-scenery-art" key={season.id} style={{ background: `linear-gradient(180deg, ${season.sky} 0%, ${season.sky} 55%, ${season.far} 100%)` }}>
+    <section className="field-scenery pointer-events-none fixed inset-0 z-0 h-[100dvh] w-screen overflow-hidden" aria-label={language === 'bn' ? 'বাংলাদেশের ঋতুভিত্তিক কৃষি-প্রকৃতি' : 'Seasonal Bangladesh farm landscapes'}>
+      <div className="field-scenery-art absolute inset-0 h-full w-full" key={season.id} style={{ background: `linear-gradient(180deg, ${season.sky} 0%, ${season.sky} 55%, ${season.far} 100%)` }}>
         <svg className="absolute inset-0 h-full w-full" viewBox="0 0 1200 500" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">
           <defs>
             <linearGradient id="field-water" x1="0" y1="0" x2="0" y2="1"><stop stopColor={season.water} stopOpacity=".45"/><stop offset="1" stopColor={season.water} stopOpacity=".95"/></linearGradient>
@@ -87,21 +87,13 @@ export default function FieldScenery({ language }: { language: 'bn' | 'en' }) {
           <path d="M0 468 Q220 450 420 470 T820 465 T1200 470" stroke="#e6d5a5" strokeWidth="3" fill="none" opacity=".55"/>
         </svg>
       </div>
-      <div className="absolute inset-0 bg-gradient-to-r from-slate-950/75 via-slate-950/30 to-transparent" />
-      <div className="relative flex min-h-[220px] items-end px-5 py-5 sm:min-h-[270px] sm:px-8 sm:py-7">
-        <div className="max-w-xl">
-          <span className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-slate-950/35 px-3 py-1 text-[10px] font-black tracking-[.14em] text-white/90 backdrop-blur-sm">
-            <span className="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_12px_#fde68a]" />
-            {language === 'bn' ? season.labelBn : season.labelEn}
-          </span>
-          <h1 className="mt-3 text-2xl font-black leading-tight text-white drop-shadow-[0_3px_12px_rgba(0,0,0,.55)] sm:text-4xl">
-            {language === 'bn' ? 'মাঠই আমাদের শেখার শ্রেণিকক্ষ' : 'The field is our classroom'}
-          </h1>
-          <p className="mt-2 max-w-lg text-xs leading-5 text-white/90 drop-shadow sm:text-sm sm:leading-6">
-            {language === 'bn' ? 'ঋতু বদলায়, ফসল বদলায়—পর্যবেক্ষণ, রোগ নির্ণয় ও সঠিক সিদ্ধান্তের অভিযান শুরু হোক।' : 'Seasons change and crops change. Begin your journey of observation, diagnosis and better decisions.'}
-          </p>
-        </div>
-        <div className="absolute bottom-4 right-4 flex gap-1.5" aria-label={language === 'bn' ? 'দৃশ্য পরিবর্তন' : 'Scene selection'}>
+      <div className="absolute inset-0 bg-gradient-to-b from-slate-950/55 via-slate-950/10 to-slate-950/75" />
+      <div className="absolute bottom-5 left-4 right-4 flex items-end justify-between gap-3 sm:bottom-7 sm:left-7 sm:right-7">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-slate-950/45 px-3 py-2 text-[10px] font-black tracking-wide text-white shadow-lg backdrop-blur-md sm:text-xs">
+          <span className="h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_12px_#fde68a]" />
+          {language === 'bn' ? season.labelBn : season.labelEn}
+        </span>
+        <div className="pointer-events-auto flex gap-1.5 rounded-full border border-white/20 bg-slate-950/40 p-2 backdrop-blur-md" aria-label={language === 'bn' ? 'দৃশ্য পরিবর্তন' : 'Scene selection'}>
           {SEASONS.map((item, i) => <button key={item.id} type="button" onClick={() => setIndex(i)} aria-label={language === 'bn' ? item.labelBn : item.labelEn} aria-pressed={index === i} className={`h-2.5 rounded-full border border-white/70 transition-all ${index === i ? 'w-7 bg-white' : 'w-2.5 bg-white/40 hover:bg-white/80'}`} />)}
         </div>
       </div>
