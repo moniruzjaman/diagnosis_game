@@ -10,7 +10,7 @@ import {
   Volume2, VolumeX, Music, Music2, Trophy, Star, Award, Medal, Zap, Lightbulb, Flame,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
-  GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope, Menu
+  GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope, Menu, Download, ArrowUpRight
 } from 'lucide-react';
 import { getAIHint } from './ai-service';
 import { playSound } from './sound';
