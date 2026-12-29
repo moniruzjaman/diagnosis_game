@@ -2,9 +2,9 @@
   "id": "./",
   "name": "Agri Wisdom — কৃষি শেখার গেম হাব",
   "short_name": "Agri Wisdom",
-  "description": "11 free Bangla agricultural learning games. Play and Learn crop diagnosis, pest identification and field decision practice.",
+  "description": "Free Bangla agricultural learning games and crop diagnosis simulations. Play, learn and practise field decisions online or offline.",
   "lang": "bn",
-  "start_url": "./games/",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
@@ -32,6 +32,52 @@
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "prefer_related_applications": false,
+  "shortcuts": [
+    {
+      "name": "Field Scout",
+      "short_name": "Field Scout",
+      "description": "Practise crop and field observation",
+      "url": "./games/rice-diagnosis",
+      "icons": [
+        {
+          "src": "./icons/app-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Crop Doctor Wizard",
+      "short_name": "Crop Doctor",
+      "description": "Diagnose crop problems step by step",
+      "url": "./games/crop-doctor-wizard",
+      "icons": [
+        {
+          "src": "./icons/app-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Rice Doctor",
+      "short_name": "Rice Doctor",
+      "description": "Practise rice diagnosis decisions",
+      "url": "./games/dhaner-daktar",
+      "icons": [
+        {
+          "src": "./icons/app-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
