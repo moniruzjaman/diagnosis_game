@@ -2215,7 +2215,7 @@ export default function App() {
 
   const clearLearningProgress = useCallback(() => {
     resetArcadeProgress();
-    try { localStorage.removeItem('krishi-journey-v1'); localStorage.removeItem('krishi-diagnosis-session-v1'); } catch { /* best effort */ }
+    try { ['krishi-journey-v1', 'krishi-diagnosis-session-v1', 'krishi-scout-session-v1', 'sf3_active_session_v1', 'krishi-game-sync-queue-v1'].forEach((key) => localStorage.removeItem(key)); } catch { /* best effort */ }
     const emptyJourney = loadJourney();
     journeyRef.current = emptyJourney;
     setJourney(emptyJourney);
