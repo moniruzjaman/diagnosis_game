@@ -1206,6 +1206,7 @@ const ProfileDialog = ({
   language: AppLanguage;
 }) => {
   const [form, setForm] = useState<UserProfile>({ ...DEFAULT_PROFILE, readAloud: defaultReadAloud });
+  const [nameError, setNameError] = useState(false);
 
   useEffect(() => {
     if (isOpen) setForm({ ...(profile ?? DEFAULT_PROFILE), readAloud: profile?.readAloud ?? defaultReadAloud });
@@ -1220,7 +1221,8 @@ const ProfileDialog = ({
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = form.name.trim().slice(0, 40);
-    if (!name) return;
+    if (!name) { setNameError(true); return; }
+    setNameError(false);
     onSave({ ...form, name });
   };
 
@@ -1258,13 +1260,15 @@ const ProfileDialog = ({
             <label className="block">
               <span className="mb-2 block text-sm font-black text-yellow-200" title={language === 'bn' ? 'আসল নাম না দিলেও চলবে—যে নামে স্বচ্ছন্দ, সেটিই লিখুন।' : 'You do not need your real name—choose any name that feels comfortable.'}>{copy.profileName}</span>
               <input
-                required
                 maxLength={40}
+                aria-invalid={nameError && !form.name.trim()}
                 value={form.name}
-                onChange={(event) => update('name', event.target.value)}
+                onChange={(event) => { update('name', event.target.value); setNameError(false); }}
                 placeholder={copy.profileNamePlaceholder}
-                className="w-full rounded-xl border border-green-300/20 bg-green-950/70 px-4 py-3 text-white outline-none transition placeholder:text-white/35 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20"
+                className={`w-full rounded-xl border bg-green-950/70 px-4 py-3 text-white outline-none transition placeholder:text-white/35 focus:border-yellow-400 focus:ring-2 focus:ring-yellow-400/20 ${nameError && !form.name.trim() ? 'border-red-400' : 'border-green-300/20'}`}
               />
+              <span className="mt-1 block text-xs leading-5 text-green-100/55">{language === 'bn' ? 'আপনার মিশন শুরু হলে এই নামেই আপনাকে স্বাগত জানাব।' : 'We’ll use this name to welcome you into each mission.'}</span>
+              {nameError && !form.name.trim() && <span className="mt-1 block text-xs font-bold text-red-300">{language === 'bn' ? 'একটি নাম লিখে মাঠে প্রবেশ করুন।' : 'Add a name before entering the field.'}</span>}
             </label>
 
             <div className="grid gap-4 sm:grid-cols-2">
