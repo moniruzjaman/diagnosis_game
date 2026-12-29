@@ -10,7 +10,7 @@ import {
   Volume2, VolumeX, Music, Music2, Trophy, Star, Award, Medal, Zap, Lightbulb, Flame,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
-  GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope, Menu, Download, ArrowUpRight
+  GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope, Menu, Download, ArrowUpRight, Settings2
 } from 'lucide-react';
 import { getAIHint } from './ai-service';
 import { playSound } from './sound';
@@ -2414,7 +2414,7 @@ export default function App() {
 
       {/* Minimal shell: one Home button opens the complete navigation and utility drawer. */}
       <AnimatePresence initial={false}>
-        {!isGameView && (
+        {!isGameView && activeGame !== 'hub' && (
           <motion.header
             initial={{ y: -72, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -2555,7 +2555,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <main id="main-content" className={isGameView ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-green-950 p-0' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
+      <main id="main-content" className={isGameView || activeGame === 'hub' ? 'fixed inset-0 z-30 h-[100dvh] w-screen max-w-none overflow-x-hidden overflow-y-auto overscroll-contain bg-green-950 p-0' : 'mx-auto min-h-[55vh] w-full max-w-7xl px-3 py-5 sm:px-5 sm:py-7 lg:px-8 lg:py-9'}>
         {/* Keep every game mounted and toggle visibility with CSS: in-game session state
             survives tab switches — the iframe games keep their live DOM for reload resume,
             and the React diagnosis keeps its phase UI. */}
@@ -2597,9 +2597,25 @@ export default function App() {
             </Suspense>
           </GameErrorBoundary>
         </div>
-        <div className={activeGame === 'hub' ? '' : 'hidden'}>
+        <div className={activeGame === 'hub' ? 'relative isolate min-h-[100dvh] w-full overflow-hidden' : 'hidden'}>
           <FieldScenery language={language} />
-          <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} onShareResult={shareArcadeResult} />
+          <div className="relative z-10 min-h-[100dvh] px-3 pb-10 pt-20 sm:px-5 sm:pt-24">
+            <div className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-[max(.75rem,env(safe-area-inset-top))] sm:px-5">
+              <div className="pointer-events-auto mx-auto flex max-w-7xl items-center justify-between gap-3 rounded-2xl border border-white/20 bg-slate-950/45 px-3 py-2 shadow-xl backdrop-blur-xl">
+                <button type="button" onClick={() => navigateToGame('hub')} className="flex min-w-0 items-center gap-2 text-left" aria-label={language === 'bn' ? 'Agri Wisdom হোম' : 'Agri Wisdom home'}>
+                  <Wheat className="h-6 w-6 shrink-0 text-yellow-300" />
+                  <span className="min-w-0"><span className="block truncate text-sm font-black text-yellow-200 sm:text-base">{copy.brandName}</span><span className="hidden truncate text-[10px] text-white/65 sm:block">{language === 'bn' ? 'আপনার শেখার সঙ্গী' : 'Your learning companion'}</span></span>
+                </button>
+                <div className="flex shrink-0 items-center gap-1">
+                  <button type="button" onClick={() => setShowProfileDialog(true)} className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label={language === 'bn' ? 'প্রোফাইল খুলুন' : 'Open profile'} title={language === 'bn' ? 'আপনার শেখার সঙ্গী' : 'Your learning companion'}><UserRound className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => setShowSettingsDialog(true)} className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label={language === 'bn' ? 'সেটিংস খুলুন' : 'Open settings'} title={language === 'bn' ? 'কম বাধা, বেশি শেখা' : 'Less friction. More learning'}><Settings2 className="h-5 w-5" /></button>
+                  <button type="button" onClick={() => setLearningLanguage(language === 'bn' ? 'en' : 'bn')} className="inline-flex h-10 min-w-10 items-center justify-center rounded-xl px-2 text-xs font-black text-white/90 transition hover:bg-white/15 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label={language === 'bn' ? 'Switch to English' : 'বাংলায় পরিবর্তন করুন'} title={language === 'bn' ? 'এক ট্যাপে ভাষা বদলান' : 'Switch language in one tap'}>{language === 'bn' ? 'EN' : 'বাং'}</button>
+                  <button type="button" onClick={() => void handleShare()} className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white/90 transition hover:bg-white/15 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300" aria-label={language === 'bn' ? 'শেয়ার করুন' : 'Share'} title={language === 'bn' ? 'আপনার শেখার জয় ভাগ করুন' : 'Share your learning win'}><Share2 className="h-5 w-5" /></button>
+                </div>
+              </div>
+            </div>
+            <GameHub key="game-hub" onLaunch={navigateToGame} journey={journey} profile={profile} copy={copy} language={language} diagnosisSession={diagnosisSession} onRestartSession={resetGame} soundEnabled={soundEnabled} onUnlockAchievement={unlockAchievement} onShareResult={shareArcadeResult} />
+          </div>
         </div>
         <div className={activeGame === 'diagnosis' ? 'min-h-full w-full px-3 pb-8 pt-16 sm:px-5' : 'hidden'}>
             <>
