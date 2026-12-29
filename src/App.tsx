@@ -10,7 +10,7 @@ import {
   Volume2, VolumeX, Music, Music2, Trophy, Star, Award, Medal, Zap, Lightbulb, Flame,
   Cloud, Microscope, Thermometer, Sun, Hand, BookOpen, X, Gamepad2, Wheat,
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
-  GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope
+  GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope, Menu
 } from 'lucide-react';
 import { getAIHint } from './ai-service';
 import { playSound } from './sound';
@@ -44,6 +44,7 @@ const WizardGame = lazy(() => import('./games/WizardGame'));
 // --- Game Tab Type ---
 type GameTab = 'hub' | 'diagnosis' | 'farmer' | 'anything' | 'snake3d' | 'triangle3d' | 'patch3d' | 'wizard';
 type ShareableResultGame = ArcadeGameId | 'crop-doctor-wizard';
+type BeforeInstallPromptEvent = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }> };
 const SHAREABLE_RESULT_INFO: Record<ShareableResultGame, { slug: string; title: [string, string] }> = {
   hunt: { slug: 'field-hunt', title: ['মাঠ অনুসন্ধান', 'Field Hunt'] },
   match: { slug: 'symptom-match', title: ['লক্ষণ-কারণ মিলান', 'Symptom–Cause Match'] },
@@ -1635,8 +1636,8 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
               description: language === 'bn'
                 ? 'গাইড, ইন্টারেক্টিভ গেম, ফসল সমস্যা শনাক্তকরণ ও IPM সিদ্ধান্ত অনুশীলন।'
                 : 'Learn through guided lessons, interactive games, crop-problem identification and IPM decisions.',
-              href: 'https://cabi.krishiai.live/',
-              image: 'https://cabi.krishiai.live/og-share.png',
+              href: 'https://cabi-diagnosis.vercel.app/',
+              image: 'https://cabi-diagnosis.vercel.app/og-share.png',
               alt: 'Plant Detective CABI diagnosis app Open Graph preview',
               action: language === 'bn' ? 'উদ্ভিদ গোয়েন্দা খুলুন' : 'Open Plant Detective',
             },
@@ -1646,8 +1647,8 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
               description: language === 'bn'
                 ? 'বালাইনাশক অনুসন্ধান, MoA রোটেশন, মাত্রা ক্যালকুলেটর, PPE ও নিরাপত্তা নির্দেশনা।'
                 : 'Search registered products, plan MoA rotation, calculate label doses and review PPE guidance.',
-              href: 'https://pest-next.krishiai.live/',
-              image: 'https://pest-next.krishiai.live/og-image.png',
+              href: 'https://agrichem-guide.vercel.app/?from=share',
+              image: 'https://agrichem-guide.vercel.app/og-image.png?v=20261223',
               alt: 'PesticideNext AgriChem Open Graph preview',
               action: language === 'bn' ? 'পেস্টিসাইডনেক্সট খুলুন' : 'Open PesticideNext',
             },
@@ -1720,6 +1721,34 @@ export default function App() {
   useEffect(() => initializeGameSync(), []);
 
   useEffect(() => {
+    const captureInstallPrompt = (event: Event) => {
+      event.preventDefault();
+      setInstallPromptEvent(event as BeforeInstallPromptEvent);
+    };
+    const clearInstallPrompt = () => setInstallPromptEvent(null);
+    window.addEventListener('beforeinstallprompt', captureInstallPrompt);
+    window.addEventListener('appinstalled', clearInstallPrompt);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', captureInstallPrompt);
+      window.removeEventListener('appinstalled', clearInstallPrompt);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!showHomeDrawer) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setShowHomeDrawer(false);
+    };
+    window.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [showHomeDrawer]);
+
+  useEffect(() => {
     document.documentElement.lang = language === 'bn' ? 'bn-BD' : 'en';
   }, [language]);
 
@@ -1780,6 +1809,8 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showAchievement, setShowAchievement] = useState<Achievement | null>(null);
   const [isEncyclopediaOpen, setIsEncyclopediaOpen] = useState(false);
+  const [showHomeDrawer, setShowHomeDrawer] = useState(false);
+  const [installPromptEvent, setInstallPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [userRating, setUserRating] = useState<RatingData | null>(null);
   // Which game the rating modal was opened for (score display + context).
@@ -1872,6 +1903,13 @@ export default function App() {
   }, [activeGame, copy, gameState.phase, language, readAloudEnabled, showProfileDialog, showSplash]);
 
   useEffect(() => () => stopDeviceSpeech(), []);
+
+  const handleInstallApp = useCallback(async () => {
+    if (!installPromptEvent) return;
+    await installPromptEvent.prompt();
+    const choice = await installPromptEvent.userChoice;
+    if (choice.outcome === 'accepted') setInstallPromptEvent(null);
+  }, [installPromptEvent]);
 
   const handleSplashComplete = useCallback(() => {
     setShowSplash(false);
@@ -2244,144 +2282,144 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      {/* Reader-first shell: compact, non-sticky navigation leaves the full viewport for learning.
-          During a 3D mini-game round the header is strategically hidden (immersive mode) so the
-          game canvas owns the whole screen; it slides back on pause, result and menu screens. */}
+
+      {/* Minimal shell: one Home button opens the complete navigation and utility drawer. */}
       <AnimatePresence initial={false}>
         {!isGameView && (
           <motion.header
-            initial={{ y: -110, opacity: 0 }}
+            initial={{ y: -72, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -110, opacity: 0 }}
-            transition={{ duration: 0.28, ease: 'easeOut' }}
-            className="relative z-20 border-b border-white/10 bg-green-950/95 shadow-lg"
+            exit={{ y: -72, opacity: 0 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+            className="relative z-20 border-b border-white/10 bg-green-950/70 backdrop-blur-md"
           >
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-3 py-2 sm:px-5 lg:flex-row lg:items-center lg:justify-between lg:gap-5 lg:py-3">
-          <div className="flex min-w-0 items-center justify-between gap-3">
-            {activeGame !== 'hub' && (
+            <div className="mx-auto flex max-w-7xl items-center justify-between px-3 py-2.5 sm:px-5 lg:px-8">
               <button
                 type="button"
                 onClick={() => navigateToGame('hub')}
-                className="group relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-yellow-300/25 bg-white/[0.04] text-yellow-200 transition hover:-translate-x-0.5 hover:border-yellow-300/60 hover:bg-yellow-300/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-300"
-                aria-label={language === 'bn' ? 'সব গেমে ফিরে যান' : 'Back to all games'}
-                title={language === 'bn' ? 'সব গেমে ফিরে যান' : 'Back to all games'}
+                className="inline-flex min-w-0 items-center gap-2.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+                aria-label={language === 'bn' ? 'Agri Wisdom হোম' : 'Agri Wisdom home'}
+                title={language === 'bn' ? 'হোমে ফিরুন' : 'Go home'}
               >
-                <ArrowLeft className="h-5 w-5" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => navigateToGame('hub')}
-              className="flex min-w-0 items-center gap-2.5 rounded-xl text-left outline-none transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-green-950"
-              aria-label="Agri Wisdom Game Hub"
-            >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-yellow-400 text-green-950 shadow-md">
-                <Wheat className="h-5 w-5" />
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate text-base font-black leading-tight tracking-tight text-yellow-300 sm:text-lg">{copy.brandName}</span>
-                <span className="block truncate text-[11px] leading-tight text-white/55 sm:text-xs">{copy.brandDescriptor}</span>
-              </span>
-            </button>
-
-            <div className="flex shrink-0 items-center gap-1.5 lg:order-3 lg:gap-2">
-              <button
-                type="button"
-                onClick={() => { playSound('click', soundEnabled); setShowProfileDialog(true); }}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
-                title={copy.profile}
-                aria-label={copy.profile}
-              >
-                <UserRound className="h-4 w-4" />
-                <span className="hidden max-w-24 truncate xl:inline">{profile?.name ?? copy.profile}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleShare}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-yellow-400/30 bg-yellow-400/10 text-yellow-200 transition hover:bg-yellow-400/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
-                title={language === 'bn' ? 'গেমটি শেয়ার করুন' : 'Share this game'}
-                aria-label={language === 'bn' ? 'গেমটি শেয়ার করুন' : 'Share this game'}
-              >
-                <Share2 className="h-4 w-4" />
-              </button>
-              <button
-                type="button"
-                onClick={toggleReadAloud}
-                className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 ${readAloudEnabled ? 'border-yellow-400/40 bg-yellow-400/10 text-yellow-200' : 'border-white/10 bg-white/5 text-white/75 hover:bg-white/10'}`}
-                title={readAloudEnabled ? copy.readAloudOff : copy.readAloudOn}
-                aria-label={readAloudEnabled ? copy.readAloudOff : copy.readAloudOn}
-                aria-pressed={readAloudEnabled}
-              >
-                {readAloudEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
-                <span className="hidden xl:inline">{readAloudEnabled ? copy.readAloudOn : copy.readAloudOff}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const nextLanguage: AppLanguage = language === 'bn' ? 'en' : 'bn';
-                  playSound('click', soundEnabled);
-                  stopDeviceSpeech();
-                  setLearningLanguage(nextLanguage);
-                }}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
-                title={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'}
-                aria-label={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'}
-              >
-                <Languages className="h-4 w-4" />
-                <span className="hidden sm:inline">{copy.languageButton}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { playSound('click', soundEnabled); setIsEncyclopediaOpen(true); }}
-                className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-2.5 text-sm font-semibold text-white/85 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
-                title={copy.encyclopedia}
-                aria-label={copy.encyclopedia}
-              >
-                <BookOpen className="h-4 w-4" />
-                <span className="hidden sm:inline">{copy.encyclopedia}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setSoundEnabled(!soundEnabled)}
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/75 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
-                title={soundEnabled ? (language === "bn" ? "গেমের শব্দ বন্ধ করুন" : "Turn game sound off") : (language === "bn" ? "গেমের শব্দ চালু করুন" : "Turn game sound on")}
-                aria-label={soundEnabled ? (language === "bn" ? "গেমের শব্দ বন্ধ করুন" : "Turn game sound off") : (language === "bn" ? "গেমের শব্দ চালু করুন" : "Turn game sound on")}
-                aria-pressed={soundEnabled}
-              >
-                {soundEnabled ? <Music2 className="h-4 w-4" /> : <Music className="h-4 w-4" />}
-              </button>
-            </div>
-          </div>
-
-          <nav aria-label="গেম নেভিগেশন" className="relative -mx-1 flex min-w-0 flex-wrap items-center gap-1.5 px-1 pb-1 lg:order-2 lg:mx-0 lg:flex-1 lg:justify-center lg:gap-2">
-            {([
-              { id: 'hub' as const, label: copy.hub, icon: Gamepad2 },
-              { id: 'diagnosis' as const, label: copy.diagnosis, icon: Microscope },
-              { id: 'farmer' as const, label: copy.farmer, icon: Sprout },
-              { id: 'anything' as const, label: copy.scout, icon: Eye },
-              { id: 'snake3d' as const, label: copy.snake3d, icon: Worm },
-              { id: 'triangle3d' as const, label: copy.triangle3d, icon: Triangle },
-              { id: 'patch3d' as const, label: copy.patch3d, icon: Puzzle },
-            ]).map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => { playSound('click', soundEnabled); navigateToGame(item.id); }}
-                aria-current={activeGame === item.id ? 'page' : undefined}
-                aria-label={item.label}
-                title={item.label}
-                className={`group relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400 focus-visible:ring-offset-2 focus-visible:ring-offset-green-950 ${activeGame === item.id ? 'border-yellow-300 bg-yellow-400 text-green-950 shadow-md shadow-yellow-950/20' : 'border-white/10 bg-white/[0.035] text-white/70 hover:-translate-y-0.5 hover:border-yellow-300/50 hover:bg-white/10 hover:text-yellow-200'}`}
-              >
-                <item.icon className="h-[18px] w-[18px] transition-transform duration-200 group-hover:scale-110" />
-                <span className="pointer-events-none absolute left-1/2 top-[calc(100%+9px)] z-50 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-lg border border-yellow-300/20 bg-green-950 px-2.5 py-1.5 text-[11px] font-bold text-yellow-100 opacity-0 shadow-xl transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
-                  {item.label}
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center text-yellow-300">
+                  <Wheat className="h-6 w-6" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block truncate text-base font-black leading-tight tracking-tight text-yellow-300 sm:text-lg">{copy.brandName}</span>
+                  <span className="block truncate text-[11px] leading-tight text-white/55 sm:text-xs">{copy.brandDescriptor}</span>
                 </span>
               </button>
-            ))}
-          </nav>
-        </div>
-
+              <button
+                type="button"
+                onClick={() => setShowHomeDrawer(true)}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-transparent text-white/85 transition hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400"
+                aria-label={language === 'bn' ? 'হোম ও দ্রুত নেভিগেশন খুলুন' : 'Open Home and quick navigation'}
+                title={language === 'bn' ? 'হোম ও দ্রুত নেভিগেশন' : 'Home and quick navigation'}
+                aria-expanded={showHomeDrawer}
+                aria-controls="home-navigation-drawer"
+              >
+                <Menu className="h-6 w-6" />
+              </button>
+            </div>
           </motion.header>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {showHomeDrawer && !isGameView && (
+          <>
+            <motion.button
+              type="button"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setShowHomeDrawer(false)}
+              className="fixed inset-0 z-[90] cursor-default bg-black/65 backdrop-blur-[2px]"
+              aria-label={language === 'bn' ? 'মেনু বন্ধ করুন' : 'Close navigation menu'}
+              tabIndex={-1}
+            />
+            <motion.aside
+              id="home-navigation-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="home-drawer-title"
+              initial={{ x: '100%', opacity: 0.8 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: '100%', opacity: 0.8 }}
+              transition={{ type: 'spring', damping: 30, stiffness: 320 }}
+              className="fixed inset-y-0 right-0 z-[91] flex w-full max-w-md flex-col border-l border-white/10 bg-green-950/98 shadow-2xl backdrop-blur-xl"
+            >
+              <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-5 py-4">
+                <div className="flex items-center gap-3">
+                  <Wheat className="h-6 w-6 text-yellow-300" />
+                  <div>
+                    <h2 id="home-drawer-title" className="text-base font-black text-yellow-200">{language === 'bn' ? 'হোম ও দ্রুত নেভিগেশন' : 'Home & Quick Navigation'}</h2>
+                    <p className="text-[11px] text-white/50">{language === 'bn' ? 'সব গেম, টুলস ও সেটিংস এক জায়গায়' : 'Games, tools and settings in one place'}</p>
+                  </div>
+                </div>
+                <button type="button" onClick={() => setShowHomeDrawer(false)} className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-transparent text-white/70 hover:bg-white/5 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={language === 'bn' ? 'বন্ধ করুন' : 'Close'} title={language === 'bn' ? 'বন্ধ করুন' : 'Close'}>
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              <div className="custom-scrollbar flex-1 space-y-6 overflow-y-auto px-5 py-5">
+                <section aria-labelledby="drawer-games-title">
+                  <h3 id="drawer-games-title" className="mb-3 text-[11px] font-black uppercase tracking-[0.16em] text-yellow-300/80">{language === 'bn' ? 'গেম ও শেখার পথ' : 'GAMES & LEARNING PATH'}</h3>
+                  <nav className="grid grid-cols-2 gap-1.5" aria-label={language === 'bn' ? 'গেম নেভিগেশন' : 'Game navigation'}>
+                    {([
+                      { id: 'hub' as const, label: copy.hub, icon: Gamepad2 },
+                      { id: 'diagnosis' as const, label: copy.diagnosis, icon: Microscope },
+                      { id: 'farmer' as const, label: copy.farmer, icon: Sprout },
+                      { id: 'anything' as const, label: copy.scout, icon: Eye },
+                      { id: 'wizard' as const, label: language === 'bn' ? 'ক্রপ ডাক্তার উইজার্ড' : 'Crop Doctor Wizard', icon: Stethoscope },
+                      { id: 'snake3d' as const, label: copy.snake3d, icon: Worm },
+                      { id: 'triangle3d' as const, label: copy.triangle3d, icon: Triangle },
+                      { id: 'patch3d' as const, label: copy.patch3d, icon: Puzzle },
+                    ]).map((item) => (
+                      <button key={item.id} type="button" onClick={() => { setShowHomeDrawer(false); navigateToGame(item.id); }} aria-current={activeGame === item.id ? 'page' : undefined} className="flex min-h-11 items-center gap-3 rounded-xl bg-transparent px-3 py-2 text-left text-sm font-semibold text-white/80 transition hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400">
+                        <item.icon className="h-[18px] w-[18px] shrink-0 text-yellow-300" />
+                        <span className="min-w-0 truncate">{item.label}</span>
+                      </button>
+                    ))}
+                  </nav>
+                </section>
+
+                <section aria-labelledby="drawer-tools-title">
+                  <h3 id="drawer-tools-title" className="mb-3 text-[11px] font-black uppercase tracking-[0.16em] text-yellow-300/80">{language === 'bn' ? 'কৃষি সহায়ক অ্যাপ' : 'AGRICULTURE COMPANION APPS'}</h3>
+                  <div className="space-y-2">
+                    {([
+                      { name: language === 'bn' ? 'ডায়াগনস্টিক ফিল্ড গাইড' : 'Diagnostic Field Guide', href: 'https://moniruzjaman.github.io/diagnostic-field-guide/', image: 'https://moniruzjaman.github.io/diagnostic-field-guide/og-image.jpg?v=5', alt: 'Diagnostic Field Guide preview' },
+                      { name: language === 'bn' ? 'উদ্ভিদ গোয়েন্দা · CABI' : 'Plant Detective · CABI', href: 'https://cabi-diagnosis.vercel.app/', image: 'https://cabi-diagnosis.vercel.app/og-share.png', alt: 'Plant Detective CABI preview' },
+                      { name: language === 'bn' ? 'পেস্টিসাইডনেক্সট · AgriChem' : 'PesticideNext · AgriChem', href: 'https://agrichem-guide.vercel.app/?from=share', image: 'https://agrichem-guide.vercel.app/og-image.png?v=20261223', alt: 'AgriChem PesticideNext preview' },
+                      { name: language === 'bn' ? 'লেখকের পোর্টফোলিও' : 'Author Portfolio', href: 'https://moniruzjaman.github.io/portfolio/', image: 'https://moniruzjaman.github.io/portfolio/portrait.jpg', alt: 'Author portfolio preview' },
+                    ]).map((item) => (
+                      <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => setShowHomeDrawer(false)} className="flex items-center gap-3 rounded-xl bg-transparent p-2 transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400">
+                        <img src={item.image} alt={item.alt} width={80} height={45} loading="lazy" decoding="async" className="h-11 w-20 shrink-0 rounded-md object-cover" />
+                        <span className="min-w-0 flex-1 text-sm font-semibold text-white/85">{item.name}</span>
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-white/45" />
+                      </a>
+                    ))}
+                  </div>
+                </section>
+
+                <section aria-labelledby="drawer-settings-title">
+                  <h3 id="drawer-settings-title" className="mb-3 text-[11px] font-black uppercase tracking-[0.16em] text-yellow-300/80">{language === 'bn' ? 'দ্রুত সেটিংস ও সুবিধা' : 'QUICK SETTINGS & TOOLS'}</h3>
+                  <div className="grid grid-cols-4 gap-3">
+                    <button type="button" onClick={() => { setShowHomeDrawer(false); setShowProfileDialog(true); }} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={copy.profile} title={copy.profile}><UserRound className="h-5 w-5" /><span className="sr-only">{copy.profile}</span></button>
+                    <button type="button" onClick={() => { setShowHomeDrawer(false); handleShare(); }} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={language === 'bn' ? 'শেয়ার করুন' : 'Share'} title={language === 'bn' ? 'শেয়ার করুন' : 'Share'}><Share2 className="h-5 w-5" /></button>
+                    <button type="button" onClick={toggleReadAloud} aria-pressed={readAloudEnabled} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={readAloudEnabled ? copy.readAloudOff : copy.readAloudOn} title={readAloudEnabled ? copy.readAloudOff : copy.readAloudOn}>{readAloudEnabled ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}</button>
+                    <button type="button" onClick={() => { const nextLanguage: AppLanguage = language === 'bn' ? 'en' : 'bn'; stopDeviceSpeech(); setLearningLanguage(nextLanguage); }} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'} title={language === 'bn' ? 'Switch to English' : 'বাংলায় বদলান'}><Languages className="h-5 w-5" /></button>
+                    <button type="button" onClick={() => { setShowHomeDrawer(false); setIsEncyclopediaOpen(true); }} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={copy.encyclopedia} title={copy.encyclopedia}><BookOpen className="h-5 w-5" /></button>
+                    <button type="button" onClick={() => setSoundEnabled((value) => !value)} aria-pressed={soundEnabled} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={soundEnabled ? (language === 'bn' ? 'গেমের শব্দ বন্ধ করুন' : 'Turn game sound off') : (language === 'bn' ? 'গেমের শব্দ চালু করুন' : 'Turn game sound on')} title={soundEnabled ? (language === 'bn' ? 'গেমের শব্দ বন্ধ করুন' : 'Turn game sound off') : (language === 'bn' ? 'গেমের শব্দ চালু করুন' : 'Turn game sound on')}>{soundEnabled ? <Music2 className="h-5 w-5" /> : <Music className="h-5 w-5" />}</button>
+                    <button type="button" onClick={() => { setShowHomeDrawer(false); navigateToGame('hub'); }} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-white/75 hover:bg-white/5 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={language === 'bn' ? 'হোম পেজ' : 'Home page'} title={language === 'bn' ? 'হোম পেজ' : 'Home page'}><Wheat className="h-5 w-5" /></button>
+                    {installPromptEvent && <button type="button" onClick={() => { void handleInstallApp(); }} className="flex h-12 items-center justify-center rounded-xl bg-transparent text-yellow-200 hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400" aria-label={language === 'bn' ? 'অ্যাপ ইনস্টল করুন' : 'Install app'} title={language === 'bn' ? 'অ্যাপ ইনস্টল করুন' : 'Install app'}><Download className="h-5 w-5" /></button>}
+                  </div>
+                  {!installPromptEvent && <p className="mt-2 text-[11px] leading-5 text-white/40">{language === 'bn' ? 'ইনস্টল অপশন না এলে ব্রাউজারের মেনু থেকে “Install app” বা “Add to Home screen” বেছে নিন।' : 'If Install is not offered here, choose “Install app” or “Add to Home screen” from your browser menu.'}</p>}
+                </section>
+              </div>
+              <div className="shrink-0 border-t border-white/10 px-5 py-3 text-center text-[10px] text-white/40">Agri Wisdom · {language === 'bn' ? 'কৃষি শেখা, খেলার ছলে' : 'Learn agriculture by playing'}</div>
+            </motion.aside>
+          </>
         )}
       </AnimatePresence>
 
@@ -2465,7 +2503,7 @@ export default function App() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 110, opacity: 0 }}
             transition={{ duration: 0.28, ease: 'easeOut' }}
-            className="mt-5 border-t border-white/10 bg-green-950/80"
+            className="mt-5 border-t border-white/10 bg-transparent"
           >
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-1.5 px-4 py-3 text-center text-[11px] text-white/50 sm:flex-row sm:px-5 sm:text-left">
           <p>© Agri Wisdom Game Hub <span className="mx-1 text-white/25">•</span> কৃষি শেখা, খেলার ছলে</p>
