@@ -1718,6 +1718,10 @@ export default function App() {
   // viewport to the game; bars return on pause/result/menu screens.
   const [immersive3D, setImmersive3D] = useState(false);
   const isGameView = activeGame !== 'hub';
+  const [showHomeDrawer, setShowHomeDrawer] = useState(false);
+  const [installPromptEvent, setInstallPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
+  const homeDrawerRef = useRef<HTMLElement | null>(null);
+  const homeDrawerTriggerRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => initializeGameSync(), []);
 
   useEffect(() => {
@@ -1830,10 +1834,6 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [showAchievement, setShowAchievement] = useState<Achievement | null>(null);
   const [isEncyclopediaOpen, setIsEncyclopediaOpen] = useState(false);
-  const [showHomeDrawer, setShowHomeDrawer] = useState(false);
-  const [installPromptEvent, setInstallPromptEvent] = useState<BeforeInstallPromptEvent | null>(null);
-  const homeDrawerRef = useRef<HTMLElement | null>(null);
-  const homeDrawerTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [showRatingModal, setShowRatingModal] = useState(false);
   const [userRating, setUserRating] = useState<RatingData | null>(null);
   // Which game the rating modal was opened for (score display + context).
