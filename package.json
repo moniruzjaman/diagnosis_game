@@ -13,7 +13,8 @@
     "test:game": "node scripts/check-game-anything.mjs",
     "test:pwa": "node scripts/check-pwa.mjs",
     "test:controls": "node scripts/check-field-controls.mjs",
-    "test:catalog": "node scripts/check-game-catalog.mjs"
+    "test:catalog": "node scripts/check-game-catalog.mjs",
+    "test:journey": "tsx scripts/test-journey.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
