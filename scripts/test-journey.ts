@@ -34,6 +34,15 @@ assert.equal(totalXP(migrated), 173);
 assert.equal(nextStage(migrated)?.id, 'doctor');
 assert.equal(isRiceDoctor(migrated), false);
 
+
+// A malformed partially-written v2 value must still recover the valid legacy copy.
+resetJourney();
+storage.setItem(JOURNEY_KEY, '{broken json');
+storage.setItem(LEGACY_JOURNEY_KEY, JSON.stringify(legacy));
+const recovered = loadJourney();
+assert.equal(recovered.stages.wizard.done, true, 'Corrupt v2 data must not discard recoverable v1 progress.');
+assert.ok(storage.getItem(JOURNEY_KEY)?.startsWith('{'), 'Recovered legacy progress must be written back to v2.');
+
 const failedAttempt = recordStage('doctor', 99, false);
 assert.equal(failedAttempt.stages.doctor.done, false, 'A failed attempt must not complete a stage.');
 const passedAttempt = recordStage('doctor', 88, true);
