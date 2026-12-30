@@ -24,6 +24,7 @@ assert.equal(new Set(routes).size, routes.length, 'Every registered game must ha
 assert.ok(routes.every((route) => route.startsWith('/games/')), 'Game routes must live under /games/.');
 
 assert.match(journeyUi, /HUB_GAMES\.map\(\(game\)/, 'The unified journey must render directly from the game registry.');
+assert.match(app, /const game = HUB_GAMES\.find\(\(item\) => item\.id === gameId\)/, 'External game launch requests must resolve through the central registry.');
 assert.doesNotMatch(journeyUi, /MISSION_ORDER|MISSION_TRACKING|ROUTE_TO_TAB/, 'Journey ordering, tracking and routing must not be duplicated in the UI.');
 const entries = [...source.matchAll(/\{\s*id:'([^']+)'([\s\S]*?)\}/g)];
 assert.equal(entries.length, ids.length, 'Every registry entry must be parseable.');
