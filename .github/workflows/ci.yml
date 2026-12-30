@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 21 * * 0' # Weekly full verification; Monday 03:00 Asia/Dhaka
 
 # This workflow only checks out source and builds/tests it; no write token is needed.
 permissions:
