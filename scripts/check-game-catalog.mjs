@@ -23,17 +23,23 @@ assert.equal(routes.length, ids.length, 'Every registered game must declare a di
 assert.equal(new Set(routes).size, routes.length, 'Every registered game must have a unique direct route.');
 assert.ok(routes.every((route) => route.startsWith('/games/')), 'Game routes must live under /games/.');
 
-const orderBlock = journeyUi.match(/const MISSION_ORDER = \[([\s\S]*?)\];/);
-assert.ok(orderBlock, 'Every registered game must be included in the learning journey order.');
-const journeyIds = [...orderBlock[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
-assert.deepEqual([...journeyIds].sort(), [...ids].sort(), 'Every registered game must appear exactly once in the learning journey.');
-assert.deepEqual(journeyIds.slice(0, 4), ['rice-scout', 'crop-doctor-wizard', 'rice-doctor', 'smart-farmer'], 'The recommended mission order must match the four-stage learning path.');
-const trackingBlock = journeyUi.match(/const MISSION_TRACKING:[\s\S]*?= \{([\s\S]*?)\n\};/);
-assert.ok(trackingBlock, 'Every learning mission must declare a completion tracker.');
-const trackedIds = [...trackingBlock[1].matchAll(/^\s*'([^']+)':/gm)].map((match) => match[1]);
-assert.deepEqual([...trackedIds].sort(), [...ids].sort(), 'Every mission must have a completion tracker; no game may silently disappear.');
-assert.match(journeyCore, /'scout' \| 'wizard' \| 'doctor' \| 'farmer'/, 'The four-stage journey must include Crop Doctor Wizard.');
-assert.match(journeyCore, /const STAGE_IDS: JourneyGameId\[\] = \['scout', 'wizard', 'doctor', 'farmer'\]/, 'The completion denominator must include all four stages.');
+assert.match(journeyUi, /HUB_GAMES\.map\(\(game\)/, 'The unified journey must render directly from the game registry.');
+assert.doesNotMatch(journeyUi, /MISSION_ORDER|MISSION_TRACKING|ROUTE_TO_TAB/, 'Journey ordering, tracking and routing must not be duplicated in the UI.');
+const entries = [...source.matchAll(/\{\s*id:'([^']+)'([\s\S]*?)\}/g)];
+assert.equal(entries.length, ids.length, 'Every registry entry must be parseable.');
+for (const [, id, fields] of entries) {
+  assert.ok(/(?:stageId|arcadeId):'[^']+'/.test(fields), 'Every game needs an explicit progress tracker: ' + id);
+  if (/stageId:/.test(fields)) assert.match(fields, /tab:'[^']+'/, 'Every core stage needs a launch tab: ' + id);
+  if (/launchMode:'arcade'/.test(fields)) assert.match(fields, /arcadeId:'[^']+'/, 'Arcade launchers need a real arcade store ID: ' + id);
+}
+const stageIds = entries.map(([, , fields]) => fields.match(/stageId:'([^']+)'/)?.[1]).filter(Boolean);
+assert.deepEqual(stageIds, ['scout', 'wizard', 'doctor', 'farmer'], 'The four core stages and their recommended order must remain intact.');
+assert.match(journeyCore, /LEGACY_JOURNEY_KEY = 'krishi-journey-v1'/, 'The v1 progress key must remain available for migration.');
+assert.match(journeyCore, /saveJourney\(migrated\)/, 'Legacy progress must be copied into the v2 store.');
+assert.match(journeyCore, /export function resetJourney/, 'Both progress schema versions must be resettable.');
+assert.match(journeyCore, /export function recordStage\(id: JourneyGameId, score: number, passed: boolean\)/, 'Only explicit passed core stages can be completed.');
+assert.match(app, /resetJourney\(\)/, 'The settings reset must clear both journey schema versions.');
+assert.match(journeyCore, /CORE_GAMES = HUB_GAMES\.filter\(\(game\) => game\.stageId\)/, 'Core stages must derive from the game registry.');
 assert.equal((i18n.match(/wizard: \{ step:/g) ?? []).length, 2, 'Bangla and English dictionaries must both define the Wizard stage.');
 assert.match(app, /completeStage\('wizard'/, 'Crop Doctor Wizard completion must update learner progress.');
 assert.match(wizard, /onComplete\?\.\(totalScore, maxScore\)/, 'Wizard must report its final score when the run completes.');
@@ -68,4 +74,4 @@ const ogRoutes = [...routeMeta.matchAll(/dir: 'games\/([^']+)', asset: '([^']+)'
 assert.equal(ogRoutes.length, ids.length, 'Every catalogued game must have a route-specific OG metadata entry.');
 assert.ok(ogRoutes.some(([, route, asset]) => route === 'crop-doctor-wizard' && asset === 'crop-doctor-wizard'), 'Crop Doctor Wizard must have its own OG route metadata.');
 assert.match(brandAssets, /\['crop-doctor-wizard', 'public\/symptom-photos\/chlorosis-1\.jpg'/, 'Crop Doctor Wizard must have dedicated OG artwork generated from local assets.');
-console.log('Game registry, four-stage learning journey, result sharing and OG metadata checks passed: ' + ids.length + ' games.');
+console.log('Catalog-driven journey, four-stage migration, result sharing and OG metadata checks passed: ' + ids.length + ' games.');
