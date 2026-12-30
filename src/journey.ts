@@ -1,21 +1,13 @@
 /**
- * src/journey.ts — ধানের ডাক্তার যাত্রা (Rice Doctor Journey)
+ * Backward-compatible learner journey.
  *
- * Cross-game progression shared by the hub and its four core learning stages:
- *   ধাপ ১  গোয়েন্দা   — ধানের মাঠ গোয়েন্দা   (spot symptoms in the field)
- *   ধাপ ২  পার্থক্য নির্ণয় — ফসল ডাক্তার উইজার্ড (multi-crop field-guide reasoning)
- *   ধাপ ৩  ধান নির্ণয়     — ধানের ডাক্তার সিমুলেশন (CABI 5-step diagnosis)
- *   ধাপ ৪  ব্যবস্থাপনা     — স্মার্ট কৃষক ৩.০ (season-long management)
- * Finishing all four earns the ধানের ডাক্তার (Rice Doctor) learning-path title.
- *
- * State lives in localStorage as a convenience for this browser only. It is
- * user-editable and is not a secure certificate or verified achievement.
- * The parent shell validates iframe origin, source window and pass criteria.
- * No stage is ever locked — the journey recommends an order but every game
- * stays freely playable.
+ * The four core stages keep their original IDs and pass criteria. Arcade
+ * engagement remains in arcade/store.ts; a game being played is not a core
+ * learning-stage completion and does not award journey XP.
  */
+import { HUB_GAMES, type JourneyStageId, type GameLaunchTab } from './game-catalog';
 
-export type JourneyGameId = 'scout' | 'wizard' | 'doctor' | 'farmer';
+export type JourneyGameId = JourneyStageId;
 
 export interface StageProgress {
   done: boolean;
@@ -25,119 +17,123 @@ export interface StageProgress {
 }
 
 export interface JourneyState {
-  v: 1;
+  v: 2;
   stages: Record<JourneyGameId, StageProgress>;
 }
 
-export const JOURNEY_KEY = 'krishi-journey-v1';
+export const JOURNEY_KEY = 'krishi-journey-v2';
+export const LEGACY_JOURNEY_KEY = 'krishi-journey-v1';
 
 export interface JourneyStageDef {
   id: JourneyGameId;
-  /** GameTab in App.tsx this stage launches. */
-  tab: 'diagnosis' | 'farmer' | 'anything' | 'wizard';
+  tab: GameLaunchTab;
   step: string;
-  /** The skill the player practises at this stage. */
   skill: string;
-  /** Role label shown on the path nodes. */
   short: string;
   title: string;
   detail: string;
 }
 
-export const JOURNEY_STAGES: JourneyStageDef[] = [
-  {
-    id: 'scout',
-    tab: 'anything',
-    step: '১',
-    skill: 'দেখা ও চেনা',
-    short: 'গোয়েন্দা',
-    title: 'ধানের মাঠ গোয়েন্দা',
-    detail: 'মাঠের দৃশ্যমান আলামত দেখে রোগ ও পোকার সমস্যা শনাক্ত করার অনুশীলন।',
-  },
-  {
-    id: 'wizard',
-    tab: 'wizard',
-    step: '২',
-    skill: 'পার্থক্যমূলক নির্ণয়',
-    short: 'ফসল ডাক্তার',
-    title: 'ফসল ডাক্তার উইজার্ড',
-    detail: '১২ ফসলের মাঠ-নোটে লক্ষণ, আক্রান্ত অংশ, বিস্তার ও সম্ভাব্য কারণ মিলিয়ে পার্থক্যমূলক নির্ণয় অনুশীলন।',
-  },
-  {
-    id: 'doctor',
-    tab: 'diagnosis',
-    step: '৩',
-    skill: 'ধানের রোগ নির্ণয়',
-    short: 'ধানের ডাক্তার',
-    title: 'ধানের ডাক্তার সিমুলেশন',
-    detail: 'CABI ৫-ধাপ প্রোটোকলে ধানের রোগ নির্ণয় — দেখা, বোঝা, মাপা, বিশ্লেষণ ও ব্যবস্থা।',
-  },
-  {
-    id: 'farmer',
-    tab: 'farmer',
-    step: '৪',
-    skill: 'ব্যবস্থাপনা',
-    short: 'ব্যবস্থাপনা',
-    title: 'স্মার্ট কৃষক ৩.০',
-    detail: 'পুরো মৌসুমের কৃষি ব্যবস্থাপনা, বাজেট ও সিদ্ধান্তের ফলাফল অনুশীলন।',
-  },
-];
+const STAGE_DETAILS: Record<JourneyGameId, Omit<JourneyStageDef, 'id' | 'tab' | 'title'>> = {
+  scout: { step: '১', skill: 'দেখা ও চেনা', short: 'গোয়েন্দা', detail: 'মাঠের দৃশ্যমান আলামত দেখে রোগ ও পোকার সমস্যা শনাক্ত করার অনুশীলন।' },
+  wizard: { step: '২', skill: 'পার্থক্যমূলক নির্ণয়', short: 'ফসল ডাক্তার', detail: '১২ ফসলের মাঠ-নোটে লক্ষণ, আক্রান্ত অংশ, বিস্তার ও সম্ভাব্য কারণ মিলিয়ে পার্থক্যমূলক নির্ণয় অনুশীলন।' },
+  doctor: { step: '৩', skill: 'ধানের রোগ নির্ণয়', short: 'ধানের ডাক্তার', detail: 'CABI ৫-ধাপ প্রোটোকলে ধানের রোগ নির্ণয় — দেখা, বোঝা, মাপা, বিশ্লেষণ ও ব্যবস্থা।' },
+  farmer: { step: '৪', skill: 'ব্যবস্থাপনা', short: 'ব্যবস্থাপনা', detail: 'পুরো মৌসুমের কৃষি ব্যবস্থাপনা, বাজেট ও সিদ্ধান্তের ফলাফল অনুশীলন।' },
+};
 
-export const JOURNEY_STAGE_MAP: Record<JourneyGameId, JourneyStageDef> =
-  JOURNEY_STAGES.reduce((map, stage) => ({ ...map, [stage.id]: stage }), {} as Record<JourneyGameId, JourneyStageDef>);
+const CORE_GAMES = HUB_GAMES.filter((game) => game.stageId);
+export const JOURNEY_STAGES: JourneyStageDef[] = CORE_GAMES.map((game) => ({
+  id: game.stageId!,
+  tab: game.tab!,
+  title: game.title,
+  ...STAGE_DETAILS[game.stageId!],
+}));
 
+export const JOURNEY_STAGE_MAP = JOURNEY_STAGES.reduce((map, stage) => {
+  map[stage.id] = stage;
+  return map;
+}, {} as Record<JourneyGameId, JourneyStageDef>);
+
+const STAGE_IDS = JOURNEY_STAGES.map((stage) => stage.id);
 const emptyProgress = (): StageProgress => ({ done: false, bestScore: 0, plays: 0, lastAt: null });
-
 const emptyState = (): JourneyState => ({
-  v: 1,
-  stages: { scout: emptyProgress(), wizard: emptyProgress(), doctor: emptyProgress(), farmer: emptyProgress() },
+  v: 2,
+  stages: Object.fromEntries(STAGE_IDS.map((id) => [id, emptyProgress()])) as Record<JourneyGameId, StageProgress>,
 });
 
-const STAGE_IDS: JourneyGameId[] = ['scout', 'wizard', 'doctor', 'farmer'];
-
-export function loadJourney(): JourneyState {
+function getStorage(): Storage | null {
   try {
-    const raw = localStorage.getItem(JOURNEY_KEY);
-    if (!raw) return emptyState();
-    const parsed = JSON.parse(raw) as Partial<JourneyState> | null;
-    if (!parsed || parsed.v !== 1 || !parsed.stages) return emptyState();
-    const state = emptyState();
-    for (const id of STAGE_IDS) {
-      const p = parsed.stages[id];
-      if (p && typeof p === 'object') {
-        state.stages[id] = {
-          done: !!p.done,
-          bestScore: Math.min(100, Math.max(0, Math.round(Number(p.bestScore) || 0))),
-          plays: Math.max(0, Math.round(Number(p.plays) || 0)),
-          lastAt: typeof p.lastAt === 'string' ? p.lastAt : null,
-        };
+    return typeof window === 'undefined' ? null : window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+function normalizeState(value: unknown): JourneyState | null {
+  if (!value || typeof value !== 'object') return null;
+  const parsed = value as { v?: unknown; stages?: unknown };
+  if ((parsed.v !== 1 && parsed.v !== 2) || !parsed.stages || typeof parsed.stages !== 'object') return null;
+  const state = emptyState();
+  const stages = parsed.stages as Record<string, unknown>;
+  for (const id of STAGE_IDS) {
+    const item = stages[id];
+    if (!item || typeof item !== 'object') continue;
+    const progress = item as Partial<StageProgress>;
+    state.stages[id] = {
+      done: progress.done === true,
+      bestScore: Math.min(100, Math.max(0, Math.round(Number(progress.bestScore) || 0))),
+      plays: Math.max(0, Math.round(Number(progress.plays) || 0)),
+      lastAt: typeof progress.lastAt === 'string' ? progress.lastAt : null,
+    };
+  }
+  return state;
+}
+
+/** Load v2 progress, transparently migrating the original four-stage v1 record. */
+export function loadJourney(): JourneyState {
+  const storage = getStorage();
+  if (!storage) return emptyState();
+  try {
+    const current = storage.getItem(JOURNEY_KEY);
+    if (current) {
+      const normalized = normalizeState(JSON.parse(current));
+      if (normalized) return normalized;
+    }
+    const legacy = storage.getItem(LEGACY_JOURNEY_KEY);
+    if (legacy) {
+      const migrated = normalizeState(JSON.parse(legacy));
+      if (migrated) {
+        saveJourney(migrated);
+        return migrated;
       }
     }
-    return state;
   } catch {
-    return emptyState();
+    // Corrupt or unavailable storage must never prevent the games from loading.
   }
+  return emptyState();
 }
 
 function saveJourney(state: JourneyState): void {
+  const storage = getStorage();
+  if (!storage) return;
   try {
-    localStorage.setItem(JOURNEY_KEY, JSON.stringify(state));
+    storage.setItem(JOURNEY_KEY, JSON.stringify(state));
   } catch {
-    /* private mode — progress simply won't persist */
+    // Private browsing / quota errors: gameplay remains available without persistence.
   }
 }
 
-/** Record a stage completion (or replay). Keeps the best score. Returns the new state. */
+/** Record only an explicitly passed core stage. Arcade plays are tracked elsewhere. */
 export function recordStage(id: JourneyGameId, score: number, passed: boolean): JourneyState {
   const current = loadJourney();
   if (!passed) return current;
-  const prev = current.stages[id] ?? emptyProgress();
-  const best = Math.max(prev.bestScore, Math.min(100, Math.max(0, Math.round(Number(score) || 0))));
+  const previous = current.stages[id] ?? emptyProgress();
+  const bestScore = Math.max(previous.bestScore, Math.min(100, Math.max(0, Math.round(Number(score) || 0))));
   const next: JourneyState = {
-    v: 1,
+    v: 2,
     stages: {
       ...current.stages,
-      [id]: { done: true, bestScore: best, plays: prev.plays + 1, lastAt: new Date().toISOString() },
+      [id]: { done: true, bestScore, plays: previous.plays + 1, lastAt: new Date().toISOString() },
     },
   };
   saveJourney(next);
@@ -145,16 +141,16 @@ export function recordStage(id: JourneyGameId, score: number, passed: boolean): 
 }
 
 export function completedCount(state: JourneyState): number {
-  return STAGE_IDS.filter((id) => state.stages[id].done).length;
+  return STAGE_IDS.filter((id) => state.stages[id]?.done === true).length;
 }
 
 export function totalXP(state: JourneyState): number {
-  return STAGE_IDS.reduce((sum, id) => sum + (state.stages[id].done ? state.stages[id].bestScore : 0), 0);
+  return STAGE_IDS.reduce((sum, id) => sum + (state.stages[id]?.done ? state.stages[id].bestScore : 0), 0);
 }
 
-/** First unfinished stage in the recommended order, or null when all are done. */
+/** First unfinished core stage in the recommended order, or null when all are done. */
 export function nextStage(state: JourneyState): JourneyStageDef | null {
-  return JOURNEY_STAGES.find((stage) => !state.stages[stage.id].done) ?? null;
+  return JOURNEY_STAGES.find((stage) => !state.stages[stage.id]?.done) ?? null;
 }
 
 export function isRiceDoctor(state: JourneyState): boolean {
@@ -162,36 +158,22 @@ export function isRiceDoctor(state: JourneyState): boolean {
 }
 
 export type JourneyLevelId = 'field_scout' | 'agronomist' | 'rice_doctor';
+export interface JourneyLevel { id: JourneyLevelId; label: string; description: string }
 
-export interface JourneyLevel {
-  id: JourneyLevelId;
-  label: string;
-  description: string;
-}
-
-/**
- * Derived (never stored in krishi-journey-v1) learner level label.
- * মাঠ গোয়েন্দা (Field Scout) → কৃষি বিশেষজ্ঞ (Agronomist) → ধানের ডাক্তার (Rice Doctor),
- * computed from completed stages and accumulated XP so the label always
- * agrees with the saved journey state.
- */
+/** Derived learner level label; never stored as an achievement or credential. */
 export function journeyLevel(state: JourneyState): JourneyLevel {
   const done = completedCount(state);
   const xp = totalXP(state);
-  if (done >= STAGE_IDS.length) {
-    return {
-      id: 'rice_doctor',
-      label: 'ধানের ডাক্তার (Rice Doctor)',
-      description: 'চারটি অনুশীলন ধাপই সম্পন্ন — পূর্ণ শেখার পথ সম্পন্ন।',
-    };
-  }
-  if (done >= 2 || xp >= 200) {
-    return {
-      id: 'agronomist',
-      label: 'কৃষি বিশেষজ্ঞ (Agronomist)',
-      description: 'দুই ধাপ সম্পন্ন বা ২০০ XP অতিক্রম — মাঠে স্বচ্ছন্দ অনুশীলনকারী।',
-    };
-  }
+  if (done >= STAGE_IDS.length) return {
+    id: 'rice_doctor',
+    label: 'ধানের ডাক্তার (Rice Doctor)',
+    description: 'চারটি অনুশীলন ধাপই সম্পন্ন — পূর্ণ শেখার পথ সম্পন্ন।',
+  };
+  if (done >= 2 || xp >= 200) return {
+    id: 'agronomist',
+    label: 'কৃষি বিশেষজ্ঞ (Agronomist)',
+    description: 'দুই ধাপ সম্পন্ন বা ২০০ XP অতিক্রম — মাঠে স্বচ্ছন্দ অনুশীলনকারী।',
+  };
   return {
     id: 'field_scout',
     label: 'মাঠ গোয়েন্দা (Field Scout)',
@@ -199,11 +181,14 @@ export function journeyLevel(state: JourneyState): JourneyLevel {
   };
 }
 
-/** Utility for tests/debugging — clears all journey progress. */
+/** Clear both schema versions so the next load cannot restore legacy progress. */
 export function resetJourney(): void {
+  const storage = getStorage();
+  if (!storage) return;
   try {
-    localStorage.removeItem(JOURNEY_KEY);
+    storage.removeItem(JOURNEY_KEY);
+    storage.removeItem(LEGACY_JOURNEY_KEY);
   } catch {
-    /* ignore */
+    // Best effort only.
   }
 }
