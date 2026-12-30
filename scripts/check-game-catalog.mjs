@@ -32,6 +32,7 @@ for (const [, id, fields] of entries) {
   assert.ok(/(?:stageId|arcadeId):'[^']+'/.test(fields), 'Every game needs an explicit progress tracker: ' + id);
   if (/stageId:/.test(fields)) assert.match(fields, /tab:'[^']+'/, 'Every core stage needs a launch tab: ' + id);
   if (/launchMode:'arcade'/.test(fields)) assert.match(fields, /arcadeId:'[^']+'/, 'Arcade launchers need a real arcade store ID: ' + id);
+  if (/launchMode:'route'/.test(fields)) assert.match(fields, /tab:'[^']+'/, 'Route launchers need an App tab: ' + id);
 }
 const stageIds = entries.map(([, , fields]) => fields.match(/stageId:'([^']+)'/)?.[1]).filter(Boolean);
 assert.deepEqual(stageIds, ['scout', 'wizard', 'doctor', 'farmer'], 'The four core stages and their recommended order must remain intact.');
