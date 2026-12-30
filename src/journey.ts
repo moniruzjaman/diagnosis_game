@@ -93,12 +93,18 @@ function normalizeState(value: unknown): JourneyState | null {
 export function loadJourney(): JourneyState {
   const storage = getStorage();
   if (!storage) return emptyState();
+  // Treat each version independently: a damaged v2 value must not block
+  // recovery from an intact v1 record left by an interrupted migration.
   try {
     const current = storage.getItem(JOURNEY_KEY);
     if (current) {
       const normalized = normalizeState(JSON.parse(current));
       if (normalized) return normalized;
     }
+  } catch {
+    // Fall through to the legacy copy if the current value is malformed.
+  }
+  try {
     const legacy = storage.getItem(LEGACY_JOURNEY_KEY);
     if (legacy) {
       const migrated = normalizeState(JSON.parse(legacy));
@@ -108,7 +114,7 @@ export function loadJourney(): JourneyState {
       }
     }
   } catch {
-    // Corrupt or unavailable storage must never prevent the games from loading.
+    // Corrupt or unavailable legacy storage must never prevent gameplay.
   }
   return emptyState();
 }
