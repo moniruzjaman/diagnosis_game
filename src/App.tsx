@@ -19,7 +19,7 @@ import FieldScenery from './field-scenery';
 import {
   type JourneyGameId, type JourneyStageDef, type JourneyState,
   JOURNEY_STAGES, JOURNEY_STAGE_MAP,
-  loadJourney, recordStage, completedCount, totalXP, nextStage, isRiceDoctor, journeyLevel,
+  loadJourney, recordStage, completedCount, totalXP, nextStage, isRiceDoctor, journeyLevel, resetJourney,
 } from './journey';
 import {
   type UserProfile, type LearnerRole, type ExperienceLevel,
@@ -2221,7 +2221,8 @@ export default function App() {
 
   const clearLearningProgress = useCallback(() => {
     resetArcadeProgress();
-    try { ['krishi-journey-v1', 'krishi-diagnosis-session-v1', 'krishi-scout-session-v1', 'sf3_active_session_v1', 'krishi-game-sync-queue-v1'].forEach((key) => localStorage.removeItem(key)); } catch { /* best effort */ }
+    resetJourney();
+    try { ['krishi-journey-v1', 'krishi-journey-v2', 'krishi-diagnosis-session-v1', 'krishi-scout-session-v1', 'sf3_active_session_v1', 'krishi-game-sync-queue-v1'].forEach((key) => localStorage.removeItem(key)); } catch { /* best effort */ }
     const emptyJourney = loadJourney();
     journeyRef.current = emptyJourney;
     setJourney(emptyJourney);
