@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, ChevronRight, Clock3, Flame, Sparkles, Target } from 'lucide-react';
-import { useArcade, type ArcadeGameId } from './arcade/store';
-import { HUB_GAMES } from './game-catalog';
+import { useArcade } from './arcade/store';
+import { HUB_GAMES, type HubGame, type GameLaunchTab } from './game-catalog';
 import type { JourneyGameId, JourneyState } from './journey';
 
 
@@ -9,61 +9,12 @@ import type { JourneyGameId, JourneyState } from './journey';
 const APP_BASE_PATH = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '').replace(/\/$/, '');
 const withAppBase = (path: string) => `${APP_BASE_PATH}${path.startsWith('/') ? path : `/${path}`}`;
 
-type GameTab = 'diagnosis' | 'farmer' | 'anything' | 'snake3d' | 'triangle3d' | 'patch3d' | 'wizard';
-type Mission = (typeof HUB_GAMES)[number] & { stageId?: JourneyGameId; arcadeId?: ArcadeGameId; image?: string; altBn?: string; altEn?: string };
+type GameTab = GameLaunchTab;
+type Mission = HubGame & { image?: string; altBn?: string; altEn?: string };
 
 type MissionFilter = 'recommended' | 'all' | 'quick';
 
-const MISSION_ORDER = [
-  'rice-scout', 'crop-doctor-wizard', 'rice-doctor', 'smart-farmer',
-  'field-snake-3d', 'disease-triangle-3d', 'broken-parts-3d',
-  'field-hunt', 'symptom-match', 'crop-quickfire', 'ipm-sorter',
-];
-
-const MISSION_TRACKING: Record<string, { stageId?: Mission['stageId']; arcadeId?: ArcadeGameId }> = {
-  'rice-scout': { stageId: 'scout' },
-  'crop-doctor-wizard': { stageId: 'wizard' },
-  'rice-doctor': { stageId: 'doctor' },
-  'smart-farmer': { stageId: 'farmer' },
-  'field-snake-3d': { arcadeId: 'snake3d' },
-  'disease-triangle-3d': { arcadeId: 'triangle3d' },
-  'broken-parts-3d': { arcadeId: 'patch3d' },
-  'field-hunt': { arcadeId: 'hunt' },
-  'symptom-match': { arcadeId: 'match' },
-  'crop-quickfire': { arcadeId: 'quiz' },
-  'ipm-sorter': { arcadeId: 'sort' },
-};
-
-type MissionArt = { image: string; altBn: string; altEn: string };
-
-const MISSION_ART: Record<string, MissionArt> = {
-  'rice-scout': { image: '/og/og-rice-scout-v7.jpg', altBn: 'ধানক্ষেতে মাঠ পর্যবেক্ষণের দৃশ্য', altEn: 'Rice field scouting scene' },
-  'rice-doctor': { image: '/og/og-dhaner-daktar-v7.jpg', altBn: 'ধানের রোগ নির্ণয়ের গেম কভার', altEn: 'Rice disease diagnosis game cover' },
-  'crop-doctor-wizard': { image: '/symptom-photos/chlorosis-1.jpg', altBn: 'ফসলের পাতায় হলদে ভাবের বাস্তব লক্ষণ', altEn: 'Real crop leaf chlorosis symptom' },
-  'smart-farmer': { image: '/og/og-smart-farmer-v7.jpg', altBn: 'স্মার্ট কৃষি ব্যবস্থাপনার গেম কভার', altEn: 'Smart farming management game cover' },
-  'field-snake-3d': { image: '/og/og-field-snake-3d-v7.jpg', altBn: 'ধানক্ষেতভিত্তিক ফিল্ড স্নেক ৩ডি গেম কভার', altEn: 'Field Snake 3D paddy-field game cover' },
-  'disease-triangle-3d': { image: '/og/og-disease-triangle-v7.jpg', altBn: 'হোস্ট, রোগজীবাণু ও পরিবেশের রোগ-ত্রিভুজ', altEn: 'Host, pathogen and environment disease triangle' },
-  'broken-parts-3d': { image: '/og/og-broken-parts-3d-v7.jpg', altBn: 'কৃষি যন্ত্রাংশ মেলানোর ৩ডি গেম কভার', altEn: '3D farm machinery parts matching game cover' },
-  'field-hunt': { image: '/symptom-photos/leaf-chewing-1.jpg', altBn: 'পোকার খাওয়ার কারণে পাতার ক্ষত', altEn: 'Leaf damage caused by insect feeding' },
-  'symptom-match': { image: '/symptom-photos/leaf-spot-1.jpg', altBn: 'পাতায় দাগ রোগের বাস্তব লক্ষণ', altEn: 'Real leaf spot symptom' },
-  'crop-quickfire': { image: '/symptom-photos/stunting-1.jpg', altBn: 'ফসলের খর্বাকৃতির বাস্তব লক্ষণ', altEn: 'Real crop stunting symptom' },
-  'ipm-sorter': { image: '/symptom-photos/soft-rot-1.jpg', altBn: 'নরম পচা রোগের বাস্তব লক্ষণ', altEn: 'Real soft rot symptom' },
-};
-
-const ROUTE_TO_TAB: Record<string, GameTab> = {
-  '/games/rice-diagnosis': 'anything',
-  '/games/dhaner-daktar': 'diagnosis',
-  '/games/crop-doctor-wizard': 'wizard',
-  '/games/smart-farmer': 'farmer',
-  '/games/field-snake-3d': 'snake3d',
-  '/games/disease-triangle': 'triangle3d',
-  '/games/broken-parts-3d': 'patch3d',
-};
-
-const MISSIONS: Mission[] = MISSION_ORDER.flatMap((id) => {
-  const game = HUB_GAMES.find((item) => item.id === id);
-  return game ? [{ ...game, ...MISSION_TRACKING[id], ...MISSION_ART[id] }] : [];
-});
+const MISSIONS: Mission[] = HUB_GAMES.map((game) => ({ ...game, ...MISSION_ART[game.id] }));
 
 export default function UnifiedJourney({ journey, language, onLaunch }: {
   journey: JourneyState; language: 'bn' | 'en'; onLaunch: (game: GameTab) => void;
@@ -74,7 +25,7 @@ export default function UnifiedJourney({ journey, language, onLaunch }: {
   const isDone = (mission: Mission) => mission.stageId
     ? journey.stages[mission.stageId].done
     : mission.arcadeId ? state.playedGames.includes(mission.arcadeId) : false;
-  const tracked = MISSIONS.filter((mission) => mission.stageId || mission.arcadeId);
+  const tracked = MISSIONS;
   const completed = tracked.filter(isDone).length;
   const nextMission = tracked.find((mission) => !isDone(mission)) ?? tracked[0];
   const quickMissions = tracked.filter((mission) => Number(mission.duration.match(/^\d+(?:\.\d+)?/)?.[0] ?? Infinity) <= 3);
@@ -86,11 +37,10 @@ export default function UnifiedJourney({ journey, language, onLaunch }: {
 
   const launch = (mission: Mission) => {
     if (mission.launchMode === 'arcade') {
-      window.dispatchEvent(new CustomEvent('agriwisdom:launch-game', { detail: { gameId: mission.arcadeId } }));
+      if (mission.arcadeId) window.dispatchEvent(new CustomEvent('agriwisdom:launch-game', { detail: { gameId: mission.arcadeId } }));
       return;
     }
-    const tab = ROUTE_TO_TAB[mission.route];
-    if (tab) onLaunch(tab);
+    if (mission.tab) onLaunch(mission.tab);
   };
 
   const filterLabel = (value: MissionFilter) => ({
