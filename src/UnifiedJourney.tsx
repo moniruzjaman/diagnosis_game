@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, ChevronRight, Clock3, Flame, Sparkles, Target } from 'lucide-react';
 import { useArcade } from './arcade/store';
 import { HUB_GAMES, type HubGame, type GameLaunchTab } from './game-catalog';
-import type { JourneyGameId, JourneyState } from './journey';
+import type { JourneyState } from './journey';
 
 
 // Keep mission artwork under the repository subpath on GitHub Pages.
@@ -13,6 +13,22 @@ type GameTab = GameLaunchTab;
 type Mission = HubGame & { image?: string; altBn?: string; altEn?: string };
 
 type MissionFilter = 'recommended' | 'all' | 'quick';
+
+type MissionArt = { image: string; altBn: string; altEn: string };
+
+const MISSION_ART: Record<string, MissionArt> = {
+  'rice-scout': { image: '/og/og-rice-scout-v7.jpg', altBn: 'ধানক্ষেতে মাঠ পর্যবেক্ষণের দৃশ্য', altEn: 'Rice field scouting scene' },
+  'rice-doctor': { image: '/og/og-dhaner-daktar-v7.jpg', altBn: 'ধানের রোগ নির্ণয়ের গেম কভার', altEn: 'Rice disease diagnosis game cover' },
+  'crop-doctor-wizard': { image: '/symptom-photos/chlorosis-1.jpg', altBn: 'ফসলের পাতায় হলদে ভাবের বাস্তব লক্ষণ', altEn: 'Real crop leaf chlorosis symptom' },
+  'smart-farmer': { image: '/og/og-smart-farmer-v7.jpg', altBn: 'স্মার্ট কৃষি ব্যবস্থাপনার গেম কভার', altEn: 'Smart farming management game cover' },
+  'field-snake-3d': { image: '/og/og-field-snake-3d-v7.jpg', altBn: 'ধানক্ষেতভিত্তিক ফিল্ড স্নেক ৩ডি গেম কভার', altEn: 'Field Snake 3D paddy-field game cover' },
+  'disease-triangle-3d': { image: '/og/og-disease-triangle-v7.jpg', altBn: 'হোস্ট, রোগজীবাণু ও পরিবেশের রোগ-ত্রিভুজ', altEn: 'Host, pathogen and environment disease triangle' },
+  'broken-parts-3d': { image: '/og/og-broken-parts-3d-v7.jpg', altBn: 'কৃষি যন্ত্রাংশ মেলানোর ৩ডি গেম কভার', altEn: '3D farm machinery parts matching game cover' },
+  'field-hunt': { image: '/symptom-photos/leaf-chewing-1.jpg', altBn: 'পোকার খাওয়ার কারণে পাতার ক্ষত', altEn: 'Leaf damage caused by insect feeding' },
+  'symptom-match': { image: '/symptom-photos/leaf-spot-1.jpg', altBn: 'পাতায় দাগ রোগের বাস্তব লক্ষণ', altEn: 'Real leaf spot symptom' },
+  'crop-quickfire': { image: '/symptom-photos/stunting-1.jpg', altBn: 'ফসলের খর্বাকৃতির বাস্তব লক্ষণ', altEn: 'Real crop stunting symptom' },
+  'ipm-sorter': { image: '/symptom-photos/soft-rot-1.jpg', altBn: 'নরম পচা রোগের বাস্তব লক্ষণ', altEn: 'Real soft rot symptom' },
+};
 
 const MISSIONS: Mission[] = HUB_GAMES.map((game) => ({ ...game, ...MISSION_ART[game.id] }));
 
