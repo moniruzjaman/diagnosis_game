@@ -12,6 +12,7 @@ import {
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
   GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope, Menu, Download, ArrowUpRight, Settings2
 } from 'lucide-react';
+import { HUB_GAMES } from './game-catalog';
 import { getAIHint } from './ai-service';
 import { playSound } from './sound';
 import { FieldWorld } from './field-world';
@@ -2237,29 +2238,14 @@ export default function App() {
   }, []);
 
   const launchRegisteredGame = useCallback((gameId: string) => {
-    const quickGames: Record<string, string> = {
-      'field-hunt': 'hunt',
-      'symptom-match': 'match',
-      'crop-quickfire': 'quiz',
-      'ipm-sorter': 'sort',
-    };
-    const quickId = quickGames[gameId];
-    if (quickId) {
+    const game = HUB_GAMES.find((item) => item.id === gameId);
+    if (!game) return;
+    if (game.launchMode === 'arcade' && game.arcadeId) {
       navigateToGame('hub');
-      window.setTimeout(() => window.dispatchEvent(new CustomEvent('agriwisdom:launch-game', { detail: { gameId: quickId } })), 0);
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent('agriwisdom:launch-game', { detail: { gameId: game.arcadeId } })), 0);
       return;
     }
-    const routes: Record<string, GameTab> = {
-      'rice-scout': 'anything',
-      'rice-doctor': 'diagnosis',
-      'smart-farmer': 'farmer',
-      'field-snake-3d': 'snake3d',
-      'disease-triangle-3d': 'triangle3d',
-      'broken-parts-3d': 'patch3d',
-      'crop-doctor-wizard': 'wizard',
-    };
-    const target = routes[gameId];
-    if (target) navigateToGame(target);
+    if (game.tab) navigateToGame(game.tab);
   }, [navigateToGame]);
 
   const openRatingModal = useCallback((score: number, gameTitle: string, scoreUnit = '/100', gameId = activeGame) => {
