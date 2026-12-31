@@ -13,7 +13,9 @@
     "test:game": "node scripts/check-game-anything.mjs",
     "test:pwa": "node scripts/check-pwa.mjs",
     "test:controls": "node scripts/check-field-controls.mjs",
-    "test:catalog": "node scripts/check-game-catalog.mjs"
+    "test:catalog": "node scripts/check-game-catalog.mjs",
+    "test:journey": "tsx scripts/test-journey.ts",
+    "test:release": "npm run lint && npm run test:journey && npm run build && npm run test:pwa && npm run test:controls && npm run test:game && npm run test:ai && npm audit"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -57,7 +59,8 @@
     "@fastify/busboy": "^3.2.7",
     "ajv": "^8.20.0",
     "path-to-regexp": "^6.3.0",
-    "tar": "^8.1.12",
-    "undici": "^6.29.2"
+    "tar": "^8.2.3",
+    "undici": "^6.29.2",
+    "minimatch@^11.0.0": "^11.0.25"
   }
 }

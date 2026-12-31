@@ -23,17 +23,25 @@ assert.equal(routes.length, ids.length, 'Every registered game must declare a di
 assert.equal(new Set(routes).size, routes.length, 'Every registered game must have a unique direct route.');
 assert.ok(routes.every((route) => route.startsWith('/games/')), 'Game routes must live under /games/.');
 
-const orderBlock = journeyUi.match(/const MISSION_ORDER = \[([\s\S]*?)\];/);
-assert.ok(orderBlock, 'Every registered game must be included in the learning journey order.');
-const journeyIds = [...orderBlock[1].matchAll(/'([^']+)'/g)].map((match) => match[1]);
-assert.deepEqual([...journeyIds].sort(), [...ids].sort(), 'Every registered game must appear exactly once in the learning journey.');
-assert.deepEqual(journeyIds.slice(0, 4), ['rice-scout', 'crop-doctor-wizard', 'rice-doctor', 'smart-farmer'], 'The recommended mission order must match the four-stage learning path.');
-const trackingBlock = journeyUi.match(/const MISSION_TRACKING:[\s\S]*?= \{([\s\S]*?)\n\};/);
-assert.ok(trackingBlock, 'Every learning mission must declare a completion tracker.');
-const trackedIds = [...trackingBlock[1].matchAll(/^\s*'([^']+)':/gm)].map((match) => match[1]);
-assert.deepEqual([...trackedIds].sort(), [...ids].sort(), 'Every mission must have a completion tracker; no game may silently disappear.');
-assert.match(journeyCore, /'scout' \| 'wizard' \| 'doctor' \| 'farmer'/, 'The four-stage journey must include Crop Doctor Wizard.');
-assert.match(journeyCore, /const STAGE_IDS: JourneyGameId\[\] = \['scout', 'wizard', 'doctor', 'farmer'\]/, 'The completion denominator must include all four stages.');
+assert.match(journeyUi, /HUB_GAMES\.map\(\(game\)/, 'The unified journey must render directly from the game registry.');
+assert.match(app, /const game = HUB_GAMES\.find\(\(item\) => item\.id === gameId\)/, 'External game launch requests must resolve through the central registry.');
+assert.doesNotMatch(journeyUi, /MISSION_ORDER|MISSION_TRACKING|ROUTE_TO_TAB/, 'Journey ordering, tracking and routing must not be duplicated in the UI.');
+const entries = [...source.matchAll(/\{\s*id:'([^']+)'([\s\S]*?)\}/g)];
+assert.equal(entries.length, ids.length, 'Every registry entry must be parseable.');
+for (const [, id, fields] of entries) {
+  assert.ok(/(?:stageId|arcadeId):'[^']+'/.test(fields), 'Every game needs an explicit progress tracker: ' + id);
+  if (/stageId:/.test(fields)) assert.match(fields, /tab:'[^']+'/, 'Every core stage needs a launch tab: ' + id);
+  if (/launchMode:'arcade'/.test(fields)) assert.match(fields, /arcadeId:'[^']+'/, 'Arcade launchers need a real arcade store ID: ' + id);
+  if (/launchMode:'route'/.test(fields)) assert.match(fields, /tab:'[^']+'/, 'Route launchers need an App tab: ' + id);
+}
+const stageIds = entries.map(([, , fields]) => fields.match(/stageId:'([^']+)'/)?.[1]).filter(Boolean);
+assert.deepEqual(stageIds, ['scout', 'wizard', 'doctor', 'farmer'], 'The four core stages and their recommended order must remain intact.');
+assert.match(journeyCore, /LEGACY_JOURNEY_KEY = 'krishi-journey-v1'/, 'The v1 progress key must remain available for migration.');
+assert.match(journeyCore, /saveJourney\(migrated\)/, 'Legacy progress must be copied into the v2 store.');
+assert.match(journeyCore, /export function resetJourney/, 'Both progress schema versions must be resettable.');
+assert.match(journeyCore, /export function recordStage\(id: JourneyGameId, score: number, passed: boolean\)/, 'Only explicit passed core stages can be completed.');
+assert.match(app, /resetJourney\(\)/, 'The settings reset must clear both journey schema versions.');
+assert.match(journeyCore, /CORE_GAMES = HUB_GAMES\.filter\(\(game\) => game\.stageId\)/, 'Core stages must derive from the game registry.');
 assert.equal((i18n.match(/wizard: \{ step:/g) ?? []).length, 2, 'Bangla and English dictionaries must both define the Wizard stage.');
 assert.match(app, /completeStage\('wizard'/, 'Crop Doctor Wizard completion must update learner progress.');
 assert.match(wizard, /onComplete\?\.\(totalScore, maxScore\)/, 'Wizard must report its final score when the run completes.');
@@ -60,6 +68,17 @@ assert.match(app, /ArrowUpRight className/, 'Companion app links must show their
 assert.match(app, /https:\/\/moniruzjaman\.github\.io\/portfolio\//, 'The companion hub must link to the author portfolio.');
 assert.match(app, /diagnostic-field-guide\/og-image\.jpg/, 'The Diagnostic Field Guide card must show its OG image.');
 assert.match(app, /portfolio\/portrait\.jpg/, 'The portfolio card must show its published portrait preview image.');
+assert.match(app, /উদ্ভাবক ও সহযোগী অ্যাপ/, 'The companion portfolio link must retain the requested Bangla innovator branding.');
+assert.match(app, /Innovator & Companion Apps/, 'The companion portfolio link must retain the English innovator branding.');
+assert.doesNotMatch(app, /লেখকের পোর্টফোলিও|Author Portfolio|KRISHIAI • GAME RESULT/, 'Legacy author and KrishiAI result branding must not regress into Agri Wisdom.');
+assert.match(app, /<FieldScenery language=\{language\} compact=\{activeGame !== 'hub'\} \/>/, 'The seasonal field scene must remain present on every game tab.');
+assert.match(app, /আপনার শেখার সঙ্গী|Your learning companion/, 'The learning-companion identity must remain visible in the game shell.');
+assert.match(app, /কম বাধা, বেশি শেখা\.|Less friction\. More learning\./, 'The Settings scene must retain the requested dialogue copy.');
+assert.match(app, /fixed inset-0 z-\[500\] flex min-h-\[100dvh\] w-full/, 'The learner Profile must open as an immersive full-screen scene, not a compact modal.');
+assert.match(app, /role="dialog"\s+aria-modal="true"\s+aria-labelledby="profile-dialog-title"/, 'The full-screen Profile scene must expose accessible modal semantics.');
+assert.match(app, /fixed inset-0 z-\[510\] flex min-h-\[100dvh\] w-full/, 'Settings must open as an immersive full-screen scene above the game shell.');
+assert.match(app, /max-w-none flex-col overflow-hidden rounded-none/, 'Settings must use the full viewport rather than a centered narrow dialog.');
+assert.match(app, /আপনার শেখার পথটা একটু নিজের মতো করে সাজিয়ে নিন/, 'The Profile scene must show the requested learning-path welcome dialogue.');
 assert.match(app, /Music2 className/, 'Game sound effects must use a distinct icon from read-aloud TTS.');
 assert.match(app, /Volume2 className/, 'Read-aloud TTS must retain its speaker icon.');
 assert.match(app, /JOURNEY_STAGES\.length} \{copy\.steps\}/, 'The progress display must use the actual four-stage journey count.');
@@ -68,4 +87,4 @@ const ogRoutes = [...routeMeta.matchAll(/dir: 'games\/([^']+)', asset: '([^']+)'
 assert.equal(ogRoutes.length, ids.length, 'Every catalogued game must have a route-specific OG metadata entry.');
 assert.ok(ogRoutes.some(([, route, asset]) => route === 'crop-doctor-wizard' && asset === 'crop-doctor-wizard'), 'Crop Doctor Wizard must have its own OG route metadata.');
 assert.match(brandAssets, /\['crop-doctor-wizard', 'public\/symptom-photos\/chlorosis-1\.jpg'/, 'Crop Doctor Wizard must have dedicated OG artwork generated from local assets.');
-console.log('Game registry, four-stage learning journey, result sharing and OG metadata checks passed: ' + ids.length + ' games.');
+console.log('Catalog-driven journey, four-stage migration, result sharing and OG metadata checks passed: ' + ids.length + ' games.');

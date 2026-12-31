@@ -12,6 +12,7 @@ import {
   MessageSquare, ThumbsUp, Send, Sparkles, Heart, Share2,
   GraduationCap, ArrowRight, UserRound, Languages, Worm, Triangle, Puzzle, Box, Stethoscope, Menu, Download, ArrowUpRight, Settings2
 } from 'lucide-react';
+import { HUB_GAMES } from './game-catalog';
 import { getAIHint } from './ai-service';
 import { playSound } from './sound';
 import { FieldWorld } from './field-world';
@@ -19,7 +20,7 @@ import FieldScenery from './field-scenery';
 import {
   type JourneyGameId, type JourneyStageDef, type JourneyState,
   JOURNEY_STAGES, JOURNEY_STAGE_MAP,
-  loadJourney, recordStage, completedCount, totalXP, nextStage, isRiceDoctor, journeyLevel,
+  loadJourney, recordStage, completedCount, totalXP, nextStage, isRiceDoctor, journeyLevel, resetJourney,
 } from './journey';
 import {
   type UserProfile, type LearnerRole, type ExperienceLevel,
@@ -1212,6 +1213,18 @@ const ProfileDialog = ({
     if (isOpen) setForm({ ...(profile ?? DEFAULT_PROFILE), readAloud: profile?.readAloud ?? defaultReadAloud });
   }, [defaultReadAloud, isOpen, profile]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') onSkip(); };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onSkip]);
+
   if (!isOpen) return null;
 
   const update = <K extends keyof UserProfile>(key: K, value: UserProfile[K]) => {
@@ -1232,22 +1245,24 @@ const ProfileDialog = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="pointer-events-none fixed inset-x-0 top-16 z-[280] flex items-start justify-center px-3 pb-3 sm:inset-0 sm:items-center sm:p-4"
-        role="region"
+        className="fixed inset-0 z-[500] flex min-h-[100dvh] w-full items-stretch justify-center overflow-y-auto bg-slate-950/30 px-0 py-0 backdrop-blur-[1px]"
+        role="dialog"
+        aria-modal="true"
         aria-labelledby="profile-dialog-title"
       >
         <motion.div
           initial={{ opacity: 0, y: 18, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 18, scale: 0.96 }}
-          className="pointer-events-auto max-h-[calc(100dvh-5.5rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-yellow-400/40 bg-gradient-to-br from-green-900 to-green-950 shadow-2xl sm:max-h-[min(85dvh,48rem)] sm:rounded-[2rem]"
+          className="relative flex min-h-[100dvh] w-full max-w-none flex-col overflow-y-auto overscroll-contain bg-gradient-to-b from-green-950/35 via-green-950/45 to-green-950/85 shadow-2xl"
         >
-          <div className="border-b border-yellow-400/20 bg-green-800/80 p-4 sm:p-6">
+          <div className="mx-auto w-full max-w-5xl border-b border-yellow-400/20 bg-green-900/45 p-4 backdrop-blur-md sm:p-6">
             <div className="flex items-start gap-4">
               <div className="rounded-2xl bg-yellow-400 p-3 text-green-950"><UserRound className="h-6 w-6" /></div>
               <div>
                 <h2 id="profile-dialog-title" className="text-2xl font-black text-white">{copy.profileTitle}</h2>
                 <p className="mt-1 text-sm leading-6 text-green-100/75">{copy.profileDescription}</p>
+                <p className="mt-3 max-w-3xl text-sm font-semibold leading-6 text-yellow-100/90">{language === 'bn' ? 'আপনার শেখার পথটা একটু নিজের মতো করে সাজিয়ে নিন—এই মাঠে প্রতিটি পদক্ষেপ আপনার পছন্দ ও গতিতে এগোবে।' : 'Shape your learning path. Every step in this field can move at your pace and reflect your preferences.'}</p>
               </div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-yellow-200">
@@ -1256,7 +1271,7 @@ const ProfileDialog = ({
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:space-y-5 sm:p-6">
+          <form onSubmit={handleSubmit} className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:space-y-5 sm:p-6">
             <label className="block">
               <span className="mb-2 block text-sm font-black text-yellow-200" title={language === 'bn' ? 'আসল নাম না দিলেও চলবে—যে নামে স্বচ্ছন্দ, সেটিই লিখুন।' : 'You do not need your real name—choose any name that feels comfortable.'}>{copy.profileName}</span>
               <input
@@ -1321,6 +1336,17 @@ const SettingsDialog = ({
   onSoundChange: (value: boolean) => void; onReducedMotionChange: (value: boolean) => void; onResetProgress: () => void;
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') { setConfirmReset(false); onClose(); } };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
   if (!isOpen) return null;
   const bn = language === 'bn';
   const settingRow = (title: string, description: string, checked: boolean, onChange: (value: boolean) => void, icon: React.ReactNode) => (
@@ -1331,13 +1357,13 @@ const SettingsDialog = ({
     </label>
   );
   return (
-    <div className="fixed inset-0 z-[290] flex items-start justify-center overflow-y-auto bg-black/75 px-3 py-6 backdrop-blur-sm sm:items-center" role="presentation">
-      <section role="dialog" aria-modal="true" aria-labelledby="settings-title" className="my-auto w-full max-w-xl overflow-hidden rounded-3xl border border-yellow-300/25 bg-gradient-to-br from-green-900 to-green-950 shadow-2xl">
-        <header className="flex items-start justify-between gap-4 border-b border-yellow-300/15 bg-green-800/60 p-5 sm:p-6">
+    <div className="fixed inset-0 z-[510] flex min-h-[100dvh] w-full items-stretch justify-center overflow-y-auto bg-slate-950/35 px-0 py-0 backdrop-blur-[2px]" role="presentation">
+      <section role="dialog" aria-modal="true" aria-labelledby="settings-title" className="my-0 flex min-h-[100dvh] w-full max-w-none flex-col overflow-hidden rounded-none border-0 bg-gradient-to-b from-green-950/80 via-green-950/90 to-green-950 shadow-2xl">
+        <header className="mx-auto flex w-full max-w-5xl items-start justify-between gap-4 border-b border-yellow-300/15 bg-green-900/40 p-5 backdrop-blur-md sm:p-6">
           <div><p className="text-xs font-black uppercase tracking-[.18em] text-yellow-200">{bn ? 'কম বাধা, বেশি শেখা।' : 'Less friction. More learning.'}</p><h2 id="settings-title" className="mt-1 text-2xl font-black text-white">{bn ? 'সেটিংস' : 'Settings'}</h2><p className="mt-1 text-sm text-green-100/70">{bn ? 'শেখার অভিজ্ঞতাটি আপনার মতো করে সাজান। শব্দ, ভাষা আর সহায়তা—সব আপনার নিয়ন্ত্রণে।' : 'Tune the experience to your style. Sound, language, and support are all in your hands.'}</p></div>
           <button type="button" onClick={() => { setConfirmReset(false); onClose(); }} className="rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white" aria-label={bn ? 'বন্ধ করুন' : 'Close'} title={bn ? 'এখন মাঠে ফিরুন' : 'Return to the field'}><X className="h-5 w-5" /></button>
         </header>
-        <div className="space-y-3 p-5 sm:p-6">
+        <div className="mx-auto w-full max-w-5xl flex-1 space-y-3 p-5 sm:p-6">
           <section className="rounded-2xl border border-green-200/15 bg-green-950/45 p-4">
             <div className="mb-3 flex items-center gap-2 font-black text-yellow-100"><Languages className="h-5 w-5" />{bn ? 'ভাষা' : 'Language'}</div>
             <div className="grid grid-cols-2 gap-2">
@@ -1733,14 +1759,14 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
               action: language === 'bn' ? 'পেস্টিসাইডনেক্সট খুলুন' : 'Open PesticideNext',
             },
             {
-              name: language === 'bn' ? 'লেখকের পোর্টফোলিও' : 'Author Portfolio',
+              name: language === 'bn' ? 'উদ্ভাবক ও সহযোগী অ্যাপ' : 'Innovator & Companion Apps',
               kind: language === 'bn' ? 'প্রকল্প, প্রকাশনা ও কৃষি উদ্ভাবন' : 'Projects, publications and agri-innovation',
               description: language === 'bn'
                 ? 'কৃষি সম্প্রসারণ, ডিজিটাল কৃষি, ওপেন-সোর্স প্রকল্প ও প্রকাশিত কাজের সংগ্রহ।'
                 : 'A showcase of agricultural extension, digital agriculture, open-source projects and published work.',
               href: 'https://moniruzjaman.github.io/portfolio/',
               image: 'https://moniruzjaman.github.io/portfolio/portrait.jpg',
-              alt: 'Author portfolio Open Graph preview',
+              alt: 'Agri Wisdom innovator and companion apps portfolio preview',
               action: language === 'bn' ? 'পোর্টফোলিও দেখুন' : 'View portfolio',
             },
           ]).map((item) => (
@@ -2083,7 +2109,7 @@ export default function App() {
       gradient.addColorStop(0, '#052e22'); gradient.addColorStop(1, '#14532d');
       ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1200, 630);
       ctx.fillStyle = '#facc15'; ctx.fillRect(64, 64, 10, 500);
-      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('KRISHIAI • GAME RESULT', 108, 112);
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('AGRI WISDOM • GAME RESULT', 108, 112);
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.fillText('ধানের ডাক্তার', 108, 202);
       ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('সিমুলেশন সম্পন্ন', 108, 250);
       ctx.fillStyle = '#facc15'; ctx.font = 'bold 112px sans-serif'; ctx.fillText(String(state.score), 108, 405);
@@ -2141,7 +2167,7 @@ export default function App() {
       gradient.addColorStop(0, '#052e22'); gradient.addColorStop(1, '#14532d');
       ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1200, 630);
       ctx.fillStyle = '#facc15'; ctx.fillRect(64, 64, 10, 500);
-      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('KRISHIAI • GAME RESULT', 108, 112);
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('AGRI WISDOM • GAME RESULT', 108, 112);
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.fillText(gameName, 108, 202);
       ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(bn ? '৩ডি গেম সম্পন্ন' : '3D round complete', 108, 250);
       ctx.fillStyle = '#facc15'; ctx.font = 'bold 112px sans-serif'; ctx.fillText(String(score), 108, 405);
@@ -2221,7 +2247,8 @@ export default function App() {
 
   const clearLearningProgress = useCallback(() => {
     resetArcadeProgress();
-    try { ['krishi-journey-v1', 'krishi-diagnosis-session-v1', 'krishi-scout-session-v1', 'sf3_active_session_v1', 'krishi-game-sync-queue-v1'].forEach((key) => localStorage.removeItem(key)); } catch { /* best effort */ }
+    resetJourney();
+    try { ['krishi-journey-v1', 'krishi-journey-v2', 'krishi-diagnosis-session-v1', 'krishi-scout-session-v1', 'sf3_active_session_v1', 'krishi-game-sync-queue-v1'].forEach((key) => localStorage.removeItem(key)); } catch { /* best effort */ }
     const emptyJourney = loadJourney();
     journeyRef.current = emptyJourney;
     setJourney(emptyJourney);
@@ -2236,29 +2263,14 @@ export default function App() {
   }, []);
 
   const launchRegisteredGame = useCallback((gameId: string) => {
-    const quickGames: Record<string, string> = {
-      'field-hunt': 'hunt',
-      'symptom-match': 'match',
-      'crop-quickfire': 'quiz',
-      'ipm-sorter': 'sort',
-    };
-    const quickId = quickGames[gameId];
-    if (quickId) {
+    const game = HUB_GAMES.find((item) => item.id === gameId);
+    if (!game) return;
+    if (game.launchMode === 'arcade' && game.arcadeId) {
       navigateToGame('hub');
-      window.setTimeout(() => window.dispatchEvent(new CustomEvent('agriwisdom:launch-game', { detail: { gameId: quickId } })), 0);
+      window.setTimeout(() => window.dispatchEvent(new CustomEvent('agriwisdom:launch-game', { detail: { gameId: game.arcadeId } })), 0);
       return;
     }
-    const routes: Record<string, GameTab> = {
-      'rice-scout': 'anything',
-      'rice-doctor': 'diagnosis',
-      'smart-farmer': 'farmer',
-      'field-snake-3d': 'snake3d',
-      'disease-triangle-3d': 'triangle3d',
-      'broken-parts-3d': 'patch3d',
-      'crop-doctor-wizard': 'wizard',
-    };
-    const target = routes[gameId];
-    if (target) navigateToGame(target);
+    if (game.tab) navigateToGame(game.tab);
   }, [navigateToGame]);
 
   const openRatingModal = useCallback((score: number, gameTitle: string, scoreUnit = '/100', gameId = activeGame) => {
@@ -2528,7 +2540,7 @@ export default function App() {
                       { name: language === 'bn' ? 'ডায়াগনস্টিক ফিল্ড গাইড' : 'Diagnostic Field Guide', href: 'https://moniruzjaman.github.io/diagnostic-field-guide/', image: 'https://moniruzjaman.github.io/diagnostic-field-guide/og-image.jpg?v=5', alt: 'Diagnostic Field Guide preview' },
                       { name: language === 'bn' ? 'উদ্ভিদ গোয়েন্দা · CABI' : 'Plant Detective · CABI', href: 'https://cabi-diagnosis.vercel.app/', image: 'https://cabi-diagnosis.vercel.app/og-share.png', alt: 'Plant Detective CABI preview' },
                       { name: language === 'bn' ? 'পেস্টিসাইডনেক্সট · AgriChem' : 'PesticideNext · AgriChem', href: 'https://agrichem-guide.vercel.app/?from=share', image: 'https://agrichem-guide.vercel.app/og-image.png?v=20261223', alt: 'AgriChem PesticideNext preview' },
-                      { name: language === 'bn' ? 'লেখকের পোর্টফোলিও' : 'Author Portfolio', href: 'https://moniruzjaman.github.io/portfolio/', image: 'https://moniruzjaman.github.io/portfolio/portrait.jpg', alt: 'Author portfolio preview' },
+                      { name: language === 'bn' ? 'উদ্ভাবক ও সহযোগী অ্যাপ' : 'Innovator & Companion Apps', href: 'https://moniruzjaman.github.io/portfolio/', image: 'https://moniruzjaman.github.io/portfolio/portrait.jpg', alt: 'Agri Wisdom innovator and companion apps preview' },
                     ]).map((item) => (
                       <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => setShowHomeDrawer(false)} className="flex items-center gap-3 rounded-xl bg-transparent p-2 transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400">
                         <img src={item.image} alt={item.alt} width={80} height={45} loading="lazy" decoding="async" className="h-11 w-20 shrink-0 rounded-md object-cover" />
