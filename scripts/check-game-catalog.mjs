@@ -68,6 +68,9 @@ assert.match(app, /ArrowUpRight className/, 'Companion app links must show their
 assert.match(app, /https:\/\/moniruzjaman\.github\.io\/portfolio\//, 'The companion hub must link to the author portfolio.');
 assert.match(app, /diagnostic-field-guide\/og-image\.jpg/, 'The Diagnostic Field Guide card must show its OG image.');
 assert.match(app, /portfolio\/portrait\.jpg/, 'The portfolio card must show its published portrait preview image.');
+assert.match(app, /উদ্ভাবক ও সহযোগী অ্যাপ/, 'The companion portfolio link must retain the requested Bangla innovator branding.');
+assert.match(app, /Innovator & Companion Apps/, 'The companion portfolio link must retain the English innovator branding.');
+assert.doesNotMatch(app, /লেখকের পোর্টফোলিও|Author Portfolio|KRISHIAI • GAME RESULT/, 'Legacy author and KrishiAI result branding must not regress into Agri Wisdom.');
 assert.match(app, /Music2 className/, 'Game sound effects must use a distinct icon from read-aloud TTS.');
 assert.match(app, /Volume2 className/, 'Read-aloud TTS must retain its speaker icon.');
 assert.match(app, /JOURNEY_STAGES\.length} \{copy\.steps\}/, 'The progress display must use the actual four-stage journey count.');
