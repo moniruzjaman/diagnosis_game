@@ -1213,6 +1213,18 @@ const ProfileDialog = ({
     if (isOpen) setForm({ ...(profile ?? DEFAULT_PROFILE), readAloud: profile?.readAloud ?? defaultReadAloud });
   }, [defaultReadAloud, isOpen, profile]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') onSkip(); };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onSkip]);
+
   if (!isOpen) return null;
 
   const update = <K extends keyof UserProfile>(key: K, value: UserProfile[K]) => {
@@ -1233,22 +1245,24 @@ const ProfileDialog = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="pointer-events-none fixed inset-x-0 top-16 z-[280] flex items-start justify-center px-3 pb-3 sm:inset-0 sm:items-center sm:p-4"
-        role="region"
+        className="fixed inset-0 z-[500] flex min-h-[100dvh] w-full items-stretch justify-center overflow-y-auto bg-slate-950/30 px-0 py-0 backdrop-blur-[1px]"
+        role="dialog"
+        aria-modal="true"
         aria-labelledby="profile-dialog-title"
       >
         <motion.div
           initial={{ opacity: 0, y: 18, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 18, scale: 0.96 }}
-          className="pointer-events-auto max-h-[calc(100dvh-5.5rem)] w-full max-w-xl overflow-y-auto overscroll-contain rounded-2xl border-2 border-yellow-400/40 bg-gradient-to-br from-green-900 to-green-950 shadow-2xl sm:max-h-[min(85dvh,48rem)] sm:rounded-[2rem]"
+          className="relative flex min-h-[100dvh] w-full max-w-none flex-col overflow-y-auto overscroll-contain bg-gradient-to-b from-green-950/35 via-green-950/45 to-green-950/85 shadow-2xl"
         >
-          <div className="border-b border-yellow-400/20 bg-green-800/80 p-4 sm:p-6">
+          <div className="mx-auto w-full max-w-5xl border-b border-yellow-400/20 bg-green-900/45 p-4 backdrop-blur-md sm:p-6">
             <div className="flex items-start gap-4">
               <div className="rounded-2xl bg-yellow-400 p-3 text-green-950"><UserRound className="h-6 w-6" /></div>
               <div>
                 <h2 id="profile-dialog-title" className="text-2xl font-black text-white">{copy.profileTitle}</h2>
                 <p className="mt-1 text-sm leading-6 text-green-100/75">{copy.profileDescription}</p>
+                <p className="mt-3 max-w-3xl text-sm font-semibold leading-6 text-yellow-100/90">{language === 'bn' ? 'আপনার শেখার পথটা একটু নিজের মতো করে সাজিয়ে নিন—এই মাঠে প্রতিটি পদক্ষেপ আপনার পছন্দ ও গতিতে এগোবে।' : 'Shape your learning path. Every step in this field can move at your pace and reflect your preferences.'}</p>
               </div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold text-yellow-200">
@@ -1257,7 +1271,7 @@ const ProfileDialog = ({
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4 p-4 sm:space-y-5 sm:p-6">
+          <form onSubmit={handleSubmit} className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:space-y-5 sm:p-6">
             <label className="block">
               <span className="mb-2 block text-sm font-black text-yellow-200" title={language === 'bn' ? 'আসল নাম না দিলেও চলবে—যে নামে স্বচ্ছন্দ, সেটিই লিখুন।' : 'You do not need your real name—choose any name that feels comfortable.'}>{copy.profileName}</span>
               <input
@@ -1322,6 +1336,17 @@ const SettingsDialog = ({
   onSoundChange: (value: boolean) => void; onReducedMotionChange: (value: boolean) => void; onResetProgress: () => void;
 }) => {
   const [confirmReset, setConfirmReset] = useState(false);
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (event: KeyboardEvent) => { if (event.key === 'Escape') { setConfirmReset(false); onClose(); } };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen, onClose]);
   if (!isOpen) return null;
   const bn = language === 'bn';
   const settingRow = (title: string, description: string, checked: boolean, onChange: (value: boolean) => void, icon: React.ReactNode) => (
@@ -1332,13 +1357,13 @@ const SettingsDialog = ({
     </label>
   );
   return (
-    <div className="fixed inset-0 z-[290] flex items-start justify-center overflow-y-auto bg-black/75 px-3 py-6 backdrop-blur-sm sm:items-center" role="presentation">
-      <section role="dialog" aria-modal="true" aria-labelledby="settings-title" className="my-auto w-full max-w-xl overflow-hidden rounded-3xl border border-yellow-300/25 bg-gradient-to-br from-green-900 to-green-950 shadow-2xl">
-        <header className="flex items-start justify-between gap-4 border-b border-yellow-300/15 bg-green-800/60 p-5 sm:p-6">
+    <div className="fixed inset-0 z-[510] flex min-h-[100dvh] w-full items-stretch justify-center overflow-y-auto bg-slate-950/35 px-0 py-0 backdrop-blur-[2px]" role="presentation">
+      <section role="dialog" aria-modal="true" aria-labelledby="settings-title" className="my-0 flex min-h-[100dvh] w-full max-w-none flex-col overflow-hidden rounded-none border-0 bg-gradient-to-b from-green-950/80 via-green-950/90 to-green-950 shadow-2xl">
+        <header className="mx-auto flex w-full max-w-5xl items-start justify-between gap-4 border-b border-yellow-300/15 bg-green-900/40 p-5 backdrop-blur-md sm:p-6">
           <div><p className="text-xs font-black uppercase tracking-[.18em] text-yellow-200">{bn ? 'কম বাধা, বেশি শেখা।' : 'Less friction. More learning.'}</p><h2 id="settings-title" className="mt-1 text-2xl font-black text-white">{bn ? 'সেটিংস' : 'Settings'}</h2><p className="mt-1 text-sm text-green-100/70">{bn ? 'শেখার অভিজ্ঞতাটি আপনার মতো করে সাজান। শব্দ, ভাষা আর সহায়তা—সব আপনার নিয়ন্ত্রণে।' : 'Tune the experience to your style. Sound, language, and support are all in your hands.'}</p></div>
           <button type="button" onClick={() => { setConfirmReset(false); onClose(); }} className="rounded-full p-2 text-white/70 hover:bg-white/10 hover:text-white" aria-label={bn ? 'বন্ধ করুন' : 'Close'} title={bn ? 'এখন মাঠে ফিরুন' : 'Return to the field'}><X className="h-5 w-5" /></button>
         </header>
-        <div className="space-y-3 p-5 sm:p-6">
+        <div className="mx-auto w-full max-w-5xl flex-1 space-y-3 p-5 sm:p-6">
           <section className="rounded-2xl border border-green-200/15 bg-green-950/45 p-4">
             <div className="mb-3 flex items-center gap-2 font-black text-yellow-100"><Languages className="h-5 w-5" />{bn ? 'ভাষা' : 'Language'}</div>
             <div className="grid grid-cols-2 gap-2">
