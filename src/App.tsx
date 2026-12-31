@@ -1734,14 +1734,14 @@ const GameHub = ({ onLaunch, journey, profile, copy, language, diagnosisSession,
               action: language === 'bn' ? 'পেস্টিসাইডনেক্সট খুলুন' : 'Open PesticideNext',
             },
             {
-              name: language === 'bn' ? 'লেখকের পোর্টফোলিও' : 'Author Portfolio',
+              name: language === 'bn' ? 'উদ্ভাবক ও সহযোগী অ্যাপ' : 'Innovator & Companion Apps',
               kind: language === 'bn' ? 'প্রকল্প, প্রকাশনা ও কৃষি উদ্ভাবন' : 'Projects, publications and agri-innovation',
               description: language === 'bn'
                 ? 'কৃষি সম্প্রসারণ, ডিজিটাল কৃষি, ওপেন-সোর্স প্রকল্প ও প্রকাশিত কাজের সংগ্রহ।'
                 : 'A showcase of agricultural extension, digital agriculture, open-source projects and published work.',
               href: 'https://moniruzjaman.github.io/portfolio/',
               image: 'https://moniruzjaman.github.io/portfolio/portrait.jpg',
-              alt: 'Author portfolio Open Graph preview',
+              alt: 'Agri Wisdom innovator and companion apps portfolio preview',
               action: language === 'bn' ? 'পোর্টফোলিও দেখুন' : 'View portfolio',
             },
           ]).map((item) => (
@@ -2515,7 +2515,7 @@ export default function App() {
                       { name: language === 'bn' ? 'ডায়াগনস্টিক ফিল্ড গাইড' : 'Diagnostic Field Guide', href: 'https://moniruzjaman.github.io/diagnostic-field-guide/', image: 'https://moniruzjaman.github.io/diagnostic-field-guide/og-image.jpg?v=5', alt: 'Diagnostic Field Guide preview' },
                       { name: language === 'bn' ? 'উদ্ভিদ গোয়েন্দা · CABI' : 'Plant Detective · CABI', href: 'https://cabi-diagnosis.vercel.app/', image: 'https://cabi-diagnosis.vercel.app/og-share.png', alt: 'Plant Detective CABI preview' },
                       { name: language === 'bn' ? 'পেস্টিসাইডনেক্সট · AgriChem' : 'PesticideNext · AgriChem', href: 'https://agrichem-guide.vercel.app/?from=share', image: 'https://agrichem-guide.vercel.app/og-image.png?v=20261223', alt: 'AgriChem PesticideNext preview' },
-                      { name: language === 'bn' ? 'লেখকের পোর্টফোলিও' : 'Author Portfolio', href: 'https://moniruzjaman.github.io/portfolio/', image: 'https://moniruzjaman.github.io/portfolio/portrait.jpg', alt: 'Author portfolio preview' },
+                      { name: language === 'bn' ? 'উদ্ভাবক ও সহযোগী অ্যাপ' : 'Innovator & Companion Apps', href: 'https://moniruzjaman.github.io/portfolio/', image: 'https://moniruzjaman.github.io/portfolio/portrait.jpg', alt: 'Agri Wisdom innovator and companion apps preview' },
                     ]).map((item) => (
                       <a key={item.href} href={item.href} target="_blank" rel="noopener noreferrer" onClick={() => setShowHomeDrawer(false)} className="flex items-center gap-3 rounded-xl bg-transparent p-2 transition hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-yellow-400">
                         <img src={item.image} alt={item.alt} width={80} height={45} loading="lazy" decoding="async" className="h-11 w-20 shrink-0 rounded-md object-cover" />
