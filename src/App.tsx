@@ -2084,7 +2084,7 @@ export default function App() {
       gradient.addColorStop(0, '#052e22'); gradient.addColorStop(1, '#14532d');
       ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1200, 630);
       ctx.fillStyle = '#facc15'; ctx.fillRect(64, 64, 10, 500);
-      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('KRISHIAI • GAME RESULT', 108, 112);
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('AGRI WISDOM • GAME RESULT', 108, 112);
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.fillText('ধানের ডাক্তার', 108, 202);
       ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px sans-serif'; ctx.fillText('সিমুলেশন সম্পন্ন', 108, 250);
       ctx.fillStyle = '#facc15'; ctx.font = 'bold 112px sans-serif'; ctx.fillText(String(state.score), 108, 405);
@@ -2142,7 +2142,7 @@ export default function App() {
       gradient.addColorStop(0, '#052e22'); gradient.addColorStop(1, '#14532d');
       ctx.fillStyle = gradient; ctx.fillRect(0, 0, 1200, 630);
       ctx.fillStyle = '#facc15'; ctx.fillRect(64, 64, 10, 500);
-      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('KRISHIAI • GAME RESULT', 108, 112);
+      ctx.fillStyle = '#fef3c7'; ctx.font = 'bold 30px sans-serif'; ctx.fillText('AGRI WISDOM • GAME RESULT', 108, 112);
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 58px sans-serif'; ctx.fillText(gameName, 108, 202);
       ctx.fillStyle = '#fde68a'; ctx.font = 'bold 26px sans-serif'; ctx.fillText(bn ? '৩ডি গেম সম্পন্ন' : '3D round complete', 108, 250);
       ctx.fillStyle = '#facc15'; ctx.font = 'bold 112px sans-serif'; ctx.fillText(String(score), 108, 405);
