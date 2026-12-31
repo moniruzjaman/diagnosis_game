@@ -74,9 +74,9 @@ assert.doesNotMatch(app, /লেখকের পোর্টফোলিও|Auth
 assert.match(app, /<FieldScenery language=\{language\} compact=\{activeGame !== 'hub'\} \/>/, 'The seasonal field scene must remain present on every game tab.');
 assert.match(app, /আপনার শেখার সঙ্গী|Your learning companion/, 'The learning-companion identity must remain visible in the game shell.');
 assert.match(app, /কম বাধা, বেশি শেখা\.|Less friction\. More learning\./, 'The Settings scene must retain the requested dialogue copy.');
-assert.match(app, /fixed inset-0 z-\\[500\\] flex min-h-\\[100dvh\\] w-full/, 'The learner Profile must open as an immersive full-screen scene, not a compact modal.');
-assert.match(app, /role="dialog"\\s+aria-modal="true"\\s+aria-labelledby="profile-dialog-title"/, 'The full-screen Profile scene must expose accessible modal semantics.');
-assert.match(app, /fixed inset-0 z-\\[510\\] flex min-h-\\[100dvh\\] w-full/, 'Settings must open as an immersive full-screen scene above the game shell.');
+assert.match(app, /fixed inset-0 z-\[500\] flex min-h-\[100dvh\] w-full/, 'The learner Profile must open as an immersive full-screen scene, not a compact modal.');
+assert.match(app, /role="dialog"\s+aria-modal="true"\s+aria-labelledby="profile-dialog-title"/, 'The full-screen Profile scene must expose accessible modal semantics.');
+assert.match(app, /fixed inset-0 z-\[510\] flex min-h-\[100dvh\] w-full/, 'Settings must open as an immersive full-screen scene above the game shell.');
 assert.match(app, /max-w-none flex-col overflow-hidden rounded-none/, 'Settings must use the full viewport rather than a centered narrow dialog.');
 assert.match(app, /আপনার শেখার পথটা একটু নিজের মতো করে সাজিয়ে নিন/, 'The Profile scene must show the requested learning-path welcome dialogue.');
 assert.match(app, /Music2 className/, 'Game sound effects must use a distinct icon from read-aloud TTS.');
